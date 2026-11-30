@@ -174,6 +174,15 @@ uint8_t lcars_slot_transporter(int cell);
 uint8_t lcars_slot_klingon_transporter(int cell);
 
 /**
+ * @brief A wind speed in the wearer's Wind Speed Unit, or the weather plugin's own unit while it is
+ * the source.
+ *
+ * @param kmh The wind speed in km/h, as the weather store keeps it.
+ * @return The wind speed in that unit, rounded to a whole number.
+ */
+int lcars_wind(int kmh);
+
+/**
  * @brief What Transporter's left rail gauge is set to show.
  *
  * @return An OpsId, one of the tall panels with a bar, such as OPS_TALL_BATTERY.

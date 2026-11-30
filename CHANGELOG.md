@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Added Klingon Engineering and Klingon Transporter layouts, Engineering and Transporter in Klingon shapes. Each has its own Klingon theme and works with every other theme, and Klingon Engineering can be mirrored.
+- Added a Wind Speed Unit setting, so the wind reads in km/h, mph, knots, or m/s. While the weather plugin is the source, the wind follows the plugin's own unit.
 
 ### Fixed
 

@@ -406,6 +406,7 @@ const config = buildConfig({
   weather: {},
   calendar: {},
   temperature: {},
+  wind: {},
   quietTime: {},
   hourlyVibe: {},
   steps: {

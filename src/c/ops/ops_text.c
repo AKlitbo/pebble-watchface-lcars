@@ -517,15 +517,17 @@ void ops_text_wind(char *out, size_t n)
         return;
     }
 
+    int speed = lcars_wind(kmh);
+
     // the compass point rides along when the phone sent one, so this reads "12 NW"
     const char *dir = weather_store_wind_dir();
     if (dir[0])
     {
-        snprintf(out, n, "%d %s", kmh, dir);
+        snprintf(out, n, "%d %s", speed, dir);
         return;
     }
 
-    snprintf(out, n, "%d", kmh);
+    snprintf(out, n, "%d", speed);
 }
 
 /**

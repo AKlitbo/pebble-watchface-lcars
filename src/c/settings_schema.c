@@ -15,6 +15,7 @@
 #include "clock/zone_setting.h"
 #include "health/goals.h"
 #include "layout/layout_string.h"
+#include "units/wind.h"
 #include "persist_keys.h"
 
 #include <stddef.h>
@@ -76,9 +77,10 @@ typedef struct LcarsSettings
     bool    mirror_engineering;       // Engineering does
     // --- added in v10 ---
     char    slots_klingon_transporter[24];        // Klingon Transporter's six picks as "23,20,9,0,1,10", in cell order
+    uint8_t wind_unit;                // a WindUnit, which the phone sets to the plugin's own while it is the source
 } LcarsSettings;
 
-_Static_assert(sizeof(LcarsSettings) == 203, "lcars blob size is frozen at 203 bytes (v10)");
+_Static_assert(sizeof(LcarsSettings) == 204, "lcars blob size is frozen at 204 bytes (v10)");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_klingon_transporter) >= 6 * 3 + 5 + 1,
                "slots_klingon_transporter has to hold six three-digit picks");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_transporter) >= 8 * 3 + 7 + 1,
@@ -240,6 +242,9 @@ static const SettingField s_fields[] = {
       .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, mirror_tactical), .default_num = 0 },
     { .id = SETTING_MIRROR_ENGINEERING, .message_key = &MESSAGE_KEY_APPEARANCE_MIRROR_ENGINEERING,
       .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, mirror_engineering), .default_num = 0 },
+
+    // the wind's unit, km/h to start. while the plugin is the source the phone sends the plugin's own
+    KNOWN_WIND_UNIT(offsetof(LcarsSettings, wind_unit)),
 
     // the ZONE 1 readout's zone. the id is SETTING_COUNT because nothing reads this through the
     // library's typed accessors, only the two helpers at the bottom of this file
@@ -487,6 +492,11 @@ uint8_t lcars_slot_transporter(int cell)
 uint8_t lcars_slot_klingon_transporter(int cell)
 {
     return pick_from_list(s_settings.slots_klingon_transporter, cell);
+}
+
+int lcars_wind(int kmh)
+{
+    return wind_from_kmh(kmh, (WindUnit) s_settings.wind_unit);
 }
 
 uint8_t lcars_gauge_left(void)

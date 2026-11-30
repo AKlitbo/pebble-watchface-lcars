@@ -84,6 +84,7 @@ Each layout has a section of its own, which shows while that layout is picked.
 | Setting | What It Does |
 | :-- | :-- |
 | Temperature Unit | Celsius, the default, or Fahrenheit. |
+| Wind Speed Unit | km/h, the default, mph, knots, or m/s. |
 | Data Source | Where the weather comes from, as [Weather Sources](#weather-sources) covers. Open-Meteo by default, or the plugin on a new install while one serves the weather. |
 | API Key | Your OpenWeatherMap or WeatherAPI.com key. Each source keeps its own. |
 
@@ -193,7 +194,6 @@ Heart Rate Today shows the day's high, average, and low beside your heart rate n
 ## Known Limitations
 
 - With the plugin picked and plugins turned off in the Pebble app, the weather reads NO PLUGIN until they are back on.
-- The wind always reads in km/h, whatever the Temperature Unit or the plugin's units.
 - Until the weather brings a sunrise and sunset, Day / Night / Quiet counts night as 6 PM to 6 AM.
 - Sunrise, Sunset, Next Alarm, and Alternate Time Zone always read in 24-hour time, since an AM or PM has no room beside the glyph.
 - A panel's bar holds nine characters, so Alternate Time Zone shows the first nine letters of a longer city name.
