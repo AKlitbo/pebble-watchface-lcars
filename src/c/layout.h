@@ -215,7 +215,6 @@ enum
 // a rail down each side, 24 wide, joined by a strip across the top and one along the foot, with the
 // clock in a frame of its own between them. every place here matches frame/<theme>-transporter~emery.html.
 // the frame has no mirrored version, so nothing here turns with the rail
-#define TRANSPORTER_RAIL_W 24
 #define TRANSPORTER_RAIL_RIGHT 176
 
 // the clock in Antonio 62 inside its frame, between the frame's left side and the right rail. its
