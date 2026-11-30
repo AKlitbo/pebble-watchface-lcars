@@ -12,3 +12,14 @@
   --beta-blue: var(--GColorDarkGray);
   --light-color: var(--GColorWhite);
 }
+
+/* this theme on the Klingon layouts, which frame/klingon.js draws */
+:root {
+  --klingon-border: var(--GColorDarkGray);
+  --klingon-hexagon: var(--GColorLightGray);
+  --klingon-mesh: var(--GColorDarkGray);
+  --klingon-triangle-1: var(--GColorWhite);
+  --klingon-triangle-2: var(--GColorWhite);
+  --klingon-triangle-3: var(--GColorDarkGray);
+  --klingon-triangle-4: var(--GColorDarkGray);
+}

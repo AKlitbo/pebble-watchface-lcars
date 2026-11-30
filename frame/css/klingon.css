@@ -1,0 +1,14 @@
+@charset "utf-8";
+/*
+  The Klingon theme, the Klingon layouts' own reds and amber, which frame/klingon.js draws with.
+  It shares Klingon Replica's number on the watch, but its frames are these rather than that theme's
+*/
+:root {
+  --klingon-border: var(--GColorDarkCandyAppleRed);
+  --klingon-hexagon: var(--GColorRed);
+  --klingon-mesh: var(--GColorWindsorTan);
+  --klingon-triangle-1: var(--GColorChromeYellow);
+  --klingon-triangle-2: var(--GColorOrange);
+  --klingon-triangle-3: var(--GColorRed);
+  --klingon-triangle-4: var(--GColorDarkCandyAppleRed);
+}

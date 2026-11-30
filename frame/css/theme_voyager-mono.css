@@ -11,3 +11,14 @@
   --v-frost: var(--GColorWhite); /* blockhead box + upper accent */
   --v-pumpkin: var(--GColorWhite); /* wide bottom bar */
 }
+
+/* this theme on the Klingon layouts, which frame/klingon.js draws */
+:root {
+  --klingon-border: var(--GColorDarkGray);
+  --klingon-hexagon: var(--GColorLightGray);
+  --klingon-mesh: var(--GColorLightGray);
+  --klingon-triangle-1: var(--GColorWhite);
+  --klingon-triangle-2: var(--GColorWhite);
+  --klingon-triangle-3: var(--GColorWhite);
+  --klingon-triangle-4: var(--GColorDarkGray);
+}

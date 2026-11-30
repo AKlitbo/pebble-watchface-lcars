@@ -10,6 +10,7 @@
 #include "widgets/panels.h"
 
 #include "layout.h"
+#include "settings_schema.h"
 #include "draw/fonts.h"
 #include "ops/ops.h"
 #include "ops/ops_text.h"
@@ -109,6 +110,74 @@ static GRect body_for(const OpsGrid *grid, int slot, uint8_t id)
     }
 
     return GRect(grid->col_x[0], top, PANEL_W, bottom - top);
+}
+
+/**
+ * @brief The colour a big panel's readings take: white, or the theme's Klingon reading colour on the
+ * two Klingon layouts, so they match the readings in their single panels.
+ *
+ * @return The colour.
+ */
+static GColor reading_colour(void)
+{
+    return layout_is_klingon() ? klingon_colours_for_theme(stardate_active_theme()).reading : GColorWhite;
+}
+
+/**
+ * @brief The corner a bar or a block takes. The Klingon layouts draw every corner square, since a
+ * round end is an LCARS shape.
+ *
+ * @param radius The LCARS layouts' radius.
+ * @return The radius to draw with.
+ */
+static uint16_t corner(uint16_t radius)
+{
+    return layout_is_klingon() ? 0 : radius;
+}
+
+/**
+ * @brief The Klingon layouts' bar: a strip of triangles pointing up and down in turn, lit from the left
+ * as far as the bar is told and dark after that, the same strip as the foot's.
+ *
+ * The triangles are a fixed size, so a long bar holds more of them than its segments. They light to
+ * the nearest whole one, since a part lit triangle would read as a different shape.
+ *
+ * @param ctx The graphics context.
+ * @param x0 The bar's left edge.
+ * @param y The bar's top.
+ * @param span Room the triangles share.
+ * @param segments How many segments the bar's reading counts in.
+ * @param lit How far the bar is lit, in hundredths of a segment.
+ * @param lit_color The lit part's colour.
+ */
+static void draw_triangles_in(GContext *ctx, int x0, int y, int span, int segments, int lit, GColor lit_color)
+{
+    // each triangle is 10 across its base and 9 high, and the next one starts 6 along, so neighbours
+    // share a slanted edge with a pixel of black between them
+    const int base = 10, step = 6, height = PROGRESS_BAR_H;
+    int count = span < base ? 0 : (span - base) / step + 1;
+    int total = segments * 100;
+    int lit_count = total > 0 ? (count * lit + total / 2) / total : 0;
+    int left = x0 + (span - (count - 1) * step - base) / 2;
+
+    GPoint up_points[] = {{0, height - 1}, {base / 2, 0}, {base - 1, height - 1}};
+    GPoint down_points[] = {{0, 0}, {base - 1, 0}, {base / 2, height - 1}};
+    GPathInfo up_info = {.num_points = 3, .points = up_points};
+    GPathInfo down_info = {.num_points = 3, .points = down_points};
+    GPath *up = gpath_create(&up_info);
+    GPath *down = gpath_create(&down_info);
+
+    for (int i = 0; i < count; i++)
+    {
+        GPath *path = i % 2 == 0 ? up : down;
+
+        gpath_move_to(path, GPoint(left + i * step, y));
+        graphics_context_set_fill_color(ctx, i < lit_count ? lit_color : GColorDarkGray);
+        gpath_draw_filled(ctx, path);
+    }
+
+    gpath_destroy(up);
+    gpath_destroy(down);
 }
 
 /** @brief Draw text in a box in one colour. */
@@ -242,7 +311,7 @@ static void stat_row(GContext *ctx, GRect body, int row, const char *label, cons
 
     put_text(ctx, label, FONT_ANTONIO_10, GRect(x, y + STATS_LABEL_DROP, w, 14), GTextAlignmentLeft, label_color);
     // Antonio 12 rather than 14, since four lines of the bigger size touch at this spacing
-    put_text(ctx, value, FONT_ANTONIO_12, GRect(x, y + 1, w - VALUE_RIGHT, 16), GTextAlignmentRight, GColorWhite);
+    put_text(ctx, value, FONT_ANTONIO_12, GRect(x, y + 1, w - VALUE_RIGHT, 16), GTextAlignmentRight, reading_colour());
 }
 
 /** @brief Write a number, or two dashes for no reading. */
@@ -299,9 +368,9 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
 
     int text_y = body.origin.y - TEXT_LIFT;
     put_text(ctx, rise, FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, SUN_TEXT_W, 18), GTextAlignmentLeft,
-             GColorWhite);
+             reading_colour());
     put_text(ctx, set, FONT_ANTONIO_16, GRect(body.origin.x + body.size.w - WIDE_RIGHT - SUN_TEXT_W, text_y, SUN_TEXT_W, 18),
-             GTextAlignmentRight, GColorWhite);
+             GTextAlignmentRight, reading_colour());
 
     GColor lit_color;
     int lit = daylight_lit(theme, SUN_SEGMENTS, &lit_color);
@@ -321,12 +390,18 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
     int x0 = rise_right + (set_left - rise_right - bar_w) / 2 + 1;
     int y = body.origin.y + 4;
 
+    if (layout_is_klingon())
+    {
+        draw_triangles_in(ctx, x0, y, bar_w, SUN_SEGMENTS, lit * 100, lit_color);
+        return;
+    }
+
     for (int i = 0; i < SUN_SEGMENTS; i++)
     {
         GCornerMask corners = i == 0 ? GCornersLeft : (i == SUN_SEGMENTS - 1 ? GCornersRight : GCornerNone);
 
         graphics_context_set_fill_color(ctx, i < lit ? lit_color : GColorDarkGray);
-        graphics_fill_rect(ctx, GRect(x0 + i * (SUN_SEG_W + 1), y, SUN_SEG_W, SUN_BAR_H), 3, corners);
+        graphics_fill_rect(ctx, GRect(x0 + i * (SUN_SEG_W + 1), y, SUN_SEG_W, SUN_BAR_H), corner(3), corners);
     }
 }
 
@@ -348,6 +423,12 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
  */
 static void draw_segments_in(GContext *ctx, int x0, int y, int span, int segments, int lit, GColor lit_color)
 {
+    if (layout_is_klingon())
+    {
+        draw_triangles_in(ctx, x0, y, span, segments, lit, lit_color);
+        return;
+    }
+
     for (int i = 0; i < segments; i++)
     {
         // the edges are spread over the span, so a count that does not divide it evenly, like the
@@ -370,7 +451,7 @@ static void draw_segments_in(GContext *ctx, int x0, int y, int span, int segment
 
         // a three pixel wide end segment on the day bar only has room for a one pixel round. the goal
         // bar's five pixel segments take the full round, the way the daylight bar's do
-        int radius = width >= SUN_SEG_W ? PROGRESS_RADIUS : 1;
+        int radius = corner(width >= SUN_SEG_W ? PROGRESS_RADIUS : 1);
         GCornerMask corners = i == 0 ? GCornersLeft : (i == segments - 1 ? GCornersRight : GCornerNone);
 
         graphics_context_set_fill_color(ctx, GColorDarkGray);
@@ -425,7 +506,7 @@ static void draw_segment_bar(GContext *ctx, GRect body, uint8_t theme, const cha
     int x0 = body.origin.x + body.size.w - WIDE_RIGHT - (PROGRESS_SPAN - 1);
     int text_w = x0 - body.origin.x - 3 - 4;
     put_text(ctx, text, fit_font(text, text_w), GRect(body.origin.x + 3, body.origin.y - TEXT_LIFT, text_w, 18),
-             GTextAlignmentLeft, GColorWhite);
+             GTextAlignmentLeft, reading_colour());
 
     draw_segments(ctx, x0, body.origin.y + 4, PROGRESS_SPAN, theme, segments, lit);
 }
@@ -524,7 +605,7 @@ static void draw_noted_bar(GContext *ctx, GRect body, uint8_t theme, const char 
 
     int text_w = note_w > 0 ? room - note_w - NOTE_GAP : room;
     FontId font = fit_font(text, text_w);
-    put_text(ctx, text, font, GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, GColorWhite);
+    put_text(ctx, text, font, GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, reading_colour());
 
     if (note_w > 0)
     {
@@ -702,10 +783,10 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
 
         char letter[2] = {weekday_short(wday)[0], '\0'};
         put_text(ctx, letter, FONT_ANTONIO_10, GRect(left, box.origin.y, WEEKDAY_SEG_W, 12), GTextAlignmentCenter,
-                 is_today ? GColorWhite : label);
+                 is_today ? reading_colour() : label);
 
         graphics_context_set_fill_color(ctx, is_today ? lit : GColorDarkGray);
-        graphics_fill_rect(ctx, GRect(left, box.origin.y + 13, WEEKDAY_SEG_W, WEEKDAY_SEG_H), 1, GCornersAll);
+        graphics_fill_rect(ctx, GRect(left, box.origin.y + 13, WEEKDAY_SEG_W, WEEKDAY_SEG_H), corner(1), GCornersAll);
     }
 }
 
@@ -836,7 +917,7 @@ static void draw_forecast_full(GContext *ctx, GRect body, uint8_t theme, const F
 
         put_text(ctx, cols[i].when, FONT_ANTONIO_12, GRect(x, top - TEXT_LIFT, col_w, 14), GTextAlignmentCenter, label);
         widgets_draw_glyph(ctx, cols[i].glyph, GRect(x, top + 15, col_w, 14));
-        put_text(ctx, cols[i].temp, temp_font, GRect(x, top + 30, col_w, 18), GTextAlignmentCenter, GColorWhite);
+        put_text(ctx, cols[i].temp, temp_font, GRect(x, top + 30, col_w, 18), GTextAlignmentCenter, reading_colour());
     }
 }
 
@@ -891,7 +972,7 @@ static void draw_steps_wide(GContext *ctx, GRect body, uint8_t theme)
     int chart_w = CHART_HOURS * CHART_PITCH;
     int text_w = body.size.w - chart_w - 22;
     put_text(ctx, steps, fit_font(steps, text_w), GRect(text_x, body.origin.y - TEXT_LIFT, text_w, 18),
-             GTextAlignmentLeft, GColorWhite);
+             GTextAlignmentLeft, reading_colour());
 
     int tall = body.size.h - 4;
     int heights[CHART_HOURS];
@@ -976,7 +1057,7 @@ static void draw_heart_wide(GContext *ctx, GRect body, uint8_t theme)
     int chart_w = CHART_HOURS * CHART_PITCH;
     int text_w = body.size.w - chart_w - 22;
     put_text(ctx, hr, FONT_ANTONIO_16, GRect(body.origin.x + 20, body.origin.y - TEXT_LIFT + 1, text_w, 18),
-             GTextAlignmentLeft, GColorWhite);
+             GTextAlignmentLeft, reading_colour());
 
     int tall = body.size.h - 4;
     int heights[CHART_HOURS];
@@ -1097,7 +1178,7 @@ static void draw_music_wide(GContext *ctx, GRect body, uint8_t theme)
     int text_x = body.origin.x + 16;
     int text_w = body.size.w - 16 - WIDE_RIGHT;
     put_text(ctx, title, fit_font(title, text_w), GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft,
-             GColorWhite);
+             reading_colour());
 }
 
 /**
@@ -1113,7 +1194,7 @@ static void draw_art(GContext *ctx, GRect square)
     if (!art)
     {
         graphics_context_set_fill_color(ctx, GColorDarkGray);
-        graphics_fill_rect(ctx, square, 3, GCornersAll);
+        graphics_fill_rect(ctx, square, corner(3), GCornersAll);
         return;
     }
 
@@ -1149,7 +1230,7 @@ static void draw_music_full(GContext *ctx, GRect body, uint8_t theme)
     char text[48];
     shout(text, sizeof(text), music_store_title());
     put_text(ctx, text, FONT_ANTONIO_14, GRect(text_x, body.origin.y - TEXT_LIFT + 1, text_w, 34), GTextAlignmentLeft,
-             GColorWhite);
+             reading_colour());
 
     draw_play_mark(ctx, GPoint(text_x, body.origin.y + 37), 9, label, music_store_playing());
 
@@ -1264,7 +1345,7 @@ static void draw_event_wide(GContext *ctx, GRect body, uint8_t theme)
 
     int text_x = body.origin.x + 3 + when_w + WHEN_GAP;
     int text_w = body.size.w - (text_x - body.origin.x) - WIDE_RIGHT;
-    put_text(ctx, title, fit_font(title, text_w), GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, GColorWhite);
+    put_text(ctx, title, fit_font(title, text_w), GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, reading_colour());
 }
 
 /** @brief The next few events, a line each: when it is, then its title. */
@@ -1309,7 +1390,7 @@ static void draw_agenda_full(GContext *ctx, GRect body, uint8_t theme)
         put_text(ctx, when[row], FONT_ANTONIO_14, GRect(when_x, y, when_w + 2, 18), GTextAlignmentLeft, label);
 
         shout(text, sizeof(text), events[row]->title);
-        put_text(ctx, text, FONT_ANTONIO_14, GRect(title_x, y, title_w, 18), GTextAlignmentLeft, GColorWhite);
+        put_text(ctx, text, FONT_ANTONIO_14, GRect(title_x, y, title_w, 18), GTextAlignmentLeft, reading_colour());
     }
 }
 
@@ -1336,7 +1417,7 @@ static void draw_pair(GContext *ctx, GRect body, uint8_t theme, uint32_t glyph, 
 
     widgets_draw_glyph(ctx, glyph, GRect(body.origin.x + OPS_GLYPH_W, body.origin.y + 2, 14, 14));
     put_text(ctx, left, fit_font(left, left_w), GRect(text_x, body.origin.y - TEXT_LIFT, left_w, 18),
-             GTextAlignmentLeft, GColorWhite);
+             GTextAlignmentLeft, reading_colour());
     put_text(ctx, right, FONT_ANTONIO_16, GRect(right_x, body.origin.y - TEXT_LIFT, right_w + 2, 18),
              GTextAlignmentLeft, label_color_for_theme(theme));
 }
@@ -1470,7 +1551,7 @@ static void draw_sensors(GContext *ctx, GRect body)
     widgets_draw_glyph(ctx, RESOURCE_ID_ICON_THERMOMETER, SENSORS_THERMO(x, y));
 
     char text[16];
-    graphics_context_set_text_color(ctx, GColorWhite);
+    graphics_context_set_text_color(ctx, reading_colour());
 
     // word wrap, the way a text layer draws, so the two readings land where the face has always drawn them
     readout_weather_cond(text, sizeof(text));
@@ -1646,7 +1727,7 @@ static void tall_bar(GContext *ctx, GRect body, int segments, int lit, GColor li
 static void draw_tall(GContext *ctx, GRect body, uint8_t theme, uint32_t glyph, const char *big, const char *note,
                       int segments, int lit)
 {
-    tall_big(ctx, body, glyph, big, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, GColorWhite);
+    tall_big(ctx, body, glyph, big, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
     tall_note(ctx, body, theme, note, body.origin.y + TALL_SUB_FOOT);
     tall_bar(ctx, body, segments, lit, segment_lit(theme));
 }
@@ -1690,7 +1771,7 @@ static void draw_tall_heart(GContext *ctx, GRect body, uint8_t theme)
     // room for two readings of any int, the dash between them, and the unit
     char text[24];
     readout_hr(text, sizeof(text));
-    tall_big(ctx, body, RESOURCE_ID_ICON_HEART, text, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, GColorWhite);
+    tall_big(ctx, body, RESOURCE_ID_ICON_HEART, text, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
 
     // the chart's day is where the range comes from, so the range and the hourly charts always agree
     int heights[CHART_HOURS];
@@ -1739,7 +1820,7 @@ static void draw_tall_heart(GContext *ctx, GRect body, uint8_t theme)
 static void draw_tall_hours(GContext *ctx, GRect body, uint32_t glyph, const char *text, const int heights[CHART_HOURS],
                             int now, GColor bar)
 {
-    tall_big(ctx, body, glyph, text, body.origin.y + TALL_TOP_FOOT, FONT_ANTONIO_16, GColorWhite);
+    tall_big(ctx, body, glyph, text, body.origin.y + TALL_TOP_FOOT, FONT_ANTONIO_16, reading_colour());
     draw_hours(ctx, body.origin.x - 1, body.origin.y + TALL_CHART_BASE, TALL_CHART_H, heights, now, bar);
 }
 
@@ -1841,7 +1922,7 @@ static void draw_tall_sun_next(GContext *ctx, GRect body, uint8_t theme)
     ops_text_sunrise(rise, sizeof(rise));
     ops_text_sunset(set, sizeof(set));
 
-    tall_big(ctx, body, ops_sun_next_icon(), until, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, GColorWhite);
+    tall_big(ctx, body, ops_sun_next_icon(), until, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
 
     char times[20];
     snprintf(times, sizeof(times), "%s - %s", rise, set);
@@ -1871,7 +1952,7 @@ static void draw_tall_daylight(GContext *ctx, GRect body, uint8_t theme)
     ops_text_sunset(set, sizeof(set));
     snprintf(times, sizeof(times), "%s - %s", rise, set);
 
-    tall_big(ctx, body, 0, length, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, GColorWhite);
+    tall_big(ctx, body, 0, length, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
     tall_note(ctx, body, theme, times, body.origin.y + TALL_SUB_FOOT);
 
     GColor lit_color;
@@ -1943,6 +2024,7 @@ static void draw_tall_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeri
 #define EVENT_TIME_DROP 3  ///< How much lower than the other tall panels' readings the event's bigger time ends
 #define EVENT_TITLE_GAP 5  ///< From the foot of the event's time to the top of its title, at the most
 #define EVENT_TITLE_FOOT 2 ///< Room left under the event's title, where a font's descenders would go
+#define EVENT_TITLE_UNDER_BAR 2 ///< How far under the other tall panels' bars a Klingon event title sits
 
 /**
  * @brief When the next event is, big and centred, with its title centred over the two lines under it.
@@ -1966,24 +2048,26 @@ static void draw_tall_event(GContext *ctx, GRect body, uint8_t theme)
 
     char when[12];
     event_when(next[0], now, when, sizeof(when));
-    tall_big(ctx, body, 0, when, foot + EVENT_TIME_DROP, FONT_ANTONIO_28, GColorWhite);
+    tall_big(ctx, body, 0, when, foot + EVENT_TIME_DROP, FONT_ANTONIO_28, reading_colour());
 
     char title[48];
     shout(title, sizeof(title), next[0]->title);
 
     // up to two centred lines of Antonio 12, sat on the body's foot where the other panels' bars sit, so a
-    // short title lines up with them. a title longer than two lines is cut at the foot of the body
-    // rather than run over the screen's edge
+    // short title lines up with them. an LCARS body ends two rows under the bar, and a Klingon one runs
+    // deeper, so there the title sits the same two rows under the bar instead. a title longer than two
+    // lines is cut at the foot of the body rather than run over the screen's edge
     GRect span = tall_span(body);
     int top = foot + EVENT_TIME_DROP + EVENT_TITLE_GAP;
     int bottom = body.origin.y + body.size.h;
+    int sit = layout_is_klingon() ? body.origin.y + TALL_BAR_Y + PROGRESS_BAR_H + EVENT_TITLE_UNDER_BAR : bottom;
     GRect room = GRect(span.origin.x, top, span.size.w, bottom - top);
     GSize used = graphics_text_layout_get_content_size(title, fonts_get(FONT_ANTONIO_12), room,
                                                        GTextOverflowModeFill, GTextAlignmentCenter);
 
-    if (used.h < room.size.h)
+    if (used.h < sit - top)
     {
-        room.origin.y = bottom - EVENT_TITLE_FOOT - used.h;
+        room.origin.y = sit - EVENT_TITLE_FOOT - used.h;
         room.size.h = used.h + EVENT_TITLE_FOOT;
     }
 

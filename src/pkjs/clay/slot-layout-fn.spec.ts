@@ -5,7 +5,8 @@
  * keeping its grid and its rail in step with them. Worth pinning are the moments it has to speak, once
  * the page is built and on every change of either, that it waits for the build, since Clay has not
  * listed the rows before then, and that an odd pick found on the page becomes its plain layout with
- * the layout's Mirrored switch on, whether or not the builder is there to tell.
+ * the layout's Mirrored switch on, whether or not the builder is there to tell. Switching to a Klingon
+ * layout picks the Klingon theme for the wearer, so switching away has to hand their own theme back.
  */
 
 import { describe, test, expect } from 'vitest';
@@ -31,11 +32,15 @@ function fakeRow(value: unknown) {
   };
 }
 
-/** A Clay page with the Layout picker, the Mirrored switches, and the builder on it, recording what the builder is told. */
-function fakePage(layout: string, hooked: boolean, mirrors = [false, false, false]) {
+/**
+ * A Clay page with the Layout picker, the Mirrored switches, the Frame Theme picker, and the builder on
+ * it, recording what the builder is told.
+ */
+function fakePage(layout: string, hooked: boolean, mirrors = [false, false, false], themeValue: unknown = 0) {
   const handlers: Record<string, () => void> = {};
   const told: string[] = [];
   const picker = fakeRow(layout);
+  const theme = fakeRow(themeValue);
   const switches = mirrors.map((on) => fakeRow(on));
   const host = hooked ? { _sbLayout: (value: string) => { told.push(value); } } : {};
   const builder = { $element: [host], get: () => '23', on: () => {} };
@@ -44,6 +49,7 @@ function fakePage(layout: string, hooked: boolean, mirrors = [false, false, fals
     APPEARANCE_MIRROR_STARDATE: switches[0],
     APPEARANCE_MIRROR_TACTICAL: switches[1],
     APPEARANCE_MIRROR_ENGINEERING: switches[2],
+    APPEARANCE_THEME: theme,
     APPEARANCE_SLOT_LEFT_TOP: builder,
   };
   const page = {
@@ -57,6 +63,7 @@ function fakePage(layout: string, hooked: boolean, mirrors = [false, false, fals
     told: told,
     picker: picker,
     switches: switches,
+    theme: theme,
     build: () => handlers.AFTER_BUILD(),
   };
 }
@@ -165,5 +172,51 @@ describe('slotLayout', () => {
     const result = () => fake.build();
 
     expect(result).not.toThrow();
+  });
+
+  /**
+   * Trying a Klingon layout picks the Klingon theme. Going back has to restore the wearer's own theme,
+   * or the LCARS layout comes back on Klingon Replica and their pick is lost.
+   */
+  test('puts the theme from before back on switching away from a Klingon layout', () => {
+    const fake = fakePage('0', true, [false, false, false], 7);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.picker.set(8);
+    const onKlingon = fake.theme.value;
+
+    fake.picker.set(0);
+
+    const result = { onKlingon: onKlingon, after: fake.theme.value };
+
+    expect(result).toEqual({ onKlingon: 12, after: 7 });
+  });
+
+  /** A theme picked while a Klingon layout is up is the wearer's own choice, so switching away keeps it. */
+  test('keeps a theme picked while on a Klingon layout', () => {
+    const fake = fakePage('0', true, [false, false, false], 7);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.picker.set(10);
+    fake.theme.set(9);
+    fake.picker.set(4);
+
+    expect(fake.theme.value).toBe(9);
+  });
+
+  /**
+   * A page that opens on a Klingon layout has no theme from before to give back, and the Klingon theme
+   * on an LCARS layout is Klingon Replica, so switching away starts on Classic.
+   */
+  test('starts on Classic after leaving a Klingon layout the page opened on', () => {
+    const fake = fakePage('8', true, [false, false, false], 12);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.picker.set(4);
+
+    expect(fake.theme.value).toBe(0);
   });
 });

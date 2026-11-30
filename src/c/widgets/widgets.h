@@ -31,6 +31,7 @@ typedef struct
     bool        covered[OPS_CELLS_MAX]; ///< A bigger panel covers the slot, so it draws no chrome of its own
     bool        bare[OPS_CELLS_MAX];    ///< The slot's pick draws no bar, word, or glyph, as the clock has none
     bool        labels_right;           ///< Each bar's word sits at its right end rather than its left
+    bool        angular;                ///< Klingon's look: a word, a thin rule, and a small triangle in place of the bar
 } OpsChrome;
 
 /**
@@ -137,6 +138,21 @@ void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, GFont fo
  * @param lit How many of them are lit, from the bottom.
  */
 void widgets_draw_core(GContext *ctx, GRect first, int pitch, int cells, int lit);
+
+/**
+ * @brief Draw a Klingon slat gauge: a column of thin slanted slats lit from the bottom, in the theme's
+ * Klingon colours, with the top lit slat in its own colour and the dark ones in another.
+ *
+ * Every slat is the same shape moved along, so one path is made and moved to each slat in turn.
+ *
+ * @param ctx The graphics context.
+ * @param x The left edge of the bottom slat.
+ * @param top The row the column starts on.
+ * @param bottom The row it ends on.
+ * @param lean How many rows it takes to shift a pixel toward the face, negative to lean left.
+ * @param pct How full it is, 0 to 100.
+ */
+void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int lean, int pct);
 
 /**
  * @brief Draw the battery gauge on the top corner block.

@@ -3,10 +3,11 @@
  * different arrangement is a matter of editing this file rather than chasing constants through the
  * drag and render code.
  *
- * Each layout has its panels in areas, each area a grid two columns wide and two rows tall. The
- * Stardate layout has one area under the clock. Tactical has three, one in the top frame, one
- * between the two elbows, and one in the bottom frame. Transporter has two, one under the other
- * between its rails. The cells are numbered down each column of an area, and the areas follow each
+ * Each layout has its panels in areas, each area a grid two columns wide and two rows tall, but for
+ * Engineering's single column and Klingon Transporter's three rows. The Stardate layout has one area
+ * under the clock. Tactical has three, one in the top frame, one between the two elbows, and one in
+ * the bottom frame. Transporter has two, one under the other between its rails, and Klingon
+ * Transporter one of two columns of three between its gauges. The cells are numbered down each column of an area, and the areas follow each
  * other from the top, so on Tactical the cells run 0 to 11.
  * Most readouts fill one cell. The bigger ones fill two cells of a column, a row, or a whole area,
  * and each is saved in the cell it starts from, with the cells it covers saved as empty. A panel
@@ -23,7 +24,7 @@ export interface Grid {
 }
 
 /**
- * The four layouts, as layoutOfPick returns them. The Layout picker saves the layout times two, and
+ * The six layouts, as layoutOfPick returns them. The Layout picker saves the layout times two, and
  * the builder is handed that plus one while the layout's Mirrored switch is on, so read a pick through
  * layoutOfPick rather than comparing it with these.
  */
@@ -31,12 +32,14 @@ export const LAYOUT_STARDATE = 0;
 export const LAYOUT_TACTICAL = 1;
 export const LAYOUT_ENGINEERING = 2;
 export const LAYOUT_TRANSPORTER = 3;
+export const LAYOUT_KLINGON_TRANSPORTER = 4;
+export const LAYOUT_KLINGON_ENGINEERING = 5;
 
 /**
- * How many layouts the Layout picker offers. Each has a Mirrored switch but Transporter, whose rails
- * run down both sides.
+ * How many layouts the Layout picker offers. Each has a Mirrored switch but the two Transporters, whose
+ * gauges run down both sides, and Klingon Engineering.
  */
-export const LAYOUT_COUNT = 4;
+export const LAYOUT_COUNT = 6;
 
 /** The Stardate layout's panels: two columns of two under the clock. */
 export const STARDATE_GRID: Grid = { cols: 2, rows: 2, areas: 1, placesClock: false };
@@ -48,7 +51,7 @@ export const TACTICAL_GRID: Grid = { cols: 2, rows: 2, areas: 3, placesClock: tr
  * The layout a Layout pick draws. Each layout saves as twice its number and its mirrored pick as one
  * more, and a mirrored pick's panels are the same as the layout's own.
  *
- * @param pick The saved Layout pick, 0 to 6.
+ * @param pick The saved Layout pick, 0 to 11.
  * @return One of the LAYOUT_ numbers.
  */
 export function layoutOfPick(pick: number): number {
@@ -59,11 +62,25 @@ export function layoutOfPick(pick: number): number {
 /**
  * Whether a Layout pick runs the rail down the right.
  *
- * @param pick The saved Layout pick, 0 to 6.
- * @return True for a mirrored pick. Transporter is never mirrored, the same as on the watch.
+ * @param pick The saved Layout pick, 0 to 11.
+ * @return True for a mirrored pick. The Transporters are never mirrored, the same as on the watch.
  */
 export function railRightOfPick(pick: number): boolean {
-  return pick >= 0 && pick < LAYOUT_COUNT * 2 && pick % 2 === 1 && layoutOfPick(pick) !== LAYOUT_TRANSPORTER;
+  const layout = layoutOfPick(pick);
+  const mirrors = layout < LAYOUT_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING;
+
+  return pick >= 0 && pick < LAYOUT_COUNT * 2 && pick % 2 === 1 && mirrors;
+}
+
+/**
+ * The layout whose panels a layout shows and edits. Klingon Engineering is Engineering in Klingon shapes,
+ * so it edits Engineering's picks rather than keeping a second copy of them.
+ *
+ * @param layout One of the LAYOUT_ numbers.
+ * @return The layout whose picks it edits.
+ */
+export function panelsOf(layout: number): number {
+  return layout === LAYOUT_KLINGON_ENGINEERING ? LAYOUT_ENGINEERING : layout;
 }
 
 /** Engineering's panels: one column of six down the right of the screen. */
@@ -72,6 +89,9 @@ export const ENGINEERING_GRID: Grid = { cols: 1, rows: 6, areas: 1, placesClock:
 /** Transporter's panels: two areas of two columns of two, between its rails and under the clock. */
 export const TRANSPORTER_GRID: Grid = { cols: 2, rows: 2, areas: 2, placesClock: false };
 
+/** Klingon Transporter's panels: two columns of three, between its gauges and under the clock. */
+export const KLINGON_TRANSPORTER_GRID: Grid = { cols: 2, rows: 3, areas: 1, placesClock: false };
+
 /**
  * A layout's grid. A layout past the known ones reads as the Stardate layout, the same as on the watch.
  *
@@ -79,7 +99,7 @@ export const TRANSPORTER_GRID: Grid = { cols: 2, rows: 2, areas: 2, placesClock:
  * @return Its grid.
  */
 export function gridFor(layout: number): Grid {
-  const grids = [STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID];
+  const grids = [STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, ENGINEERING_GRID];
 
   return grids[layout] || STARDATE_GRID;
 }
@@ -286,15 +306,19 @@ export const ENGINEERING_STORE_CLASS = 'sb-eng';
 /** The hidden-store class Transporter's eight picks are found by, all in one text value. */
 export const TRANSPORTER_STORE_CLASS = 'sb-trn';
 
+/** The hidden-store class Klingon Transporter's six picks are found by, all in one text value. */
+export const KLINGON_TRANSPORTER_STORE_CLASS = 'sb-ktr';
+
 /** The layouts that save their picks as one list, each with the hidden-store class its list rides in. */
 export const LIST_STORES: Record<number, string> = {
   [LAYOUT_TACTICAL]: TACTICAL_STORE_CLASS,
   [LAYOUT_ENGINEERING]: ENGINEERING_STORE_CLASS,
   [LAYOUT_TRANSPORTER]: TRANSPORTER_STORE_CLASS,
+  [LAYOUT_KLINGON_TRANSPORTER]: KLINGON_TRANSPORTER_STORE_CLASS,
 };
 
 /** The layouts in LIST_STORES, in order. */
-export const LIST_LAYOUTS = [LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER];
+export const LIST_LAYOUTS = [LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER];
 
 /** The area a cell sits in, 0 for the top. */
 export function areaOf(slot: number, grid: Grid): number {

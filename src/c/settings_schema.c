@@ -21,7 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define LCARS_SETTINGS_VERSION 9
+#define LCARS_SETTINGS_VERSION 10
 // smallest versioned blob accepted. fields are append-only so this never changes
 #define LCARS_SETTINGS_V1_SIZE 21
 
@@ -74,9 +74,13 @@ typedef struct LcarsSettings
     bool    mirror_stardate;          // the Stardate layout runs its rail down the right
     bool    mirror_tactical;          // Tactical does
     bool    mirror_engineering;       // Engineering does
+    // --- added in v10 ---
+    char    slots_klingon_transporter[24];        // Klingon Transporter's six picks as "23,20,9,0,1,10", in cell order
 } LcarsSettings;
 
-_Static_assert(sizeof(LcarsSettings) == 179, "lcars blob size is frozen at 179 bytes (v9)");
+_Static_assert(sizeof(LcarsSettings) == 203, "lcars blob size is frozen at 203 bytes (v10)");
+_Static_assert(sizeof(((LcarsSettings *)0)->slots_klingon_transporter) >= 6 * 3 + 5 + 1,
+               "slots_klingon_transporter has to hold six three-digit picks");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_transporter) >= 8 * 3 + 7 + 1,
                "slots_transporter has to hold eight three-digit picks");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_engineering) >= 6 * 3 + 5 + 1,
@@ -136,6 +140,10 @@ static LcarsSettings s_settings;
 // Transporter's picks on a fresh install: the Sensors Block beside the heart rate and steps, as the
 // Stardate layout starts, over the hourly forecast, which needs the same weather source as the block
 #define TRANSPORTER_SLOTS_DEFAULT "23,20,0,1,52,20,20,20"
+
+// Klingon Transporter's picks on a fresh install: the Sensors Block down the left over the dawn time,
+// and the heart rate, the steps, and the dusk time down the right
+#define KLINGON_TRANSPORTER_SLOTS_DEFAULT "23,20,9,0,1,10"
 
 // lcars subscribes to every known setting in its frozen struct order. every KNOWN_ entry takes
 // its default from the settings page, so the date opens on the numeric stardate-style "%Y.%m%d"
@@ -208,6 +216,10 @@ static const SettingField s_fields[] = {
       .offset = offsetof(LcarsSettings, slots_transporter),
       .size = sizeof(s_settings.slots_transporter),
       .default_str = TRANSPORTER_SLOTS_DEFAULT },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_SLOTS_KLINGON_TRANSPORTER, .type = SETTING_CSTRING,
+      .offset = offsetof(LcarsSettings, slots_klingon_transporter),
+      .size = sizeof(s_settings.slots_klingon_transporter),
+      .default_str = KLINGON_TRANSPORTER_SLOTS_DEFAULT },
 
     // the gauges take an OpsId of the tall panel each stands for. Transporter starts on the battery
     // and the step goal, and Engineering's core starts on the battery
@@ -404,9 +416,11 @@ bool lcars_rail_right(void)
         case LCARS_LAYOUT_TACTICAL:
             return odd || s_settings.mirror_tactical;
         case LCARS_LAYOUT_ENGINEERING:
+        case LCARS_LAYOUT_KLINGON_ENGINEERING:
+            // Klingon Engineering shares Engineering's settings, its Mirrored switch among them
             return odd || s_settings.mirror_engineering;
         default:
-            // Transporter has a rail down each side, so it has no mirrored frame to turn to
+            // the Transporters have a gauge down each side, so neither has a mirrored frame to turn to
             return false;
     }
 }
@@ -468,6 +482,11 @@ uint8_t lcars_slot_engineering(int cell)
 uint8_t lcars_slot_transporter(int cell)
 {
     return pick_from_list(s_settings.slots_transporter, cell);
+}
+
+uint8_t lcars_slot_klingon_transporter(int cell)
+{
+    return pick_from_list(s_settings.slots_klingon_transporter, cell);
 }
 
 uint8_t lcars_gauge_left(void)

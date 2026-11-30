@@ -17,3 +17,14 @@
   --beta-blue: var(--GColorCadetBlue);
   --light-color: var(--GColorWhite);
 }
+
+/* this theme on the Klingon layouts, which frame/klingon.js draws */
+:root {
+  --klingon-border: var(--GColorLiberty);
+  --klingon-hexagon: var(--GColorPictonBlue);
+  --klingon-mesh: var(--GColorLiberty);
+  --klingon-triangle-1: var(--GColorBabyBlueEyes);
+  --klingon-triangle-2: var(--GColorCeleste);
+  --klingon-triangle-3: var(--GColorCadetBlue);
+  --klingon-triangle-4: var(--GColorLiberty);
+}

@@ -198,6 +198,13 @@ void widgets_draw_glyph(GContext *ctx, uint32_t res, GRect box)
         return;
     }
 
+    // on the Klingon layouts a glyph takes the reading colour beside it, since nothing else there is
+    // white. the cache is emptied on leaving them, so the LCARS layouts get their white masters back
+    if (layout_is_klingon())
+    {
+        icon_tint(bmp, klingon_colours_for_theme(stardate_active_theme()).reading);
+    }
+
     GSize sz = icon_size(res);
     draw_icon(ctx, bmp, GRect(box.origin.x + (box.size.w - sz.w) / 2,
                               box.origin.y + (box.size.h - sz.h) / 2,
@@ -279,8 +286,61 @@ static GRect slot_label(const OpsChrome *chrome, int slot)
     return label;
 }
 
+/**
+ * @brief Draw one of the Klingon layouts' panel headers: a thin rule from just past the word out to a
+ * small triangle at the bar's right end, in the theme's Klingon colours. The word itself is drawn with
+ * the labels.
+ *
+ * @param ctx The graphics context.
+ * @param bar The slot's bar, stretched across both columns for a wide or full panel.
+ * @param word The panel's word, so the rule starts clear of it.
+ */
+static void draw_angular_head(GContext *ctx, GRect bar, const char *word)
+{
+    int right = bar.origin.x + bar.size.w;
+    int mark_x = right - KLINGON_MARK_W;
+    int word_w = word[0] ? graphics_text_layout_get_content_size(word, s_font_label, GRect(0, 0, bar.size.w, 20),
+                                                                 GTextOverflowModeFill, GTextAlignmentLeft).w
+                         : 0;
+    int rule_x = bar.origin.x + word_w + 3;
+
+    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+
+    if (rule_x < mark_x - 3)
+    {
+        graphics_context_set_fill_color(ctx, colours.rule);
+        graphics_fill_rect(ctx, GRect(rule_x, bar.origin.y + 4, mark_x - 2 - rule_x, KLINGON_RULE_H), 0, GCornerNone);
+    }
+
+    // the triangle is a picture rather than a path, since its divots are a pixel or two across and a
+    // path drawn that small fills them back in. it is the crown's own triangle, cut the same way
+    GBitmap *mark = icon_get(RESOURCE_ID_IMAGE_KLINGON_MARK);
+
+    if (mark)
+    {
+        icon_tint(mark, colours.mark);
+        graphics_context_set_compositing_mode(ctx, GCompOpSet);
+        graphics_draw_bitmap_in_rect(ctx, mark, GRect(mark_x, bar.origin.y, KLINGON_MARK_W, gbitmap_get_bounds(mark).size.h));
+        graphics_context_set_compositing_mode(ctx, GCompOpAssign);
+    }
+}
+
 void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
 {
+    if (chrome->angular)
+    {
+        // in place of a bar, each panel gets a rule and a triangle beside its word
+        for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
+        {
+            if (slot_draws(chrome, slot))
+            {
+                draw_angular_head(ctx, slot_bar(chrome, slot), chrome->label[slot]);
+            }
+        }
+
+        return;
+    }
+
     uint8_t theme = stardate_active_theme();
     GColor cap = bar_cap_for_theme(theme);
     GColor body = bar_body_for_theme(theme);
@@ -307,6 +367,25 @@ static GRect between_caps(GRect bar)
 
 void widgets_draw_labels(GContext *ctx, const OpsChrome *chrome)
 {
+    if (chrome->angular)
+    {
+        // the word sits straight on the black in the theme's word colour, with no holder box behind it
+        graphics_context_set_text_color(ctx, klingon_colours_for_theme(stardate_active_theme()).word);
+
+        for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
+        {
+            if (slot_draws(chrome, slot))
+            {
+                GRect bar = slot_bar(chrome, slot);
+                graphics_draw_text(ctx, chrome->label[slot], s_font_label,
+                                   GRect(bar.origin.x, bar.origin.y - 1, bar.size.w - KLINGON_MARK_W - 4, bar.size.h + 2),
+                                   GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+            }
+        }
+
+        return;
+    }
+
     GColor lbl_color = label_color_for_theme(stardate_active_theme());
 
     for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
@@ -359,6 +438,33 @@ void widgets_draw_core(GContext *ctx, GRect first, int pitch, int cells, int lit
         graphics_context_set_stroke_color(ctx, GColorDarkGray);
         graphics_draw_rect(ctx, box);
     }
+}
+
+void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int lean, int pct)
+{
+    int count = (bottom - top) / KLINGON_SLAT_PITCH;
+    int lit = widgets_lit_cells(pct, count);
+
+    // a slat leaning in to the right has its top edge shifted right, and one leaning left the other way
+    GPoint right_lean[4] = {GPoint(2, 0), GPoint(KLINGON_SLAT_W + 2, 0), GPoint(KLINGON_SLAT_W, KLINGON_SLAT_H),
+                            GPoint(0, KLINGON_SLAT_H)};
+    GPoint left_lean[4] = {GPoint(0, 0), GPoint(KLINGON_SLAT_W, 0), GPoint(KLINGON_SLAT_W + 2, KLINGON_SLAT_H),
+                           GPoint(2, KLINGON_SLAT_H)};
+    GPathInfo info = {.num_points = 4, .points = lean > 0 ? right_lean : left_lean};
+    GPath *path = gpath_create(&info);
+    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+
+    for (int n = 0; n < count; n++)
+    {
+        int y = bottom - (n + 1) * KLINGON_SLAT_PITCH;
+        int shift = (bottom - y) / lean;
+
+        graphics_context_set_fill_color(ctx, n >= lit ? colours.unlit : (n == lit - 1 ? colours.top : colours.lit));
+        gpath_move_to(path, GPoint(x + shift, y));
+        gpath_draw_filled(ctx, path);
+    }
+
+    gpath_destroy(path);
 }
 
 void widgets_draw_battery(GContext *ctx, int level, GRect box, bool flipped)

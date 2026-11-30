@@ -13,3 +13,14 @@
   --golden-orange: var(--GColorMelon);
   --banner-color: var(--bluey);
 }
+
+/* this theme on the Klingon layouts, which frame/klingon.js draws */
+:root {
+  --klingon-border: var(--GColorRoseVale);
+  --klingon-hexagon: var(--GColorMelon);
+  --klingon-mesh: var(--GColorVividCerulean);
+  --klingon-triangle-1: var(--GColorCyan);
+  --klingon-triangle-2: var(--GColorMediumSpringGreen);
+  --klingon-triangle-3: var(--GColorRoseVale);
+  --klingon-triangle-4: var(--GColorRoseVale);
+}

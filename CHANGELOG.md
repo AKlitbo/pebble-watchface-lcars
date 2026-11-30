@@ -4,6 +4,12 @@ All notable changes to the LCARS Stardate watchface are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added Klingon Engineering and Klingon Transporter layouts, Engineering and Transporter in Klingon shapes. Each has its own Klingon theme and works with every other theme, and Klingon Engineering can be mirrored.
+
 ## [1.19.1] - 2026-11-30
 
 ### Fixed

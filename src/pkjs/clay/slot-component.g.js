@@ -129,8 +129,12 @@ module.exports = {
         ID_WIDE_UV: () => ID_WIDE_UV,
         ID_WIDE_WEEK_PROGRESS: () => ID_WIDE_WEEK_PROGRESS,
         ID_WIDE_YEAR_PROGRESS: () => ID_WIDE_YEAR_PROGRESS,
+        KLINGON_TRANSPORTER_GRID: () => KLINGON_TRANSPORTER_GRID,
+        KLINGON_TRANSPORTER_STORE_CLASS: () => KLINGON_TRANSPORTER_STORE_CLASS,
         LAYOUT_COUNT: () => LAYOUT_COUNT,
         LAYOUT_ENGINEERING: () => LAYOUT_ENGINEERING,
+        LAYOUT_KLINGON_ENGINEERING: () => LAYOUT_KLINGON_ENGINEERING,
+        LAYOUT_KLINGON_TRANSPORTER: () => LAYOUT_KLINGON_TRANSPORTER,
         LAYOUT_STARDATE: () => LAYOUT_STARDATE,
         LAYOUT_TACTICAL: () => LAYOUT_TACTICAL,
         LAYOUT_TRANSPORTER: () => LAYOUT_TRANSPORTER,
@@ -165,6 +169,7 @@ module.exports = {
         layoutOfPick: () => layoutOfPick,
         onceGroup: () => onceGroup,
         owners: () => owners,
+        panelsOf: () => panelsOf,
         railRightOfPick: () => railRightOfPick,
         rowOf: () => rowOf,
         shapeOf: () => shapeOf,
@@ -175,10 +180,15 @@ module.exports = {
         return pick >= 0 && pick < LAYOUT_COUNT * 2 ? Math.floor(pick / 2) : LAYOUT_STARDATE;
       }
       function railRightOfPick(pick) {
-        return pick >= 0 && pick < LAYOUT_COUNT * 2 && pick % 2 === 1 && layoutOfPick(pick) !== LAYOUT_TRANSPORTER;
+        const layout = layoutOfPick(pick);
+        const mirrors = layout < LAYOUT_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING;
+        return pick >= 0 && pick < LAYOUT_COUNT * 2 && pick % 2 === 1 && mirrors;
+      }
+      function panelsOf(layout) {
+        return layout === LAYOUT_KLINGON_ENGINEERING ? LAYOUT_ENGINEERING : layout;
       }
       function gridFor(layout) {
-        const grids = [STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID];
+        const grids = [STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, ENGINEERING_GRID];
         return grids[layout] || STARDATE_GRID;
       }
       function areaCellCount(grid) {
@@ -267,18 +277,21 @@ module.exports = {
         }
         return owner;
       }
-      var LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_COUNT, STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT, ID_HEART, ID_STEPS, ID_BATTERY, ID_MOON_PCT, ID_SUNRISE, ID_SUNSET, ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_WIDE_STEPS, ID_FULL_HEART, ID_FULL_STEPS, ID_WIDE_HEART, ID_WIDE_MUSIC, ID_FULL_MUSIC, ID_FULL_AGENDA, ID_WIDE_EVENT, ID_WIDE_HOUR_PROGRESS, ID_WIDE_DAY_PROGRESS, ID_WIDE_WEEK_PROGRESS, ID_WIDE_YEAR_PROGRESS, ID_FULL_FORECAST_HOURLY, ID_FULL_FORECAST_DAILY, ID_WIDE_UV, ID_WIDE_MOON, ID_WIDE_ALARM, ID_WIDE_BEATS, ID_WIDE_STEP_GOAL, ID_WIDE_DISTANCE_GOAL, ID_WIDE_CALORIE_GOAL, ID_WIDE_ACTIVE_GOAL, ID_WIDE_SLEEP_GOAL, ID_WIDE_SUN_NEXT, ID_TALL_STEP_GOAL, ID_TALL_DISTANCE_GOAL, ID_TALL_CALORIE_GOAL, ID_TALL_ACTIVE_GOAL, ID_TALL_SLEEP_GOAL, ID_TALL_HEART, ID_TALL_STEPS_HOURS, ID_TALL_HEART_HOURS, ID_TALL_BATTERY, ID_TALL_ALARM, ID_TALL_BEATS, ID_TALL_SUN_NEXT, ID_TALL_DAYLIGHT, ID_TALL_MOON, ID_TALL_UV, ID_TALL_HOUR_PROGRESS, ID_TALL_DAY_PROGRESS, ID_TALL_WEEK_PROGRESS, ID_TALL_YEAR_PROGRESS, ID_TALL_EVENT, ID_CLOCK, ID_STARDATE, ID_CLOCK_COMPACT, ID_STARDATE_COMPACT, ID_COUNT, ONCE_GROUPS, UNIQUE_IDS, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, SHAPE_FULL, SHAPES, SLOT_KEYS, SLOT_STORE_CLASS, TACTICAL_STORE_CLASS, ENGINEERING_STORE_CLASS, TRANSPORTER_STORE_CLASS, LIST_STORES, LIST_LAYOUTS;
+      var LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_KLINGON_ENGINEERING, LAYOUT_COUNT, STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT, ID_HEART, ID_STEPS, ID_BATTERY, ID_MOON_PCT, ID_SUNRISE, ID_SUNSET, ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_WIDE_STEPS, ID_FULL_HEART, ID_FULL_STEPS, ID_WIDE_HEART, ID_WIDE_MUSIC, ID_FULL_MUSIC, ID_FULL_AGENDA, ID_WIDE_EVENT, ID_WIDE_HOUR_PROGRESS, ID_WIDE_DAY_PROGRESS, ID_WIDE_WEEK_PROGRESS, ID_WIDE_YEAR_PROGRESS, ID_FULL_FORECAST_HOURLY, ID_FULL_FORECAST_DAILY, ID_WIDE_UV, ID_WIDE_MOON, ID_WIDE_ALARM, ID_WIDE_BEATS, ID_WIDE_STEP_GOAL, ID_WIDE_DISTANCE_GOAL, ID_WIDE_CALORIE_GOAL, ID_WIDE_ACTIVE_GOAL, ID_WIDE_SLEEP_GOAL, ID_WIDE_SUN_NEXT, ID_TALL_STEP_GOAL, ID_TALL_DISTANCE_GOAL, ID_TALL_CALORIE_GOAL, ID_TALL_ACTIVE_GOAL, ID_TALL_SLEEP_GOAL, ID_TALL_HEART, ID_TALL_STEPS_HOURS, ID_TALL_HEART_HOURS, ID_TALL_BATTERY, ID_TALL_ALARM, ID_TALL_BEATS, ID_TALL_SUN_NEXT, ID_TALL_DAYLIGHT, ID_TALL_MOON, ID_TALL_UV, ID_TALL_HOUR_PROGRESS, ID_TALL_DAY_PROGRESS, ID_TALL_WEEK_PROGRESS, ID_TALL_YEAR_PROGRESS, ID_TALL_EVENT, ID_CLOCK, ID_STARDATE, ID_CLOCK_COMPACT, ID_STARDATE_COMPACT, ID_COUNT, ONCE_GROUPS, UNIQUE_IDS, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, SHAPE_FULL, SHAPES, SLOT_KEYS, SLOT_STORE_CLASS, TACTICAL_STORE_CLASS, ENGINEERING_STORE_CLASS, TRANSPORTER_STORE_CLASS, KLINGON_TRANSPORTER_STORE_CLASS, LIST_STORES, LIST_LAYOUTS;
       var init_geometry = __esm({
         "src/pkjs/clay/builder/ts/slots/geometry.ts"() {
           LAYOUT_STARDATE = 0;
           LAYOUT_TACTICAL = 1;
           LAYOUT_ENGINEERING = 2;
           LAYOUT_TRANSPORTER = 3;
-          LAYOUT_COUNT = 4;
+          LAYOUT_KLINGON_TRANSPORTER = 4;
+          LAYOUT_KLINGON_ENGINEERING = 5;
+          LAYOUT_COUNT = 6;
           STARDATE_GRID = { cols: 2, rows: 2, areas: 1, placesClock: false };
           TACTICAL_GRID = { cols: 2, rows: 2, areas: 3, placesClock: true };
           ENGINEERING_GRID = { cols: 1, rows: 6, areas: 1, placesClock: false };
           TRANSPORTER_GRID = { cols: 2, rows: 2, areas: 2, placesClock: false };
+          KLINGON_TRANSPORTER_GRID = { cols: 2, rows: 3, areas: 1, placesClock: false };
           SLOT_LT = 0;
           SLOT_LB = 1;
           SLOT_RT = 2;
@@ -412,12 +425,14 @@ module.exports = {
           TACTICAL_STORE_CLASS = "sb-tac";
           ENGINEERING_STORE_CLASS = "sb-eng";
           TRANSPORTER_STORE_CLASS = "sb-trn";
+          KLINGON_TRANSPORTER_STORE_CLASS = "sb-ktr";
           LIST_STORES = {
             [LAYOUT_TACTICAL]: TACTICAL_STORE_CLASS,
             [LAYOUT_ENGINEERING]: ENGINEERING_STORE_CLASS,
-            [LAYOUT_TRANSPORTER]: TRANSPORTER_STORE_CLASS
+            [LAYOUT_TRANSPORTER]: TRANSPORTER_STORE_CLASS,
+            [LAYOUT_KLINGON_TRANSPORTER]: KLINGON_TRANSPORTER_STORE_CLASS
           };
-          LIST_LAYOUTS = [LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER];
+          LIST_LAYOUTS = [LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER];
         }
       });
 
@@ -612,10 +627,26 @@ module.exports = {
         }
       });
 
+      // src/data/klingon-transporter-presets.json
+      var klingon_transporter_presets_default;
+      var init_klingon_transporter_presets = __esm({
+        "src/data/klingon-transporter-presets.json"() {
+          klingon_transporter_presets_default = {
+            default: [23, 20, 9, 0, 1, 10],
+            activity: [64, 20, 5, 66, 20, 4],
+            weather: [23, 20, 45, 46, 13, 47],
+            data: [17, 18, 19, 24, 25, 49],
+            sleep: [68, 20, 27, 9, 10, 6],
+            creator: [22, 69, 20, 21, 1, 3]
+          };
+        }
+      });
+
       // src/pkjs/clay/builder/ts/slots/presets.ts
       var presets_exports = {};
       __export(presets_exports, {
         ENGINEERING_PRESETS: () => ENGINEERING_PRESETS,
+        KLINGON_TRANSPORTER_PRESETS: () => KLINGON_TRANSPORTER_PRESETS,
         SLOT_PRESETS: () => SLOT_PRESETS,
         TACTICAL_PRESETS: () => TACTICAL_PRESETS,
         TRANSPORTER_PRESETS: () => TRANSPORTER_PRESETS,
@@ -626,22 +657,25 @@ module.exports = {
           [LAYOUT_STARDATE]: SLOT_PRESETS,
           [LAYOUT_TACTICAL]: TACTICAL_PRESETS,
           [LAYOUT_ENGINEERING]: ENGINEERING_PRESETS,
-          [LAYOUT_TRANSPORTER]: TRANSPORTER_PRESETS
+          [LAYOUT_TRANSPORTER]: TRANSPORTER_PRESETS,
+          [LAYOUT_KLINGON_TRANSPORTER]: KLINGON_TRANSPORTER_PRESETS
         };
         return (presets[layout] || SLOT_PRESETS)[id];
       }
-      var SLOT_PRESETS, TACTICAL_PRESETS, ENGINEERING_PRESETS, TRANSPORTER_PRESETS;
+      var SLOT_PRESETS, TACTICAL_PRESETS, ENGINEERING_PRESETS, TRANSPORTER_PRESETS, KLINGON_TRANSPORTER_PRESETS;
       var init_presets = __esm({
         "src/pkjs/clay/builder/ts/slots/presets.ts"() {
           init_slot_presets();
           init_tactical_presets();
           init_engineering_presets();
           init_transporter_presets();
+          init_klingon_transporter_presets();
           init_geometry();
           SLOT_PRESETS = slot_presets_default;
           TACTICAL_PRESETS = tactical_presets_default;
           ENGINEERING_PRESETS = engineering_presets_default;
           TRANSPORTER_PRESETS = transporter_presets_default;
+          KLINGON_TRANSPORTER_PRESETS = klingon_transporter_presets_default;
         }
       });
 
@@ -1393,7 +1427,7 @@ module.exports = {
           slotsEl.style.gridTemplateRows = rows.join(" ");
           slotsEl.style.gridTemplateColumns = "repeat(" + grid().cols + ", minmax(0, var(--sb-slot-w)))";
           faceEl.classList.toggle("sb-tactical", layout === LAYOUT_TACTICAL);
-          faceEl.classList.toggle("sb-transporter", layout === LAYOUT_TRANSPORTER);
+          faceEl.classList.toggle("sb-transporter", layout === LAYOUT_TRANSPORTER || layout === LAYOUT_KLINGON_TRANSPORTER);
           for (let slot = 0; slot < cellCount(grid()); slot++) {
             const el = root.ownerDocument.createElement("div");
             el.className = "sb-slot";
@@ -1527,7 +1561,7 @@ module.exports = {
         };
         hooked._sbLayout = function(value) {
           const pick = parseInt(value, 10) || 0;
-          const next = layoutOfPick(pick);
+          const next = panelsOf(layoutOfPick(pick));
           faceEl.classList.toggle("sb-mirror", railRightOfPick(pick));
           if (next !== layout) {
             showLayout(next);

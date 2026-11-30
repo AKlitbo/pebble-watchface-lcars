@@ -11,6 +11,10 @@
  * found as the page opens is turned into its plain layout with that layout's Mirrored switch on, and
  * the picker's odd options come off the list.
  *
+ * The Klingon layouts' first theme is Klingon, which the watch keeps at Klingon Replica's number. So
+ * while one is picked, the theme pickers call that option Klingon and list it first, and switching to
+ * one picks it. Klingon Replica has no frame of its own there, so it never shows by that name.
+ *
  * Clay serializes this and runs it again inside the config webview, so it reaches nothing outside
  * itself: no imports and no module-scope constants. The message keys are written out here.
  */
@@ -45,12 +49,16 @@ export default function slotLayout(this: ClayPage): void {
       return;
     }
 
-    // each layout's Mirrored switch, by the layout's number. Transporter has a rail down each side
-    // and no switch
+    // each layout's Mirrored switch, by the layout's number. the Transporters have a gauge down each
+    // side and no switch, and Klingon Engineering shares Engineering's
+    const engineering = this.getItemByMessageKey('APPEARANCE_MIRROR_ENGINEERING');
     const switches = [
       this.getItemByMessageKey('APPEARANCE_MIRROR_STARDATE'),
       this.getItemByMessageKey('APPEARANCE_MIRROR_TACTICAL'),
-      this.getItemByMessageKey('APPEARANCE_MIRROR_ENGINEERING'),
+      engineering,
+      undefined,
+      undefined,
+      engineering,
     ];
 
     const saved = parseInt(String(picker.get()), 10) || 0;
@@ -75,6 +83,68 @@ export default function slotLayout(this: ClayPage): void {
       }
     });
 
+    // the theme pickers relabel Klingon Replica as Klingon and lead with it while a Klingon layout is
+    // picked, then put it back. the Klingon layouts are 8 and 10, and the watch keeps the Klingon theme at 12
+    const themePickers = ['APPEARANCE_THEME', 'APPEARANCE_NIGHT_THEME', 'APPEARANCE_QUIET_THEME']
+      .map((key) => this.getItemByMessageKey(key));
+    const klingonPicked = (): boolean => {
+      const layout = Math.floor((parseInt(String(picker.get()), 10) || 0) / 2);
+
+      return layout === 4 || layout === 5;
+    };
+
+    const relabel = (): void => {
+      const klingon = klingonPicked();
+
+      themePickers.forEach((item) => {
+        const el = item && item.$element ? item.$element[0] : undefined;
+        const select = el && el.querySelector ? el.querySelector('select') : null;
+        const option = select ? select.querySelector('option[value="12"]') : null;
+        const borg = select ? select.querySelector('option[value="11"]') : null;
+
+        if (!select || !option) {
+          return;
+        }
+
+        option.textContent = klingon ? 'Klingon' : 'Klingon Replica';
+
+        if (klingon) {
+          select.insertBefore(option, select.firstChild);
+        } else if (borg && borg.nextSibling !== option) {
+          select.insertBefore(option, borg.nextSibling);
+        }
+
+        // a picker shows its value as the option's name, copied when the value changes, so a rename
+        // has to tell it, or it keeps showing the old one
+        select.dispatchEvent(new Event('change'));
+      });
+    };
+
+    let wasKlingon = klingonPicked();
+    // the theme picked before switching to a Klingon layout, put back on switching away again
+    let themeBefore: unknown;
+
+    picker.on('change', () => {
+      const theme = themePickers[0];
+      const klingon = klingonPicked();
+
+      // the rename goes first, so a theme set below shows under its new name
+      relabel();
+
+      if (theme && theme.set && klingon && !wasKlingon) {
+        // switching to a Klingon layout starts it on the Klingon theme, its own first one
+        themeBefore = theme.get();
+        theme.set(12);
+      } else if (theme && theme.set && !klingon && wasKlingon && String(theme.get()) === '12') {
+        // switching away puts back the theme from before, or Classic when the page opened on a Klingon
+        // layout. a theme picked while on one stays
+        theme.set(themeBefore === undefined ? 0 : themeBefore);
+      }
+
+      wasKlingon = klingon;
+    });
+    relabel();
+
     // the rest only matters with the builder on the page to tell
     const builder = this.getItemByMessageKey('APPEARANCE_SLOT_LEFT_TOP');
     const host = builder && builder.$element ? builder.$element[0] : undefined;
@@ -94,7 +164,7 @@ export default function slotLayout(this: ClayPage): void {
     };
 
     picker.on('change', push);
-    switches.forEach((mirror) => {
+    [switches[0], switches[1], engineering].forEach((mirror) => {
       if (mirror) {
         mirror.on('change', push);
       }

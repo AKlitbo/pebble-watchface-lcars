@@ -126,6 +126,7 @@ static void engineering_meridiem_text(char *out, size_t size)
 
 _Static_assert(LCARS_ENGINEERING_CELLS <= CELLS_MAX, "the cell arrays have to hold Engineering's column");
 _Static_assert(LCARS_TRANSPORTER_CELLS <= CELLS_MAX, "the cell arrays have to hold Transporter's two grids");
+_Static_assert(LCARS_KLINGON_TRANSPORTER_CELLS <= CELLS_MAX, "the cell arrays have to hold Klingon Transporter's six");
 
 // a grid of two columns of two rows from its first bar, as the Stardate layout and each of
 // Tactical's frames hold. the columns are placed on each build, since they follow the rail
@@ -165,6 +166,28 @@ static OpsGrid s_tactical_grids[AREAS_MAX] = {
 static OpsGrid s_transporter_grids[2] = {
     TRANSPORTER_GRID(TRANSPORTER_ROW_TOP),
     TRANSPORTER_GRID(TRANSPORTER_ROW_BOTTOM),
+};
+
+// Klingon Engineering's panels: Engineering's column of six, down the right beside the tall hexagon, or
+// down the left when mirrored. place_grids puts the column on its side
+static OpsGrid s_klingon_engineering_grid = {
+    .cols = 1,
+    .rows = 6,
+    .col_x = {KLINGON_ENGINEERING_COL},
+    .col_right = {KLINGON_ENGINEERING_R},
+    .row_y = {KLINGON_ENGINEERING_ROW_0, KLINGON_ENGINEERING_ROW_0 + KLINGON_ENGINEERING_ROW_PITCH, KLINGON_ENGINEERING_ROW_0 + 2 * KLINGON_ENGINEERING_ROW_PITCH, KLINGON_ENGINEERING_ROW_0 + 3 * KLINGON_ENGINEERING_ROW_PITCH,
+              KLINGON_ENGINEERING_ROW_0 + 4 * KLINGON_ENGINEERING_ROW_PITCH, KLINGON_ENGINEERING_ROW_0 + 5 * KLINGON_ENGINEERING_ROW_PITCH},
+    .bottom = KLINGON_ENGINEERING_ROW_0 + 6 * KLINGON_ENGINEERING_ROW_PITCH,
+};
+
+// Klingon Transporter's six panels, two columns of three between its gauges. it has no mirrored frame either
+static OpsGrid s_klingon_transporter_grid = {
+    .cols = 2,
+    .rows = KLINGON_TRANSPORTER_ROWS,
+    .col_x = {KLINGON_TRANSPORTER_COL_L, KLINGON_TRANSPORTER_COL_R},
+    .col_right = {KLINGON_TRANSPORTER_R_L, KLINGON_TRANSPORTER_R_R},
+    .row_y = {KLINGON_TRANSPORTER_ROW_TOP, KLINGON_TRANSPORTER_ROW_TOP + KLINGON_TRANSPORTER_ROW_PITCH, KLINGON_TRANSPORTER_ROW_TOP + 2 * KLINGON_TRANSPORTER_ROW_PITCH},
+    .bottom = KLINGON_TRANSPORTER_BOTTOM,
 };
 
 /** @brief How far what sits inside the frame moves left: the rail's width with the rail down the right. */
@@ -216,6 +239,11 @@ static void place_grids(void)
     s_engineering_grid.col_x[0] = engineering_col.origin.x;
     s_engineering_grid.col_right[0] = engineering_col.origin.x + engineering_col.size.w;
 
+    GRect klingon_col = on_rail(GRect(KLINGON_ENGINEERING_COL, 0, KLINGON_ENGINEERING_R - KLINGON_ENGINEERING_COL, 0));
+
+    s_klingon_engineering_grid.col_x[0] = klingon_col.origin.x;
+    s_klingon_engineering_grid.col_right[0] = klingon_col.origin.x + klingon_col.size.w;
+
     for (int index = 0; index <= AREAS_MAX; index++)
     {
         // the Stardate layout's grid first, then each of Tactical's
@@ -240,8 +268,9 @@ typedef struct
     uint8_t areas;                 ///< how many grids it has
     uint8_t (*pick)(int cell);     ///< where a cell's saved pick is read from
     bool places_clock;             ///< the clock and the date are panels the wearer places once each
-    bool big_clock;                ///< it draws the clock in Antonio 100, which only loads while it is on show
+    uint32_t big_font;             ///< the stacked clock's font resource, which only loads while it is on show, or 0 for none
     bool theme_text;               ///< a text zone takes the theme's colour, so a theme switch rebuilds
+    bool angular;                  ///< the Klingon look: its own colours, and words and rules over the panels in place of bars
     bool (*shows_gauge)(uint8_t id); ///< whether one of its rail gauges is set to a pick, or NULL for a layout with none
     void (*chrome)(GContext *ctx); ///< draws what it adds over its frame besides the panels
     void (*place)(int clock_cell, int date_cell); ///< puts its clock, date, and rail words
@@ -597,6 +626,12 @@ static const Zone *cell_zone(int cell)
     bool has_icon = ops_icon(ops_entry(pick(cell))) != 0;
 
     s_cell_zones[cell] = has_icon ? (Zone)OPS_ZONE(x, y, right) : (Zone)OPS_ZONE_WIDE(x, y, right);
+
+    if (layout()->angular)
+    {
+        s_cell_zones[cell].color = klingon_colours_for_theme(stardate_active_theme()).reading;
+    }
+
     return &s_cell_zones[cell];
 }
 
@@ -757,7 +792,7 @@ static void draw_area(GContext *ctx, int area, const uint8_t *ids, const int8_t 
     const OpsGrid *grid = area_grid(area);
     const uint8_t *area_ids = &ids[area * per_area()];
     const int8_t *area_owner = &owner[area * per_area()];
-    OpsChrome chrome = {.grid = grid, .labels_right = lcars_labels_right()};
+    OpsChrome chrome = {.grid = grid, .labels_right = lcars_labels_right(), .angular = layout()->angular};
 
     for (int slot = 0; slot < ops_cell_count(grid); slot++)
     {
@@ -924,6 +959,245 @@ static void transporter_chrome(GContext *ctx)
     widgets_draw_rail_word(ctx, TRANSPORTER_STATE, "LINK", font, TRANSPORTER_BLOCK_DROP, 0, system_store_bluetooth());
     widgets_draw_rail_word(ctx, transporter_right(TRANSPORTER_STATE), "QUIET", font, TRANSPORTER_BLOCK_DROP, 0,
                            quiet_time_is_active());
+}
+
+/**
+ * @brief Draw a Klingon slat gauge: its word over the top, its slats, and its reading under them.
+ *
+ * @param ctx The graphics context.
+ * @param id The OpsId the gauge is set to.
+ * @param word Where its word goes.
+ * @param reading Where its reading goes.
+ * @param top The row its slats start on.
+ * @param bottom The row they end on.
+ * @param right Whether it is down the right side, so its slats lean the other way.
+ */
+static void draw_slat_gauge(GContext *ctx, uint8_t id, GRect word, GRect reading, int top, int bottom, bool right)
+{
+    PanelGauge gauge;
+    panels_gauge(id, true, &gauge);
+
+    GFont font = fonts_get(FONT_ANTONIO_10);
+    int slat_x = right ? 200 - KLINGON_SLAT_X - KLINGON_SLAT_W - 2 : KLINGON_SLAT_X;
+    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+
+    graphics_context_set_text_color(ctx, colours.word);
+    graphics_draw_text(ctx, gauge.word, font, word, GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+    widgets_draw_slats(ctx, slat_x, top, bottom, right ? -KLINGON_SLAT_LEAN : KLINGON_SLAT_LEAN, gauge.pct);
+    graphics_context_set_text_color(ctx, colours.reading);
+    graphics_draw_text(ctx, gauge.text, font, reading, GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+}
+
+/**
+ * @brief Draw one of the Klingon layouts' state blocks at the end of the foot: filled in the theme's
+ * block colour with a black word while its state is on, and an outline with a dim word while it is off. The end beside the strip is
+ * slanted to run the same way as the triangle next to it, rising from bottom left to top right.
+ *
+ * @param ctx The graphics context.
+ * @param box Where the block sits.
+ * @param right Whether it is the right end's.
+ * @param word LINK or QUIET.
+ * @param on Whether that state is on.
+ */
+static void draw_klingon_state(GContext *ctx, GRect box, bool right, const char *word, bool on)
+{
+    int x = box.origin.x;
+    int y = box.origin.y;
+    int r = x + box.size.w - 1;
+    int b = y + box.size.h - 1;
+    int slant = KLINGON_STATE_SLANT;
+    GPoint left_lean[4] = {GPoint(x, y), GPoint(r, y), GPoint(r - slant, b), GPoint(x, b)};
+    GPoint right_lean[4] = {GPoint(x + slant, y), GPoint(r, y), GPoint(r, b), GPoint(x, b)};
+    GPathInfo info = {.num_points = 4, .points = right ? right_lean : left_lean};
+    GPath *path = gpath_create(&info);
+    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+
+    if (on)
+    {
+        graphics_context_set_fill_color(ctx, colours.block);
+        gpath_draw_filled(ctx, path);
+    }
+    else
+    {
+        graphics_context_set_stroke_color(ctx, colours.off);
+        gpath_draw_outline(ctx, path);
+    }
+
+    gpath_destroy(path);
+    graphics_context_set_text_color(ctx, on ? GColorBlack : colours.off);
+    // the word is centred on the block's middle, which the slant moves toward the strip by half itself
+    int lean = right ? slant / 2 : -slant / 2;
+    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_10),
+                       GRect(x + lean, y + KLINGON_STATE_DROP, box.size.w, box.size.h),
+                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+}
+
+/**
+ * @brief Draw the AM/PM over the clock's colon, in a black tab that breaks the hexagon's top edge, with
+ * its top and sides outlined in the hexagon's colour. The colon moves with the hours, since 08 is wider
+ * than 10, so the hours are measured to find it.
+ *
+ * @param ctx The graphics context.
+ * @param colours The theme's Klingon colours.
+ */
+static void draw_klingon_transporter_meridiem(GContext *ctx, KlingonColours colours)
+{
+    char marker[4];
+    char clock[12];
+    readout_meridiem(marker, sizeof(marker));
+    readout_time(clock, sizeof(clock));
+    const char *colon = strchr(clock, ':');
+
+    if (!marker[0] || !colon || (size_t)(colon - clock) >= sizeof(clock))
+    {
+        return;
+    }
+
+    char hours[12];
+    size_t len = (size_t)(colon - clock);
+    memcpy(hours, clock, len);
+    hours[len] = '\0';
+
+    GFont font = fonts_get(FONT_ANTONIO_62);
+    GRect room = GRect(0, 0, 200, 80);
+    int clock_w = graphics_text_layout_get_content_size(clock, font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int hours_w = graphics_text_layout_get_content_size(hours, font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int colon_w = graphics_text_layout_get_content_size(":", font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    GRect time = KLINGON_TRANSPORTER_TIME;
+    int colon_cx = time.origin.x + time.size.w / 2 - clock_w / 2 + hours_w + colon_w / 2;
+
+    GFont small = fonts_get(FONT_ANTONIO_10);
+    int word_w = graphics_text_layout_get_content_size(marker, small, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int left = colon_cx - word_w / 2 - KLINGON_TRANSPORTER_TAB_PAD;
+    int right = colon_cx + (word_w + 1) / 2 + KLINGON_TRANSPORTER_TAB_PAD;
+    int top = KLINGON_TRANSPORTER_TAB_TOP;
+    int bottom = KLINGON_TRANSPORTER_TAB_BOTTOM;
+
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_rect(ctx, GRect(left, top, right - left + 1, bottom - top + 1), 0, GCornerNone);
+    graphics_context_set_stroke_color(ctx, colours.frame);
+    graphics_draw_line(ctx, GPoint(left, top), GPoint(right, top));
+    graphics_draw_line(ctx, GPoint(left, top), GPoint(left, bottom));
+    graphics_draw_line(ctx, GPoint(right, top), GPoint(right, bottom));
+
+    graphics_context_set_text_color(ctx, colours.clock);
+    graphics_draw_text(ctx, marker, small, GRect(left, KLINGON_TRANSPORTER_MERIDIEM_TOP, right - left + 1, 12),
+                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+}
+
+/**
+ * @brief Draw the black box Klingon Engineering's AM/PM sits in, outlined in the word colour, so the
+ * grid behind it never runs through the word. The word itself is its text zone, drawn over the box.
+ *
+ * @param ctx The graphics context.
+ * @param colours The theme's Klingon colours.
+ */
+static void draw_klingon_engineering_meridiem_box(GContext *ctx, KlingonColours colours)
+{
+    char marker[4];
+    readout_meridiem(marker, sizeof(marker));
+
+    if (!marker[0] || clock_is_beats())
+    {
+        return;
+    }
+
+    GRect zone = on_rail(KLINGON_ENGINEERING_MERIDIEM);
+    int word_w = graphics_text_layout_get_content_size(marker, fonts_get(FONT_ANTONIO_10), GRect(0, 0, 200, 20),
+                                                       GTextOverflowModeFill, GTextAlignmentLeft).w;
+
+    // the word's measured width carries a blank column after its last letter, so the box is fitted to
+    // the letters themselves, from where the zone starts the word to that last lit column
+    int first = zone.origin.x + (zone.size.w - word_w) / 2;
+    int last = first + word_w - 2;
+    GRect box = GRect(first - KLINGON_ENGINEERING_BOX_PAD, KLINGON_ENGINEERING_BOX_TOP,
+                      last - first + 2 * KLINGON_ENGINEERING_BOX_PAD + 1, KLINGON_ENGINEERING_BOX_BOTTOM - KLINGON_ENGINEERING_BOX_TOP + 1);
+
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_rect(ctx, box, 0, GCornerNone);
+    graphics_context_set_stroke_color(ctx, colours.word);
+    graphics_draw_rect(ctx, box);
+}
+
+/**
+ * @brief Draw the Klingon layouts' top row: the date ending beside the crown and the latitude after it.
+ * A mirrored frame has its crown left of centre, so the date starts beside it and reads right, with the
+ * latitude before the crown.
+ *
+ * @param ctx The graphics context.
+ */
+static void draw_klingon_top(GContext *ctx)
+{
+    GRect date = on_rail(KLINGON_DATE);
+    GRect lat = on_rail(KLINGON_LAT);
+    GTextAlignment align = lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
+
+    char text[24];
+    GFont font = fonts_get(FONT_ANTONIO_10);
+
+    graphics_context_set_text_color(ctx, klingon_colours_for_theme(stardate_active_theme()).reading);
+    readout_date(text, sizeof(text));
+
+    // a long date is cut to what fits rather than wrapped, so it never reaches the crown. Antonio here
+    // carries no ellipsis, so the cut is plain, and a space left at the end goes with it
+    size_t len = strlen(text);
+
+    while (len > 0 && (graphics_text_layout_get_content_size(text, font, GRect(0, 0, 200, 20), GTextOverflowModeFill,
+                                                             GTextAlignmentLeft).w > KLINGON_DATE.size.w ||
+                       text[len - 1] == ' '))
+    {
+        text[--len] = '\0';
+    }
+
+    graphics_draw_text(ctx, text, font, date, GTextOverflowModeFill, align, NULL);
+    readout_lat(text, sizeof(text));
+    graphics_draw_text(ctx, text, font, lat, GTextOverflowModeFill, align, NULL);
+}
+
+/**
+ * @brief Draw the Klingon layouts' foot: the phone link and Quiet Time in blocks at each end of it.
+ *
+ * @param ctx The graphics context.
+ * @param drop How many rows lower than Klingon Transporter's the layout's foot sits.
+ */
+static void draw_klingon_foot(GContext *ctx, int drop)
+{
+    GRect link = KLINGON_LINK;
+    link.origin.y += drop;
+
+    draw_klingon_state(ctx, link, false, "LINK", system_store_bluetooth());
+    draw_klingon_state(ctx, klingon_right(link), true, "QUIET", quiet_time_is_active());
+}
+
+/**
+ * @brief Klingon Transporter's chrome: the top row, a slat gauge down each side, the AM/PM above the
+ * colon, and the foot. The frame image carries the rest.
+ *
+ * @param ctx The graphics context.
+ */
+static void klingon_transporter_chrome(GContext *ctx)
+{
+    draw_klingon_top(ctx);
+    draw_slat_gauge(ctx, lcars_gauge_left(), KLINGON_TRANSPORTER_WORD, KLINGON_TRANSPORTER_READING, KLINGON_SLAT_TOP, KLINGON_SLAT_BOTTOM, false);
+    draw_slat_gauge(ctx, lcars_gauge_right(), klingon_right(KLINGON_TRANSPORTER_WORD), klingon_right(KLINGON_TRANSPORTER_READING),
+                    KLINGON_SLAT_TOP, KLINGON_SLAT_BOTTOM, true);
+    draw_klingon_transporter_meridiem(ctx, klingon_colours_for_theme(stardate_active_theme()));
+    draw_klingon_foot(ctx, 0);
+}
+
+/**
+ * @brief Klingon Engineering's chrome: the top row, the power core as a slat gauge down the left, or the
+ * right when mirrored, the AM/PM's box, and the foot. The frame image carries the rest.
+ *
+ * @param ctx The graphics context.
+ */
+static void klingon_engineering_chrome(GContext *ctx)
+{
+    draw_klingon_top(ctx);
+    draw_slat_gauge(ctx, lcars_engineering_core(), on_rail(KLINGON_ENGINEERING_WORD), on_rail(KLINGON_ENGINEERING_READING),
+                    KLINGON_ENGINEERING_SLAT_TOP, KLINGON_ENGINEERING_SLAT_BOTTOM, lcars_rail_right());
+    draw_klingon_engineering_meridiem_box(ctx, klingon_colours_for_theme(stardate_active_theme()));
+    draw_klingon_foot(ctx, KLINGON_ENGINEERING_FOOT_DROP);
 }
 
 /** @brief Whether Engineering's core is set to a pick. */
@@ -1120,6 +1394,53 @@ static void place_transporter(int clock_cell, int date_cell)
 }
 
 /**
+ * @brief Klingon Transporter's places: the clock inside the hexagon in the theme's clock colour. Any
+ * AM/PM is drawn with its chrome, above the colon.
+ * Its date, latitude, and gauges are drawn with its chrome.
+ *
+ * @param clock_cell Unused, since its clock has its own place.
+ * @param date_cell Unused, since its date is drawn with its chrome.
+ */
+static void place_klingon_transporter(int clock_cell, int date_cell)
+{
+    GColor clock = klingon_colours_for_theme(stardate_active_theme()).clock;
+    s_zones[ZONE_TIME].color = clock;
+    s_zones[ZONE_MERIDIEM].color = clock;
+    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+
+    // the AM/PM is drawn with the chrome, above the colon, so its own zone takes no room
+    set_clock(KLINGON_TRANSPORTER_TIME, FONT_ANTONIO_62, GRectZero);
+}
+
+/**
+ * @brief Klingon Engineering's places: the hours over the minutes in the tall hexagon with the AM or PM
+ * between them, the hours in the theme's clock colour and the minutes in its word colour.
+ *
+ * @param clock_cell Unused, since its clock has its own place.
+ * @param date_cell Unused, since its date is drawn with its chrome.
+ */
+static void place_klingon_engineering(int clock_cell, int date_cell)
+{
+    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+
+    s_zones[ZONE_TIME].color = colours.clock;
+    s_zones[ZONE_MERIDIEM].color = colours.clock;
+    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+
+    if (clock_is_beats())
+    {
+        set_clock(on_rail(KLINGON_ENGINEERING_BEATS), FONT_ANTONIO_62, on_rail(KLINGON_ENGINEERING_BEATS_WORD));
+    }
+    else
+    {
+        set_clock(on_rail(KLINGON_ENGINEERING_HOURS), FONT_ANTONIO_100, on_rail(KLINGON_ENGINEERING_MERIDIEM));
+    }
+
+    s_zones[ZONE_MINUTES].rect = on_rail(KLINGON_ENGINEERING_MINUTES);
+    s_zones[ZONE_MINUTES].color = colours.word;
+}
+
+/**
  * @brief Put the text where the layout on show wants it, on the side of the face the rail leaves it.
  *
  * @param clock_cell The cell the clock fills on a layout that places it, or -1.
@@ -1136,7 +1457,9 @@ static void place_zones(int clock_cell, int date_cell)
         s_zones[zones_on_rail[index]].align = rail_align;
     }
 
-    // the AM or PM is a small white word tucked against the clock unless the layout moves it
+    // the clock is white and the AM or PM a small white word tucked against it, unless the layout
+    // moves or recolours them
+    s_zones[ZONE_TIME].color = GColorWhite;
     s_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_10;
     s_zones[ZONE_MERIDIEM].align = GTextAlignmentRight;
     s_zones[ZONE_MERIDIEM].color = GColorWhite;
@@ -1260,6 +1583,24 @@ static uint8_t build_transporter(EngineSlot *out, uint8_t i, bool clock, bool da
     return add_cells(out, i);
 }
 
+/**
+ * @brief Klingon Engineering's text slots: the stacked clock and the cells. Its date and power core are
+ * part of its chrome.
+ *
+ * @param out The slots.
+ * @param i The next free slot.
+ * @param clock Unused, since its clock always shows.
+ * @param date Unused, since its date is part of its chrome.
+ * @return The next free slot.
+ */
+static uint8_t build_klingon_engineering(EngineSlot *out, uint8_t i, bool clock, bool date)
+{
+    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_TIME],     .text = hours_text};
+    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MINUTES],  .text = minutes_text};
+    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MERIDIEM], .text = engineering_meridiem_text};
+    return add_cells(out, i);
+}
+
 static const LayoutSpec s_layouts[LCARS_LAYOUT_COUNT] = {
     [LCARS_LAYOUT_STARDATE] = {
         .grids = &s_stardate_grid, .areas = 1, .pick = stardate_pick,
@@ -1270,7 +1611,7 @@ static const LayoutSpec s_layouts[LCARS_LAYOUT_COUNT] = {
         .chrome = tactical_chrome, .place = place_tactical, .build = build_framed,
     },
     [LCARS_LAYOUT_ENGINEERING] = {
-        .grids = &s_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .big_clock = true,
+        .grids = &s_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .big_font = RESOURCE_ID_FONT_ANTONIO_100,
         .theme_text = true, .shows_gauge = engineering_shows_gauge, .chrome = engineering_chrome,
         .place = place_engineering, .build = build_engineering,
     },
@@ -1278,6 +1619,19 @@ static const LayoutSpec s_layouts[LCARS_LAYOUT_COUNT] = {
         .grids = s_transporter_grids, .areas = 2, .pick = lcars_slot_transporter,
         .shows_gauge = transporter_shows_gauge, .chrome = transporter_chrome, .place = place_transporter,
         .build = build_transporter,
+    },
+    // Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
+    // Transporter's do
+    [LCARS_LAYOUT_KLINGON_TRANSPORTER] = {
+        .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .angular = true, .theme_text = true,
+        .shows_gauge = transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
+        .build = build_transporter,
+    },
+    // Klingon Engineering shares Engineering's six picks and its power core pick
+    [LCARS_LAYOUT_KLINGON_ENGINEERING] = {
+        .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .angular = true,
+        .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = engineering_shows_gauge,
+        .chrome = klingon_engineering_chrome, .place = place_klingon_engineering, .build = build_klingon_engineering,
     },
 };
 
@@ -1295,14 +1649,30 @@ static const LayoutSpec *layout(void)
     return &s_layouts[index < LCARS_LAYOUT_COUNT ? index : LCARS_LAYOUT_STARDATE];
 }
 
+bool layout_is_klingon(void)
+{
+    return layout()->angular;
+}
+
 uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
 {
     const LayoutSpec *spec = layout();
 
-    // Antonio 100 is several KB of heap, so it is only loaded for a layout that draws with it. the
-    // registry has no way to empty one slot, so any other layout parks the small Antonio 10 there
+    // the Klingon layouts tint the cached glyphs in place, so leaving one empties the cache and the next
+    // paint loads the white masters again
+    static bool s_was_klingon;
+
+    if (s_was_klingon && !spec->angular)
+    {
+        icons_cleanup();
+    }
+
+    s_was_klingon = spec->angular;
+
+    // the stacked clock's font is several KB of heap, so it is only loaded for a layout that draws with
+    // it. the registry has no way to empty one slot, so any other layout parks the small Antonio 10 there
     // instead, which frees the big one. the engine has already pulled down the old layers
-    fonts_swap(FONT_ANTONIO_100, spec->big_clock ? RESOURCE_ID_FONT_ANTONIO_100 : RESOURCE_ID_FONT_ANTONIO_10);
+    fonts_swap(FONT_ANTONIO_100, spec->big_font ? spec->big_font : RESOURCE_ID_FONT_ANTONIO_10);
 
     // the grids go first, since the cells' zones and the clock's place are read off them. then the
     // picks, which the cells' zones, the clock's place, and every paint read

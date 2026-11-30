@@ -13,3 +13,14 @@
   --butterscotch: var(--GColorDarkGray);
   --banner-color: var(--bluey);
 }
+
+/* this theme on the Klingon layouts, which frame/klingon.js draws */
+:root {
+  --klingon-border: var(--GColorWhite);
+  --klingon-hexagon: var(--GColorLightGray);
+  --klingon-mesh: var(--GColorWhite);
+  --klingon-triangle-1: var(--GColorDarkGray);
+  --klingon-triangle-2: var(--GColorDarkGray);
+  --klingon-triangle-3: var(--GColorWhite);
+  --klingon-triangle-4: var(--GColorWhite);
+}

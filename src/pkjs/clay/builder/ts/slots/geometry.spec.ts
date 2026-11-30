@@ -13,7 +13,8 @@ import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT,
-  LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_TACTICAL, LAYOUT_TRANSPORTER, layoutOfPick, railRightOfPick,
+  LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL, LAYOUT_TRANSPORTER,
+  layoutOfPick, panelsOf, railRightOfPick,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
   SLOT_KEYS, SLOT_STORE_CLASS,
   ID_HEART, ID_STEPS, ID_EMPTY, ID_SENSORS,
@@ -263,7 +264,10 @@ describe('the Layout pick', () => {
     [3, LAYOUT_TACTICAL, true],
     [4, LAYOUT_ENGINEERING, false],
     [6, LAYOUT_TRANSPORTER, false],
-    [8, LAYOUT_STARDATE, false],
+    [8, LAYOUT_KLINGON_TRANSPORTER, false],
+    [10, LAYOUT_KLINGON_ENGINEERING, false],
+    [11, LAYOUT_KLINGON_ENGINEERING, true],
+    [12, LAYOUT_STARDATE, false],
   ])('reads pick %i as its layout and rail side', (pick, layout, railRight) => {
     const result = { layout: layoutOfPick(pick), railRight: railRightOfPick(pick) };
 
@@ -278,5 +282,25 @@ describe('the Layout pick', () => {
     const result = { layout: layoutOfPick(7), railRight: railRightOfPick(7) };
 
     expect(result).toEqual({ layout: LAYOUT_TRANSPORTER, railRight: false });
+  });
+
+  /**
+   * Klingon Transporter has a gauge down each side and no mirrored frame either. A 9 saved by hand draws
+   * it unmirrored on the watch, so the sketch keeps it unmirrored too.
+   */
+  test('reads a mirrored Klingon Transporter pick as plain Klingon Transporter', () => {
+    const result = { layout: layoutOfPick(9), railRight: railRightOfPick(9) };
+
+    expect(result).toEqual({ layout: LAYOUT_KLINGON_TRANSPORTER, railRight: false });
+  });
+
+  /**
+   * Klingon Engineering draws Engineering's picks on the watch. Editing a copy of its own would leave the
+   * builder showing panels the watch never draws.
+   */
+  test('edits Engineering picks on Klingon Engineering', () => {
+    const result = panelsOf(LAYOUT_KLINGON_ENGINEERING);
+
+    expect(result).toBe(LAYOUT_ENGINEERING);
   });
 });

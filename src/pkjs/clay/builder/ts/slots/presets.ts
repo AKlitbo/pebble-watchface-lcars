@@ -11,7 +11,8 @@ import slotPresets from '../../../../../data/slot-presets.json';
 import tacticalPresets from '../../../../../data/tactical-presets.json';
 import engineeringPresets from '../../../../../data/engineering-presets.json';
 import transporterPresets from '../../../../../data/transporter-presets.json';
-import { LAYOUT_ENGINEERING, LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_TRANSPORTER } from './geometry';
+import klingonTransporterPresets from '../../../../../data/klingon-transporter-presets.json';
+import { LAYOUT_ENGINEERING, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_TRANSPORTER } from './geometry';
 
 /** preset id -> the Stardate layout's four slot ids, in slot order. */
 export const SLOT_PRESETS: Record<string, number[]> = slotPresets;
@@ -24,6 +25,9 @@ export const ENGINEERING_PRESETS: Record<string, number[]> = engineeringPresets;
 
 /** preset id -> Transporter's eight slot ids, in cell order. */
 export const TRANSPORTER_PRESETS: Record<string, number[]> = transporterPresets;
+
+/** preset id -> Klingon Transporter's six slot ids, in cell order. */
+export const KLINGON_TRANSPORTER_PRESETS: Record<string, number[]> = klingonTransporterPresets;
 
 /**
  * A layout's preset.
@@ -38,6 +42,7 @@ export function presetFor(layout: number, id: string): number[] | undefined {
     [LAYOUT_TACTICAL]: TACTICAL_PRESETS,
     [LAYOUT_ENGINEERING]: ENGINEERING_PRESETS,
     [LAYOUT_TRANSPORTER]: TRANSPORTER_PRESETS,
+    [LAYOUT_KLINGON_TRANSPORTER]: KLINGON_TRANSPORTER_PRESETS,
   };
 
   return (presets[layout] || SLOT_PRESETS)[id];

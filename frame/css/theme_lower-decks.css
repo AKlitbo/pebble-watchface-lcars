@@ -12,3 +12,14 @@
   --october-sunset: var(--GColorOrange);
   --orange: var(--GColorOrange);
 }
+
+/* this theme on the Klingon layouts, which frame/klingon.js draws */
+:root {
+  --klingon-border: var(--GColorOrange);
+  --klingon-hexagon: var(--GColorChromeYellow);
+  --klingon-mesh: var(--GColorOrange);
+  --klingon-triangle-1: var(--GColorPastelYellow);
+  --klingon-triangle-2: var(--GColorRajah);
+  --klingon-triangle-3: var(--GColorMelon);
+  --klingon-triangle-4: var(--GColorOrange);
+}

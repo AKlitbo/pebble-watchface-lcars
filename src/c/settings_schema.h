@@ -76,13 +76,15 @@ typedef enum
     LCARS_LAYOUT_TACTICAL,   ///< Tactical: three 2x2 grids, top, middle, and bottom, with the clock and date placed as panels
     LCARS_LAYOUT_ENGINEERING,     ///< Engineering: the rail is a power core sweeping into both strips, the clock stacked, and six panels in one column
     LCARS_LAYOUT_TRANSPORTER,     ///< Transporter: a gauge rail down each side, the clock across the top, and eight panels between
+    LCARS_LAYOUT_KLINGON_TRANSPORTER,         ///< Klingon Transporter: Klingon shapes, the clock in a hexagon over six panels between two slat gauges
+    LCARS_LAYOUT_KLINGON_ENGINEERING, ///< Klingon Engineering: Klingon shapes, the stacked clock in a tall hexagon beside Engineering's six panels
     LCARS_LAYOUT_COUNT
 } LcarsLayout;
 
 /// How many values the Layout pick can hold. Each layout saves as twice its LcarsLayout, so Stardate
-/// is 0, Tactical 2, Engineering 4, and Transporter 6. One more than a layout's number reads as that
-/// layout mirrored, the same as its Mirrored switch. Transporter has a rail down each side and no
-/// mirrored frame, so a 7 draws as a 6
+/// is 0, Tactical 2, Engineering 4, Transporter 6, Klingon Transporter 8, and Klingon Engineering 10.
+/// One more than a layout's number reads as that layout mirrored, the same as its Mirrored switch. The
+/// Transporters have a gauge down each side, so a 7 and a 9 draw as the even pick below them
 #define LCARS_LAYOUT_PICKS (LCARS_LAYOUT_COUNT * 2)
 
 /// How many frame themes the picker offers. The night and Quiet Time overrides count the same set,
@@ -101,8 +103,9 @@ typedef enum
 } LcarsSide;
 
 /**
- * @brief Whether the frame is mirrored, with its rail down the right. Each layout but Transporter,
- * which has a rail down each side, has its own Mirrored switch, and an odd Layout pick counts too.
+ * @brief Whether the frame is mirrored, with its rail down the right. Each layout but the Transporters,
+ * which have a gauge down each side, has a Mirrored switch, and an odd Layout pick counts too. Klingon
+ * Engineering shares Engineering's.
  *
  * @return True for the right.
  */
@@ -157,6 +160,18 @@ uint8_t lcars_slot_engineering(int cell);
  * @return An OpsId, OPS_EMPTY for a cell the saved list leaves out or holds no number for.
  */
 uint8_t lcars_slot_transporter(int cell);
+
+/// How many cells Klingon Transporter holds, two columns of three
+#define LCARS_KLINGON_TRANSPORTER_CELLS 6
+
+/**
+ * @brief What one cell of Klingon Transporter is set to show, read from its saved list the same way as
+ * Tactical's.
+ *
+ * @param cell The cell, 0 to 5. The three cells of each column run top to bottom, the left column first.
+ * @return An OpsId, OPS_EMPTY for a cell the saved list leaves out or holds no number for.
+ */
+uint8_t lcars_slot_klingon_transporter(int cell);
 
 /**
  * @brief What Transporter's left rail gauge is set to show.

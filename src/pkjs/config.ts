@@ -10,6 +10,7 @@ import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
 import tacticalPresets from '../data/tactical-presets.json';
 import engineeringPresets from '../data/engineering-presets.json';
 import transporterPresets from '../data/transporter-presets.json';
+import klingonTransporterPresets from '../data/klingon-transporter-presets.json';
 import moduleThumbnails from './clay/module-thumbnails.g';
 import moduleMeta from './clay/module-meta';
 import themePreviews from './clay/theme-previews-layout-theme.g';
@@ -214,7 +215,7 @@ const config = buildConfig({
       'type': 'select',
       'messageKey': 'APPEARANCE_LAYOUT',
       'label': 'Layout',
-      'description': 'Tactical has panels in all three frames, with the clock and date as panels you can move. Engineering stacks the clock beside six panels. Transporter puts the clock over eight panels between two gauge rails.',
+      'description': 'Tactical has panels in all three frames, with the clock and date as panels you can move. Engineering stacks the clock beside six panels. Transporter puts the clock over eight panels between two gauge rails. Klingon Engineering and Klingon Transporter do the same in Klingon shapes.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Stardate (Default)', 'value': 0 },
@@ -224,6 +225,9 @@ const config = buildConfig({
         { 'label': 'Engineering', 'value': 4 },
         { 'label': 'Engineering Mirrored', 'value': 5 },
         { 'label': 'Transporter', 'value': 6 },
+        { 'label': 'Klingon Engineering', 'value': 10 },
+        { 'label': 'Klingon Engineering Mirrored', 'value': 11 },
+        { 'label': 'Klingon Transporter', 'value': 8 },
       ],
     },
     {
@@ -295,7 +299,8 @@ const config = buildConfig({
   layoutSections: [
     layoutSettings('Stardate Settings', [0, 1], [mirrorRow('APPEARANCE_MIRROR_STARDATE')]),
     layoutSettings('Tactical Settings', [2, 3], [mirrorRow('APPEARANCE_MIRROR_TACTICAL')]),
-    layoutSettings('Engineering Settings', [4, 5], [
+    // Klingon Engineering shares Engineering's settings, its Mirrored switch and power core among them
+    layoutSettings('Engineering Settings', [4, 5, 10, 11], [
       mirrorRow('APPEARANCE_MIRROR_ENGINEERING'),
       {
         'type': 'select',
@@ -306,7 +311,8 @@ const config = buildConfig({
         'options': GAUGE_OPTIONS,
       },
     ]),
-    layoutSettings('Transporter Settings', [6, 7], [
+    // Klingon Transporter's slat gauges read the same two picks as Transporter's rails
+    layoutSettings('Transporter Settings', [6, 7, 8, 9], [
       {
         'type': 'select',
         'messageKey': 'APPEARANCE_GAUGE_LEFT',
@@ -369,6 +375,12 @@ const config = buildConfig({
           'messageKey': 'APPEARANCE_SLOTS_TRANSPORTER',
           'storeClass': 'sb-trn',
           'defaultValue': transporterPresets.default.join(','),
+        },
+        {
+          'type': 'hiddenStore',
+          'messageKey': 'APPEARANCE_SLOTS_KLINGON_TRANSPORTER',
+          'storeClass': 'sb-ktr',
+          'defaultValue': klingonTransporterPresets.default.join(','),
         },
         {
           'type': 'hiddenStore',
