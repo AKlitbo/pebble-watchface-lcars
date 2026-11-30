@@ -1256,6 +1256,512 @@
         }
       ]
     },
+    "themeops3": {
+      "date": "2026-10-28",
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 69,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "09:41",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10"
+          }
+        },
+        {
+          "clock": "08:12",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_SLOT_LEFT_TOP": 0,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 1,
+            "APPEARANCE_SLOT_RIGHT_TOP": 21,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 22
+          }
+        },
+        {
+          "clock": "19:34",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 3,
+            "APPEARANCE_SLOTS_TACTICAL": "86,9,20,10,52,20,20,20,87,0,20,1"
+          }
+        },
+        {
+          "clock": "22:50",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 5,
+            "APPEARANCE_SLOTS_ENGINEERING": "69,20,72,20,3,4"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_THEME": 10,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 69,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "09:41",
+          "settings": {
+            "APPEARANCE_THEME": 10,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 10,
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10"
+          }
+        },
+        {
+          "clock": "08:12",
+          "settings": {
+            "APPEARANCE_THEME": 10,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_SLOT_LEFT_TOP": 0,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 1,
+            "APPEARANCE_SLOT_RIGHT_TOP": 21,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 22
+          }
+        },
+        {
+          "clock": "19:34",
+          "settings": {
+            "APPEARANCE_THEME": 10,
+            "APPEARANCE_LAYOUT": 3,
+            "APPEARANCE_SLOTS_TACTICAL": "86,9,20,10,52,20,20,20,87,0,20,1"
+          }
+        },
+        {
+          "clock": "22:50",
+          "settings": {
+            "APPEARANCE_THEME": 10,
+            "APPEARANCE_LAYOUT": 5,
+            "APPEARANCE_SLOTS_ENGINEERING": "69,20,72,20,3,4"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 10,
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 69,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "09:41",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10"
+          }
+        },
+        {
+          "clock": "08:12",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_SLOT_LEFT_TOP": 0,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 1,
+            "APPEARANCE_SLOT_RIGHT_TOP": 21,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 22
+          }
+        },
+        {
+          "clock": "19:34",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 3,
+            "APPEARANCE_SLOTS_TACTICAL": "86,9,20,10,52,20,20,20,87,0,20,1"
+          }
+        },
+        {
+          "clock": "22:50",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 5,
+            "APPEARANCE_SLOTS_ENGINEERING": "69,20,72,20,3,4"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        }
+      ]
+    },
+    "themeops4": {
+      "date": "2026-10-28",
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 69,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "09:41",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10"
+          }
+        },
+        {
+          "clock": "08:12",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_SLOT_LEFT_TOP": 0,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 1,
+            "APPEARANCE_SLOT_RIGHT_TOP": 21,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 22
+          }
+        },
+        {
+          "clock": "19:34",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 3,
+            "APPEARANCE_SLOTS_TACTICAL": "86,9,20,10,52,20,20,20,87,0,20,1"
+          }
+        },
+        {
+          "clock": "22:50",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 5,
+            "APPEARANCE_SLOTS_ENGINEERING": "69,20,72,20,3,4"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_THEME": 13,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 69,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "09:41",
+          "settings": {
+            "APPEARANCE_THEME": 13,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 13,
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10"
+          }
+        },
+        {
+          "clock": "08:12",
+          "settings": {
+            "APPEARANCE_THEME": 13,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_SLOT_LEFT_TOP": 0,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 1,
+            "APPEARANCE_SLOT_RIGHT_TOP": 21,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 22
+          }
+        },
+        {
+          "clock": "19:34",
+          "settings": {
+            "APPEARANCE_THEME": 13,
+            "APPEARANCE_LAYOUT": 3,
+            "APPEARANCE_SLOTS_TACTICAL": "86,9,20,10,52,20,20,20,87,0,20,1"
+          }
+        },
+        {
+          "clock": "22:50",
+          "settings": {
+            "APPEARANCE_THEME": 13,
+            "APPEARANCE_LAYOUT": 5,
+            "APPEARANCE_SLOTS_ENGINEERING": "69,20,72,20,3,4"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 13,
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 69,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        },
+        {
+          "clock": "09:41",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10"
+          }
+        },
+        {
+          "clock": "08:12",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_SLOT_LEFT_TOP": 0,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 1,
+            "APPEARANCE_SLOT_RIGHT_TOP": 21,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 22
+          }
+        },
+        {
+          "clock": "19:34",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 3,
+            "APPEARANCE_SLOTS_TACTICAL": "86,9,20,10,52,20,20,20,87,0,20,1"
+          }
+        },
+        {
+          "clock": "22:50",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 5,
+            "APPEARANCE_SLOTS_ENGINEERING": "69,20,72,20,3,4"
+          }
+        },
+        {
+          "clock": "17:08",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,0,1,52,20,20,20"
+          }
+        }
+      ]
+    },
     "tactical": {
       "date": "2026-10-28",
       "stores": {
@@ -1486,547 +1992,6 @@
         }
       ]
     },
-    "layoutthemes": {
-      "date": "2026-10-28",
-      "stores": {
-        "weather": {
-          "temp": 18,
-          "cond": "CLEAR",
-          "humidity": 41,
-          "windKmh": 12,
-          "windDir": "NW",
-          "sunrise": "06:31",
-          "sunset": "19:42",
-          "uv": 5,
-          "tempMax": 24,
-          "tempMin": 12,
-          "precipChance": 40,
-          "feelsLike": 16,
-          "pressure": 1016,
-          "dewPoint": 9,
-          "hourly": {
-            "from": 16,
-            "every": 1,
-            "columns": [
-              ["PCLDY", 18],
-              ["CLDY", 17],
-              ["SHWR", 15],
-              ["RAIN", 14],
-              ["RAIN_NIGHT", 12],
-              ["CLDY_NIGHT", 11],
-              ["PCLDY_NIGHT", 10],
-              ["CLEAR_NIGHT", 9]
-            ]
-          },
-          "daily": {
-            "from": "wed",
-            "columns": [
-              ["SHWR", 18, 9],
-              ["CLEAR", 21, 8],
-              ["PCLDY", 16, 7],
-              ["SNOW", 2, -6],
-              ["STRM", 19, 12],
-              ["FOGGY", 11, 4],
-              ["CLDY", 13, 5]
-            ]
-          }
-        }
-      },
-      "steps": [
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 0,
-            "APPEARANCE_SLOT_LEFT_TOP": 23,
-            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
-            "APPEARANCE_SLOT_RIGHT_TOP": 0,
-            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
-            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
-            "APPEARANCE_BAR_LABELS": 0,
-            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
-            "CLOCK_TIME_FORMAT": 0,
-            "CLOCK_DATE_FORMAT": "%Y.%m%d"
-          },
-          "stores": {
-            "system": {
-              "battery": 80,
-              "bluetooth": true
-            }
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 1
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 2
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 3
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 4
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 5
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 6
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 7
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 8
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 0
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 1
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 2
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 3
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 4
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 5
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 6
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 7
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 1,
-            "APPEARANCE_THEME": 8
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 0
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 1
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 2
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 3
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 4
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 5
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 6
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 7
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 2,
-            "APPEARANCE_THEME": 8
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 0
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 1
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 2
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 3
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 4
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 5
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 6
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 7
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 3,
-            "APPEARANCE_THEME": 8
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 0
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 1
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 2
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 3
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 4
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 5
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 6
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 7
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 4,
-            "APPEARANCE_THEME": 8
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 0
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 1
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 2
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 3
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 4
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 5
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 6
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 7
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 5,
-            "APPEARANCE_THEME": 8
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 0
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 1
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 2
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 3
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 4
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 5
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 6
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 7
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 8
-          }
-        }
-      ]
-    },
-    "phoneshot": {
-      "date": "2026-10-28",
-      "stores": {
-        "phone": {
-          "battery": 80
-        },
-        "system": {
-          "battery": 64,
-          "bluetooth": true
-        }
-      },
-      "steps": [
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 0,
-            "APPEARANCE_THEME": 0,
-            "APPEARANCE_SLOT_LEFT_TOP": 23,
-            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
-            "APPEARANCE_SLOT_RIGHT_TOP": 88,
-            "APPEARANCE_SLOT_RIGHT_BOTTOM": 2,
-            "APPEARANCE_GAUGE_LEFT": 88,
-            "APPEARANCE_GAUGE_RIGHT": 72
-          }
-        },
-        {
-          "clock": "14:25",
-          "settings": {
-            "APPEARANCE_LAYOUT": 6,
-            "APPEARANCE_THEME": 0,
-            "APPEARANCE_GAUGE_LEFT": 88,
-            "APPEARANCE_GAUGE_RIGHT": 72
-          }
-        }
-      ]
-    },
     "previews": {
       "date": "2026-10-28",
       "stores": {
@@ -2077,6 +2042,216 @@
         {
           "clock": "14:25",
           "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 1
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 2
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 3
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 4
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 5
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 6
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 7
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 8
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 9
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 10
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 11
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 12
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 13
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_THEME": 14
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 1
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 2
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 3
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 4
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 5
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 6
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 7
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 8
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 9
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 10
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 11
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 12
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 13
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_THEME": 14
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
             "APPEARANCE_LAYOUT": 4,
             "APPEARANCE_THEME": 0
           }
@@ -2140,6 +2315,48 @@
         {
           "clock": "14:25",
           "settings": {
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_THEME": 9
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_THEME": 10
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_THEME": 11
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_THEME": 12
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_THEME": 13
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 4,
+            "APPEARANCE_THEME": 14
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
             "APPEARANCE_LAYOUT": 6,
             "APPEARANCE_THEME": 0
           }
@@ -2198,6 +2415,48 @@
           "settings": {
             "APPEARANCE_LAYOUT": 6,
             "APPEARANCE_THEME": 8
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_THEME": 9
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_THEME": 10
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_THEME": 11
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_THEME": 12
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_THEME": 13
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 6,
+            "APPEARANCE_THEME": 14
           }
         }
       ]

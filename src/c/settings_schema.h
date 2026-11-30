@@ -87,7 +87,7 @@ typedef enum
 
 /// How many frame themes the picker offers. The night and Quiet Time overrides count the same set,
 /// and so does the frame table in theme.c, so adding a theme is one bump here
-#define LCARS_THEME_COUNT 9
+#define LCARS_THEME_COUNT 15
 
 /**
  * @brief A side of the face. Bar Labels saves it as its number. The rail's side rides the Layout pick

@@ -16,7 +16,13 @@
         "5": ".github/images/lcars-stardate/previews/{key}/lower-decks-mono.png",
         "6": ".github/images/lcars-stardate/previews/{key}/lower-decks-padd-mono.png",
         "7": ".github/images/lcars-stardate/previews/{key}/voyager.png",
-        "8": ".github/images/lcars-stardate/previews/{key}/voyager-mono.png"
+        "8": ".github/images/lcars-stardate/previews/{key}/voyager-mono.png",
+        "9": ".github/images/lcars-stardate/previews/{key}/deep-space-nine.png",
+        "10": ".github/images/lcars-stardate/previews/{key}/defiant.png",
+        "11": ".github/images/lcars-stardate/previews/{key}/borg-replica.png",
+        "12": ".github/images/lcars-stardate/previews/{key}/klingon-replica.png",
+        "13": ".github/images/lcars-stardate/previews/{key}/cardassian-replica.png",
+        "14": ".github/images/lcars-stardate/previews/{key}/romulan-replica.png"
       }
     }
   }

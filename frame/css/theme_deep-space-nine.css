@@ -1,0 +1,21 @@
+@charset "utf-8";
+/*
+  Deep Space Nine LCARS frame palette, after the station's master systems display and Tactical
+  Cartography. Gold leads, with mauve, peach, and terracotta and no blue at all. It repaints the
+  classic vendor sheet's base vars with Pebble-64 GColors, so it keeps Classic's shapes.
+
+  the colours are picked for how the Emery's screen shows them, which washes the warm ones out. there
+  Purpureus lands close to the displays' mauve. Chrome Yellow and Rajah show as nearly the same
+  apricot, so the peach blocks take Yellow, which the screen shows as a soft cream, and stay apart
+  from the gold rails
+*/
+:root {
+  --bluey: var(--GColorChromeYellow); /* the rails and the top corner */
+  --african-violet: var(--GColorPurpureus); /* the mauve bars */
+  --moonlit-violet: var(--GColorPurpureus);
+  --butterscotch: var(--GColorYellow); /* the peach blocks, cream on the screen */
+  --red: var(--GColorRoseVale); /* the terracotta lower rail */
+  --orange: var(--GColorRoseVale); /* the terracotta accents */
+  --golden-orange: var(--GColorChromeYellow);
+  --banner-color: var(--bluey);
+}

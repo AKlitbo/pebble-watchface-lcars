@@ -11,7 +11,7 @@ An LCARS watchface for the Pebble Time 2. The time sits inside a *Star Trek* com
 - Ops panels, filled by dragging readouts onto a picture of the face.
 - Readouts for your health, the watch and phone batteries, the sun, the moon, the weather, day counts, .beats, the Unix time, a second time zone, and your next alarm.
 - Your coordinates, a bluetooth glyph, and an optional Quiet Time glyph on the rail, and a battery gauge in the top corner. Tactical shows the phone link and Quiet Time as LINK and QUIET pills that light up, and Engineering and Transporter as blocks in their rails, whose cells fill with a reading you pick.
-- Nine frame themes, with an optional swap after dark or during Quiet Time, and the rail on either side.
+- Fifteen frame themes, with an optional swap after dark or during Quiet Time, and the rail on either side.
 - Optional buzzes on the hour and when the phone connects or drops.
 
 ## Installation
@@ -32,7 +32,7 @@ Open LCARS Stardate's settings in the Pebble app.
 | :-- | :-- |
 | Layout | Stardate, the default, draws the big clock over four panels. Tactical puts the clock in the top frame, four panels between the elbows, and the date in the bottom frame, and the clock and the date can move or give way to panels. Its two pills, LINK and QUIET, light up when the phone is connected and during Quiet Time, in place of the glyphs. Engineering stacks the hours over the minutes beside a column of six panels, and its rail is a power core whose cells light with the battery or another reading, over LINK and QUIET blocks that light when the phone is connected and during Quiet Time. Transporter puts the clock in a frame of its own, with the date as its title, over eight panels between two rails, each a gauge of its own, with LINK and QUIET blocks at their feet. |
 | Bar Labels | Left, the default, or Right, for which end of each bar its word sits at. |
-| Frame Theme | The frame's colour scheme, from nine. Classic by default. |
+| Frame Theme | The frame's colour scheme, from fifteen. Classic by default. |
 | Theme Mode | Fixed, the default, keeps the Frame Theme. Day / Night / Quiet can swap in another after dark or during Quiet Time. |
 | Use Night Theme and Night Theme | Wears the Night Theme from sunset to sunrise. Off by default. |
 | Use Quiet Time Theme and Quiet Time Theme | Wears the Quiet Time Theme during Quiet Time, even at night. Off by default. |
@@ -172,7 +172,8 @@ Heart Rate Today shows the day's high, average, and low beside your heart rate n
 | | | | | |
 |:--:|:--:|:--:|:--:|:--:|
 | **Classic**<br><img src=".github/images/lcars-stardate/theme_classic.gif" width="75"> | **Nemesis Blue**<br><img src=".github/images/lcars-stardate/theme_nemesis-blue.gif" width="75"> | **Classic Mono**<br><img src=".github/images/lcars-stardate/theme_mono.gif" width="75"> | **Voyager**<br><img src=".github/images/lcars-stardate/theme_voyager.gif" width="75"> | **Voyager Mono**<br><img src=".github/images/lcars-stardate/theme_voyager-mono.gif" width="75"> |
-| **Lower Decks**<br><img src=".github/images/lcars-stardate/theme_lower-decks.gif" width="75"> | **Lower Decks Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-mono.gif" width="75"> | **Lower Decks PADD**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd.gif" width="75"> | **Lower Decks PADD Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd-mono.gif" width="75"> | |
+| **Lower Decks**<br><img src=".github/images/lcars-stardate/theme_lower-decks.gif" width="75"> | **Lower Decks Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-mono.gif" width="75"> | **Lower Decks PADD**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd.gif" width="75"> | **Lower Decks PADD Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd-mono.gif" width="75"> | **Deep Space Nine**<br><img src=".github/images/lcars-stardate/theme_deep-space-nine.gif" width="75"> |
+| **Defiant**<br><img src=".github/images/lcars-stardate/theme_defiant.gif" width="75"> | **Borg Replica**<br><img src=".github/images/lcars-stardate/theme_borg-replica.gif" width="75"> | **Klingon Replica**<br><img src=".github/images/lcars-stardate/theme_klingon-replica.gif" width="75"> | **Cardassian Replica**<br><img src=".github/images/lcars-stardate/theme_cardassian-replica.gif" width="75"> | **Romulan Replica**<br><img src=".github/images/lcars-stardate/theme_romulan-replica.gif" width="75"> |
 
 ## Weather Sources
 

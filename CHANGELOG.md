@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added Deep Space Nine and Defiant themes, after the station's and the ship's own displays.
+- Added Borg, Klingon, Cardassian, and Romulan Replica themes, each in the colours of that species' screens.
+
 ### Fixed
 
 - Fixed the Mono themes looking alike on Transporter. Each now wears its own theme's pattern of greys.

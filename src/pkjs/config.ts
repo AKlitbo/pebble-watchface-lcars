@@ -179,10 +179,16 @@ function mirrorRow(messageKey: string): ClayConfigItem {
   };
 }
 
-// the nine frame themes, shared by the Frame Theme picker and the night and Quiet Time pickers
+// the fifteen frame themes, shared by the Frame Theme picker and the night and Quiet Time pickers
 const THEME_OPTIONS = [
   { label: 'Classic', value: 0 },
   { label: 'Nemesis Blue', value: 3 },
+  { label: 'Deep Space Nine', value: 9 },
+  { label: 'Defiant', value: 10 },
+  { label: 'Borg Replica', value: 11 },
+  { label: 'Klingon Replica', value: 12 },
+  { label: 'Cardassian Replica', value: 13 },
+  { label: 'Romulan Replica', value: 14 },
   { label: 'Classic Mono', value: 4 },
   { label: 'Voyager', value: 7 },
   { label: 'Voyager Mono', value: 8 },
