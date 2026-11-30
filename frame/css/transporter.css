@@ -306,3 +306,73 @@
   width: calc(22 * var(--u));
   background-color: var(--cf-low);
 }
+
+/* the Mono themes greyed out the shared shapes to the same few greys, so four of them looked alike on
+   Transporter. each one's page names its Mono, and these give it the pattern its own theme wears on
+   the other layouts: Classic Mono leads with white, Voyager Mono is silver with white where Voyager
+   has its gold, Lower Decks Mono runs dark, and PADD Mono pairs light rails with a dark clock frame */
+.watch.transporter.mono .strip-top-b,
+.watch.transporter.mono .block-state,
+.watch.transporter.mono .cf-side-mark {
+  background-color: var(--tp-accent);
+}
+
+.watch.transporter.mono .strip-foot-b {
+  background-color: var(--tp-foot);
+}
+
+.watch.transporter.mono .block-reading {
+  background-color: var(--tp-block);
+}
+
+.watch.transporter.mono-classic {
+  --rail: var(--GColorLightGray);
+  --tp-accent: var(--GColorWhite);
+  --tp-foot: var(--GColorDarkGray);
+  --tp-block: var(--GColorWhite);
+}
+
+.watch.transporter.mono-classic .cf {
+  --cf-top: var(--GColorWhite);
+  --cf-low: var(--GColorWhite);
+  --cf-mark: var(--GColorDarkGray);
+}
+
+.watch.transporter.mono-voyager {
+  --rail: var(--GColorLightGray);
+  --tp-accent: var(--GColorWhite);
+  --tp-foot: var(--GColorDarkGray);
+  --tp-block: var(--GColorLightGray);
+}
+
+.watch.transporter.mono-voyager .cf {
+  --cf-top: var(--GColorWhite);
+  --cf-low: var(--GColorLightGray);
+  --cf-mark: var(--GColorDarkGray);
+}
+
+.watch.transporter.mono-lower-decks {
+  --rail: var(--GColorDarkGray);
+  --tp-accent: var(--GColorLightGray);
+  --tp-foot: var(--GColorLightGray);
+  --tp-block: var(--GColorLightGray);
+}
+
+.watch.transporter.mono-lower-decks .cf {
+  --cf-top: var(--GColorLightGray);
+  --cf-low: var(--GColorDarkGray);
+  --cf-mark: var(--GColorWhite);
+}
+
+.watch.transporter.mono-padd {
+  --rail: var(--GColorLightGray);
+  --tp-accent: var(--GColorWhite);
+  --tp-foot: var(--GColorDarkGray);
+  --tp-block: var(--GColorWhite);
+}
+
+.watch.transporter.mono-padd .cf {
+  --cf-top: var(--GColorDarkGray);
+  --cf-low: var(--GColorLightGray);
+  --cf-mark: var(--GColorWhite);
+}
