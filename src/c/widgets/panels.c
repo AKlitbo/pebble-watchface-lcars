@@ -1324,7 +1324,7 @@ static int upcoming(const CalendarEvent **events, int max, time_t now)
 static void draw_event_wide(GContext *ctx, GRect body, uint8_t theme)
 {
     GColor label = label_color_for_theme(theme);
-    int text_y = body.origin.y - TEXT_LIFT + 1;
+    int text_y = body.origin.y - TEXT_LIFT;
     time_t now = time(NULL);
     const CalendarEvent *next[1];
 
@@ -2024,7 +2024,7 @@ static void draw_tall_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeri
 #define EVENT_TIME_DROP 3  ///< How much lower than the other tall panels' readings the event's bigger time ends
 #define EVENT_TITLE_GAP 5  ///< From the foot of the event's time to the top of its title, at the most
 #define EVENT_TITLE_FOOT 2 ///< Room left under the event's title, where a font's descenders would go
-#define EVENT_TITLE_UNDER_BAR 2 ///< How far under the other tall panels' bars a Klingon event title sits
+#define EVENT_TITLE_UNDER_BAR 2 ///< How far under the other tall panels' bars the event title's box ends, which puts its capitals' foot level with theirs
 
 /**
  * @brief When the next event is, big and centred, with its title centred over the two lines under it.
@@ -2053,14 +2053,14 @@ static void draw_tall_event(GContext *ctx, GRect body, uint8_t theme)
     char title[48];
     shout(title, sizeof(title), next[0]->title);
 
-    // up to two centred lines of Antonio 12, sat on the body's foot where the other panels' bars sit, so a
-    // short title lines up with them. an LCARS body ends two rows under the bar, and a Klingon one runs
-    // deeper, so there the title sits the same two rows under the bar instead. a title longer than two
-    // lines is cut at the foot of the body rather than run over the screen's edge
+    // up to two centred lines of Antonio 12, measured from the foot of the other tall panels' bars so a
+    // short title ends on the same row as them. the body runs deeper than the bar, and deeper still on
+    // the Klingon layouts, so its own foot would leave the title low. a title longer than two lines is
+    // cut at the foot of the body rather than run over the screen's edge
     GRect span = tall_span(body);
     int top = foot + EVENT_TIME_DROP + EVENT_TITLE_GAP;
     int bottom = body.origin.y + body.size.h;
-    int sit = layout_is_klingon() ? body.origin.y + TALL_BAR_Y + PROGRESS_BAR_H + EVENT_TITLE_UNDER_BAR : bottom;
+    int sit = body.origin.y + TALL_BAR_Y + PROGRESS_BAR_H + EVENT_TITLE_UNDER_BAR;
     GRect room = GRect(span.origin.x, top, span.size.w, bottom - top);
     GSize used = graphics_text_layout_get_content_size(title, fonts_get(FONT_ANTONIO_12), room,
                                                        GTextOverflowModeFill, GTextAlignmentCenter);

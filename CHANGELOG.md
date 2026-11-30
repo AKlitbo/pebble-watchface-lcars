@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Added Klingon Engineering and Klingon Transporter layouts, Engineering and Transporter in Klingon shapes. Each has its own Klingon theme and works with every other theme, and Klingon Engineering can be mirrored.
 
+### Fixed
+
+- Fixed the Next Event panel's line and the Next Event Block's title sitting a row lower than the panels beside them.
+
 ## [1.19.1] - 2026-11-30
 
 ### Fixed
