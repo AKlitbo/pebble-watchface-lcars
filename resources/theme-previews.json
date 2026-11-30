@@ -5,7 +5,9 @@
         "0": "stardate",
         "2": "tactical",
         "4": "engineering",
-        "6": "transporter"
+        "6": "transporter",
+        "8": "klingon-transporter",
+        "10": "klingon-engineering"
       },
       "previews": {
         "0": ".github/images/lcars-stardate/previews/{key}/classic.png",
