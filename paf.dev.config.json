@@ -2708,78 +2708,26 @@
             "from": 16,
             "every": 1,
             "columns": [
-              [
-                "PCLDY",
-                18
-              ],
-              [
-                "CLDY",
-                17
-              ],
-              [
-                "SHWR",
-                15
-              ],
-              [
-                "RAIN",
-                14
-              ],
-              [
-                "RAIN_NIGHT",
-                12
-              ],
-              [
-                "CLDY_NIGHT",
-                11
-              ],
-              [
-                "PCLDY_NIGHT",
-                10
-              ],
-              [
-                "CLEAR_NIGHT",
-                9
-              ]
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
             ]
           },
           "daily": {
             "from": "wed",
             "columns": [
-              [
-                "SHWR",
-                18,
-                9
-              ],
-              [
-                "CLEAR",
-                21,
-                8
-              ],
-              [
-                "PCLDY",
-                16,
-                7
-              ],
-              [
-                "SNOW",
-                2,
-                -6
-              ],
-              [
-                "STRM",
-                19,
-                12
-              ],
-              [
-                "FOGGY",
-                11,
-                4
-              ],
-              [
-                "CLDY",
-                13,
-                5
-              ]
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
             ]
           }
         }
