@@ -227,7 +227,7 @@ paf sync                                     # fills paf/ from the framework tag
 paf build lcars-stardate [--clean]           # the .pbw, into targets/lcars-stardate/build/, from WSL with the Pebble SDK installed
 paf gen lcars-stardate all                   # every generator: the Clay components, icons, thumbnails, theme previews, and backgrounds
 paf gen lcars-stardate <kind>                # one of clay, icons, thumbnails, theme-previews, or background
-paf gen lcars-stardate background --frame voyager   # re-bake one background from frame/voyager~emery.html
+paf gen lcars-stardate background --frame starfleet/stardate/voyager   # re-bake one background from frame/starfleet/stardate/voyager~emery.html
 paf tool lcars-stardate clay-preview         # the settings page in a browser, from the dev plugin
 paf tool lcars-stardate tap-walk             # screenshot every state of the dev walk, from WSL
 ```
