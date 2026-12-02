@@ -36,22 +36,21 @@
 
 /* --- the face sketch --- */
 
-/* the sketch and its buttons sit centred as their own object, clear of the palette. the palette
-   runs the full width and the sketch is a fixed size, so the two can never share an edge. better
-   to keep them apart than to butt a narrow thing against a wide one */
+/* the sketch sits centred on its own, right over the palette a drag starts from. the presets live
+   behind a tab in the palette rather than beside the sketch */
 .sb-face-wrap {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .sb-face {
   display: flex;
   gap: var(--sb-gap);
-  padding: 6px;
+  padding: 8px;
   background: #000;
-  border-radius: 6px;
+  border: 1px solid #26262e;
+  border-radius: 10px;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
@@ -216,17 +215,25 @@
 
 /* --- actions --- */
 
-/* stacked down the side of the face rather than in a row beneath it, so the sketch and the two
-   things you can do to it read as one unit */
+/* the presets sit three to a row in the Presets tab's box, with Clear All on a line of its own under
+   them. where there is no palette to hold the tab they stack down the side of the sketch instead */
 .sb-actions {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
   gap: 5px;
+  flex: 0 0 auto;
   width: 84px;
-  box-sizing: border-box;
-  padding-left: 8px;
-  border-left: 1px solid #444;
+}
+
+.sb .sb-presets-box .sb-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: auto;
+}
+
+.sb .pf-palette-box[hidden] {
+  display: none;
 }
 
 .sb-btn {
@@ -234,25 +241,36 @@
   min-width: 0;
   box-sizing: border-box;
   margin: 0;
-  padding: 5px 4px;
+  padding: 5px 10px;
   font-size: 12px;
   line-height: 1.2;
-  border: 1px solid #666;
-  border-radius: 9px;
-  background: transparent;
+  border: 1px solid #3a3a44;
+  border-radius: 999px;
+  background: #16161c;
   color: inherit;
   cursor: pointer;
 }
 
-/* the buttons pick up the frame's own colours, so they read as LCARS chips */
+/* the chips take the frame's lilac, so they read as LCARS buttons */
 .sb-preset {
-  border-color: #aa55ff;
   color: #ccaaff;
 }
 
+.sb-preset:active {
+  background: #aa55ff;
+  color: #000;
+}
+
+/* Clear All wipes every panel, so it sits under the presets as a quieter text button rather than as
+   one more chip among them */
 .sb-btn-clear {
-  border-color: #aa5555;
-  color: #ffaaaa;
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding: 2px 4px;
+  background: transparent;
+  border-color: transparent;
+  color: #ff9999;
+  font-size: 11px;
 }
 
 /* the fallback when a readout has no screenshot: its tint behind its emoji */
@@ -266,8 +284,16 @@
 
 /* --- the palette's colours --- */
 
-/* the size tabs read as LCARS chips. the one on show takes the amber the labels wear */
+/* the size tabs read as one LCARS bar split into four, rounded at its two ends. the one on show
+   takes the amber the labels wear */
+.sb .pf-palette-sizes {
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
 .sb .pf-palette-size {
+  margin-bottom: 0;
+  padding: 6px 4px;
   background: #16161c;
   color: #ffcc88;
   font-family: 'LcarsAntonio', 'Arial Narrow', sans-serif;
@@ -276,31 +302,68 @@
   cursor: pointer;
 }
 
+.sb .pf-palette-size:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.sb .pf-palette-size:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
 .sb .pf-palette-size.active {
   background: #ffaa55;
   color: #000;
 }
 
+/* the groups wrap onto as many rows as they need, and each chip stretches so every row runs the
+   full width. a chip is never cut off at the edge, and the last one never sits alone */
+.sb .pf-palette-groups {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
 .sb .pf-palette-group {
-  background: transparent;
+  flex: 1 1 auto;
+  padding: 4px 10px !important;
+  background: #16161c;
   color: #8a8a9a;
-  border-bottom-color: #3a3a44;
+  border: 1px solid #2a2a32;
+  border-radius: 999px;
+  font-family: 'LcarsAntonio', 'Arial Narrow', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.6px;
   cursor: pointer;
 }
 
 .sb .pf-palette-group[aria-pressed='true'] {
-  color: #ffaa55;
-  border-bottom-color: #ffaa55;
+  color: #000;
+  background: #ffaa55;
+  border-color: #ffaa55;
+}
+
+.sb .pf-palette-box {
+  border-radius: 8px;
+}
+
+/* the tiles fill from the left, so a short last row lines up under the one above it */
+.sb .pf-palette-tiles {
+  justify-content: flex-start;
 }
 
 .sb .pf-palette-status {
   color: #ffcc88;
+  font-family: 'LcarsAntonio', 'Arial Narrow', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .sb .pf-palette-all {
+  padding: 3px 12px !important;
   background: transparent;
   color: #ffaa55;
   border-color: #ffaa55;
+  border-radius: 999px;
   cursor: pointer;
 }
 

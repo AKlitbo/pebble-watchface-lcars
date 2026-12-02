@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Changed the Layout setting into a Console picker with a button for each of its layouts, and the Frame Theme setting into tiles showing each theme on your layout. Each layout and theme says whether it comes from the shows or is my own take.
+- Moved the panel presets into a Presets tab beside the panel sizes, and tidied the Ops Panels arranger.
 
 ## [1.20.0] - 2026-11-30
 

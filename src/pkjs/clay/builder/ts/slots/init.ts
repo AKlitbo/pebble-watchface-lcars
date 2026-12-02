@@ -23,6 +23,7 @@ import type { PaletteModule } from '../../../../../../paf/ts/clay/builder/ts/sha
 import { createPluginWarnings } from '../../../../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 import type { PluginKind } from '../../../../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 import { installDrag } from './drag';
+import { addPresetsTab } from './presets-tab';
 
 /** What Clay binds initialize to. */
 interface ClayContext {
@@ -217,6 +218,9 @@ export function init(this: ClayContext): void {
     },
   });
 
+  // the presets and Clear All go behind a tab of their own after the size tabs
+  addPresetsTab(root.querySelector('.sb-palette') as HTMLElement, root.querySelector('.sb-actions') as HTMLElement);
+
   const panelKinds: Partial<Record<string, PluginKind>> = {};
 
   READOUTS.forEach(function (readout) {
@@ -238,7 +242,7 @@ export function init(this: ClayContext): void {
     layout = next;
 
     // a layout shows only the preset buttons it has an arrangement for, so the Stardate layout's
-    // short face keeps just Default and Clear beside it
+    // short face keeps just Default and Clear All
     for (let i = 0; i < presetBtns.length; i++) {
       const btn = presetBtns[i] as HTMLElement;
 
