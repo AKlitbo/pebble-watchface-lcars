@@ -6,6 +6,7 @@
  */
 import buildConfig from '../../paf/ts/pkjs/config-builder';
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
+import type { ConsoleFamily } from './clay/console-picker-component';
 import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
 import tacticalPresets from '../data/tactical-presets.json';
 import engineeringPresets from '../data/engineering-presets.json';
@@ -200,6 +201,50 @@ const THEME_OPTIONS = [
   { label: 'Romulan Replica', value: 14 },
 ];
 
+// the consoles the Layout picker offers, each with its layouts by pick, in the order the buttons show.
+// a name two consoles share, such as Engineering, is kept when switching between them
+// each layout's hint is the line shown under the buttons while it is picked
+const CONSOLES: ConsoleFamily[] = [
+  {
+    label: 'Starfleet',
+    layouts: [
+      { label: 'Stardate', value: 0, hint: 'The classic LCARS frame, with four panels under the clock.' },
+      { label: 'Tactical', value: 2, hint: 'Panels in all three frames, with the clock and date as panels you can move.' },
+      { label: 'Engineering', value: 4, hint: 'The clock stacked beside six panels.' },
+      { label: 'Transporter', value: 6, hint: 'The clock over eight panels between two gauge rails.' },
+    ],
+  },
+  {
+    label: 'Klingon',
+    layouts: [
+      { label: 'Engineering', value: 10, hint: 'My take on a Klingon console you can read, with the clock stacked beside six panels.' },
+      { label: 'Transporter', value: 8, hint: 'My take on a Klingon console you can read, with the clock over six panels between two gauges.' },
+    ],
+  },
+];
+
+// the line under the Frame Theme tiles for the picked theme, by the name its tile shows, so it says
+// which schemes come from the shows and which are my own. Klingon is the name Klingon Replica takes
+// on the Klingon layouts, where it is their own theme
+const THEME_HINTS: Record<string, string> = {
+  'Classic': 'The LCARS colours from The Next Generation.',
+  'Nemesis Blue': 'The blue LCARS from Star Trek: Nemesis.',
+  'Deep Space Nine': 'The LCARS colours from Deep Space Nine.',
+  'Defiant': 'The LCARS colours from the USS Defiant.',
+  'Voyager': 'The LCARS colours from Voyager.',
+  'Lower Decks': 'The LCARS colours from Lower Decks.',
+  'Lower Decks PADD': 'The PADD screens from Lower Decks.',
+  'Classic Mono': 'My take on Classic in a single colour.',
+  'Voyager Mono': 'My take on Voyager in a single colour.',
+  'Lower Decks Mono': 'My take on Lower Decks in a single colour.',
+  'Lower Decks PADD Mono': 'My take on Lower Decks PADD in a single colour.',
+  'Borg Replica': 'My take on LCARS, inspired by the colour scheme of Borg screens.',
+  'Klingon Replica': 'My take on LCARS, inspired by the colour scheme of Klingon screens.',
+  'Cardassian Replica': 'My take on LCARS, inspired by the colour scheme of Cardassian screens.',
+  'Romulan Replica': 'My take on LCARS, inspired by the colour scheme of Romulan screens.',
+  'Klingon': 'My take on the colours of a Klingon console.',
+};
+
 const config = buildConfig({
   heading: 'Watchface Configuration',
   // the framework's default intro leaves weather out, and this face has it
@@ -207,7 +252,14 @@ const config = buildConfig({
   // the Layout picker leads, then the frame theme with a shot of each. the theme picker is spelled
   // out here rather than handed to buildConfig's theme shorthand, since that puts it first
   appearanceItems: [
-    // a plain list, since the Frame Theme picker under it already shows the picked layout in each theme.
+    // a console dropdown and a button for each of its layouts, so neither list grows long as consoles
+    // are added. it saves nothing itself. it hides the Layout dropdown under it and drives that
+    Object.assign({
+      'type': 'consolePicker',
+      'label': 'Console',
+      'controls': 'APPEARANCE_LAYOUT',
+    }, { 'families': CONSOLES }),
+    // the plain dropdown the console picker drives, kept so the build counts the picks it can hold.
     // each layout saves as twice its number, and the watch reads an odd pick as that layout mirrored.
     // the mirrored picks stay listed so Clay can fill in one a watch already has saved, and
     // slot-layout-fn turns it into the layout's own Mirrored switch and then takes them off the list
@@ -215,7 +267,6 @@ const config = buildConfig({
       'type': 'select',
       'messageKey': 'APPEARANCE_LAYOUT',
       'label': 'Layout',
-      'description': 'Tactical has panels in all three frames, with the clock and date as panels you can move. Engineering stacks the clock beside six panels. Transporter puts the clock over eight panels between two gauge rails. Klingon Engineering and Klingon Transporter do the same in Klingon shapes.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Stardate (Default)', 'value': 0 },
@@ -230,17 +281,17 @@ const config = buildConfig({
         { 'label': 'Klingon Transporter', 'value': 8 },
       ],
     },
-    {
+    Object.assign({
+      // the face's own themePreview, drawn as a grid of shots, stands in for the framework's
       'type': 'themePreview',
       'messageKey': 'APPEARANCE_THEME',
       'label': 'Frame Theme',
-      'description': 'LCARS colour scheme for the watch frame.',
       'defaultValue': 0,
       'options': THEME_OPTIONS,
       // each layout has its own shot of every theme, so the picture follows the Layout picked above
       'previews': themePreviews,
       'previewsByKey': 'APPEARANCE_LAYOUT',
-    },
+    }, { 'hints': THEME_HINTS }),
     {
       'type': 'select',
       'messageKey': 'APPEARANCE_BAR_LABELS',

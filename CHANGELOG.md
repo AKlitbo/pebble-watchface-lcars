@@ -4,6 +4,12 @@ All notable changes to the LCARS Stardate watchface are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Changed the Layout setting into a Console picker with a button for each of its layouts, and the Frame Theme setting into tiles showing each theme on your layout. Each layout and theme says whether it comes from the shows or is my own take.
+
 ## [1.20.0] - 2026-11-30
 
 ### Added
