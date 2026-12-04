@@ -243,23 +243,18 @@ static GRect layout_on_rail(GRect box)
 }
 
 /**
- * @brief Puts every grid's columns inside the frame, so a panel stays in the column it was set in.
+ * @brief Puts the Starfleet grids' columns inside the frame, so a panel stays in the column it was set in.
  *
  * Engineering's column turns with the rail instead, so with the rail down the right its panels run down
  * the left edge and the clock sits beside the rail, the same way round as its frame.
  */
-static void place_grids(void)
+static void layout_starfleet_place_grids(void)
 {
     int shift = inside_shift();
     GRect engineering_col = layout_on_rail(GRect(ENGINEERING_COL, 0, OPS_R_R - ENGINEERING_COL, 0));
 
     s_engineering_grid.col_x[0] = engineering_col.origin.x;
     s_engineering_grid.col_right[0] = engineering_col.origin.x + engineering_col.size.w;
-
-    GRect klingon_col = layout_on_rail(GRect(KLINGON_ENGINEERING_COL, 0, KLINGON_ENGINEERING_R - KLINGON_ENGINEERING_COL, 0));
-
-    s_klingon_engineering_grid.col_x[0] = klingon_col.origin.x;
-    s_klingon_engineering_grid.col_right[0] = klingon_col.origin.x + klingon_col.size.w;
 
     for (int index = 0; index <= AREAS_MAX; index++)
     {
@@ -273,10 +268,30 @@ static void place_grids(void)
     }
 }
 
+/**
+ * @brief Puts Klingon Engineering's column on the side the rail leaves it, so with the rail down the
+ * right its panels run down the left, the same way round as its frame.
+ */
+static void layout_klingon_place_grids(void)
+{
+    GRect klingon_col = layout_on_rail(GRect(KLINGON_ENGINEERING_COL, 0, KLINGON_ENGINEERING_R - KLINGON_ENGINEERING_COL, 0));
+
+    s_klingon_engineering_grid.col_x[0] = klingon_col.origin.x;
+    s_klingon_engineering_grid.col_right[0] = klingon_col.origin.x + klingon_col.size.w;
+}
+
+/** @brief Puts every grid's columns where the rail of the layout on show leaves them. */
+static void place_grids(void)
+{
+    layout_starfleet_place_grids();
+    layout_klingon_place_grids();
+}
+
 // --- Layouts ---
 // what sets each layout apart, read through layout() rather than tested for by name. a layout is a
-// row of s_layouts at the foot of this file: its grids, where its picks are saved, and its own
-// functions for the chrome it draws, where its text goes, and which text slots it builds
+// LayoutSpec of its own, listed in s_layouts at the foot of this file: its grids, where its picks are
+// saved, and its own functions for the chrome it draws, where its text goes, and which text slots it
+// builds
 
 /** @brief One layout: its panels, and what it draws and places around them. */
 typedef struct
@@ -1869,49 +1884,64 @@ static uint8_t build_klingon_engineering(EngineSlot *out, uint8_t i, bool clock,
     return layout_add_cells(out, i);
 }
 
-static const LayoutSpec s_layouts[LCARS_LAYOUT_COUNT] = {
-    [LCARS_LAYOUT_STARDATE] = {
-        .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick,
-        .chrome = stardate_chrome, .place = place_stardate, .build = build_framed,
-    },
-    [LCARS_LAYOUT_TACTICAL] = {
-        .grids = s_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
-        .chrome = tactical_chrome, .place = place_tactical, .build = build_framed,
-    },
-    [LCARS_LAYOUT_ENGINEERING] = {
-        .grids = &s_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .big_font = RESOURCE_ID_FONT_ANTONIO_100,
-        .theme_text = true, .shows_gauge = layout_engineering_shows_gauge, .chrome = engineering_chrome,
-        .place = place_engineering, .build = build_engineering,
-    },
-    [LCARS_LAYOUT_TRANSPORTER] = {
-        .grids = s_transporter_grids, .areas = 2, .pick = lcars_slot_transporter,
-        .shows_gauge = layout_transporter_shows_gauge, .chrome = transporter_chrome, .place = place_transporter,
-        .build = layout_build_transporter,
-    },
-    // Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
-    // Transporter's do
-    [LCARS_LAYOUT_KLINGON_TRANSPORTER] = {
-        .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .angular = true, .theme_text = true,
-        .shows_gauge = layout_transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
-        .build = layout_build_transporter,
-    },
-    // Klingon Engineering shares Engineering's six picks and its power core pick
-    [LCARS_LAYOUT_KLINGON_ENGINEERING] = {
-        .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .angular = true,
-        .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
-        .chrome = klingon_engineering_chrome, .place = place_klingon_engineering, .build = build_klingon_engineering,
-    },
-    // Klingon Stardate shares the Stardate layout's four picks
-    [LCARS_LAYOUT_KLINGON_STARDATE] = {
-        .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .angular = true, .theme_text = true,
-        .chrome = klingon_stardate_chrome, .place = place_klingon_stardate, .build = build_klingon_stardate,
-    },
+static const LayoutSpec layout_starfleet_stardate = {
+    .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick,
+    .chrome = stardate_chrome, .place = place_stardate, .build = build_framed,
+};
+
+static const LayoutSpec layout_starfleet_tactical = {
+    .grids = s_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
+    .chrome = tactical_chrome, .place = place_tactical, .build = build_framed,
+};
+
+static const LayoutSpec layout_starfleet_engineering = {
+    .grids = &s_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .big_font = RESOURCE_ID_FONT_ANTONIO_100,
+    .theme_text = true, .shows_gauge = layout_engineering_shows_gauge, .chrome = engineering_chrome,
+    .place = place_engineering, .build = build_engineering,
+};
+
+static const LayoutSpec layout_starfleet_transporter = {
+    .grids = s_transporter_grids, .areas = 2, .pick = lcars_slot_transporter,
+    .shows_gauge = layout_transporter_shows_gauge, .chrome = transporter_chrome, .place = place_transporter,
+    .build = layout_build_transporter,
+};
+
+// Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
+// Transporter's do
+static const LayoutSpec layout_klingon_transporter = {
+    .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .angular = true, .theme_text = true,
+    .shows_gauge = layout_transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
+    .build = layout_build_transporter,
+};
+
+// Klingon Engineering shares Engineering's six picks and its power core pick
+static const LayoutSpec layout_klingon_engineering = {
+    .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .angular = true,
+    .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
+    .chrome = klingon_engineering_chrome, .place = place_klingon_engineering, .build = build_klingon_engineering,
+};
+
+// Klingon Stardate shares the Stardate layout's four picks
+static const LayoutSpec layout_klingon_stardate = {
+    .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .angular = true, .theme_text = true,
+    .chrome = klingon_stardate_chrome, .place = place_klingon_stardate, .build = build_klingon_stardate,
+};
+
+// every layout's spec, in LcarsLayout order
+static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
+    [LCARS_LAYOUT_STARDATE] = &layout_starfleet_stardate,
+    [LCARS_LAYOUT_TACTICAL] = &layout_starfleet_tactical,
+    [LCARS_LAYOUT_ENGINEERING] = &layout_starfleet_engineering,
+    [LCARS_LAYOUT_TRANSPORTER] = &layout_starfleet_transporter,
+    [LCARS_LAYOUT_KLINGON_TRANSPORTER] = &layout_klingon_transporter,
+    [LCARS_LAYOUT_KLINGON_ENGINEERING] = &layout_klingon_engineering,
+    [LCARS_LAYOUT_KLINGON_STARDATE] = &layout_klingon_stardate,
 };
 
 /**
  * @brief The layout on show.
  *
- * @return Its row of s_layouts.
+ * @return Its spec.
  */
 static const LayoutSpec *layout(void)
 {
@@ -1919,7 +1949,7 @@ static const LayoutSpec *layout(void)
     // past the table, as the frame lookup does
     uint8_t index = shown_layout();
 
-    return &s_layouts[index < LCARS_LAYOUT_COUNT ? index : LCARS_LAYOUT_STARDATE];
+    return s_layouts[index < LCARS_LAYOUT_COUNT ? index : LCARS_LAYOUT_STARDATE];
 }
 
 bool layout_is_klingon(void)
