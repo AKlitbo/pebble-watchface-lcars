@@ -17,6 +17,9 @@
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
 #include "dev/dev.h"
+#include "io/frame_link.h"
+#include "io/frame_log.h"
+#include "served_frames.g.h"
 #include "layout.h"
 #include "ops/ops.h"
 #include "persist_keys.h"
@@ -30,6 +33,9 @@
 
 // the calendar polls the phone this often while a calendar panel shows it
 #define CALENDAR_POLL_MIN 30
+
+// the inbox the phone's messages land in. a frame chunk takes up to 3 KB of it
+#define INBOX_SIZE 4096
 
 static Window *s_window;
 
@@ -157,13 +163,13 @@ static TimeConfig time_cfg(void)
 }
 
 /**
- * @brief Redraw after a settings change: re-theme, rebuild the slots, re-arm the ticker.
+ * @brief Applies the whole face: re-theme, rebuild the slots, and re-arm the ticker and the stores for
+ * the panels on show.
  *
- * @param time_or_date_changed True if a time or date format changed (unused: a rebuild re-pulls
- * every readout anyway, and the ticker is re-armed on every change, since Hourly Vibration picks it
- * too).
+ * A settings change runs it, and so does a frame arriving or a tick that moves the face between the
+ * layout the wearer picked and Stardate Classic, since the panels on show change with the layout.
  */
-static void on_settings_changed(bool time_or_date_changed)
+static void apply_face(void)
 {
     // swap the frame bitmap then rebuild so the slots repaint. the rebuild re-pulls every
     // readout covering a steps-mode / unit / format change
@@ -185,6 +191,34 @@ static void on_settings_changed(bool time_or_date_changed)
 }
 
 /**
+ * @brief Redraw after a settings change: apply the face, and ask for any frame it needs.
+ *
+ * @param time_or_date_changed True if a time or date format changed (unused: a rebuild re-pulls
+ * every readout anyway, and the ticker is re-armed on every change, since Hourly Vibration picks it
+ * too).
+ */
+static void on_settings_changed(bool time_or_date_changed)
+{
+    apply_face();
+
+    // a new layout or a night or Quiet Time theme can need frames the watch does not have yet
+    frame_link_sync();
+}
+
+/**
+ * @brief A frame arrived from the phone, or the face stopped waiting for one that didn't come. The
+ * face works out again what to show, so the layout and theme the wearer picked take over from
+ * Stardate Classic, or Stardate Classic takes over from the face that was held.
+ */
+static void on_frames_changed(void)
+{
+    if (stardate_reload_frame())
+    {
+        apply_face();
+    }
+}
+
+/**
  * @brief Tick callback: repaint the slots and fire the hourly vibe.
  *
  * vibe_hourly buzzes once per hour however many tickers land in minute 0, and stays silent during
@@ -195,8 +229,13 @@ static void on_settings_changed(bool time_or_date_changed)
  */
 static void on_time_tick(void)
 {
-    // in Day / Night / Quiet mode the frame theme can change with the hour, so reload it if it moved
-    stardate_refresh_theme();
+    // in Day / Night / Quiet mode the frame theme can change with the hour, so reload it if it moved.
+    // a theme whose frame the watch does not have turns the face to Stardate Classic, which moves the panels
+    if (stardate_refresh_theme())
+    {
+        apply_face();
+    }
+
     engine_mark_dirty();
     vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
 }
@@ -216,6 +255,18 @@ static void on_health_changed(void)
 static void init(void)
 {
     settings_init(lcars_settings_schema());
+
+    // the cache's table is read before the first frame loads, so a kept frame shows at once
+    frame_link_open(&(FrameLinkConfig){
+        .hashes = s_served_frame_hashes,
+        .count = SERVED_FRAME_COUNT,
+        .bundled = s_bundled_frames,
+        .bundled_count = SERVED_FRAME_BUNDLED_COUNT,
+        .index_key = FRAME_CACHE_INDEX_KEY,
+        .chunk_base = FRAME_CACHE_CHUNK_BASE,
+        .needs = stardate_frames_needed,
+        .changed = on_frames_changed,
+    });
 
     // each store owns its own source. init starts it (live) or seeds it. dev mode seeds
     // every store from a fixed fixture (live=false) for deterministic screenshots, and this
@@ -258,11 +309,13 @@ static void init(void)
 
     // weather_store + location_store own their channels. main only wires settings
     appmessage_on_settings_changed(on_settings_changed);
-    appmessage_open(4096);
+    appmessage_open(INBOX_SIZE);
 
     // dev mode only: force the theme then paint the fixture then subscribe the tap walk
     dev_start(stardate_apply_theme);
     lcars_dev_start(stardate_apply_theme);
+
+    FRAME_LOG("frames: heap %d free after launch", (int)heap_bytes_free());
 }
 
 static void deinit(void)

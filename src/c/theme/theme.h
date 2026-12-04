@@ -1,11 +1,12 @@
 /**
  * @file theme.h
- * @brief Theme to background-resource and accent-colour mapping.
+ * @brief Theme to frame and accent-colour mapping.
  *
  * @ingroup watchface-lcars
  */
 #pragma once
 #include <pebble.h>
+
 
 /**
  * @addtogroup watchface-lcars
@@ -18,9 +19,9 @@
  * @param theme The theme setting value.
  * @param layout The layout setting value, a LcarsLayout.
  * @param rail_right True for the mirrored frame, with its rail down the right.
- * @return The frame's resource id.
+ * @return The frame's id in served_frames.g.h.
  */
-uint32_t bg_resource_for(uint8_t theme, uint8_t layout, bool rail_right);
+uint16_t frame_id_for(uint8_t theme, uint8_t layout, bool rail_right);
 
 /**
  * @brief Maps the Theme setting to its LCARS label text colour.

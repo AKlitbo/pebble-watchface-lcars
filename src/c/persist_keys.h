@@ -26,6 +26,14 @@
 #define LOCATION_STORE_KEY 253
 #define WEATHER_STORE_KEY  255
 
+// --- the frame cache (its own band, well above both) ---
+// the table of slots, then each slot's 32 chunks of 256 bytes from the chunk base on. six slots take
+// 1024 to 1215
+#define FRAME_CACHE_INDEX_KEY  1000
+#define FRAME_CACHE_CHUNK_BASE 1024
+
 // a stray edit that lets the two bands meet breaks the build instead of a watch in the field
 _Static_assert(LCARS_SETTINGS_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
 _Static_assert(LCARS_GOALS_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
+_Static_assert(WEATHER_STORE_KEY < FRAME_CACHE_INDEX_KEY && FRAME_CACHE_INDEX_KEY < FRAME_CACHE_CHUNK_BASE,
+               "the frame cache keys must stay above the store keys and below its chunks");
