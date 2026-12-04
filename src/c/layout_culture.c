@@ -94,6 +94,21 @@ void layout_culture_draw_gauge(GContext *ctx, uint8_t id, GRect word, GRect read
     int slat_x = right ? PBL_DISPLAY_WIDTH - CULTURE_SLAT_X - CULTURE_SLAT_W - 2 : CULTURE_SLAT_X;
     CultureColours colours = layout_colours();
 
+    // a word wider than its place, such as WEEK beside a Romulan bracket, grows toward the face rather
+    // than wrapping to its first letter. black goes behind it, so a frame line it crosses breaks round it
+    int word_w = graphics_text_layout_get_content_size(gauge.word, font, GRect(0, 0, 200, 20), GTextOverflowModeFill,
+                                                       GTextAlignmentLeft).w;
+
+    if (word_w > word.size.w)
+    {
+        int grow = word_w - word.size.w;
+
+        word.origin.x -= right ? grow : 0;
+        word.size.w += grow;
+        graphics_context_set_fill_color(ctx, GColorBlack);
+        graphics_fill_rect(ctx, word, 0, GCornerNone);
+    }
+
     graphics_context_set_text_color(ctx, colours.word);
     graphics_draw_text(ctx, gauge.word, font, word, GTextOverflowModeFill, GTextAlignmentCenter, NULL);
     widgets_draw_slats(ctx, slat_x, top, bottom, CULTURE_SLAT_W, right, lean, gauge.pct);

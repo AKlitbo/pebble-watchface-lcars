@@ -21,10 +21,11 @@ describe('the settings page', () => {
   });
 
   /**
-   * Klingon Stardate shares the Stardate layout's Mirrored switch, so Stardate Settings has to show for
-   * it. Its foot draws LINK and QUIET in place of the glyphs, so the two glyph switches stay hidden there.
+   * Klingon Stardate and Romulan Stardate share the Stardate layout's Mirrored switch, so Stardate
+   * Settings has to show for them. Their foot draws LINK and QUIET in place of the glyphs, so the two
+   * glyph switches stay hidden there.
    */
-  test('shows the Stardate Mirrored switch on Klingon Stardate without the glyph switches', () => {
+  test('shows the Stardate Mirrored switch on Klingon and Romulan Stardate without the glyph switches', () => {
     const stardate = listHolding(config, (item) => item.messageKey === 'APPEARANCE_MIRROR_STARDATE') || [];
     const shownOn = (key: string): unknown => {
       const row = stardate.filter((item) => item.messageKey === key)[0];
@@ -39,9 +40,25 @@ describe('the settings page', () => {
     };
 
     expect(result).toEqual({
-      mirror: { 'key': 'APPEARANCE_LAYOUT', 'in': [0, 1, 12, 13] },
+      mirror: { 'key': 'APPEARANCE_LAYOUT', 'in': [0, 1, 12, 13, 18, 19] },
       bluetooth: { 'key': 'APPEARANCE_LAYOUT', 'in': [0, 1] },
       quiet: { 'key': 'APPEARANCE_LAYOUT', 'in': [0, 1] },
     });
+  });
+
+  /**
+   * Each layout that shares another's settings has to show that section, or its wearer can never reach
+   * the Mirrored switch, the power core, or the gauges it draws with.
+   */
+  test.each([
+    ['APPEARANCE_MIRROR_ENGINEERING', [4, 5, 10, 11, 16, 17]],
+    ['APPEARANCE_GAUGE_LEFT', [6, 7, 8, 9, 14, 15]],
+  ])('shows the section holding %s on every layout that reads it', (key, picks) => {
+    const section = listHolding(config, (item) => item.messageKey === key) || [];
+    const heading = section.filter((item) => item.type === 'heading')[0];
+
+    const result = heading ? heading.visibleWhen : undefined;
+
+    expect(result).toEqual({ 'key': 'APPEARANCE_LAYOUT', 'in': picks });
   });
 });

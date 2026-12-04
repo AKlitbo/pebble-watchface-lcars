@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Added my take on Klingon Stardate, with the date over the clock and four panels, and edges drawn after Chang's targeting display.
+- Added my take on a Romulan console, with Romulan Stardate, Romulan Engineering, and Romulan Transporter layouts. Each has its own Romulan theme and works with every other theme, and Romulan Stardate and Romulan Engineering can be mirrored.
 
 ### Changed
 

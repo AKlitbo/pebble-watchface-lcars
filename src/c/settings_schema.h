@@ -79,14 +79,17 @@ typedef enum
     LCARS_LAYOUT_KLINGON_TRANSPORTER,         ///< Klingon Transporter: Klingon shapes, the clock in a hexagon over six panels between two slat gauges
     LCARS_LAYOUT_KLINGON_ENGINEERING, ///< Klingon Engineering: Klingon shapes, the stacked clock in a tall hexagon beside Engineering's six panels
     LCARS_LAYOUT_KLINGON_STARDATE, ///< Klingon Stardate: Klingon shapes, the clock in a hexagon over the date and the Stardate layout's four panels
+    LCARS_LAYOUT_ROMULAN_TRANSPORTER, ///< Romulan Transporter: Romulan shapes, the clock in a funnel over Klingon Transporter's six panels between two gauges
+    LCARS_LAYOUT_ROMULAN_ENGINEERING, ///< Romulan Engineering: Romulan shapes, the stacked clock in a tall funnel beside Engineering's six panels
+    LCARS_LAYOUT_ROMULAN_STARDATE,    ///< Romulan Stardate: Romulan shapes, the date over the clock in a funnel and the Stardate layout's four panels
     LCARS_LAYOUT_COUNT
 } LcarsLayout;
 
 /// How many values the Layout pick can hold. Each layout saves as twice its LcarsLayout, so Stardate
-/// is 0, Tactical 2, Engineering 4, Transporter 6, Klingon Transporter 8, Klingon Engineering 10, and
-/// Klingon Stardate 12.
+/// is 0, Tactical 2, Engineering 4, Transporter 6, Klingon Transporter 8, Klingon Engineering 10,
+/// Klingon Stardate 12, Romulan Transporter 14, Romulan Engineering 16, and Romulan Stardate 18.
 /// One more than a layout's number reads as that layout mirrored, the same as its Mirrored switch. The
-/// Transporters have a gauge down each side, so a 7 and a 9 draw as the even pick below them
+/// Transporters have a gauge down each side, so a 7, a 9, and a 15 draw as the even pick below them
 #define LCARS_LAYOUT_PICKS (LCARS_LAYOUT_COUNT * 2)
 
 /// How many frame themes the picker offers. The night and Quiet Time overrides count the same set,
@@ -107,7 +110,7 @@ typedef enum
 /**
  * @brief Whether the frame is mirrored, with its rail down the right. Each layout but the Transporters,
  * which have a gauge down each side, has a Mirrored switch, and an odd Layout pick counts too. Klingon
- * Engineering shares Engineering's, and Klingon Stardate shares Stardate's.
+ * and Romulan Engineering share Engineering's, and Klingon and Romulan Stardate share Stardate's.
  *
  * @return True for the right.
  */

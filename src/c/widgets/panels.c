@@ -113,8 +113,8 @@ static GRect body_for(const OpsGrid *grid, int slot, uint8_t id)
 }
 
 /**
- * @brief The colour a big panel's readings take: white, or the theme's Klingon reading colour on the
- * two Klingon layouts, so they match the readings in their single panels.
+ * @brief The colour a big panel's readings take: white, or the theme's reading colour on the Klingon
+ * and Romulan layouts, so they match the readings in their single panels.
  *
  * @return The colour.
  */
@@ -124,8 +124,8 @@ static GColor reading_colour(void)
 }
 
 /**
- * @brief The corner a bar or a block takes. The Klingon layouts draw every corner square, since a
- * round end is an LCARS shape.
+ * @brief The corner a bar or a block takes. The Klingon and Romulan layouts draw every corner square,
+ * since a round end is an LCARS shape.
  *
  * @param radius The LCARS layouts' radius.
  * @return The radius to draw with.
@@ -390,7 +390,7 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
     int x0 = rise_right + (set_left - rise_right - bar_w) / 2 + 1;
     int y = body.origin.y + 4;
 
-    if (layout_culture() != CULTURE_STARFLEET)
+    if (layout_culture() == CULTURE_KLINGON)
     {
         draw_triangles_in(ctx, x0, y, bar_w, SUN_SEGMENTS, lit * 100, lit_color);
         return;
@@ -423,7 +423,7 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
  */
 static void draw_segments_in(GContext *ctx, int x0, int y, int span, int segments, int lit, GColor lit_color)
 {
-    if (layout_culture() != CULTURE_STARFLEET)
+    if (layout_culture() == CULTURE_KLINGON)
     {
         draw_triangles_in(ctx, x0, y, span, segments, lit, lit_color);
         return;

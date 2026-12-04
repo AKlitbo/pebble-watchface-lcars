@@ -4752,6 +4752,1632 @@
           }
         }
       ]
+    },
+    "romulantransporter1": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 14,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 3
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulantransporter2": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 14,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 10
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 4
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulantransporter3": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 7,
+            "APPEARANCE_LAYOUT": 14,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 8
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 1
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulantransporter4": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 5,
+            "APPEARANCE_LAYOUT": 14,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 2
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 6
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulantransporter5": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 14,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 13
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanengineering1": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 3
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanengineering2": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 10
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 4
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanengineering3": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 7,
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 8
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 1
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanengineering4": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 5,
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 2
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 6
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanengineering5": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 13
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanstardate1": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          },
+          "stores": {
+            "system": {
+              "battery": 64,
+              "charging": false,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 3
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanstardate2": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 9,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          },
+          "stores": {
+            "system": {
+              "battery": 64,
+              "charging": false,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 10
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 4
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanstardate3": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 7,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          },
+          "stores": {
+            "system": {
+              "battery": 64,
+              "charging": false,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 8
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 1
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanstardate4": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 5,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          },
+          "stores": {
+            "system": {
+              "battery": 64,
+              "charging": false,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 2
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 6
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulanstardate5": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 11,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          },
+          "stores": {
+            "system": {
+              "battery": 64,
+              "charging": false,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 13
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulancheck1": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "20:08",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 1,
+            "CLOCK_DATE_FORMAT": "%a %d %b %Y"
+          },
+          "stores": {
+            "system": {
+              "battery": 100,
+              "charging": false,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "20:08",
+          "settings": {
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_THEME": 14
+          },
+          "stores": {
+            "system": {
+              "battery": 5,
+              "charging": false,
+              "bluetooth": false
+            }
+          }
+        },
+        {
+          "clock": "20:08",
+          "settings": {
+            "APPEARANCE_LAYOUT": 19,
+            "APPEARANCE_THEME": 0
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulancheck2": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 19,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 17,
+            "APPEARANCE_THEME": 14
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 15,
+            "APPEARANCE_THEME": 14
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulancheck3": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "20:22",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 1,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          }
+        },
+        {
+          "clock": "20:22",
+          "settings": {
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_THEME": 14,
+            "CLOCK_TIME_FORMAT": 3
+          }
+        },
+        {
+          "clock": "20:08",
+          "settings": {
+            "APPEARANCE_LAYOUT": 14,
+            "APPEARANCE_THEME": 14,
+            "CLOCK_TIME_FORMAT": 1,
+            "APPEARANCE_GAUGE_LEFT": 81,
+            "APPEARANCE_GAUGE_RIGHT": 77
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
+    },
+    "romulancheck4": {
+      "date": "2026-10-28",
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 35,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d"
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_SLOT_LEFT_TOP": 33,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 36
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_LAYOUT": 16,
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_SLOTS_ENGINEERING": "64,20,9,0,36,20"
+          }
+        }
+      ],
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      }
     }
   },
   "stores": {

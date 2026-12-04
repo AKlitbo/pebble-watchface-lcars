@@ -10,6 +10,7 @@
 #include "layout.h"
 #include "layout_culture.h"
 #include "layout_klingon.h"
+#include "layout_romulan.h"
 #include "theme/theme.h"
 #include "ui/icon_cache.h"
 
@@ -289,18 +290,31 @@ static GRect slot_label(const OpsChrome *chrome, int slot)
 }
 
 /**
- * @brief Draw one of the Klingon layouts' panel headers: a thin rule from just past the word out to a
- * small triangle at the bar's right end, in the theme's Klingon colours. The word itself is drawn with
- * the labels.
+ * @brief How wide the mark at the end of a Klingon or Romulan panel header is.
+ *
+ * @param culture The layout's look.
+ * @return The mark's width.
+ */
+static int mark_width(Culture culture)
+{
+    return culture == CULTURE_ROMULAN ? ROMULAN_MARK_W : KLINGON_MARK_W;
+}
+
+/**
+ * @brief Draw one of the Klingon or Romulan layouts' panel headers: a thin rule from just past the word
+ * out to a small mark at the bar's right end, in the layout's colours. Klingon's mark is a triangle and
+ * Romulan's a small slanted tile. The word itself is drawn with the labels.
  *
  * @param ctx The graphics context.
  * @param bar The slot's bar, stretched across both columns for a wide or full panel.
  * @param word The panel's word, so the rule starts clear of it.
+ * @param culture The layout's look.
  */
-static void draw_angular_head(GContext *ctx, GRect bar, const char *word)
+static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture)
 {
+    bool romulan = culture == CULTURE_ROMULAN;
     int right = bar.origin.x + bar.size.w;
-    int mark_x = right - KLINGON_MARK_W;
+    int mark_x = right - mark_width(culture);
     int word_w = word[0] ? graphics_text_layout_get_content_size(word, s_font_label, GRect(0, 0, bar.size.w, 20),
                                                                  GTextOverflowModeFill, GTextAlignmentLeft).w
                          : 0;
@@ -311,7 +325,23 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word)
     if (rule_x < mark_x - 3)
     {
         graphics_context_set_fill_color(ctx, colours.rule);
-        graphics_fill_rect(ctx, GRect(rule_x, bar.origin.y + 4, mark_x - 2 - rule_x, KLINGON_RULE_H), 0, GCornerNone);
+        graphics_fill_rect(ctx, GRect(rule_x, bar.origin.y + (romulan ? 5 : 4), mark_x - 2 - rule_x,
+                                      romulan ? ROMULAN_RULE_H : KLINGON_RULE_H), 0, GCornerNone);
+    }
+
+    if (romulan)
+    {
+        // the tile is six rows of six, each row's start shifted so its top leans right like the frame's tiles
+        static const int8_t shift[6] = {2, 2, 1, 1, 0, 0};
+
+        graphics_context_set_fill_color(ctx, colours.mark);
+
+        for (int row = 0; row < 6; row++)
+        {
+            graphics_fill_rect(ctx, GRect(mark_x + shift[row], bar.origin.y + 2 + row, 6, 1), 0, GCornerNone);
+        }
+
+        return;
     }
 
     // the triangle is a picture rather than a path, since its divots are a pixel or two across and a
@@ -336,7 +366,7 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
         {
             if (slot_draws(chrome, slot))
             {
-                draw_angular_head(ctx, slot_bar(chrome, slot), chrome->label[slot]);
+                draw_angular_head(ctx, slot_bar(chrome, slot), chrome->label[slot], chrome->culture);
             }
         }
 
@@ -380,7 +410,8 @@ void widgets_draw_labels(GContext *ctx, const OpsChrome *chrome)
             {
                 GRect bar = slot_bar(chrome, slot);
                 graphics_draw_text(ctx, chrome->label[slot], s_font_label,
-                                   GRect(bar.origin.x, bar.origin.y - 1, bar.size.w - KLINGON_MARK_W - 4, bar.size.h + 2),
+                                   GRect(bar.origin.x, bar.origin.y - 1, bar.size.w - mark_width(chrome->culture) - 4,
+                                         bar.size.h + 2),
                                    GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
             }
         }

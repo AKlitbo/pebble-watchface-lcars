@@ -418,13 +418,15 @@ bool lcars_rail_right(void)
     {
         case LCARS_LAYOUT_STARDATE:
         case LCARS_LAYOUT_KLINGON_STARDATE:
-            // Klingon Stardate shares the Stardate layout's settings, its Mirrored switch among them
+        case LCARS_LAYOUT_ROMULAN_STARDATE:
+            // Klingon and Romulan Stardate share the Stardate layout's settings, its Mirrored switch among them
             return odd || s_settings.mirror_stardate;
         case LCARS_LAYOUT_TACTICAL:
             return odd || s_settings.mirror_tactical;
         case LCARS_LAYOUT_ENGINEERING:
         case LCARS_LAYOUT_KLINGON_ENGINEERING:
-            // Klingon Engineering shares Engineering's settings, its Mirrored switch among them
+        case LCARS_LAYOUT_ROMULAN_ENGINEERING:
+            // Klingon and Romulan Engineering share Engineering's settings, its Mirrored switch among them
             return odd || s_settings.mirror_engineering;
         default:
             // the Transporters have a gauge down each side, so neither has a mirrored frame to turn to

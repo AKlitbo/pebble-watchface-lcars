@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import {
   canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT,
   LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
-  LAYOUT_TRANSPORTER,
+  LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER,
   layoutOfPick, panelsOf, railRightOfPick,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
   SLOT_KEYS, SLOT_STORE_CLASS,
@@ -270,7 +270,12 @@ describe('the Layout pick', () => {
     [11, LAYOUT_KLINGON_ENGINEERING, true],
     [12, LAYOUT_KLINGON_STARDATE, false],
     [13, LAYOUT_KLINGON_STARDATE, true],
-    [14, LAYOUT_STARDATE, false],
+    [14, LAYOUT_ROMULAN_TRANSPORTER, false],
+    [16, LAYOUT_ROMULAN_ENGINEERING, false],
+    [17, LAYOUT_ROMULAN_ENGINEERING, true],
+    [18, LAYOUT_ROMULAN_STARDATE, false],
+    [19, LAYOUT_ROMULAN_STARDATE, true],
+    [20, LAYOUT_STARDATE, false],
   ])('reads pick %i as its layout and rail side', (pick, layout, railRight) => {
     const result = { layout: layoutOfPick(pick), railRight: railRightOfPick(pick) };
 
@@ -315,5 +320,30 @@ describe('the Layout pick', () => {
     const result = panelsOf(LAYOUT_KLINGON_STARDATE);
 
     expect(result).toBe(LAYOUT_STARDATE);
+  });
+
+  /**
+   * Romulan Transporter has a gauge down each side, so a 15 saved by hand has no mirrored frame to turn
+   * to. It has to read as plain Romulan Transporter, as on the watch, or the sketch puts its rail down the
+   * right while the watch keeps both gauges where they are.
+   */
+  test('reads a mirrored Romulan Transporter pick as plain Romulan Transporter', () => {
+    const result = { layout: layoutOfPick(15), railRight: railRightOfPick(15) };
+
+    expect(result).toEqual({ layout: LAYOUT_ROMULAN_TRANSPORTER, railRight: false });
+  });
+
+  /**
+   * Each Romulan layout draws another layout's picks on the watch, so the builder has to edit those, or a
+   * change made on it would never reach the face.
+   */
+  test.each([
+    [LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER],
+    [LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ENGINEERING],
+    [LAYOUT_ROMULAN_STARDATE, LAYOUT_STARDATE],
+  ])('edits the picks layout %i draws in layout %i', (layout, panels) => {
+    const result = panelsOf(layout);
+
+    expect(result).toBe(panels);
   });
 });

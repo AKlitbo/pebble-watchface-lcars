@@ -11,9 +11,11 @@
  * found as the page opens is turned into its plain layout with that layout's Mirrored switch on, and
  * the picker's odd options come off the list.
  *
- * The Klingon layouts' first theme is Klingon, which the watch keeps at Klingon Replica's number. So
- * while one is picked, the theme pickers call that option Klingon and list it first, and switching to
- * one picks it. Klingon Replica has no frame of its own there, so it never shows by that name.
+ * The Klingon layouts' first theme is Klingon, which the watch keeps at Klingon Replica's number, and
+ * the Romulan layouts' is Romulan, kept at Romulan Replica's. So while one is picked, the theme pickers
+ * call that option by the console's name and list it first, and switching to one picks it. Neither
+ * replica has a frame of its own there, so it never shows by that name. On a Romulan layout Klingon
+ * Replica's frame is drawn in the Klingon colours, so it is called Klingon in its own place.
  *
  * Clay serializes this and runs it again inside the config webview, so it reaches nothing outside
  * itself: no imports and no module-scope constants. The message keys are written out here.
@@ -50,7 +52,8 @@ export default function slotLayout(this: ClayPage): void {
     }
 
     // each layout's Mirrored switch, by the layout's number. the Transporters have a gauge down each
-    // side and no switch, Klingon Engineering shares Engineering's, and Klingon Stardate shares Stardate's
+    // side and no switch, the Klingon and Romulan Engineering layouts share Engineering's, and the
+    // Klingon and Romulan Stardate layouts share Stardate's
     const stardate = this.getItemByMessageKey('APPEARANCE_MIRROR_STARDATE');
     const engineering = this.getItemByMessageKey('APPEARANCE_MIRROR_ENGINEERING');
     const switches = [
@@ -58,6 +61,9 @@ export default function slotLayout(this: ClayPage): void {
       this.getItemByMessageKey('APPEARANCE_MIRROR_TACTICAL'),
       engineering,
       undefined,
+      undefined,
+      engineering,
+      stardate,
       undefined,
       engineering,
       stardate,
@@ -85,36 +91,50 @@ export default function slotLayout(this: ClayPage): void {
       }
     });
 
-    // the theme pickers relabel Klingon Replica as Klingon and lead with it while a Klingon layout is
-    // picked, then put it back. the Klingon layouts are 8, 10, and 12, and the watch keeps the Klingon
-    // theme at 12
+    // the theme pickers relabel a console's own theme by its name and lead with it while one of its
+    // layouts is picked, then put it back. the Klingon layouts are 8, 10, and 12, and the watch keeps the
+    // Klingon theme at 12. the Romulan layouts are 14, 16, and 18, and it keeps the Romulan theme at 14
     const themePickers = ['APPEARANCE_THEME', 'APPEARANCE_NIGHT_THEME', 'APPEARANCE_QUIET_THEME']
       .map((key) => this.getItemByMessageKey(key));
-    const klingonPicked = (): boolean => {
+    const ownTheme = (): number | null => {
       const layout = Math.floor((parseInt(String(picker.get()), 10) || 0) / 2);
 
-      return layout >= 4 && layout <= 6;
+      if (layout >= 4 && layout <= 6) {
+        return 12;
+      }
+
+      return layout >= 7 && layout <= 9 ? 14 : null;
     };
 
     const relabel = (): void => {
-      const klingon = klingonPicked();
+      const own = ownTheme();
 
       themePickers.forEach((item) => {
         const el = item && item.$element ? item.$element[0] : undefined;
         const select = el && el.querySelector ? el.querySelector('select') : null;
-        const option = select ? select.querySelector('option[value="12"]') : null;
+        const klingon = select ? select.querySelector('option[value="12"]') : null;
+        const romulan = select ? select.querySelector('option[value="14"]') : null;
         const borg = select ? select.querySelector('option[value="11"]') : null;
+        const cardassian = select ? select.querySelector('option[value="13"]') : null;
 
-        if (!select || !option) {
+        if (!select || !klingon || !romulan) {
           return;
         }
 
-        option.textContent = klingon ? 'Klingon' : 'Klingon Replica';
+        // both go back to their names and places first, then the console's own leads under its name
+        klingon.textContent = own === null ? 'Klingon Replica' : 'Klingon';
+        romulan.textContent = own === 14 ? 'Romulan' : 'Romulan Replica';
 
-        if (klingon) {
-          select.insertBefore(option, select.firstChild);
-        } else if (borg && borg.nextSibling !== option) {
-          select.insertBefore(option, borg.nextSibling);
+        if (borg && borg.nextSibling !== klingon) {
+          select.insertBefore(klingon, borg.nextSibling);
+        }
+
+        if (cardassian && cardassian.nextSibling !== romulan) {
+          select.insertBefore(romulan, cardassian.nextSibling);
+        }
+
+        if (own !== null) {
+          select.insertBefore(own === 12 ? klingon : romulan, select.firstChild);
         }
 
         // a picker shows its value as the option's name, copied when the value changes, so a rename
@@ -123,28 +143,32 @@ export default function slotLayout(this: ClayPage): void {
       });
     };
 
-    let wasKlingon = klingonPicked();
-    // the theme picked before switching to a Klingon layout, put back on switching away again
+    let wasOwn = ownTheme();
+    // the theme picked before switching to a Klingon or Romulan layout, put back on switching away again
     let themeBefore: unknown;
 
     picker.on('change', () => {
       const theme = themePickers[0];
-      const klingon = klingonPicked();
+      const own = ownTheme();
 
       // the rename goes first, so a theme set below shows under its new name
       relabel();
 
-      if (theme && theme.set && klingon && !wasKlingon) {
-        // switching to a Klingon layout starts it on the Klingon theme, its own first one
+      if (theme && theme.set && own !== null && wasOwn === null) {
+        // switching to a Klingon or Romulan layout starts it on the console's own theme
         themeBefore = theme.get();
-        theme.set(12);
-      } else if (theme && theme.set && !klingon && wasKlingon && String(theme.get()) === '12') {
-        // switching away puts back the theme from before, or Classic when the page opened on a Klingon
-        // layout. a theme picked while on one stays
+        theme.set(own);
+      } else if (theme && theme.set && own !== null && own !== wasOwn && String(theme.get()) === String(wasOwn)) {
+        // going between the two consoles swaps one's own theme for the other's. a theme the wearer
+        // picked stays
+        theme.set(own);
+      } else if (theme && theme.set && own === null && wasOwn !== null && String(theme.get()) === String(wasOwn)) {
+        // switching away puts back the theme from before, or Classic when the page opened on one of
+        // these layouts. a theme picked while on one stays
         theme.set(themeBefore === undefined ? 0 : themeBefore);
       }
 
-      wasKlingon = klingon;
+      wasOwn = own;
     });
     relabel();
 

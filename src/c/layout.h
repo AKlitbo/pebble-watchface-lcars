@@ -2,7 +2,7 @@
  * @file layout.h
  * @brief What the rest of the face uses from the layouts: the ops panel geometry every layout shares,
  * the header bars' shape, and the calls main makes to set up, build, and theme the face. Each family's
- * own places are in layout_starfleet.h and layout_klingon.h.
+ * own places are in layout_starfleet.h, layout_klingon.h, and layout_romulan.h.
  *
  * @ingroup watchface-lcars
  */
@@ -68,8 +68,8 @@
 /**
  * @brief The look the layout on show is drawn in.
  *
- * @return CULTURE_KLINGON for Klingon Engineering, Klingon Stardate, and Klingon Transporter, and
- * CULTURE_STARFLEET for the LCARS layouts.
+ * @return CULTURE_KLINGON for Klingon Engineering, Klingon Stardate, and Klingon Transporter,
+ * CULTURE_ROMULAN for the three Romulan layouts, and CULTURE_STARFLEET for the LCARS layouts.
  */
 Culture layout_culture(void);
 

@@ -74,6 +74,9 @@ extern const LayoutSpec layout_starfleet_transporter;  ///< Transporter
 extern const LayoutSpec layout_klingon_transporter;    ///< Klingon Transporter
 extern const LayoutSpec layout_klingon_engineering;    ///< Klingon Engineering
 extern const LayoutSpec layout_klingon_stardate;       ///< Klingon Stardate
+extern const LayoutSpec layout_romulan_transporter;    ///< Romulan Transporter
+extern const LayoutSpec layout_romulan_engineering;    ///< Romulan Engineering
+extern const LayoutSpec layout_romulan_stardate;       ///< Romulan Stardate
 
 // --- Text Zones ---
 
@@ -153,6 +156,12 @@ void layout_starfleet_place_grids(void);
  * right its panels run down the left, the same way round as its frame.
  */
 void layout_klingon_place_grids(void);
+
+/**
+ * @brief Puts Romulan Engineering's column on the side the rail leaves it, so with the rail down the
+ * right its panels run down the left, the same way round as its frame.
+ */
+void layout_romulan_place_grids(void);
 
 // --- The Stacked Clock ---
 

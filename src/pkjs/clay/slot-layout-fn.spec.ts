@@ -6,7 +6,8 @@
  * the page is built and on every change of either, that it waits for the build, since Clay has not
  * listed the rows before then, and that an odd pick found on the page becomes its plain layout with
  * the layout's Mirrored switch on, whether or not the builder is there to tell. Switching to a Klingon
- * layout picks the Klingon theme for the wearer, so switching away has to hand their own theme back.
+ * layout picks the Klingon theme for the wearer, and a Romulan one the Romulan theme, so switching away
+ * has to hand their own theme back.
  */
 
 import { describe, test, expect } from 'vitest';
@@ -139,6 +140,24 @@ describe('slotLayout', () => {
     expect(result).toEqual({ layout: 12, mirrored: true });
   });
 
+  /**
+   * Romulan Stardate and Romulan Engineering share the Stardate and Engineering Mirrored switches on the
+   * watch. A wearer with 19 or 17 saved has to open with that switch on, or the next save drops the mirror.
+   */
+  test.each([
+    ['19', 18, 0],
+    ['17', 16, 2],
+  ])('turns a saved mirrored Romulan pick %s into its shared switch', (saved, layout, mirror) => {
+    const fake = fakePage(saved, false);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+
+    const result = { layout: fake.picker.value, mirrored: fake.switches[mirror].value };
+
+    expect(result).toEqual({ layout: layout, mirrored: true });
+  });
+
   /** Another layout's switch says nothing about the one on show, so Stardate mirrored leaves Tactical's sketch alone. */
   test('reads only the picked layout\'s switch', () => {
     const fake = fakePage('2', true, [true, false, false]);
@@ -231,6 +250,51 @@ describe('slotLayout', () => {
     fake.picker.set(12);
 
     expect(fake.theme.value).toBe(12);
+  });
+
+  /** Romulan Stardate's first theme is Romulan, so picking it from an LCARS layout starts it there. */
+  test('picks the Romulan theme on switching to Romulan Stardate', () => {
+    const fake = fakePage('0', true, [false, false, false], 7);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.picker.set(18);
+
+    expect(fake.theme.value).toBe(14);
+  });
+
+  /**
+   * Going from a Klingon layout to a Romulan one with the Klingon theme still on would show the Romulan
+   * frames in Klingon red. The Klingon theme gives way to the Romulan one, and the wearer's own theme
+   * from before still comes back on leaving for an LCARS layout.
+   */
+  test('swaps the Klingon theme for the Romulan one between the consoles', () => {
+    const fake = fakePage('0', true, [false, false, false], 7);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.picker.set(8);
+    fake.picker.set(14);
+    const onRomulan = fake.theme.value;
+
+    fake.picker.set(0);
+
+    const result = { onRomulan: onRomulan, after: fake.theme.value };
+
+    expect(result).toEqual({ onRomulan: 14, after: 7 });
+  });
+
+  /** A theme the wearer picked on a Romulan layout is their own choice, so moving to a Klingon layout keeps it. */
+  test('keeps a theme picked on a Romulan layout when moving to a Klingon one', () => {
+    const fake = fakePage('0', true, [false, false, false], 7);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.picker.set(16);
+    fake.theme.set(9);
+    fake.picker.set(10);
+
+    expect(fake.theme.value).toBe(9);
   });
 
   /** A theme picked while a Klingon layout is up is the wearer's own choice, so switching away keeps it. */

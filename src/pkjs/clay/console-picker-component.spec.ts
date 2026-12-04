@@ -24,6 +24,7 @@ const FAMILIES: ConsoleFamily[] = [
   },
   { label: 'Klingon', layouts: [{ label: 'Engineering', value: 10 }, { label: 'Transporter', value: 8 }] },
   { label: 'Solo', layouts: [{ label: 'Transporter', value: 12 }] },
+  { label: 'Romulan', layouts: [{ label: 'Transporter', value: 14 }, { label: 'Engineering', value: 16 }] },
 ];
 
 /** Builds the picker the way Clay does, then the page around it, with a Layout dropdown holding a saved pick. */
@@ -107,6 +108,19 @@ describe('consolePicker', () => {
     picker.family.dispatchEvent(new Event('change'));
 
     expect(picker.layout.value).toBe(10);
+  });
+
+  /**
+   * The name decides, not the button's place, so a Klingon Engineering wearer trying Romulan lands on
+   * Romulan Engineering even though Romulan lists it second.
+   */
+  test('keeps the layout name between two non-Starfleet consoles', () => {
+    const picker = open(10);
+
+    picker.family.value = 'f3';
+    picker.family.dispatchEvent(new Event('change'));
+
+    expect(picker.layout.value).toBe(16);
   });
 
   /** A console without the layout falls back to its first, so a Stardate wearer trying Klingon gets Klingon Engineering. */

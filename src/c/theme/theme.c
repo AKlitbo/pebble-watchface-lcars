@@ -22,19 +22,24 @@ typedef enum
     FRAME_KLINGON_ENGINEERING_MIRRORED,
     FRAME_KLINGON_STARDATE,
     FRAME_KLINGON_STARDATE_MIRRORED,
+    FRAME_ROMULAN_TRANSPORTER,
+    FRAME_ROMULAN_ENGINEERING,
+    FRAME_ROMULAN_ENGINEERING_MIRRORED,
+    FRAME_ROMULAN_STARDATE,
+    FRAME_ROMULAN_STARDATE_MIRRORED,
     FRAME_LAYOUT_COUNT
 } FrameLayout;
 
 // a layout's theme pages in theme setting order, so a Lower Decks frame sits at 1 because that is the
 // number the theme picker has always saved for it. the Klingon layouts draw their own Klingon look where
-// the Starfleet ones draw Klingon Replica. a theme page missing from served_frames.g.h stops the build
-// rather than drawing nothing
-#define THEME_FRAMES(layout, klingon_look)                                                                    \
+// the others draw Klingon Replica, and the Romulan layouts their own Romulan look where the others draw
+// Romulan Replica. a theme page missing from served_frames.g.h stops the build rather than drawing nothing
+#define THEME_FRAMES(layout, klingon_look, romulan_look)                                                      \
     {                                                                                                         \
         layout##_CLASSIC, layout##_LOWER_DECKS, layout##_LOWER_DECKS_PADD, layout##_NEMESIS_BLUE, layout##_MONO, \
             layout##_LOWER_DECKS_MONO, layout##_LOWER_DECKS_PADD_MONO, layout##_VOYAGER, layout##_VOYAGER_MONO,  \
             layout##_DEEP_SPACE_NINE, layout##_DEFIANT, layout##_BORG_REPLICA, layout##_##klingon_look,          \
-            layout##_CARDASSIAN_REPLICA, layout##_ROMULAN_REPLICA,                                               \
+            layout##_CARDASSIAN_REPLICA, layout##_##romulan_look,                                                \
     }
 
 /// the themes each layout has a frame for
@@ -44,18 +49,23 @@ _Static_assert(LCARS_THEME_COUNT == FRAME_THEMES, "a new theme needs its frames 
 
 /** Each frame's id, by layout and theme. */
 static const uint16_t s_frame_ids[FRAME_LAYOUT_COUNT][FRAME_THEMES] = {
-    [FRAME_STARDATE] = THEME_FRAMES(SERVED_FRAME_STARFLEET_STARDATE, KLINGON_REPLICA),
-    [FRAME_STARDATE_MIRRORED] = THEME_FRAMES(SERVED_FRAME_STARFLEET_STARDATE_MIRRORED, KLINGON_REPLICA),
-    [FRAME_TACTICAL] = THEME_FRAMES(SERVED_FRAME_STARFLEET_TACTICAL, KLINGON_REPLICA),
-    [FRAME_TACTICAL_MIRRORED] = THEME_FRAMES(SERVED_FRAME_STARFLEET_TACTICAL_MIRRORED, KLINGON_REPLICA),
-    [FRAME_ENGINEERING] = THEME_FRAMES(SERVED_FRAME_STARFLEET_ENGINEERING, KLINGON_REPLICA),
-    [FRAME_ENGINEERING_MIRRORED] = THEME_FRAMES(SERVED_FRAME_STARFLEET_ENGINEERING_MIRRORED, KLINGON_REPLICA),
-    [FRAME_TRANSPORTER] = THEME_FRAMES(SERVED_FRAME_STARFLEET_TRANSPORTER, KLINGON_REPLICA),
-    [FRAME_KLINGON_TRANSPORTER] = THEME_FRAMES(SERVED_FRAME_KLINGON_TRANSPORTER, KLINGON),
-    [FRAME_KLINGON_ENGINEERING] = THEME_FRAMES(SERVED_FRAME_KLINGON_ENGINEERING, KLINGON),
-    [FRAME_KLINGON_ENGINEERING_MIRRORED] = THEME_FRAMES(SERVED_FRAME_KLINGON_ENGINEERING_MIRRORED, KLINGON),
-    [FRAME_KLINGON_STARDATE] = THEME_FRAMES(SERVED_FRAME_KLINGON_STARDATE, KLINGON),
-    [FRAME_KLINGON_STARDATE_MIRRORED] = THEME_FRAMES(SERVED_FRAME_KLINGON_STARDATE_MIRRORED, KLINGON),
+    [FRAME_STARDATE] = THEME_FRAMES(SERVED_FRAME_STARFLEET_STARDATE, KLINGON_REPLICA, ROMULAN_REPLICA),
+    [FRAME_STARDATE_MIRRORED] = THEME_FRAMES(SERVED_FRAME_STARFLEET_STARDATE_MIRRORED, KLINGON_REPLICA, ROMULAN_REPLICA),
+    [FRAME_TACTICAL] = THEME_FRAMES(SERVED_FRAME_STARFLEET_TACTICAL, KLINGON_REPLICA, ROMULAN_REPLICA),
+    [FRAME_TACTICAL_MIRRORED] = THEME_FRAMES(SERVED_FRAME_STARFLEET_TACTICAL_MIRRORED, KLINGON_REPLICA, ROMULAN_REPLICA),
+    [FRAME_ENGINEERING] = THEME_FRAMES(SERVED_FRAME_STARFLEET_ENGINEERING, KLINGON_REPLICA, ROMULAN_REPLICA),
+    [FRAME_ENGINEERING_MIRRORED] = THEME_FRAMES(SERVED_FRAME_STARFLEET_ENGINEERING_MIRRORED, KLINGON_REPLICA, ROMULAN_REPLICA),
+    [FRAME_TRANSPORTER] = THEME_FRAMES(SERVED_FRAME_STARFLEET_TRANSPORTER, KLINGON_REPLICA, ROMULAN_REPLICA),
+    [FRAME_KLINGON_TRANSPORTER] = THEME_FRAMES(SERVED_FRAME_KLINGON_TRANSPORTER, KLINGON, ROMULAN_REPLICA),
+    [FRAME_KLINGON_ENGINEERING] = THEME_FRAMES(SERVED_FRAME_KLINGON_ENGINEERING, KLINGON, ROMULAN_REPLICA),
+    [FRAME_KLINGON_ENGINEERING_MIRRORED] = THEME_FRAMES(SERVED_FRAME_KLINGON_ENGINEERING_MIRRORED, KLINGON, ROMULAN_REPLICA),
+    [FRAME_KLINGON_STARDATE] = THEME_FRAMES(SERVED_FRAME_KLINGON_STARDATE, KLINGON, ROMULAN_REPLICA),
+    [FRAME_KLINGON_STARDATE_MIRRORED] = THEME_FRAMES(SERVED_FRAME_KLINGON_STARDATE_MIRRORED, KLINGON, ROMULAN_REPLICA),
+    [FRAME_ROMULAN_TRANSPORTER] = THEME_FRAMES(SERVED_FRAME_ROMULAN_TRANSPORTER, KLINGON_REPLICA, ROMULAN),
+    [FRAME_ROMULAN_ENGINEERING] = THEME_FRAMES(SERVED_FRAME_ROMULAN_ENGINEERING, KLINGON_REPLICA, ROMULAN),
+    [FRAME_ROMULAN_ENGINEERING_MIRRORED] = THEME_FRAMES(SERVED_FRAME_ROMULAN_ENGINEERING_MIRRORED, KLINGON_REPLICA, ROMULAN),
+    [FRAME_ROMULAN_STARDATE] = THEME_FRAMES(SERVED_FRAME_ROMULAN_STARDATE, KLINGON_REPLICA, ROMULAN),
+    [FRAME_ROMULAN_STARDATE_MIRRORED] = THEME_FRAMES(SERVED_FRAME_ROMULAN_STARDATE_MIRRORED, KLINGON_REPLICA, ROMULAN),
 };
 
 /**
@@ -64,7 +74,8 @@ static const uint16_t s_frame_ids[FRAME_LAYOUT_COUNT][FRAME_THEMES] = {
  * Transporter has a rail down each side and no mirrored frame, so both sides take the one frame. A
  * layout number past the ones here reads as Stardate, and a theme number past the themes reads as
  * Classic, the same as the rest of the face. The Klingon layouts read one as Klingon instead, the theme
- * that shares Klingon Replica's number.
+ * that shares Klingon Replica's number, and the Romulan layouts as Romulan, which shares Romulan
+ * Replica's.
  *
  * @param theme The theme setting value.
  * @param layout The layout setting value, a LcarsLayout.
@@ -99,6 +110,18 @@ static FrameLayout frame_layout_for(uint8_t theme, uint8_t layout, bool rail_rig
         case LCARS_LAYOUT_KLINGON_STARDATE:
             frame = rail_right ? FRAME_KLINGON_STARDATE_MIRRORED : FRAME_KLINGON_STARDATE;
             look = theme < LCARS_THEME_COUNT ? theme : KLINGON_THEME;
+            break;
+        case LCARS_LAYOUT_ROMULAN_TRANSPORTER:
+            frame = FRAME_ROMULAN_TRANSPORTER;
+            look = theme < LCARS_THEME_COUNT ? theme : ROMULAN_THEME;
+            break;
+        case LCARS_LAYOUT_ROMULAN_ENGINEERING:
+            frame = rail_right ? FRAME_ROMULAN_ENGINEERING_MIRRORED : FRAME_ROMULAN_ENGINEERING;
+            look = theme < LCARS_THEME_COUNT ? theme : ROMULAN_THEME;
+            break;
+        case LCARS_LAYOUT_ROMULAN_STARDATE:
+            frame = rail_right ? FRAME_ROMULAN_STARDATE_MIRRORED : FRAME_ROMULAN_STARDATE;
+            look = theme < LCARS_THEME_COUNT ? theme : ROMULAN_THEME;
             break;
         default:
             frame = rail_right ? FRAME_STARDATE_MIRRORED : FRAME_STARDATE;
@@ -396,9 +419,31 @@ static CultureColours klingon_colours_for_theme(uint8_t theme)
     };
 }
 
+/**
+ * @brief The colours the Romulan layouts draw in for a theme. The Romulan theme has its own teals and
+ * greens, after frame/romulan/romulan.css. Every other theme takes its Klingon colours, the way a Romulan
+ * frame in that theme takes the theme's Klingon colours.
+ *
+ * @param theme The theme setting value.
+ * @return Its colours.
+ */
+static CultureColours romulan_colours_for_theme(uint8_t theme)
+{
+    if (theme != ROMULAN_THEME)
+    {
+        return klingon_colours_for_theme(theme);
+    }
+
+    return (CultureColours){
+        .word = GColorMediumAquamarine, .rule = GColorTiffanyBlue, .mark = GColorIcterine, .clock = GColorWhite,
+        .reading = GColorCeleste, .lit = GColorMediumAquamarine, .top = GColorMediumAquamarine,
+        .unlit = GColorDarkGreen, .block = GColorCyan, .off = GColorMidnightGreen, .off_word = GColorTiffanyBlue,
+        .frame = GColorTiffanyBlue,
+    };
+}
+
 CultureColours culture_colours_for_theme(Culture culture, uint8_t theme)
 {
-    // the LCARS layouts draw in their own colours and never ask, so any culture but Klingon's reads as it
-    (void)culture;
-    return klingon_colours_for_theme(theme);
+    // the LCARS layouts draw in their own colours and never ask, so only Romulan's differ from Klingon's
+    return culture == CULTURE_ROMULAN ? romulan_colours_for_theme(theme) : klingon_colours_for_theme(theme);
 }

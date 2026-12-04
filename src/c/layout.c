@@ -2,7 +2,8 @@
  * @file layout.c
  * @brief What every LCARS layout shares: the text zones, the panels' picks and cells, the frame on
  * show and its theme, and the overlays draw-slot. Each layout's own grids, chrome, and places are in its
- * family's file, layout_starfleet.c or layout_klingon.c, and the table here picks the one on show. No
+ * family's file, layout_starfleet.c, layout_klingon.c, or layout_romulan.c, and the table here picks the
+ * one on show. No
  * shell. The face drives the engine directly from main.
  */
 #include "layout.h"
@@ -131,6 +132,7 @@ static void place_grids(void)
 {
     layout_starfleet_place_grids();
     layout_klingon_place_grids();
+    layout_romulan_place_grids();
 }
 
 static const LayoutSpec *layout(void);
@@ -921,6 +923,9 @@ static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
     [LCARS_LAYOUT_KLINGON_TRANSPORTER] = &layout_klingon_transporter,
     [LCARS_LAYOUT_KLINGON_ENGINEERING] = &layout_klingon_engineering,
     [LCARS_LAYOUT_KLINGON_STARDATE] = &layout_klingon_stardate,
+    [LCARS_LAYOUT_ROMULAN_TRANSPORTER] = &layout_romulan_transporter,
+    [LCARS_LAYOUT_ROMULAN_ENGINEERING] = &layout_romulan_engineering,
+    [LCARS_LAYOUT_ROMULAN_STARDATE] = &layout_romulan_stardate,
 };
 
 /**
@@ -951,7 +956,7 @@ uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
 {
     const LayoutSpec *spec = layout();
 
-    // the Klingon layouts tint the cached glyphs in place, so leaving one empties the cache and the next
+    // the Klingon and Romulan layouts tint the cached glyphs in place, so leaving one empties the cache and the next
     // paint loads the white masters again
     static Culture s_was_culture;
 

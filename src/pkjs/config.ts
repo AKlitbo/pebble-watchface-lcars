@@ -222,11 +222,20 @@ const CONSOLES: ConsoleFamily[] = [
       { label: 'Transporter', value: 8, hint: 'My take on a Klingon console you can read, with the clock over six panels between two gauges.' },
     ],
   },
+  {
+    label: 'Romulan',
+    layouts: [
+      { label: 'Stardate', value: 18, hint: 'My take on a Romulan console you can read, with the date over the clock and four panels.' },
+      { label: 'Engineering', value: 16, hint: 'My take on a Romulan console you can read, with the clock stacked beside six panels.' },
+      { label: 'Transporter', value: 14, hint: 'My take on a Romulan console you can read, with the clock over six panels between two gauges.' },
+    ],
+  },
 ];
 
 // the line under the Frame Theme tiles for the picked theme, by the name its tile shows, so it says
 // which schemes come from the shows and which are my own. Klingon is the name Klingon Replica takes
-// on the Klingon layouts, where it is their own theme
+// on the Klingon and Romulan layouts, and Romulan the name Romulan Replica takes on the Romulan ones,
+// where each is that console's own theme
 const THEME_HINTS: Record<string, string> = {
   'Classic': 'The LCARS colours from The Next Generation.',
   'Nemesis Blue': 'The blue LCARS from Star Trek: Nemesis.',
@@ -244,6 +253,7 @@ const THEME_HINTS: Record<string, string> = {
   'Cardassian Replica': 'My take on LCARS, inspired by the colour scheme of Cardassian screens.',
   'Romulan Replica': 'My take on LCARS, inspired by the colour scheme of Romulan screens.',
   'Klingon': 'My take on the colours of a Klingon console.',
+  'Romulan': 'My take on the colours of a Romulan console.',
 };
 
 const config = buildConfig({
@@ -282,6 +292,11 @@ const config = buildConfig({
         { 'label': 'Klingon Engineering', 'value': 10 },
         { 'label': 'Klingon Engineering Mirrored', 'value': 11 },
         { 'label': 'Klingon Transporter', 'value': 8 },
+        { 'label': 'Romulan Stardate', 'value': 18 },
+        { 'label': 'Romulan Stardate Mirrored', 'value': 19 },
+        { 'label': 'Romulan Engineering', 'value': 16 },
+        { 'label': 'Romulan Engineering Mirrored', 'value': 17 },
+        { 'label': 'Romulan Transporter', 'value': 14 },
       ],
     },
     Object.assign({
@@ -351,11 +366,13 @@ const config = buildConfig({
     },
   ],
   layoutSections: [
-    // Klingon Stardate shares the Stardate layout's settings, its Mirrored switch among them
-    layoutSettings('Stardate Settings', [0, 1, 12, 13], [mirrorRow('APPEARANCE_MIRROR_STARDATE')]),
+    // Klingon Stardate and Romulan Stardate share the Stardate layout's settings, its Mirrored switch
+    // among them
+    layoutSettings('Stardate Settings', [0, 1, 12, 13, 18, 19], [mirrorRow('APPEARANCE_MIRROR_STARDATE')]),
     layoutSettings('Tactical Settings', [2, 3], [mirrorRow('APPEARANCE_MIRROR_TACTICAL')]),
-    // Klingon Engineering shares Engineering's settings, its Mirrored switch and power core among them
-    layoutSettings('Engineering Settings', [4, 5, 10, 11], [
+    // Klingon Engineering and Romulan Engineering share Engineering's settings, its Mirrored switch and
+    // power core among them
+    layoutSettings('Engineering Settings', [4, 5, 10, 11, 16, 17], [
       mirrorRow('APPEARANCE_MIRROR_ENGINEERING'),
       {
         'type': 'select',
@@ -366,8 +383,8 @@ const config = buildConfig({
         'options': GAUGE_OPTIONS,
       },
     ]),
-    // Klingon Transporter's slat gauges read the same two picks as Transporter's rails
-    layoutSettings('Transporter Settings', [6, 7, 8, 9], [
+    // the Klingon and Romulan Transporters' slat gauges read the same two picks as Transporter's rails
+    layoutSettings('Transporter Settings', [6, 7, 8, 9, 14, 15], [
       {
         'type': 'select',
         'messageKey': 'APPEARANCE_GAUGE_LEFT',
@@ -394,7 +411,7 @@ const config = buildConfig({
         },
         {
           'type': 'text',
-          'defaultValue': 'The panels of the layout picked above, four on Stardate, up to twelve on Tactical, six on Engineering, and eight on Transporter. Each layout keeps its own. The sun and weather readouts need a weather source set up below.',
+          'defaultValue': 'The panels of the layout picked above, four on Stardate, up to twelve on Tactical, six on Engineering, eight on Transporter, and six on the Klingon and Romulan Transporters. Each layout keeps its own. The sun and weather readouts need a weather source set up below.',
         },
         // the panels the builder does not own outright. a Clay component carries one message key,
         // so the Stardate layout's other three ride hidden stores it writes to by class, and the watch
@@ -476,8 +493,8 @@ const config = buildConfig({
 });
 
 // the two glyph toggles only drive the Stardate layout's glyphs. Tactical reads the phone link and
-// Quiet Time in its pills, Engineering and Transporter in their rails, and the Klingon layouts in the
-// blocks along their foot, whatever they say, so they hide while any of those is picked. Klingon Stardate
+// Quiet Time in its pills, Engineering and Transporter in their rails, and the Klingon and Romulan layouts
+// in the blocks along their foot, whatever they say, so they hide while any of those is picked. Klingon Stardate
 // shows Stardate Settings, so they stay in that section and hide there on their own
 const STARDATE_ONLY = ['CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON'];
 

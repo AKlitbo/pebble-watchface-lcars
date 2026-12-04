@@ -75,14 +75,19 @@ GColor battery_fill_for_theme(uint8_t theme, int level);
 /// separate frame for
 #define KLINGON_THEME 12
 
+/// The Romulan theme, the first Romulan offers. It shares Romulan Replica's number, which Romulan has no
+/// separate frame for
+#define ROMULAN_THEME 14
+
 /** @brief The look a layout is drawn in, which sets the shapes and colours the watch draws over its frame. */
 typedef enum
 {
     CULTURE_STARFLEET, ///< LCARS, with bars, pills, and elbows
     CULTURE_KLINGON,   ///< Klingon, with words and rules over the panels in place of bars
+    CULTURE_ROMULAN,   ///< Romulan, with Klingon's words and rules, and slanted tiles for marks
 } Culture;
 
-/** @brief What a Klingon layout draws in, besides its frame. */
+/** @brief What a Klingon or Romulan layout draws in, besides its frame. */
 typedef struct
 {
     GColor word;     ///< each panel's and gauge's word
@@ -101,7 +106,8 @@ typedef struct
 
 /**
  * @brief The colours a culture's layouts draw in for a theme. The Klingon theme has its own reds and
- * amber, and every other theme brings the colours it uses on the other layouts.
+ * amber on the Klingon layouts, and the Romulan theme its own teals and greens on the Romulan ones. Every
+ * other theme brings the colours it uses on the Klingon layouts.
  *
  * @param culture The look the layout is drawn in.
  * @param theme The theme setting value.
