@@ -1,0 +1,18 @@
+@charset "utf-8";
+/*
+  The Romulan theme, the Romulan layouts' own teals, greens, and Valdore purple, which frame/romulan.js
+  draws with. It shares Romulan Replica's number on the watch, but its frames are these rather than that
+  theme's
+*/
+:root {
+  --romulan-line: var(--GColorTiffanyBlue);
+  --romulan-bright: var(--GColorCyan);
+  --romulan-dim: var(--GColorMidnightGreen);
+  --romulan-tab: var(--GColorLavenderIndigo);
+  --romulan-star: var(--GColorCeleste);
+  --romulan-tile-1: var(--GColorMediumAquamarine);
+  --romulan-tile-2: var(--GColorMayGreen);
+  --romulan-tile-3: var(--GColorIcterine);
+  --romulan-tile-4: var(--GColorMelon);
+  --romulan-dark: var(--GColorDarkGreen);
+}
