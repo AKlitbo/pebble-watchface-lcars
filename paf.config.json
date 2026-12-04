@@ -10,6 +10,6 @@
       "prettier": true
     }
   },
-  "framework": "v7.1.0",
-  "commit": "82c9cab55c22f745965aa91a5c46b019a361dcbc"
+  "framework": "v7.3.0",
+  "commit": "0df5dbf118e48e0f1a7138c27f9637760d12f768"
 }
