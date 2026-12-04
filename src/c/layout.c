@@ -5,6 +5,7 @@
  * the engine directly from main.
  */
 #include "layout.h"
+#include "layout_internal.h"
 
 #include <string.h>
 
@@ -37,7 +38,7 @@
 //
 // only what every layout shares is set here. each layout's place function below puts the rest, its
 // places, sizes, and alignments, on every build
-static Zone layout_zones[ZONE_COUNT] = {
+Zone layout_zones[ZONE_COUNT] = {
     [ZONE_TIME]     = {.align = GTextAlignmentCenter, .color = GColorWhite},
     [ZONE_MERIDIEM] = {.color = GColorWhite},
     [ZONE_DATE]     = {.align = GTextAlignmentCenter, .color = GColorWhite},
@@ -48,13 +49,7 @@ static Zone layout_zones[ZONE_COUNT] = {
     [ZONE_CORE_WORD] = {.font_id = FONT_ANTONIO_12, .color = COORD_TEXT_COLOR},
 };
 
-/**
- * @brief The clock's hours, or the whole reading when it has no colon to split at, as .beats does.
- *
- * @param out The buffer.
- * @param size Its size.
- */
-static void layout_hours_text(char *out, size_t size)
+void layout_hours_text(char *out, size_t size)
 {
     readout_time(out, size);
 
@@ -72,13 +67,7 @@ static void layout_hours_text(char *out, size_t size)
     }
 }
 
-/**
- * @brief The clock's minutes, or nothing for a reading with no colon.
- *
- * @param out The buffer.
- * @param size Its size.
- */
-static void layout_minutes_text(char *out, size_t size)
+void layout_minutes_text(char *out, size_t size)
 {
     char time[16];
     readout_time(time, sizeof(time));
@@ -87,23 +76,12 @@ static void layout_minutes_text(char *out, size_t size)
     snprintf(out, size, "%s", colon ? colon + 1 : "");
 }
 
-/**
- * @brief Whether the clock reads .beats rather than the time.
- *
- * @return True when Time Format is .beats.
- */
-static bool layout_clock_is_beats(void)
+bool layout_clock_is_beats(void)
 {
     return settings_u8(SETTING_TIME_FORMAT) == TIME_FORMAT_BEATS;
 }
 
-/**
- * @brief Engineering's word between the hours and the minutes, AM or PM, or .BEATS under a .beats reading.
- *
- * @param out The buffer.
- * @param size Its size.
- */
-static void layout_engineering_meridiem_text(char *out, size_t size)
+void layout_engineering_meridiem_text(char *out, size_t size)
 {
     if (layout_clock_is_beats())
     {
@@ -192,10 +170,6 @@ static OpsGrid s_klingon_transporter_grid = {
     .bottom = KLINGON_TRANSPORTER_BOTTOM,
 };
 
-// the layout and side on show, which are Stardate's while the frame the settings want is not on the watch
-static uint8_t shown_layout(void);
-static bool layout_rail_right(void);
-
 // Klingon Stardate's four panels, two columns of two under the clock. they sit in the middle of the face,
 // clear of the elbows on either side, so they stay where they are when the frame is mirrored
 static OpsGrid s_klingon_stardate_grid = {
@@ -225,14 +199,7 @@ static GRect inside(GRect box)
     return box;
 }
 
-/**
- * @brief Where something on the rail sits, given its place with the rail on the left. With the rail
- * down the right it flips across the screen.
- *
- * @param box Its place with the rail on the left.
- * @return Its place on the screen.
- */
-static GRect layout_on_rail(GRect box)
+GRect layout_on_rail(GRect box)
 {
     if (layout_rail_right())
     {
@@ -242,13 +209,7 @@ static GRect layout_on_rail(GRect box)
     return box;
 }
 
-/**
- * @brief Puts the Starfleet grids' columns inside the frame, so a panel stays in the column it was set in.
- *
- * Engineering's column turns with the rail instead, so with the rail down the right its panels run down
- * the left edge and the clock sits beside the rail, the same way round as its frame.
- */
-static void layout_starfleet_place_grids(void)
+void layout_starfleet_place_grids(void)
 {
     int shift = inside_shift();
     GRect engineering_col = layout_on_rail(GRect(ENGINEERING_COL, 0, OPS_R_R - ENGINEERING_COL, 0));
@@ -268,11 +229,7 @@ static void layout_starfleet_place_grids(void)
     }
 }
 
-/**
- * @brief Puts Klingon Engineering's column on the side the rail leaves it, so with the rail down the
- * right its panels run down the left, the same way round as its frame.
- */
-static void layout_klingon_place_grids(void)
+void layout_klingon_place_grids(void)
 {
     GRect klingon_col = layout_on_rail(GRect(KLINGON_ENGINEERING_COL, 0, KLINGON_ENGINEERING_R - KLINGON_ENGINEERING_COL, 0));
 
@@ -286,28 +243,6 @@ static void place_grids(void)
     layout_starfleet_place_grids();
     layout_klingon_place_grids();
 }
-
-// --- Layouts ---
-// what sets each layout apart, read through layout() rather than tested for by name. a layout is a
-// LayoutSpec of its own, listed in s_layouts at the foot of this file: its grids, where its picks are
-// saved, and its own functions for the chrome it draws, where its text goes, and which text slots it
-// builds
-
-/** @brief One layout: its panels, and what it draws and places around them. */
-typedef struct
-{
-    OpsGrid *grids;                ///< its panel grids, one an area, from the top
-    uint8_t areas;                 ///< how many grids it has
-    uint8_t (*pick)(int cell);     ///< where a cell's saved pick is read from
-    bool places_clock;             ///< the clock and the date are panels the wearer places once each
-    uint32_t big_font;             ///< the stacked clock's font resource, which only loads while it is on show, or 0 for none
-    bool theme_text;               ///< a text zone takes the theme's colour, so a theme switch rebuilds
-    bool angular;                  ///< the Klingon look: its own colours, and words and rules over the panels in place of bars
-    bool (*shows_gauge)(uint8_t id); ///< whether one of its rail gauges is set to a pick, or NULL for a layout with none
-    void (*chrome)(GContext *ctx); ///< draws what it adds over its frame besides the panels
-    void (*place)(int clock_cell, int date_cell); ///< puts its clock, date, and rail words
-    uint8_t (*build)(EngineSlot *out, uint8_t i, bool clock, bool date); ///< adds its text slots after the overlays
-} LayoutSpec;
 
 static const LayoutSpec *layout(void);
 
@@ -357,13 +292,7 @@ static const OpsGrid *cell_grid(int cell)
     return area_grid(cell / per_area());
 }
 
-/**
- * @brief The row of the screen a cell's bar starts on.
- *
- * @param cell The cell, across all the layout's grids.
- * @return The bar's top row.
- */
-static int layout_cell_bar_y(int cell)
+int layout_cell_bar_y(int cell)
 {
     const OpsGrid *grid = cell_grid(cell);
 
@@ -381,13 +310,7 @@ static uint8_t stored_pick(int cell)
     return layout()->pick(cell);
 }
 
-/**
- * @brief What a Stardate cell is saved as showing. Its four cells each have their own setting.
- *
- * @param cell The cell, 0 to 3.
- * @return An OpsId.
- */
-static uint8_t layout_stardate_pick(int cell)
+uint8_t layout_stardate_pick(int cell)
 {
     static uint8_t (*const slots[])(void) = {
         lcars_slot_lt, lcars_slot_lb, lcars_slot_rt, lcars_slot_rb,
@@ -515,13 +438,7 @@ static void resolve(uint8_t ids[CELLS_MAX], int8_t owner[CELLS_MAX])
 static uint8_t s_ids[CELLS_MAX];
 static int8_t s_owner[CELLS_MAX];
 
-/**
- * @brief What a cell is showing, as of the last build.
- *
- * @param cell The cell, across all the layout's grids.
- * @return An OpsId.
- */
-static uint8_t layout_pick(int cell)
+uint8_t layout_pick(int cell)
 {
     return s_ids[cell];
 }
@@ -796,8 +713,7 @@ static uint8_t shown_layout(void)
     return s_shown.layout;
 }
 
-/** @brief Whether the rail of the layout on show is down the right. */
-static bool layout_rail_right(void)
+bool layout_rail_right(void)
 {
     if (!s_shown.set)
     {
@@ -1438,14 +1354,12 @@ static void klingon_stardate_chrome(GContext *ctx)
     draw_klingon_foot(ctx, KLINGON_STARDATE_FOOT_DROP);
 }
 
-/** @brief Whether Engineering's core is set to a pick. */
-static bool layout_engineering_shows_gauge(uint8_t id)
+bool layout_engineering_shows_gauge(uint8_t id)
 {
     return lcars_engineering_core() == id;
 }
 
-/** @brief Whether either of Transporter's gauges is set to a pick. */
-static bool layout_transporter_shows_gauge(uint8_t id)
+bool layout_transporter_shows_gauge(uint8_t id)
 {
     return lcars_gauge_left() == id || lcars_gauge_right() == id;
 }
@@ -1483,27 +1397,14 @@ void stardate_setup(Window *window)
     widgets_load();
 }
 
-/**
- * @brief Set the clock's zones: the time's place and font, and its AM/PM's place.
- *
- * @param time Where the time sits.
- * @param font Its font.
- * @param meridiem Where its AM/PM sits.
- */
-static void layout_set_clock(GRect time, FontId font, GRect meridiem)
+void layout_set_clock(GRect time, FontId font, GRect meridiem)
 {
     layout_zones[ZONE_TIME].rect = time;
     layout_zones[ZONE_TIME].font_id = font;
     layout_zones[ZONE_MERIDIEM].rect = meridiem;
 }
 
-/**
- * @brief Set the date's zone, its place and font at each of its four steps down.
- *
- * @param fonts The font at each step, biggest first.
- * @param rects The place at each step. A zero-sized place skips its step.
- */
-static void layout_set_date(const FontId fonts[4], const GRect rects[4])
+void layout_set_date(const FontId fonts[4], const GRect rects[4])
 {
     Zone *date = &layout_zones[ZONE_DATE];
 
@@ -1739,15 +1640,7 @@ static void place_zones(int clock_cell, int date_cell)
 // raises it, and a slot added below raises this count too
 _Static_assert(ENGINE_SLOTS_MAX >= 18, "stardate_build writes up to eighteen slots");
 
-/**
- * @brief Add a text slot for every cell. A cell under a tall, wide, or full panel keeps its text
- * layer and reads as empty, since the panel paints itself over the overlays.
- *
- * @param out The slots.
- * @param i The next free slot.
- * @return The next free slot after the cells.
- */
-static uint8_t layout_add_cells(EngineSlot *out, uint8_t i)
+uint8_t layout_add_cells(EngineSlot *out, uint8_t i)
 {
     for (int cell = 0; cell < cell_count(); cell++)
     {
@@ -1833,17 +1726,7 @@ static uint8_t build_engineering(EngineSlot *out, uint8_t i, bool clock, bool da
     return i;
 }
 
-/**
- * @brief Transporter's text slots: the clock and the cells. Its date and the gauges are part of its
- * chrome.
- *
- * @param out The slots.
- * @param i The next free slot.
- * @param clock Unused, since its clock always shows.
- * @param date Unused, since its date is part of its chrome.
- * @return The next free slot.
- */
-static uint8_t layout_build_transporter(EngineSlot *out, uint8_t i, bool clock, bool date)
+uint8_t layout_build_transporter(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
     out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = readout_time};
     out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = readout_meridiem};
@@ -1884,23 +1767,23 @@ static uint8_t build_klingon_engineering(EngineSlot *out, uint8_t i, bool clock,
     return layout_add_cells(out, i);
 }
 
-static const LayoutSpec layout_starfleet_stardate = {
+const LayoutSpec layout_starfleet_stardate = {
     .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick,
     .chrome = stardate_chrome, .place = place_stardate, .build = build_framed,
 };
 
-static const LayoutSpec layout_starfleet_tactical = {
+const LayoutSpec layout_starfleet_tactical = {
     .grids = s_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
     .chrome = tactical_chrome, .place = place_tactical, .build = build_framed,
 };
 
-static const LayoutSpec layout_starfleet_engineering = {
+const LayoutSpec layout_starfleet_engineering = {
     .grids = &s_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .big_font = RESOURCE_ID_FONT_ANTONIO_100,
     .theme_text = true, .shows_gauge = layout_engineering_shows_gauge, .chrome = engineering_chrome,
     .place = place_engineering, .build = build_engineering,
 };
 
-static const LayoutSpec layout_starfleet_transporter = {
+const LayoutSpec layout_starfleet_transporter = {
     .grids = s_transporter_grids, .areas = 2, .pick = lcars_slot_transporter,
     .shows_gauge = layout_transporter_shows_gauge, .chrome = transporter_chrome, .place = place_transporter,
     .build = layout_build_transporter,
@@ -1908,21 +1791,21 @@ static const LayoutSpec layout_starfleet_transporter = {
 
 // Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
 // Transporter's do
-static const LayoutSpec layout_klingon_transporter = {
+const LayoutSpec layout_klingon_transporter = {
     .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .angular = true, .theme_text = true,
     .shows_gauge = layout_transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
     .build = layout_build_transporter,
 };
 
 // Klingon Engineering shares Engineering's six picks and its power core pick
-static const LayoutSpec layout_klingon_engineering = {
+const LayoutSpec layout_klingon_engineering = {
     .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .angular = true,
     .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
     .chrome = klingon_engineering_chrome, .place = place_klingon_engineering, .build = build_klingon_engineering,
 };
 
 // Klingon Stardate shares the Stardate layout's four picks
-static const LayoutSpec layout_klingon_stardate = {
+const LayoutSpec layout_klingon_stardate = {
     .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .angular = true, .theme_text = true,
     .chrome = klingon_stardate_chrome, .place = place_klingon_stardate, .build = build_klingon_stardate,
 };

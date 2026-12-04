@@ -16,25 +16,6 @@
  * @{
  */
 
-// --- Zone (text slot) ids ---
-// face-owned slot vocabulary. layout.c declares a Zone table indexed by these and the engine loops
-// it to build the text layers
-//
-// the ops cells are not in here. what they show comes from the catalogue in ops/, their bar word
-// and glyph follow the pick, and layout.c works their zones out from the grid of the layout on show
-enum
-{
-    ZONE_TIME,
-    ZONE_MERIDIEM,
-    ZONE_DATE,
-    ZONE_LAT,
-    ZONE_LON,
-    ZONE_MINUTES,
-    ZONE_POWER,
-    ZONE_CORE_WORD,
-    ZONE_COUNT
-};
-
 // --- Text Slots ---
 #define SLOT_TIME GRect(53, 92, 142, 74)       // centred time box (Antonio 62)
 // the date and its fallbacks under the STARDATE bar, the same places a Tactical date takes under its bar
@@ -80,11 +61,6 @@ enum
 #define OPS_R_L (OPS_COL_R - 3)
 #define OPS_R_R 198
 
-// the font step-down nudges in the order the Zone tiers try them
-// Antonio 16 then 14 then 12
-#define OPS_DY_FB 1
-#define OPS_DY_FB2 3
-
 // --- Rail Side ---
 // with the rail down the right the frame is mirrored. what sits inside the frame keeps its order and
 // moves left by the rail's width, so a panel stays in the column it was set in. what sits on the
@@ -96,7 +72,6 @@ enum
 
 // --- Coordinates ---
 // right-aligned black text on the left rail blocks (Antonio 12)
-#define COORD_TEXT_COLOR GColorBlack
 #define SLOT_LAT GRect(0, 166, 43, 22)  // top block (coral)
 #define SLOT_LON GRect(0, 203, 43, 22)  // bottom block (peach)
 
