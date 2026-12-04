@@ -380,7 +380,7 @@ static CultureColours klingon_colours_for_theme(uint8_t theme)
         return (CultureColours){
             .word = GColorRed, .rule = GColorRed, .mark = GColorChromeYellow, .clock = GColorChromeYellow,
             .reading = GColorChromeYellow, .lit = GColorOrange, .top = GColorChromeYellow, .unlit = GColorBulgarianRose,
-            .block = GColorRed, .off = GColorBulgarianRose, .frame = GColorRed,
+            .block = GColorRed, .off = GColorBulgarianRose, .off_word = GColorBulgarianRose, .frame = GColorRed,
         };
     }
 
@@ -391,7 +391,8 @@ static CultureColours klingon_colours_for_theme(uint8_t theme)
     return (CultureColours){
         .word = label_color_for_theme(theme), .rule = body, .mark = accent, .clock = GColorWhite,
         .reading = label_color_for_theme(theme), .lit = body, .top = accent, .unlit = GColorDarkGray,
-        .block = klingon_block_for_theme(theme), .off = GColorDarkGray, .frame = klingon_frame_for_theme(theme),
+        .block = klingon_block_for_theme(theme), .off = GColorDarkGray, .off_word = GColorDarkGray,
+        .frame = klingon_frame_for_theme(theme),
     };
 }
 

@@ -151,8 +151,8 @@ void widgets_draw_core(GContext *ctx, GRect first, int pitch, int cells, int lit
 GColor widgets_slat_colour(int index, int lit);
 
 /**
- * @brief Draw a Klingon slat gauge: a column of thin slanted slats lit from the bottom, in the theme's
- * Klingon colours, with the top lit slat in its own colour and the dark ones in another.
+ * @brief Draw a slat gauge: a column of thin slanted slats lit from the bottom, in the layout's colours,
+ * with the top lit slat in its own colour and the dark ones in another.
  *
  * Every slat is the same shape moved along, so one path is made and moved to each slat in turn.
  *
@@ -160,10 +160,12 @@ GColor widgets_slat_colour(int index, int lit);
  * @param x The left edge of the bottom slat.
  * @param top The row the column starts on.
  * @param bottom The row it ends on.
- * @param lean How many rows it takes to shift a pixel toward the face, negative to lean left.
+ * @param w How wide each slat is along its top.
+ * @param right Whether the gauge is down the right side, so its slats slant and lean toward the left.
+ * @param lean How many rows the column takes to move a pixel toward the face, or 0 for a straight column.
  * @param pct How full it is, 0 to 100.
  */
-void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int lean, int pct);
+void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int w, bool right, int lean, int pct);
 
 /**
  * @brief Draw the battery gauge on the top corner block.

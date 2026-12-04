@@ -119,6 +119,28 @@ bool layout_rail_right(void);
 GRect layout_on_rail(GRect box);
 
 /**
+ * @brief Where something on the right side of the face sits, given its place on the left side.
+ *
+ * @param box Its place on the left side.
+ * @return The same place mirrored onto the right side.
+ */
+static inline GRect layout_mirrored(GRect box)
+{
+    box.origin.x = PBL_DISPLAY_WIDTH - box.origin.x - box.size.w;
+    return box;
+}
+
+/**
+ * @brief Puts a one column grid's column on the side the rail leaves it, so with the rail down the right
+ * its panels run down the left, the same way round as its frame.
+ *
+ * @param grid The grid.
+ * @param x The column's left edge with the rail on the left.
+ * @param right How far its readings run with the rail on the left.
+ */
+void layout_place_column(OpsGrid *grid, int x, int right);
+
+/**
  * @brief Puts the Starfleet grids' columns inside the frame, so a panel stays in the column it was set in.
  *
  * Engineering's column turns with the rail instead, so with the rail down the right its panels run down
@@ -230,5 +252,143 @@ uint8_t layout_add_cells(EngineSlot *out, uint8_t i);
  * @return The next free slot.
  */
 uint8_t layout_build_transporter(EngineSlot *out, uint8_t i, bool clock, bool date);
+
+/**
+ * @brief The stacked clock's text slots, the hours, the minutes, and the word between them, then the
+ * cells.
+ *
+ * @param out The slots.
+ * @param i The next free slot.
+ * @param clock Unused, since the stacked clock always shows.
+ * @param date Unused, since a layout with the stacked clock draws its date some other way.
+ * @return The next free slot.
+ */
+uint8_t layout_build_stacked(EngineSlot *out, uint8_t i, bool clock, bool date);
+
+// --- The Klingon and Romulan Layouts ---
+// what the two cultures draw the same way, in layout_culture.c. their places are in layout_culture.h
+
+/**
+ * @brief Draw a LINK or QUIET block at the end of the foot: filled in the theme's block colour with a
+ * black word while its state is on, and an outline with a dim word while it is off. Either end can be
+ * slanted, with its top shifted toward the right, and the word sits in the middle of the block's slanted
+ * shape.
+ *
+ * @param ctx The graphics context.
+ * @param box Where the block sits.
+ * @param slant_left Whether its left end is slanted.
+ * @param slant_right Whether its right end is slanted.
+ * @param drop How far the word sits below the block's top.
+ * @param word LINK or QUIET.
+ * @param on Whether that state is on.
+ */
+void layout_culture_draw_state(GContext *ctx, GRect box, bool slant_left, bool slant_right, int drop, const char *word,
+                               bool on);
+
+/**
+ * @brief Draw the latitude beside the crown, small and in the theme's reading colour. A mirrored frame
+ * has its crown left of centre, so the latitude sits before it.
+ *
+ * @param ctx The graphics context.
+ * @param centred Whether it is centred in its place, rather than set against the side away from the
+ * crown.
+ */
+void layout_culture_draw_lat(GContext *ctx, bool centred);
+
+/**
+ * @brief Draw the date in Antonio 10, cut to what fits rather than wrapped, so it never reaches past its
+ * place.
+ *
+ * @param ctx The graphics context.
+ * @param box Where it sits on the screen.
+ * @param align How it sits in that place.
+ * @param colour Its colour.
+ */
+void layout_culture_draw_date(GContext *ctx, GRect box, GTextAlignment align, GColor colour);
+
+/**
+ * @brief Draw a slat gauge: its word over the top, its slats lit from the bottom, and its reading under
+ * them.
+ *
+ * @param ctx The graphics context.
+ * @param id The OpsId the gauge is set to.
+ * @param word Where its word goes.
+ * @param reading Where its reading goes.
+ * @param top The row its slats start on.
+ * @param bottom The row they end on.
+ * @param right Whether it is down the right side, so its slats lean the other way.
+ * @param lean How many rows the column takes to move a pixel toward the face, or 0 for a straight column.
+ */
+void layout_culture_draw_gauge(GContext *ctx, uint8_t id, GRect word, GRect reading, int top, int bottom, bool right,
+                               int lean);
+
+/**
+ * @brief Draw the AM/PM over the clock's colon, in a black tab that breaks the clock shape's top edge,
+ * with its top and sides outlined in the frame's colour. The colon moves with the hours, since 08 is
+ * wider than 10, so the hours are measured to find it. The tab moves down with the clock's box, so it
+ * sits the same way on each layout's shape.
+ *
+ * @param ctx The graphics context.
+ * @param time The clock's box, which centres the time across it.
+ */
+void layout_culture_draw_meridiem_tab(GContext *ctx, GRect time);
+
+/**
+ * @brief Draw the black box the stacked clock's AM/PM sits in, outlined in the word colour, so the grid
+ * behind it never runs through the word. The word itself is its text zone, drawn over the box.
+ *
+ * @param ctx The graphics context.
+ */
+void layout_culture_draw_meridiem_box(GContext *ctx);
+
+/** @brief A gauge of bars in a column, each row of a bar set against a line beside it. */
+typedef struct
+{
+    int top;             ///< the top bar's first row
+    int count;           ///< how many bars
+    int pitch;           ///< how far apart the bars start
+    int w;               ///< each bar's width
+    int h;               ///< each bar's height in rows
+    int (*row_x)(int row); ///< where a row of a bar starts with the rail on the left
+} LadderSpec;
+
+/**
+ * @brief Draw a battery gauge of bars, lit from the bottom for the battery and dark above it. With the
+ * rail down the right the gauge is flipped across the face.
+ *
+ * @param ctx The graphics context.
+ * @param ladder Its bars.
+ */
+void layout_culture_draw_ladder(GContext *ctx, const LadderSpec *ladder);
+
+/**
+ * @brief Put the clock in the clock shape in Antonio 62 and the theme's clock colour.
+ *
+ * @param time The clock's box.
+ * @param meridiem Where its AM/PM sits, or GRectZero when the chrome draws it.
+ */
+void layout_culture_place_clock(GRect time, GRect meridiem);
+
+/**
+ * @brief Put the stacked clock in the tall shape: the hours over the minutes with the AM or PM between
+ * them, the hours in the theme's clock colour and the minutes in its word colour. A .beats reading stands
+ * alone across the middle with .BEATS under it.
+ *
+ * @param clock_cell Unused, since the stacked clock has its own place.
+ * @param date_cell Unused, since its date is drawn with the chrome.
+ */
+void layout_culture_place_stacked_clock(int clock_cell, int date_cell);
+
+/**
+ * @brief The text slots of a layout with the date over the clock: the date, then the clock and the cells
+ * the way Transporter builds them.
+ *
+ * @param out The slots.
+ * @param i The next free slot.
+ * @param clock Unused, since its clock always shows.
+ * @param date Unused, since its date always shows.
+ * @return The next free slot.
+ */
+uint8_t layout_culture_build_stardate(EngineSlot *out, uint8_t i, bool clock, bool date);
 
 /** @} */

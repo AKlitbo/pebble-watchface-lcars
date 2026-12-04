@@ -8,6 +8,7 @@
 #include "widgets.h"
 
 #include "layout.h"
+#include "layout_culture.h"
 #include "layout_klingon.h"
 #include "theme/theme.h"
 #include "ui/icon_cache.h"
@@ -453,26 +454,24 @@ GColor widgets_slat_colour(int index, int lit)
     return index == lit - 1 ? colours.top : colours.lit;
 }
 
-void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int lean, int pct)
+void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int w, bool right, int lean, int pct)
 {
-    int count = (bottom - top) / KLINGON_SLAT_PITCH;
+    int count = (bottom - top) / CULTURE_SLAT_PITCH;
     int lit = widgets_lit_cells(pct, count);
 
-    // a slat leaning in to the right has its top edge shifted right, and one leaning left the other way
-    GPoint right_lean[4] = {GPoint(2, 0), GPoint(KLINGON_SLAT_W + 2, 0), GPoint(KLINGON_SLAT_W, KLINGON_SLAT_H),
-                            GPoint(0, KLINGON_SLAT_H)};
-    GPoint left_lean[4] = {GPoint(0, 0), GPoint(KLINGON_SLAT_W, 0), GPoint(KLINGON_SLAT_W + 2, KLINGON_SLAT_H),
-                           GPoint(2, KLINGON_SLAT_H)};
-    GPathInfo info = {.num_points = 4, .points = lean > 0 ? right_lean : left_lean};
+    // a slat on the left has its top edge shifted right, toward the face, and one on the right the other way
+    GPoint lean_right[4] = {GPoint(2, 0), GPoint(w + 2, 0), GPoint(w, CULTURE_SLAT_H), GPoint(0, CULTURE_SLAT_H)};
+    GPoint lean_left[4] = {GPoint(0, 0), GPoint(w, 0), GPoint(w + 2, CULTURE_SLAT_H), GPoint(2, CULTURE_SLAT_H)};
+    GPathInfo info = {.num_points = 4, .points = right ? lean_left : lean_right};
     GPath *path = gpath_create(&info);
 
     for (int n = 0; n < count; n++)
     {
-        int y = bottom - (n + 1) * KLINGON_SLAT_PITCH;
-        int shift = (bottom - y) / lean;
+        int y = bottom - (n + 1) * CULTURE_SLAT_PITCH;
+        int shift = lean ? (bottom - y) / lean : 0;
 
         graphics_context_set_fill_color(ctx, widgets_slat_colour(n, lit));
-        gpath_move_to(path, GPoint(x + shift, y));
+        gpath_move_to(path, GPoint(right ? x - shift : x + shift, y));
         gpath_draw_filled(ctx, path);
     }
 

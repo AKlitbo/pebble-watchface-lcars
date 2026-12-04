@@ -1,0 +1,233 @@
+/**
+ * @file layout_culture.c
+ * @brief What the Klingon and Romulan layouts draw and place the same way: the LINK and QUIET blocks,
+ * the latitude and the date on the top row, the slat gauges, the battery ladder, the AM/PM's tab and
+ * box, the clock in its shape, the stacked clock, and the text slots of a layout with the date over the
+ * clock. Each culture's file puts these together with its own pieces.
+ */
+#include "layout.h"
+#include "layout_internal.h"
+#include "layout_culture.h"
+
+#include <string.h>
+
+#include "draw/fonts.h"
+#include "ui/readouts.h"
+#include "widgets/widgets.h"
+#include "widgets/panels.h"
+#include "io/stores/system_store.h"
+
+void layout_culture_draw_state(GContext *ctx, GRect box, bool slant_left, bool slant_right, int drop, const char *word,
+                               bool on)
+{
+    int x = box.origin.x;
+    int y = box.origin.y;
+    int r = x + box.size.w - 1;
+    int b = y + box.size.h - 1;
+    int slant = CULTURE_STATE_SLANT;
+    GPoint points[4] = {GPoint(slant_left ? x + slant : x, y), GPoint(r, y), GPoint(slant_right ? r - slant : r, b),
+                        GPoint(x, b)};
+    GPathInfo info = {.num_points = 4, .points = points};
+    GPath *path = gpath_create(&info);
+    CultureColours colours = layout_colours();
+
+    if (on)
+    {
+        graphics_context_set_fill_color(ctx, colours.block);
+        gpath_draw_filled(ctx, path);
+    }
+    else
+    {
+        graphics_context_set_stroke_color(ctx, colours.off);
+        gpath_draw_outline(ctx, path);
+    }
+
+    gpath_destroy(path);
+    graphics_context_set_text_color(ctx, on ? GColorBlack : colours.off_word);
+    // the word is centred on the block's middle, which a slanted left end moves right by half the slant
+    // and a slanted right end moves left by the same
+    int lean = ((int)slant_left - (int)slant_right) * slant / 2;
+    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_10), GRect(x + lean, y + drop, box.size.w, box.size.h),
+                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+}
+
+void layout_culture_draw_lat(GContext *ctx, bool centred)
+{
+    char text[24];
+    GTextAlignment align = layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
+
+    graphics_context_set_text_color(ctx, layout_colours().reading);
+    readout_lat(text, sizeof(text));
+    graphics_draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), layout_on_rail(CULTURE_LAT), GTextOverflowModeFill,
+                       centred ? GTextAlignmentCenter : align, NULL);
+}
+
+void layout_culture_draw_date(GContext *ctx, GRect box, GTextAlignment align, GColor colour)
+{
+    char text[24];
+    GFont font = fonts_get(FONT_ANTONIO_10);
+
+    graphics_context_set_text_color(ctx, colour);
+    readout_date(text, sizeof(text));
+
+    // a long date is cut to what fits rather than wrapped, so it never reaches past its place. Antonio
+    // here carries no ellipsis, so the cut is plain, and a space left at the end goes with it
+    size_t len = strlen(text);
+
+    while (len > 0 && (graphics_text_layout_get_content_size(text, font, GRect(0, 0, 200, 20), GTextOverflowModeFill,
+                                                             GTextAlignmentLeft).w > box.size.w ||
+                       text[len - 1] == ' '))
+    {
+        text[--len] = '\0';
+    }
+
+    graphics_draw_text(ctx, text, font, box, GTextOverflowModeFill, align, NULL);
+}
+
+void layout_culture_draw_gauge(GContext *ctx, uint8_t id, GRect word, GRect reading, int top, int bottom, bool right,
+                               int lean)
+{
+    PanelGauge gauge;
+    panels_gauge(id, true, &gauge);
+
+    GFont font = fonts_get(FONT_ANTONIO_10);
+    int slat_x = right ? PBL_DISPLAY_WIDTH - CULTURE_SLAT_X - CULTURE_SLAT_W - 2 : CULTURE_SLAT_X;
+    CultureColours colours = layout_colours();
+
+    graphics_context_set_text_color(ctx, colours.word);
+    graphics_draw_text(ctx, gauge.word, font, word, GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+    widgets_draw_slats(ctx, slat_x, top, bottom, CULTURE_SLAT_W, right, lean, gauge.pct);
+    graphics_context_set_text_color(ctx, colours.reading);
+    graphics_draw_text(ctx, gauge.text, font, reading, GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+}
+
+void layout_culture_draw_meridiem_tab(GContext *ctx, GRect time)
+{
+    char marker[4];
+    char clock[12];
+    readout_meridiem(marker, sizeof(marker));
+    readout_time(clock, sizeof(clock));
+    const char *colon = strchr(clock, ':');
+
+    if (!marker[0] || !colon || (size_t)(colon - clock) >= sizeof(clock))
+    {
+        return;
+    }
+
+    char hours[12];
+    size_t len = (size_t)(colon - clock);
+    memcpy(hours, clock, len);
+    hours[len] = '\0';
+
+    GFont font = fonts_get(FONT_ANTONIO_62);
+    GRect room = GRect(0, 0, 200, 80);
+    int clock_w = graphics_text_layout_get_content_size(clock, font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int hours_w = graphics_text_layout_get_content_size(hours, font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int colon_w = graphics_text_layout_get_content_size(":", font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int colon_cx = time.origin.x + time.size.w / 2 - clock_w / 2 + hours_w + colon_w / 2;
+
+    GFont small = fonts_get(FONT_ANTONIO_10);
+    int word_w = graphics_text_layout_get_content_size(marker, small, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int left = colon_cx - word_w / 2 - CULTURE_TRANSPORTER_TAB_PAD;
+    int right = colon_cx + (word_w + 1) / 2 + CULTURE_TRANSPORTER_TAB_PAD;
+    int drop = time.origin.y - CULTURE_TRANSPORTER_TIME.origin.y;
+    int top = CULTURE_TRANSPORTER_TAB_TOP + drop;
+    int bottom = CULTURE_TRANSPORTER_TAB_BOTTOM + drop;
+    CultureColours colours = layout_colours();
+
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_rect(ctx, GRect(left, top, right - left + 1, bottom - top + 1), 0, GCornerNone);
+    graphics_context_set_stroke_color(ctx, colours.frame);
+    graphics_draw_line(ctx, GPoint(left, top), GPoint(right, top));
+    graphics_draw_line(ctx, GPoint(left, top), GPoint(left, bottom));
+    graphics_draw_line(ctx, GPoint(right, top), GPoint(right, bottom));
+
+    graphics_context_set_text_color(ctx, colours.clock);
+    graphics_draw_text(ctx, marker, small, GRect(left, CULTURE_TRANSPORTER_MERIDIEM_TOP + drop, right - left + 1, 12),
+                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+}
+
+void layout_culture_draw_meridiem_box(GContext *ctx)
+{
+    char marker[4];
+    readout_meridiem(marker, sizeof(marker));
+
+    if (!marker[0] || layout_clock_is_beats())
+    {
+        return;
+    }
+
+    GRect zone = layout_on_rail(CULTURE_ENGINEERING_MERIDIEM);
+    int word_w = graphics_text_layout_get_content_size(marker, fonts_get(FONT_ANTONIO_10), GRect(0, 0, 200, 20),
+                                                       GTextOverflowModeFill, GTextAlignmentLeft).w;
+
+    // the word's measured width carries a blank column after its last letter, so the box is fitted to
+    // the letters themselves, from where the zone starts the word to that last lit column
+    int first = zone.origin.x + (zone.size.w - word_w) / 2;
+    int last = first + word_w - 2;
+    GRect box = GRect(first - CULTURE_ENGINEERING_BOX_PAD, CULTURE_ENGINEERING_BOX_TOP,
+                      last - first + 2 * CULTURE_ENGINEERING_BOX_PAD + 1,
+                      CULTURE_ENGINEERING_BOX_BOTTOM - CULTURE_ENGINEERING_BOX_TOP + 1);
+
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_rect(ctx, box, 0, GCornerNone);
+    graphics_context_set_stroke_color(ctx, layout_colours().word);
+    graphics_draw_rect(ctx, box);
+}
+
+void layout_culture_draw_ladder(GContext *ctx, const LadderSpec *ladder)
+{
+    int lit = widgets_lit_cells(system_store_battery(), ladder->count);
+
+    for (int n = 0; n < ladder->count; n++)
+    {
+        // n counts from the bottom bar, the way the lit ones fill
+        int y = ladder->top + (ladder->count - 1 - n) * ladder->pitch;
+
+        graphics_context_set_fill_color(ctx, widgets_slat_colour(n, lit));
+
+        for (int row = y; row < y + ladder->h; row++)
+        {
+            graphics_fill_rect(ctx, layout_on_rail(GRect(ladder->row_x(row), row, ladder->w, 1)), 0, GCornerNone);
+        }
+    }
+}
+
+void layout_culture_place_clock(GRect time, GRect meridiem)
+{
+    GColor clock = layout_colours().clock;
+
+    layout_zones[ZONE_TIME].color = clock;
+    layout_zones[ZONE_MERIDIEM].color = clock;
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    layout_set_clock(time, FONT_ANTONIO_62, meridiem);
+}
+
+void layout_culture_place_stacked_clock(int clock_cell, int date_cell)
+{
+    CultureColours colours = layout_colours();
+
+    layout_zones[ZONE_TIME].color = colours.clock;
+    layout_zones[ZONE_MERIDIEM].color = colours.clock;
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+
+    if (layout_clock_is_beats())
+    {
+        layout_set_clock(layout_on_rail(CULTURE_ENGINEERING_BEATS), FONT_ANTONIO_62,
+                         layout_on_rail(CULTURE_ENGINEERING_BEATS_WORD));
+    }
+    else
+    {
+        layout_set_clock(layout_on_rail(CULTURE_ENGINEERING_HOURS), FONT_ANTONIO_100,
+                         layout_on_rail(CULTURE_ENGINEERING_MERIDIEM));
+    }
+
+    layout_zones[ZONE_MINUTES].rect = layout_on_rail(CULTURE_ENGINEERING_MINUTES);
+    layout_zones[ZONE_MINUTES].color = colours.word;
+}
+
+uint8_t layout_culture_build_stardate(EngineSlot *out, uint8_t i, bool clock, bool date)
+{
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_DATE], .text = readout_date};
+    return layout_build_transporter(out, i, clock, date);
+}

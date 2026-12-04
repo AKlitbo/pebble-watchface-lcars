@@ -85,17 +85,18 @@ typedef enum
 /** @brief What a Klingon layout draws in, besides its frame. */
 typedef struct
 {
-    GColor word;    ///< each panel's and gauge's word
-    GColor rule;    ///< the rule beside a panel's word
-    GColor mark;    ///< the mark at the rule's end
-    GColor clock;   ///< the clock and its AM/PM
-    GColor reading; ///< the readings, the date, and the latitude
-    GColor lit;     ///< a lit gauge slat
-    GColor top;     ///< the top lit slat
-    GColor unlit;   ///< a dark gauge slat
-    GColor block;   ///< a lit LINK or QUIET block
-    GColor off;     ///< a dark block's outline and word
-    GColor frame;   ///< the shape round the clock, as the frame draws it
+    GColor word;     ///< each panel's and gauge's word
+    GColor rule;     ///< the rule beside a panel's word
+    GColor mark;     ///< the mark at the rule's end
+    GColor clock;    ///< the clock and its AM/PM
+    GColor reading;  ///< the readings, the date, and the latitude
+    GColor lit;      ///< a lit gauge slat
+    GColor top;      ///< the top lit slat
+    GColor unlit;    ///< a dark gauge slat
+    GColor block;    ///< a lit LINK or QUIET block
+    GColor off;      ///< a dark block's outline
+    GColor off_word; ///< a dark block's word
+    GColor frame;    ///< the shape round the clock, as the frame draws it
 } CultureColours;
 
 /**

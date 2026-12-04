@@ -118,6 +118,14 @@ GRect layout_on_rail(GRect box)
     return box;
 }
 
+void layout_place_column(OpsGrid *grid, int x, int right)
+{
+    GRect column = layout_on_rail(GRect(x, 0, right - x, 0));
+
+    grid->col_x[0] = column.origin.x;
+    grid->col_right[0] = column.origin.x + column.size.w;
+}
+
 /** @brief Puts every grid's columns where the rail of the layout on show leaves them. */
 static void place_grids(void)
 {
@@ -893,6 +901,14 @@ uint8_t layout_build_transporter(EngineSlot *out, uint8_t i, bool clock, bool da
 {
     out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = readout_time};
     out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = readout_meridiem};
+    return layout_add_cells(out, i);
+}
+
+uint8_t layout_build_stacked(EngineSlot *out, uint8_t i, bool clock, bool date)
+{
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = layout_hours_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MINUTES],  .text = layout_minutes_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = layout_engineering_meridiem_text};
     return layout_add_cells(out, i);
 }
 

@@ -92,10 +92,8 @@ static inline GRect transporter_right(GRect box)
 void layout_starfleet_place_grids(void)
 {
     int shift = inside_shift();
-    GRect engineering_col = layout_on_rail(GRect(ENGINEERING_COL, 0, OPS_R_R - ENGINEERING_COL, 0));
 
-    s_engineering_grid.col_x[0] = engineering_col.origin.x;
-    s_engineering_grid.col_right[0] = engineering_col.origin.x + engineering_col.size.w;
+    layout_place_column(&s_engineering_grid, ENGINEERING_COL, OPS_R_R);
 
     for (int index = 0; index <= AREAS_MAX; index++)
     {
@@ -432,10 +430,7 @@ static void core_word_text(char *out, size_t size)
  */
 static uint8_t build_engineering(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
-    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = layout_hours_text};
-    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MINUTES],  .text = layout_minutes_text};
-    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = layout_engineering_meridiem_text};
-    i = layout_add_cells(out, i);
+    i = layout_build_stacked(out, i, clock, date);
     out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_CORE_WORD], .text = core_word_text};
     out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_POWER],    .text = core_text};
     return i;
