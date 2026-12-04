@@ -50,15 +50,17 @@ export default function slotLayout(this: ClayPage): void {
     }
 
     // each layout's Mirrored switch, by the layout's number. the Transporters have a gauge down each
-    // side and no switch, and Klingon Engineering shares Engineering's
+    // side and no switch, Klingon Engineering shares Engineering's, and Klingon Stardate shares Stardate's
+    const stardate = this.getItemByMessageKey('APPEARANCE_MIRROR_STARDATE');
     const engineering = this.getItemByMessageKey('APPEARANCE_MIRROR_ENGINEERING');
     const switches = [
-      this.getItemByMessageKey('APPEARANCE_MIRROR_STARDATE'),
+      stardate,
       this.getItemByMessageKey('APPEARANCE_MIRROR_TACTICAL'),
       engineering,
       undefined,
       undefined,
       engineering,
+      stardate,
     ];
 
     const saved = parseInt(String(picker.get()), 10) || 0;
@@ -84,13 +86,14 @@ export default function slotLayout(this: ClayPage): void {
     });
 
     // the theme pickers relabel Klingon Replica as Klingon and lead with it while a Klingon layout is
-    // picked, then put it back. the Klingon layouts are 8 and 10, and the watch keeps the Klingon theme at 12
+    // picked, then put it back. the Klingon layouts are 8, 10, and 12, and the watch keeps the Klingon
+    // theme at 12
     const themePickers = ['APPEARANCE_THEME', 'APPEARANCE_NIGHT_THEME', 'APPEARANCE_QUIET_THEME']
       .map((key) => this.getItemByMessageKey(key));
     const klingonPicked = (): boolean => {
       const layout = Math.floor((parseInt(String(picker.get()), 10) || 0) / 2);
 
-      return layout === 4 || layout === 5;
+      return layout >= 4 && layout <= 6;
     };
 
     const relabel = (): void => {

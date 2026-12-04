@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added my take on Klingon Stardate, with the date over the clock and four panels, and edges drawn after Chang's targeting display.
+
 ### Changed
 
 - Changed the Layout setting into a Console picker with a button for each of its layouts, and the Frame Theme setting into tiles showing each theme on your layout. Each layout and theme says whether it comes from the shows or is my own take.

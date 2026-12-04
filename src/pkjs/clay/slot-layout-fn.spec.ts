@@ -110,6 +110,35 @@ describe('slotLayout', () => {
     expect(fake.told).toEqual(['4', '5']);
   });
 
+  /**
+   * Klingon Stardate shares the Stardate layout's Mirrored switch on the watch, so the sketch has to
+   * follow that switch too, or it shows the rail on the wrong side.
+   */
+  test('hands the builder a mirrored Klingon Stardate pick once Stardate is switched to mirrored', () => {
+    const fake = fakePage('12', true);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.switches[0].set(true);
+
+    expect(fake.told).toEqual(['12', '13']);
+  });
+
+  /**
+   * A wearer with a 13 saved has Klingon Stardate mirrored. It has to open with the Stardate switch on,
+   * which Klingon Stardate reads, or the next save drops the mirror.
+   */
+  test('turns a saved mirrored Klingon Stardate pick into the Stardate switch', () => {
+    const fake = fakePage('13', false);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+
+    const result = { layout: fake.picker.value, mirrored: fake.switches[0].value };
+
+    expect(result).toEqual({ layout: 12, mirrored: true });
+  });
+
   /** Another layout's switch says nothing about the one on show, so Stardate mirrored leaves Tactical's sketch alone. */
   test('reads only the picked layout\'s switch', () => {
     const fake = fakePage('2', true, [true, false, false]);
@@ -191,6 +220,17 @@ describe('slotLayout', () => {
     const result = { onKlingon: onKlingon, after: fake.theme.value };
 
     expect(result).toEqual({ onKlingon: 12, after: 7 });
+  });
+
+  /** Klingon Stardate is a Klingon layout like the others, so picking it starts it on the Klingon theme. */
+  test('picks the Klingon theme on switching to Klingon Stardate', () => {
+    const fake = fakePage('0', true, [false, false, false], 7);
+
+    slotLayout.call(fake.page as never);
+    fake.build();
+    fake.picker.set(12);
+
+    expect(fake.theme.value).toBe(12);
   });
 
   /** A theme picked while a Klingon layout is up is the wearer's own choice, so switching away keeps it. */

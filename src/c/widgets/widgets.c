@@ -440,6 +440,18 @@ void widgets_draw_core(GContext *ctx, GRect first, int pitch, int cells, int lit
     }
 }
 
+GColor widgets_slat_colour(int index, int lit)
+{
+    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+
+    if (index >= lit)
+    {
+        return colours.unlit;
+    }
+
+    return index == lit - 1 ? colours.top : colours.lit;
+}
+
 void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int lean, int pct)
 {
     int count = (bottom - top) / KLINGON_SLAT_PITCH;
@@ -452,14 +464,13 @@ void widgets_draw_slats(GContext *ctx, int x, int top, int bottom, int lean, int
                            GPoint(2, KLINGON_SLAT_H)};
     GPathInfo info = {.num_points = 4, .points = lean > 0 ? right_lean : left_lean};
     GPath *path = gpath_create(&info);
-    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
 
     for (int n = 0; n < count; n++)
     {
         int y = bottom - (n + 1) * KLINGON_SLAT_PITCH;
         int shift = (bottom - y) / lean;
 
-        graphics_context_set_fill_color(ctx, n >= lit ? colours.unlit : (n == lit - 1 ? colours.top : colours.lit));
+        graphics_context_set_fill_color(ctx, widgets_slat_colour(n, lit));
         gpath_move_to(path, GPoint(x + shift, y));
         gpath_draw_filled(ctx, path);
     }

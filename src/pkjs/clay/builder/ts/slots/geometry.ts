@@ -34,12 +34,14 @@ export const LAYOUT_ENGINEERING = 2;
 export const LAYOUT_TRANSPORTER = 3;
 export const LAYOUT_KLINGON_TRANSPORTER = 4;
 export const LAYOUT_KLINGON_ENGINEERING = 5;
+export const LAYOUT_KLINGON_STARDATE = 6;
 
 /**
- * How many layouts the Layout picker offers. Each has a Mirrored switch but the two Transporters, whose
- * gauges run down both sides, and Klingon Engineering.
+ * How many layouts the Layout picker offers. Each can be mirrored but the two Transporters, whose gauges
+ * run down both sides. Klingon Engineering and Klingon Stardate share the Mirrored switches of
+ * Engineering and Stardate.
  */
-export const LAYOUT_COUNT = 6;
+export const LAYOUT_COUNT = 7;
 
 /** The Stardate layout's panels: two columns of two under the clock. */
 export const STARDATE_GRID: Grid = { cols: 2, rows: 2, areas: 1, placesClock: false };
@@ -51,7 +53,7 @@ export const TACTICAL_GRID: Grid = { cols: 2, rows: 2, areas: 3, placesClock: tr
  * The layout a Layout pick draws. Each layout saves as twice its number and its mirrored pick as one
  * more, and a mirrored pick's panels are the same as the layout's own.
  *
- * @param pick The saved Layout pick, 0 to 11.
+ * @param pick The saved Layout pick, 0 to 13.
  * @return One of the LAYOUT_ numbers.
  */
 export function layoutOfPick(pick: number): number {
@@ -62,25 +64,30 @@ export function layoutOfPick(pick: number): number {
 /**
  * Whether a Layout pick runs the rail down the right.
  *
- * @param pick The saved Layout pick, 0 to 11.
+ * @param pick The saved Layout pick, 0 to 13.
  * @return True for a mirrored pick. The Transporters are never mirrored, the same as on the watch.
  */
 export function railRightOfPick(pick: number): boolean {
   const layout = layoutOfPick(pick);
-  const mirrors = layout < LAYOUT_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING;
+  const mirrors = layout !== LAYOUT_TRANSPORTER && layout !== LAYOUT_KLINGON_TRANSPORTER;
 
   return pick >= 0 && pick < LAYOUT_COUNT * 2 && pick % 2 === 1 && mirrors;
 }
 
 /**
  * The layout whose panels a layout shows and edits. Klingon Engineering is Engineering in Klingon shapes,
- * so it edits Engineering's picks rather than keeping a second copy of them.
+ * and Klingon Stardate is the Stardate layout in them, so each edits its LCARS layout's picks rather than
+ * keeping a second copy of them.
  *
  * @param layout One of the LAYOUT_ numbers.
  * @return The layout whose picks it edits.
  */
 export function panelsOf(layout: number): number {
-  return layout === LAYOUT_KLINGON_ENGINEERING ? LAYOUT_ENGINEERING : layout;
+  if (layout === LAYOUT_KLINGON_ENGINEERING) {
+    return LAYOUT_ENGINEERING;
+  }
+
+  return layout === LAYOUT_KLINGON_STARDATE ? LAYOUT_STARDATE : layout;
 }
 
 /** Engineering's panels: one column of six down the right of the screen. */
@@ -99,7 +106,7 @@ export const KLINGON_TRANSPORTER_GRID: Grid = { cols: 2, rows: 3, areas: 1, plac
  * @return Its grid.
  */
 export function gridFor(layout: number): Grid {
-  const grids = [STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, ENGINEERING_GRID];
+  const grids = [STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, ENGINEERING_GRID, STARDATE_GRID];
 
   return grids[layout] || STARDATE_GRID;
 }

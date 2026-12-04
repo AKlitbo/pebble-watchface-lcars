@@ -217,6 +217,7 @@ const CONSOLES: ConsoleFamily[] = [
   {
     label: 'Klingon',
     layouts: [
+      { label: 'Stardate', value: 12, hint: 'My take on a Klingon console you can read, with the clock over the date and four panels.' },
       { label: 'Engineering', value: 10, hint: 'My take on a Klingon console you can read, with the clock stacked beside six panels.' },
       { label: 'Transporter', value: 8, hint: 'My take on a Klingon console you can read, with the clock over six panels between two gauges.' },
     ],
@@ -276,6 +277,8 @@ const config = buildConfig({
         { 'label': 'Engineering', 'value': 4 },
         { 'label': 'Engineering Mirrored', 'value': 5 },
         { 'label': 'Transporter', 'value': 6 },
+        { 'label': 'Klingon Stardate', 'value': 12 },
+        { 'label': 'Klingon Stardate Mirrored', 'value': 13 },
         { 'label': 'Klingon Engineering', 'value': 10 },
         { 'label': 'Klingon Engineering Mirrored', 'value': 11 },
         { 'label': 'Klingon Transporter', 'value': 8 },
@@ -348,7 +351,8 @@ const config = buildConfig({
     },
   ],
   layoutSections: [
-    layoutSettings('Stardate Settings', [0, 1], [mirrorRow('APPEARANCE_MIRROR_STARDATE')]),
+    // Klingon Stardate shares the Stardate layout's settings, its Mirrored switch among them
+    layoutSettings('Stardate Settings', [0, 1, 12, 13], [mirrorRow('APPEARANCE_MIRROR_STARDATE')]),
     layoutSettings('Tactical Settings', [2, 3], [mirrorRow('APPEARANCE_MIRROR_TACTICAL')]),
     // Klingon Engineering shares Engineering's settings, its Mirrored switch and power core among them
     layoutSettings('Engineering Settings', [4, 5, 10, 11], [
@@ -472,8 +476,9 @@ const config = buildConfig({
 });
 
 // the two glyph toggles only drive the Stardate layout's glyphs. Tactical reads the phone link and
-// Quiet Time in its pills, and Engineering and Transporter in their rails, whatever they say, so they
-// hide while any of those is picked
+// Quiet Time in its pills, Engineering and Transporter in their rails, and the Klingon layouts in the
+// blocks along their foot, whatever they say, so they hide while any of those is picked. Klingon Stardate
+// shows Stardate Settings, so they stay in that section and hide there on their own
 const STARDATE_ONLY = ['CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON'];
 
 /**

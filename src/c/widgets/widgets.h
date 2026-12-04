@@ -140,6 +140,16 @@ void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, GFont fo
 void widgets_draw_core(GContext *ctx, GRect first, int pitch, int cells, int lit);
 
 /**
+ * @brief The colour of one slat of a Klingon gauge lit from the bottom, in the theme's Klingon colours.
+ * A lit one takes the lit colour, the top lit one its own colour, and a dark one another.
+ *
+ * @param index The slat, 0 for the bottom one.
+ * @param lit How many slats are lit.
+ * @return The slat's colour.
+ */
+GColor widgets_slat_colour(int index, int lit);
+
+/**
  * @brief Draw a Klingon slat gauge: a column of thin slanted slats lit from the bottom, in the theme's
  * Klingon colours, with the top lit slat in its own colour and the dark ones in another.
  *

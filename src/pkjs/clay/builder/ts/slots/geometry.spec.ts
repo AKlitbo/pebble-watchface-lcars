@@ -13,7 +13,8 @@ import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT,
-  LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL, LAYOUT_TRANSPORTER,
+  LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
+  LAYOUT_TRANSPORTER,
   layoutOfPick, panelsOf, railRightOfPick,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
   SLOT_KEYS, SLOT_STORE_CLASS,
@@ -267,7 +268,9 @@ describe('the Layout pick', () => {
     [8, LAYOUT_KLINGON_TRANSPORTER, false],
     [10, LAYOUT_KLINGON_ENGINEERING, false],
     [11, LAYOUT_KLINGON_ENGINEERING, true],
-    [12, LAYOUT_STARDATE, false],
+    [12, LAYOUT_KLINGON_STARDATE, false],
+    [13, LAYOUT_KLINGON_STARDATE, true],
+    [14, LAYOUT_STARDATE, false],
   ])('reads pick %i as its layout and rail side', (pick, layout, railRight) => {
     const result = { layout: layoutOfPick(pick), railRight: railRightOfPick(pick) };
 
@@ -302,5 +305,15 @@ describe('the Layout pick', () => {
     const result = panelsOf(LAYOUT_KLINGON_ENGINEERING);
 
     expect(result).toBe(LAYOUT_ENGINEERING);
+  });
+
+  /**
+   * Klingon Stardate draws the Stardate layout's four picks on the watch, so the builder has to edit
+   * those, or a change made on it would never reach the face.
+   */
+  test('edits the Stardate picks on Klingon Stardate', () => {
+    const result = panelsOf(LAYOUT_KLINGON_STARDATE);
+
+    expect(result).toBe(LAYOUT_STARDATE);
   });
 });

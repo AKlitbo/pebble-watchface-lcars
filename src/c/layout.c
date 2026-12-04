@@ -196,6 +196,17 @@ static OpsGrid s_klingon_transporter_grid = {
 static uint8_t shown_layout(void);
 static bool shown_rail_right(void);
 
+// Klingon Stardate's four panels, two columns of two under the clock. they sit in the middle of the face,
+// clear of the elbows on either side, so they stay where they are when the frame is mirrored
+static OpsGrid s_klingon_stardate_grid = {
+    .cols = 2,
+    .rows = 2,
+    .col_x = {KLINGON_TRANSPORTER_COL_L, KLINGON_TRANSPORTER_COL_R},
+    .col_right = {KLINGON_TRANSPORTER_R_L, KLINGON_STARDATE_R_R},
+    .row_y = {KLINGON_STARDATE_ROW_TOP, KLINGON_STARDATE_ROW_TOP + KLINGON_STARDATE_ROW_PITCH},
+    .bottom = KLINGON_STARDATE_BOTTOM,
+};
+
 /** @brief How far what sits inside the frame moves left: the rail's width with the rail down the right. */
 static int inside_shift(void)
 {
@@ -1176,12 +1187,14 @@ static void draw_klingon_state(GContext *ctx, GRect box, bool right, const char 
 /**
  * @brief Draw the AM/PM over the clock's colon, in a black tab that breaks the hexagon's top edge, with
  * its top and sides outlined in the hexagon's colour. The colon moves with the hours, since 08 is wider
- * than 10, so the hours are measured to find it.
+ * than 10, so the hours are measured to find it. Klingon Transporter and Klingon Stardate both draw it,
+ * and the tab moves down with the clock's box, so it sits the same way on each layout's hexagon.
  *
  * @param ctx The graphics context.
  * @param colours The theme's Klingon colours.
+ * @param time The clock's box, which centres the time across it.
  */
-static void draw_klingon_transporter_meridiem(GContext *ctx, KlingonColours colours)
+static void draw_klingon_meridiem_tab(GContext *ctx, KlingonColours colours, GRect time)
 {
     char marker[4];
     char clock[12];
@@ -1204,15 +1217,15 @@ static void draw_klingon_transporter_meridiem(GContext *ctx, KlingonColours colo
     int clock_w = graphics_text_layout_get_content_size(clock, font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
     int hours_w = graphics_text_layout_get_content_size(hours, font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
     int colon_w = graphics_text_layout_get_content_size(":", font, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
-    GRect time = KLINGON_TRANSPORTER_TIME;
     int colon_cx = time.origin.x + time.size.w / 2 - clock_w / 2 + hours_w + colon_w / 2;
 
     GFont small = fonts_get(FONT_ANTONIO_10);
     int word_w = graphics_text_layout_get_content_size(marker, small, room, GTextOverflowModeFill, GTextAlignmentLeft).w;
     int left = colon_cx - word_w / 2 - KLINGON_TRANSPORTER_TAB_PAD;
     int right = colon_cx + (word_w + 1) / 2 + KLINGON_TRANSPORTER_TAB_PAD;
-    int top = KLINGON_TRANSPORTER_TAB_TOP;
-    int bottom = KLINGON_TRANSPORTER_TAB_BOTTOM;
+    int drop = time.origin.y - KLINGON_TRANSPORTER_TIME.origin.y;
+    int top = KLINGON_TRANSPORTER_TAB_TOP + drop;
+    int bottom = KLINGON_TRANSPORTER_TAB_BOTTOM + drop;
 
     graphics_context_set_fill_color(ctx, GColorBlack);
     graphics_fill_rect(ctx, GRect(left, top, right - left + 1, bottom - top + 1), 0, GCornerNone);
@@ -1222,7 +1235,7 @@ static void draw_klingon_transporter_meridiem(GContext *ctx, KlingonColours colo
     graphics_draw_line(ctx, GPoint(right, top), GPoint(right, bottom));
 
     graphics_context_set_text_color(ctx, colours.clock);
-    graphics_draw_text(ctx, marker, small, GRect(left, KLINGON_TRANSPORTER_MERIDIEM_TOP, right - left + 1, 12),
+    graphics_draw_text(ctx, marker, small, GRect(left, KLINGON_TRANSPORTER_MERIDIEM_TOP + drop, right - left + 1, 12),
                        GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 }
 
@@ -1261,6 +1274,22 @@ static void draw_klingon_engineering_meridiem_box(GContext *ctx, KlingonColours 
 }
 
 /**
+ * @brief Draw the latitude beside the crown, small and in the theme's reading colour, on the side away
+ * from the rail. A mirrored frame has its crown left of centre, so the latitude sits before it.
+ *
+ * @param ctx The graphics context.
+ */
+static void draw_klingon_lat(GContext *ctx)
+{
+    char text[24];
+
+    graphics_context_set_text_color(ctx, klingon_colours_for_theme(stardate_active_theme()).reading);
+    readout_lat(text, sizeof(text));
+    graphics_draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), on_rail(KLINGON_LAT), GTextOverflowModeFill,
+                       shown_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
+}
+
+/**
  * @brief Draw the Klingon layouts' top row: the date ending beside the crown and the latitude after it.
  * A mirrored frame has its crown left of centre, so the date starts beside it and reads right, with the
  * latitude before the crown.
@@ -1270,7 +1299,6 @@ static void draw_klingon_engineering_meridiem_box(GContext *ctx, KlingonColours 
 static void draw_klingon_top(GContext *ctx)
 {
     GRect date = on_rail(KLINGON_DATE);
-    GRect lat = on_rail(KLINGON_LAT);
     GTextAlignment align = shown_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
 
     char text[24];
@@ -1291,8 +1319,7 @@ static void draw_klingon_top(GContext *ctx)
     }
 
     graphics_draw_text(ctx, text, font, date, GTextOverflowModeFill, align, NULL);
-    readout_lat(text, sizeof(text));
-    graphics_draw_text(ctx, text, font, lat, GTextOverflowModeFill, align, NULL);
+    draw_klingon_lat(ctx);
 }
 
 /**
@@ -1322,7 +1349,7 @@ static void klingon_transporter_chrome(GContext *ctx)
     draw_slat_gauge(ctx, lcars_gauge_left(), KLINGON_TRANSPORTER_WORD, KLINGON_TRANSPORTER_READING, KLINGON_SLAT_TOP, KLINGON_SLAT_BOTTOM, false);
     draw_slat_gauge(ctx, lcars_gauge_right(), klingon_right(KLINGON_TRANSPORTER_WORD), klingon_right(KLINGON_TRANSPORTER_READING),
                     KLINGON_SLAT_TOP, KLINGON_SLAT_BOTTOM, true);
-    draw_klingon_transporter_meridiem(ctx, klingon_colours_for_theme(stardate_active_theme()));
+    draw_klingon_meridiem_tab(ctx, klingon_colours_for_theme(stardate_active_theme()), KLINGON_TRANSPORTER_TIME);
     draw_klingon_foot(ctx, 0);
 }
 
@@ -1339,6 +1366,61 @@ static void klingon_engineering_chrome(GContext *ctx)
                     KLINGON_ENGINEERING_SLAT_TOP, KLINGON_ENGINEERING_SLAT_BOTTOM, shown_rail_right());
     draw_klingon_engineering_meridiem_box(ctx, klingon_colours_for_theme(stardate_active_theme()));
     draw_klingon_foot(ctx, KLINGON_ENGINEERING_FOOT_DROP);
+}
+
+/**
+ * @brief Where a row of a battery ladder bar starts, so the bar sits against the strut on that row.
+ *
+ * The strut's far side leans 16 pixels right for every 36 rows up, and a bar starts 1.5 pixels clear of
+ * it, at x=22 on the strut's foot at row 41.5. Taken at the row's middle, that start is
+ * 22 + 16 * (41 - row) / 36. Worked in 36ths, adding half of 36 rounds it to the nearest pixel.
+ *
+ * @param row The bar row.
+ * @return Its left edge with the rail on the left.
+ */
+static int ladder_row_x(int row)
+{
+    return (22 * 36 + 16 * (41 - row) + 18) / 36;
+}
+
+/**
+ * @brief Draw Klingon Stardate's battery ladder: its bars, lit from the bottom for the battery and dark
+ * above it, against the strut in the corner by the date. Each row of a bar shifts with the strut, so the
+ * bars lean the way it does. With the rail down the right the strut is flipped across the face, and so
+ * are the bars.
+ *
+ * @param ctx The graphics context.
+ */
+static void draw_klingon_ladder(GContext *ctx)
+{
+    int lit = widgets_lit_cells(system_store_battery(), KLINGON_LADDER_DASHES);
+
+    for (int n = 0; n < KLINGON_LADDER_DASHES; n++)
+    {
+        // n counts from the bottom bar, the way the lit ones fill
+        int y = KLINGON_LADDER_TOP + (KLINGON_LADDER_DASHES - 1 - n) * KLINGON_LADDER_PITCH;
+
+        graphics_context_set_fill_color(ctx, widgets_slat_colour(n, lit));
+
+        for (int row = y; row < y + KLINGON_LADDER_DASH_H; row++)
+        {
+            graphics_fill_rect(ctx, on_rail(GRect(ladder_row_x(row), row, KLINGON_LADDER_DASH_W, 1)), 0, GCornerNone);
+        }
+    }
+}
+
+/**
+ * @brief Klingon Stardate's chrome: the latitude beside the crown, the battery ladder, the AM/PM's tab
+ * over the colon, and the foot. The frame image carries the rest.
+ *
+ * @param ctx The graphics context.
+ */
+static void klingon_stardate_chrome(GContext *ctx)
+{
+    draw_klingon_lat(ctx);
+    draw_klingon_ladder(ctx);
+    draw_klingon_meridiem_tab(ctx, klingon_colours_for_theme(stardate_active_theme()), KLINGON_STARDATE_TIME);
+    draw_klingon_foot(ctx, KLINGON_STARDATE_FOOT_DROP);
 }
 
 /** @brief Whether Engineering's core is set to a pick. */
@@ -1535,6 +1617,22 @@ static void place_transporter(int clock_cell, int date_cell)
 }
 
 /**
+ * @brief Put the clock in a Klingon hexagon in Antonio 62 and the theme's clock colour. Any AM/PM is
+ * drawn with the chrome, above the colon, so its own zone takes no room.
+ *
+ * @param time The clock's box.
+ */
+static void place_klingon_hexagon_clock(GRect time)
+{
+    GColor clock = klingon_colours_for_theme(stardate_active_theme()).clock;
+
+    s_zones[ZONE_TIME].color = clock;
+    s_zones[ZONE_MERIDIEM].color = clock;
+    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    set_clock(time, FONT_ANTONIO_62, GRectZero);
+}
+
+/**
  * @brief Klingon Transporter's places: the clock inside the hexagon in the theme's clock colour. Any
  * AM/PM is drawn with its chrome, above the colon.
  * Its date, latitude, and gauges are drawn with its chrome.
@@ -1544,13 +1642,26 @@ static void place_transporter(int clock_cell, int date_cell)
  */
 static void place_klingon_transporter(int clock_cell, int date_cell)
 {
-    GColor clock = klingon_colours_for_theme(stardate_active_theme()).clock;
-    s_zones[ZONE_TIME].color = clock;
-    s_zones[ZONE_MERIDIEM].color = clock;
-    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    place_klingon_hexagon_clock(KLINGON_TRANSPORTER_TIME);
+}
 
-    // the AM/PM is drawn with the chrome, above the colon, so its own zone takes no room
-    set_clock(KLINGON_TRANSPORTER_TIME, FONT_ANTONIO_62, GRectZero);
+/**
+ * @brief Klingon Stardate's places: the date at the top in the theme's reading colour, stepping down for
+ * a long format, and the clock inside the hexagon under it the way Klingon Transporter's sits. Its
+ * latitude and the battery ladder are drawn with its chrome.
+ *
+ * @param clock_cell Unused, since its clock has its own place.
+ * @param date_cell Unused, since its date has its own place.
+ */
+static void place_klingon_stardate(int clock_cell, int date_cell)
+{
+    static const FontId fonts[4] = {FONT_ANTONIO_24, FONT_ANTONIO_20, FONT_ANTONIO_16, FONT_ANTONIO_14};
+    const GRect dates[4] = {KLINGON_STARDATE_DATE_24, KLINGON_STARDATE_DATE_20, KLINGON_STARDATE_DATE_16,
+                            KLINGON_STARDATE_DATE_14};
+
+    place_klingon_hexagon_clock(KLINGON_STARDATE_TIME);
+    set_date(fonts, dates);
+    s_zones[ZONE_DATE].color = klingon_colours_for_theme(stardate_active_theme()).reading;
 }
 
 /**
@@ -1725,6 +1836,22 @@ static uint8_t build_transporter(EngineSlot *out, uint8_t i, bool clock, bool da
 }
 
 /**
+ * @brief Klingon Stardate's text slots: the date at the top, then the clock and the cells the way
+ * Transporter builds them. Its latitude is part of its chrome.
+ *
+ * @param out The slots.
+ * @param i The next free slot.
+ * @param clock Unused, since its clock always shows.
+ * @param date Unused, since its date always shows.
+ * @return The next free slot.
+ */
+static uint8_t build_klingon_stardate(EngineSlot *out, uint8_t i, bool clock, bool date)
+{
+    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_DATE], .text = readout_date};
+    return build_transporter(out, i, clock, date);
+}
+
+/**
  * @brief Klingon Engineering's text slots: the stacked clock and the cells. Its date and power core are
  * part of its chrome.
  *
@@ -1773,6 +1900,11 @@ static const LayoutSpec s_layouts[LCARS_LAYOUT_COUNT] = {
         .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .angular = true,
         .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = engineering_shows_gauge,
         .chrome = klingon_engineering_chrome, .place = place_klingon_engineering, .build = build_klingon_engineering,
+    },
+    // Klingon Stardate shares the Stardate layout's four picks
+    [LCARS_LAYOUT_KLINGON_STARDATE] = {
+        .grids = &s_klingon_stardate_grid, .areas = 1, .pick = stardate_pick, .angular = true, .theme_text = true,
+        .chrome = klingon_stardate_chrome, .place = place_klingon_stardate, .build = build_klingon_stardate,
     },
 };
 

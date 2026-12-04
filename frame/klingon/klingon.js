@@ -2,14 +2,15 @@
  * Draws a Klingon layout's frame: the chamfered border, the crown at the top, the hexagon over its
  * mesh, the notched triangles, and the strip along the foot.
  *
- * Each frame/klingon-<layout>[-<theme>]~emery.html page loads this with the layout in data-layout, and
+ * Each frame/klingon/<layout>/<theme>~emery.html page loads this with the layout in data-layout, and
  * links the theme's stylesheet for the colours. A theme sheet sets them as --klingon-* custom
  * properties, from the Pebble's own colours, so a frame bakes in colours the watch can show. The
  * shapes live here once rather than in every page.
  *
  * The layouts are transporter, with the clock in a wide hexagon, engineering, with a tall hexagon down
- * the middle left, and engineering-mirrored, the same flipped across the face. Every place here matches
- * the KLINGON_ defines in src/c/layout.h, where the watch draws over the frame.
+ * the middle left, stardate, with the date over the clock in a wider hexagon and edges after Chang's
+ * targeting display, and engineering-mirrored and stardate-mirrored, each flipped across the face. Every place
+ * here matches the KLINGON_ defines in src/c/layout.h, where the watch draws over the frame.
  */
 (function () {
   const layout = document.currentScript.dataset.layout;
@@ -37,6 +38,11 @@
     const line = stroke ? ` stroke="${stroke}" stroke-width="${width}" stroke-linejoin="miter"` : '';
 
     return `<polygon points="${pts(points)}" fill="${fill || 'none'}"${line}/>`;
+  }
+
+  /** An open run of lines, one pixel wide. */
+  function line(points, stroke) {
+    return `<polyline points="${pts(points)}" fill="none" stroke="${stroke}" stroke-width="1"/>`;
   }
 
   /**
@@ -133,6 +139,28 @@
   const crownColours = [triangles[0], triangles[1], triangles[2], triangles[1], triangles[0]];
   const footColours = [triangles[2], triangles[1], triangles[0], triangles[2], triangles[3], triangles[1], triangles[0]];
 
+  /**
+   * The border and the crown with its triangles. A mirrored frame has its crown flipped across the face,
+   * and its five triangles, which run 110 to 149.2, start at 50.8.
+   */
+  function top(mirrored) {
+    return [
+      frame,
+      poly(mirrored ? mirror(crown) : crown, '#000', border, 1),
+      strip(mirrored ? 50.8 : 110, 3, 12, 5, crownColours),
+    ];
+  }
+
+  /** A hexagon over its mesh: the mesh inside its inner line, then its thick outer line and its thin inner one. */
+  function meshed(outer, inner, x, y, w, h) {
+    return [meshIn(inner, x, y, w, h), poly(outer, null, hexagon, 3), poly(inner, null, border, 1)];
+  }
+
+  /** The strip of triangles along the foot, from row y. */
+  function foot(y) {
+    return strip(50, y, 14, 12, footColours);
+  }
+
   // Klingon Transporter's wide hexagon, with the clock across it
   const wide = [[42, 20], [158, 20], [174, 58], [158, 96], [42, 96], [26, 58]];
   const wideIn = [[45, 24], [155, 24], [169, 58], [155, 92], [45, 92], [31, 58]];
@@ -141,45 +169,126 @@
   const tall = [[41, 20], [109, 20], [122, 110], [109, 200], [41, 200], [28, 110]];
   const tallIn = inset(tall, 4);
 
+  // Klingon Stardate's hexagon, wider and a little shorter than Klingon Transporter's, with its points
+  // at x=14 and x=186. it sits under the date, 2 clear rows below the arm under it so the AM/PM's tab fits
+  const broad = [[30, 51], [170, 51], [186, 87], [170, 123], [30, 123], [14, 87]];
+  const broadIn = [[33, 55], [167, 55], [183, 87], [167, 119], [33, 119], [17, 87]];
+
+  // the hexagon's slant, 16 pixels across for every 36 down, which the strut and the bands beside the
+  // hexagon follow so the face reads as one frame
+  const slant = 16 / 36;
+
+  /**
+   * Klingon Stardate's frame pieces above the panels, drawn after the left edge of Chang's targeting
+   * display in Star Trek VI, solid in the hexagon's colour.
+   *
+   * The upper elbow sits 2 pixels inside the border so the border's thin line shows around it. Its top
+   * arm deepens on a slant toward the crown, with sawtooth notches cut into the deep part, and ends on
+   * the crown's slant. A steep cut takes it down the rail, and it turns along under the date to a spike
+   * on the right. A strut rises on the hexagon's slant from that arm to the top arm, so the corner by
+   * the date is a loop of the frame, with a few blips in it. The watch draws the battery ladder against
+   * the strut's far side.
+   *
+   * Two bands follow the hexagon's lower left and upper right slants outside it. The first has a flag at
+   * its top and a step partway down, and turns left into a bar at its foot. The second turns right into
+   * a foot that ends in a triangle.
+   */
+  function stardateTop(at) {
+    const strutTop = 16 + slant * (41.5 - 8.5);
+    const lowerOut = (y) => 10.3 + slant * (y - 92.2);
+    const upperOut = (y) => 175.9 + slant * (y - 50.8);
+    const out = [
+      poly(at([[100.5, 4.5], [24, 4.5], [4.5, 22], [4.5, 39], [11, 45.5], [186, 45.5], [192, 43.5], [186, 41.5],
+        [12, 41.5], [8.5, 38], [8.5, 23.5], [25.5, 8.5], [56, 8.5], [60, 10.5], [102.2, 10.5]]), hexagon, hexagon, 1),
+      poly(at([[strutTop, 8.5], [strutTop + 4.5, 8.5], [20.5, 41.5], [16, 41.5]]), hexagon, hexagon, 1),
+      poly(at([[12.1, 91.4], [27.7, 126.4], [9, 126.4], [9, 124.4], [lowerOut(124.4), 124.4], [10.3, 92.2]]), hexagon),
+      poly(at([[10.3, 92.2], [lowerOut(98), 98], [8, 98]]), hexagon),
+      poly(at([[lowerOut(108), 108], [14, 108], [14, 110], [lowerOut(110), 110]]), hexagon),
+      poly(at([[174.1, 51.6], [174.1 + slant * 33, 84.6], [193, 84.6], [193, 82.6], [upperOut(82.6), 82.6],
+        [175.9, 50.8]]), hexagon),
+      poly(at([[193, 84.6], [197, 84.6], [193, 80.6]]), hexagon),
+    ];
+
+    for (let n = 0; n < 6; n++) {
+      out.push(poly(at([[64 + n * 6, 10.6], [68 + n * 6, 10.6], [68 + n * 6, 7]]), '#000'));
+    }
+
+    for (const [x, y, w, h] of [[21, 15, 2, 2], [14, 24, 2, 2], [12, 35, 1, 1]]) {
+      out.push(poly(at([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]), triangles[1]));
+    }
+
+    return out;
+  }
+
+  /**
+   * Klingon Stardate's ops elbow, over the top of the panels and down both sides, open at the bottom
+   * with its rail ends cut to points. Its arm bends down into a V between the panel columns, after the
+   * bar along the foot of Chang's display, and slits cut it into short segments toward each end. A thin
+   * line runs inside the rail on the elbow side.
+   */
+  function stardateOps(at) {
+    const out = [
+      poly([[4.5, 203], [4.5, 138], [13, 129.5], [93.5, 129.5], [99.5, 135], [105.5, 129.5], [184, 129.5],
+        [195.5, 138], [195.5, 203], [191.5, 197], [191.5, 140], [182, 133.5], [105.5, 133.5], [99.5, 139],
+        [93.5, 133.5], [15, 133.5], [8.5, 140], [8.5, 197]], hexagon, hexagon, 1),
+      line(at([[11.5, 142], [11.5, 195]]), border),
+    ];
+
+    for (const [x, w] of [[22, 1], [26, 1], [30, 1], [34, 1], [38, 3], [165, 1], [169, 1], [173, 1], [177, 1], [159, 3]]) {
+      out.push(poly([[x, 129], [x + w, 129], [x + w, 134], [x, 134]], '#000'));
+    }
+
+    return out;
+  }
+
+  /**
+   * Klingon Stardate's frame. Mirrored, the crown, the upper elbow, the strut, and the bands beside the
+   * hexagon flip across the face. The hexagon, the date's triangles, and the ops elbow are the same both
+   * ways round, and the foot stays put as on Klingon Engineering.
+   */
+  function stardate(mirrored) {
+    const at = mirrored ? mirror : (points) => points;
+
+    return [
+      ...top(mirrored),
+      ...meshed(broad, broadIn, 14, 51, 172, 72),
+      tri(42, 21, 14, false, triangles[0]),
+      tri(144, 21, 14, false, triangles[0]),
+      ...stardateTop(at),
+      ...stardateOps(at),
+      foot(206),
+    ];
+  }
+
   const shapes = {
     transporter: [
-      frame,
-      poly(crown, '#000', border, 1),
-      meshIn(wideIn, 26, 20, 148, 76),
-      poly(wide, null, hexagon, 3),
-      poly(wideIn, null, border, 1),
-      strip(110, 3, 12, 5, crownColours),
+      ...top(false),
+      ...meshed(wide, wideIn, 26, 20, 148, 76),
       tri(17, 17, 14, false, triangles[0]),
       tri(169, 17, 14, false, triangles[0]),
-      strip(50, 205, 14, 12, footColours),
+      foot(205),
     ],
     // the hexagon reaches row 201, so the foot sits 2 rows lower than Klingon Transporter's, evenly
     // between it and the border
     engineering: [
-      frame,
-      poly(crown, '#000', border, 1),
-      meshIn(tallIn, 28, 20, 94, 180),
-      poly(tall, null, hexagon, 3),
-      poly(tallIn, null, border, 1),
-      strip(110, 3, 12, 5, crownColours),
+      ...top(false),
+      ...meshed(tall, tallIn, 28, 20, 94, 180),
       tri(25, 20, 12, false, triangles[0]),
       tri(113, 20, 12, false, triangles[0]),
-      strip(50, 207, 14, 12, footColours),
+      foot(207),
     ],
     // everything above the foot flips across the face, so the panels run down the left. the foot is
     // the same both ways round, and stays put so the LINK and QUIET slants still match the triangles
-    // beside them. the crown's five triangles run 110 to 149.2, so flipped they start at 50.8
+    // beside them
     'engineering-mirrored': [
-      frame,
-      poly(mirror(crown), '#000', border, 1),
-      meshIn(mirror(tallIn), 78, 20, 94, 180),
-      poly(mirror(tall), null, hexagon, 3),
-      poly(mirror(tallIn), null, border, 1),
-      strip(50.8, 3, 12, 5, crownColours),
+      ...top(true),
+      ...meshed(mirror(tall), mirror(tallIn), 78, 20, 94, 180),
       tri(163, 20, 12, false, triangles[0]),
       tri(75, 20, 12, false, triangles[0]),
-      strip(50, 207, 14, 12, footColours),
+      foot(207),
     ],
+    stardate: stardate(false),
+    'stardate-mirrored': stardate(true),
   };
 
   // the edges stay crisp, since the bake keeps a pixel's colour whole rather than blending it with black

@@ -417,6 +417,8 @@ bool lcars_rail_right(void)
     switch (lcars_layout())
     {
         case LCARS_LAYOUT_STARDATE:
+        case LCARS_LAYOUT_KLINGON_STARDATE:
+            // Klingon Stardate shares the Stardate layout's settings, its Mirrored switch among them
             return odd || s_settings.mirror_stardate;
         case LCARS_LAYOUT_TACTICAL:
             return odd || s_settings.mirror_tactical;

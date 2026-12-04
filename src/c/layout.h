@@ -395,10 +395,56 @@ static inline GRect transporter_right(GRect box)
 // which leaves it about the same room above as below before the border
 #define KLINGON_ENGINEERING_FOOT_DROP 2
 
+// --- Klingon Stardate ---
+// the Stardate layout in Klingon shapes: the date at the top between two triangles, the clock in a wide
+// hexagon over the mesh under it, and the Stardate layout's four panels. the border, the crown, the
+// latitude, and the foot with its LINK and QUIET blocks are Klingon Transporter's. the elbows are drawn
+// after Chang's targeting display, with the battery ladder against a strut in the corner by the date.
+// every place here matches the shapes frame/klingon.js draws for its frames. mirrored, the upper elbow,
+// the strut, the ladder, the crown, and the latitude flip across the face, and the date, the clock, and
+// the panels keep their places, since they sit in the middle
+
+// the date between the two triangles, which run rows 21 to 33 from x=42 and x=144. it steps down from
+// Antonio 24 through 20 and 16 to 14 for a long format, each box set so the capitals stay level with the
+// middle of the triangles. Antonio's capitals end a row short of the font's size into their box
+#define KLINGON_STARDATE_DATE(y, h) GRect(57, (y), 86, (h))
+#define KLINGON_STARDATE_DATE_24 KLINGON_STARDATE_DATE(14, 30)
+#define KLINGON_STARDATE_DATE_20 KLINGON_STARDATE_DATE(16, 26)
+#define KLINGON_STARDATE_DATE_16 KLINGON_STARDATE_DATE(18, 22)
+#define KLINGON_STARDATE_DATE_14 KLINGON_STARDATE_DATE(19, 20)
+
+// the hexagon runs rows 51 to 123 with its points at x=14 and x=186, two clear rows under the arm below
+// the date, which leaves room for the AM/PM's tab between them. the clock sits a row lower in its box
+// than the hexagon's top, as on Klingon Transporter, so the digits land on rows 60 to 115, inside the
+// hexagon's inner line on rows 55 to 119
+#define KLINGON_STARDATE_TIME GRect(14, 52, 172, 74)
+
+// four panels in two columns of two, in Klingon Transporter's columns and its row pitch, so on rows 139
+// and 172. the upper row's header sits five rows under the ops elbow's arm, and the last body ends on
+// row 203, two rows above the foot. a reading in the right column runs to the hexagon's right point
+#define KLINGON_STARDATE_ROW_TOP 139
+#define KLINGON_STARDATE_ROW_PITCH KLINGON_TRANSPORTER_ROW_PITCH
+#define KLINGON_STARDATE_BOTTOM 203
+#define KLINGON_STARDATE_R_R 186
+
+// the battery ladder: eight bars two rows high and seven across, four rows apart from row 10, lit from
+// the bottom for the battery. they sit against the far side of the strut that closes the corner by the
+// date, and each row of a bar shifts with the strut, which leans 16 pixels right for every 36 rows up.
+// a bar starts 1.5 pixels clear of the strut, at x=22 on the strut's foot at row 41.5
+#define KLINGON_LADDER_TOP 10
+#define KLINGON_LADDER_DASHES 8
+#define KLINGON_LADDER_PITCH 4
+#define KLINGON_LADDER_DASH_W 7
+#define KLINGON_LADDER_DASH_H 2
+
+// the foot sits a row above Klingon Engineering's, rows 205 to 219, under the panels and between the
+// ops elbow's two rails
+#define KLINGON_STARDATE_FOOT_DROP 1
+
 /**
  * @brief Whether the layout on show is one of the Klingon ones.
  *
- * @return True for Klingon Engineering and Klingon Transporter.
+ * @return True for Klingon Engineering, Klingon Stardate, and Klingon Transporter.
  */
 bool layout_is_klingon(void);
 
