@@ -10,7 +10,7 @@
  * The layouts are transporter, with the clock in a wide hexagon, engineering, with a tall hexagon down
  * the middle left, stardate, with the date over the clock in a wider hexagon and edges after Chang's
  * targeting display, and engineering-mirrored and stardate-mirrored, each flipped across the face. Every place
- * here matches the KLINGON_ defines in src/c/layout.h, where the watch draws over the frame.
+ * here matches the KLINGON_ defines in src/c/layout_klingon.h, where the watch draws over the frame.
  */
 (function () {
   const layout = document.currentScript.dataset.layout;

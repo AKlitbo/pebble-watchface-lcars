@@ -8,6 +8,7 @@
 #include "widgets.h"
 
 #include "layout.h"
+#include "layout_klingon.h"
 #include "theme/theme.h"
 #include "ui/icon_cache.h"
 
