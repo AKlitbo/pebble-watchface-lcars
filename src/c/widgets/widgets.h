@@ -10,6 +10,7 @@
 #include <pebble.h>
 
 #include "ops/ops.h"
+#include "theme/theme.h"
 
 /**
  * @addtogroup watchface-lcars
@@ -31,7 +32,7 @@ typedef struct
     bool        covered[OPS_CELLS_MAX]; ///< A bigger panel covers the slot, so it draws no chrome of its own
     bool        bare[OPS_CELLS_MAX];    ///< The slot's pick draws no bar, word, or glyph, as the clock has none
     bool        labels_right;           ///< Each bar's word sits at its right end rather than its left
-    bool        angular;                ///< Klingon's look: a word, a thin rule, and a small triangle in place of the bar
+    Culture     culture;                ///< the layout's look. Klingon's is a word, a thin rule, and a small triangle in place of the bar
 } OpsChrome;
 
 /**

@@ -366,11 +366,18 @@ static GColor klingon_frame_for_theme(uint8_t theme)
     }
 }
 
-KlingonColours klingon_colours_for_theme(uint8_t theme)
+/**
+ * @brief The colours the Klingon layouts draw in for a theme. The Klingon theme has its own reds and
+ * amber, and every other theme brings the colours it uses on the other layouts.
+ *
+ * @param theme The theme setting value.
+ * @return Its colours.
+ */
+static CultureColours klingon_colours_for_theme(uint8_t theme)
 {
     if (theme == KLINGON_THEME)
     {
-        return (KlingonColours){
+        return (CultureColours){
             .word = GColorRed, .rule = GColorRed, .mark = GColorChromeYellow, .clock = GColorChromeYellow,
             .reading = GColorChromeYellow, .lit = GColorOrange, .top = GColorChromeYellow, .unlit = GColorBulgarianRose,
             .block = GColorRed, .off = GColorBulgarianRose, .frame = GColorRed,
@@ -381,9 +388,16 @@ KlingonColours klingon_colours_for_theme(uint8_t theme)
     GColor body = bar_body_for_theme(theme);
     GColor accent = panel_accent_for_theme(theme);
 
-    return (KlingonColours){
+    return (CultureColours){
         .word = label_color_for_theme(theme), .rule = body, .mark = accent, .clock = GColorWhite,
         .reading = label_color_for_theme(theme), .lit = body, .top = accent, .unlit = GColorDarkGray,
         .block = klingon_block_for_theme(theme), .off = GColorDarkGray, .frame = klingon_frame_for_theme(theme),
     };
+}
+
+CultureColours culture_colours_for_theme(Culture culture, uint8_t theme)
+{
+    // the LCARS layouts draw in their own colours and never ask, so any culture but Klingon's reads as it
+    (void)culture;
+    return klingon_colours_for_theme(theme);
 }

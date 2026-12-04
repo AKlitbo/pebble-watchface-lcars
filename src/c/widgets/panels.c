@@ -120,7 +120,7 @@ static GRect body_for(const OpsGrid *grid, int slot, uint8_t id)
  */
 static GColor reading_colour(void)
 {
-    return layout_is_klingon() ? klingon_colours_for_theme(stardate_active_theme()).reading : GColorWhite;
+    return layout_culture() != CULTURE_STARFLEET ? layout_colours().reading : GColorWhite;
 }
 
 /**
@@ -132,7 +132,7 @@ static GColor reading_colour(void)
  */
 static uint16_t corner(uint16_t radius)
 {
-    return layout_is_klingon() ? 0 : radius;
+    return layout_culture() != CULTURE_STARFLEET ? 0 : radius;
 }
 
 /**
@@ -390,7 +390,7 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
     int x0 = rise_right + (set_left - rise_right - bar_w) / 2 + 1;
     int y = body.origin.y + 4;
 
-    if (layout_is_klingon())
+    if (layout_culture() != CULTURE_STARFLEET)
     {
         draw_triangles_in(ctx, x0, y, bar_w, SUN_SEGMENTS, lit * 100, lit_color);
         return;
@@ -423,7 +423,7 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
  */
 static void draw_segments_in(GContext *ctx, int x0, int y, int span, int segments, int lit, GColor lit_color)
 {
-    if (layout_is_klingon())
+    if (layout_culture() != CULTURE_STARFLEET)
     {
         draw_triangles_in(ctx, x0, y, span, segments, lit, lit_color);
         return;

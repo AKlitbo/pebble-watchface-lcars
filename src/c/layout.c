@@ -457,9 +457,9 @@ static const Zone *cell_zone(int cell)
 
     s_cell_zones[cell] = has_icon ? (Zone)OPS_ZONE(x, y, right) : (Zone)OPS_ZONE_WIDE(x, y, right);
 
-    if (layout()->angular)
+    if (layout()->culture != CULTURE_STARFLEET)
     {
-        s_cell_zones[cell].color = klingon_colours_for_theme(stardate_active_theme()).reading;
+        s_cell_zones[cell].color = layout_colours().reading;
     }
 
     return &s_cell_zones[cell];
@@ -756,7 +756,7 @@ static void draw_area(GContext *ctx, int area, const uint8_t *ids, const int8_t 
     const OpsGrid *grid = area_grid(area);
     const uint8_t *area_ids = &ids[area * per_area()];
     const int8_t *area_owner = &owner[area * per_area()];
-    OpsChrome chrome = {.grid = grid, .labels_right = lcars_labels_right(), .angular = layout()->angular};
+    OpsChrome chrome = {.grid = grid, .labels_right = lcars_labels_right(), .culture = layout()->culture};
 
     for (int slot = 0; slot < ops_cell_count(grid); slot++)
     {
@@ -921,9 +921,14 @@ static const LayoutSpec *layout(void)
     return s_layouts[index < LCARS_LAYOUT_COUNT ? index : LCARS_LAYOUT_STARDATE];
 }
 
-bool layout_is_klingon(void)
+Culture layout_culture(void)
 {
-    return layout()->angular;
+    return layout()->culture;
+}
+
+CultureColours layout_colours(void)
+{
+    return culture_colours_for_theme(layout()->culture, stardate_active_theme());
 }
 
 uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
@@ -932,14 +937,14 @@ uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
 
     // the Klingon layouts tint the cached glyphs in place, so leaving one empties the cache and the next
     // paint loads the white masters again
-    static bool s_was_klingon;
+    static Culture s_was_culture;
 
-    if (s_was_klingon && !spec->angular)
+    if (s_was_culture != CULTURE_STARFLEET && spec->culture == CULTURE_STARFLEET)
     {
         icons_cleanup();
     }
 
-    s_was_klingon = spec->angular;
+    s_was_culture = spec->culture;
 
     // the stacked clock's font is several KB of heap, so it is only loaded for a layout that draws with
     // it. the registry has no way to empty one slot, so any other layout parks the small Antonio 10 there

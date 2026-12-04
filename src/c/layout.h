@@ -11,6 +11,7 @@
 
 #include "ui/engine/engine.h"
 #include "io/frame_link.h"
+#include "theme/theme.h"
 
 /**
  * @defgroup watchface-lcars LCARS Watchface
@@ -65,11 +66,19 @@
 #define BAR_NOTCH 1
 
 /**
- * @brief Whether the layout on show is one of the Klingon ones.
+ * @brief The look the layout on show is drawn in.
  *
- * @return True for Klingon Engineering, Klingon Stardate, and Klingon Transporter.
+ * @return CULTURE_KLINGON for Klingon Engineering, Klingon Stardate, and Klingon Transporter, and
+ * CULTURE_STARFLEET for the LCARS layouts.
  */
-bool layout_is_klingon(void);
+Culture layout_culture(void);
+
+/**
+ * @brief The colours the layout on show draws in over its frame, for the theme on show.
+ *
+ * @return Its culture's colours in that theme.
+ */
+CultureColours layout_colours(void);
 
 /**
  * @brief Register fonts, build the baked frame + overlays, and set the background.

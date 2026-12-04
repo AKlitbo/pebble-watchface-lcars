@@ -89,7 +89,7 @@ static void draw_slat_gauge(GContext *ctx, uint8_t id, GRect word, GRect reading
 
     GFont font = fonts_get(FONT_ANTONIO_10);
     int slat_x = right ? 200 - KLINGON_SLAT_X - KLINGON_SLAT_W - 2 : KLINGON_SLAT_X;
-    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+    CultureColours colours = layout_colours();
 
     graphics_context_set_text_color(ctx, colours.word);
     graphics_draw_text(ctx, gauge.word, font, word, GTextOverflowModeFill, GTextAlignmentCenter, NULL);
@@ -120,7 +120,7 @@ static void draw_klingon_state(GContext *ctx, GRect box, bool right, const char 
     GPoint right_lean[4] = {GPoint(x + slant, y), GPoint(r, y), GPoint(r, b), GPoint(x, b)};
     GPathInfo info = {.num_points = 4, .points = right ? right_lean : left_lean};
     GPath *path = gpath_create(&info);
-    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+    CultureColours colours = layout_colours();
 
     if (on)
     {
@@ -152,7 +152,7 @@ static void draw_klingon_state(GContext *ctx, GRect box, bool right, const char 
  * @param colours The theme's Klingon colours.
  * @param time The clock's box, which centres the time across it.
  */
-static void draw_klingon_meridiem_tab(GContext *ctx, KlingonColours colours, GRect time)
+static void draw_klingon_meridiem_tab(GContext *ctx, CultureColours colours, GRect time)
 {
     char marker[4];
     char clock[12];
@@ -204,7 +204,7 @@ static void draw_klingon_meridiem_tab(GContext *ctx, KlingonColours colours, GRe
  * @param ctx The graphics context.
  * @param colours The theme's Klingon colours.
  */
-static void draw_klingon_engineering_meridiem_box(GContext *ctx, KlingonColours colours)
+static void draw_klingon_engineering_meridiem_box(GContext *ctx, CultureColours colours)
 {
     char marker[4];
     readout_meridiem(marker, sizeof(marker));
@@ -241,7 +241,7 @@ static void draw_klingon_lat(GContext *ctx)
 {
     char text[24];
 
-    graphics_context_set_text_color(ctx, klingon_colours_for_theme(stardate_active_theme()).reading);
+    graphics_context_set_text_color(ctx, layout_colours().reading);
     readout_lat(text, sizeof(text));
     graphics_draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), layout_on_rail(KLINGON_LAT), GTextOverflowModeFill,
                        layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
@@ -262,7 +262,7 @@ static void draw_klingon_top(GContext *ctx)
     char text[24];
     GFont font = fonts_get(FONT_ANTONIO_10);
 
-    graphics_context_set_text_color(ctx, klingon_colours_for_theme(stardate_active_theme()).reading);
+    graphics_context_set_text_color(ctx, layout_colours().reading);
     readout_date(text, sizeof(text));
 
     // a long date is cut to what fits rather than wrapped, so it never reaches the crown. Antonio here
@@ -307,7 +307,7 @@ static void klingon_transporter_chrome(GContext *ctx)
     draw_slat_gauge(ctx, lcars_gauge_left(), KLINGON_TRANSPORTER_WORD, KLINGON_TRANSPORTER_READING, KLINGON_SLAT_TOP, KLINGON_SLAT_BOTTOM, false);
     draw_slat_gauge(ctx, lcars_gauge_right(), klingon_right(KLINGON_TRANSPORTER_WORD), klingon_right(KLINGON_TRANSPORTER_READING),
                     KLINGON_SLAT_TOP, KLINGON_SLAT_BOTTOM, true);
-    draw_klingon_meridiem_tab(ctx, klingon_colours_for_theme(stardate_active_theme()), KLINGON_TRANSPORTER_TIME);
+    draw_klingon_meridiem_tab(ctx, layout_colours(), KLINGON_TRANSPORTER_TIME);
     draw_klingon_foot(ctx, 0);
 }
 
@@ -322,7 +322,7 @@ static void klingon_engineering_chrome(GContext *ctx)
     draw_klingon_top(ctx);
     draw_slat_gauge(ctx, lcars_engineering_core(), layout_on_rail(KLINGON_ENGINEERING_WORD), layout_on_rail(KLINGON_ENGINEERING_READING),
                     KLINGON_ENGINEERING_SLAT_TOP, KLINGON_ENGINEERING_SLAT_BOTTOM, layout_rail_right());
-    draw_klingon_engineering_meridiem_box(ctx, klingon_colours_for_theme(stardate_active_theme()));
+    draw_klingon_engineering_meridiem_box(ctx, layout_colours());
     draw_klingon_foot(ctx, KLINGON_ENGINEERING_FOOT_DROP);
 }
 
@@ -377,7 +377,7 @@ static void klingon_stardate_chrome(GContext *ctx)
 {
     draw_klingon_lat(ctx);
     draw_klingon_ladder(ctx);
-    draw_klingon_meridiem_tab(ctx, klingon_colours_for_theme(stardate_active_theme()), KLINGON_STARDATE_TIME);
+    draw_klingon_meridiem_tab(ctx, layout_colours(), KLINGON_STARDATE_TIME);
     draw_klingon_foot(ctx, KLINGON_STARDATE_FOOT_DROP);
 }
 
@@ -389,7 +389,7 @@ static void klingon_stardate_chrome(GContext *ctx)
  */
 static void place_klingon_hexagon_clock(GRect time)
 {
-    GColor clock = klingon_colours_for_theme(stardate_active_theme()).clock;
+    GColor clock = layout_colours().clock;
 
     layout_zones[ZONE_TIME].color = clock;
     layout_zones[ZONE_MERIDIEM].color = clock;
@@ -426,7 +426,7 @@ static void place_klingon_stardate(int clock_cell, int date_cell)
 
     place_klingon_hexagon_clock(KLINGON_STARDATE_TIME);
     layout_set_date(fonts, dates);
-    layout_zones[ZONE_DATE].color = klingon_colours_for_theme(stardate_active_theme()).reading;
+    layout_zones[ZONE_DATE].color = layout_colours().reading;
 }
 
 /**
@@ -438,7 +438,7 @@ static void place_klingon_stardate(int clock_cell, int date_cell)
  */
 static void place_klingon_engineering(int clock_cell, int date_cell)
 {
-    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+    CultureColours colours = layout_colours();
 
     layout_zones[ZONE_TIME].color = colours.clock;
     layout_zones[ZONE_MERIDIEM].color = colours.clock;
@@ -494,20 +494,20 @@ static uint8_t build_klingon_engineering(EngineSlot *out, uint8_t i, bool clock,
 // Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
 // Transporter's do
 const LayoutSpec layout_klingon_transporter = {
-    .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .angular = true, .theme_text = true,
+    .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .culture = CULTURE_KLINGON, .theme_text = true,
     .shows_gauge = layout_transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
     .build = layout_build_transporter,
 };
 
 // Klingon Engineering shares Engineering's six picks and its power core pick
 const LayoutSpec layout_klingon_engineering = {
-    .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .angular = true,
+    .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .culture = CULTURE_KLINGON,
     .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
     .chrome = klingon_engineering_chrome, .place = place_klingon_engineering, .build = build_klingon_engineering,
 };
 
 // Klingon Stardate shares the Stardate layout's four picks
 const LayoutSpec layout_klingon_stardate = {
-    .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .angular = true, .theme_text = true,
+    .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_KLINGON, .theme_text = true,
     .chrome = klingon_stardate_chrome, .place = place_klingon_stardate, .build = build_klingon_stardate,
 };

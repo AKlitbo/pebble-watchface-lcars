@@ -75,12 +75,19 @@ GColor battery_fill_for_theme(uint8_t theme, int level);
 /// separate frame for
 #define KLINGON_THEME 12
 
-/** @brief What the Klingon layouts draw in, besides their frames. */
+/** @brief The look a layout is drawn in, which sets the shapes and colours the watch draws over its frame. */
+typedef enum
+{
+    CULTURE_STARFLEET, ///< LCARS, with bars, pills, and elbows
+    CULTURE_KLINGON,   ///< Klingon, with words and rules over the panels in place of bars
+} Culture;
+
+/** @brief What a Klingon layout draws in, besides its frame. */
 typedef struct
 {
     GColor word;    ///< each panel's and gauge's word
     GColor rule;    ///< the rule beside a panel's word
-    GColor mark;    ///< the triangle at the rule's end
+    GColor mark;    ///< the mark at the rule's end
     GColor clock;   ///< the clock and its AM/PM
     GColor reading; ///< the readings, the date, and the latitude
     GColor lit;     ///< a lit gauge slat
@@ -88,16 +95,17 @@ typedef struct
     GColor unlit;   ///< a dark gauge slat
     GColor block;   ///< a lit LINK or QUIET block
     GColor off;     ///< a dark block's outline and word
-    GColor frame;   ///< the hexagon round the clock, as the frame draws it
-} KlingonColours;
+    GColor frame;   ///< the shape round the clock, as the frame draws it
+} CultureColours;
 
 /**
- * @brief The colours the Klingon layouts draw in for a theme. The Klingon theme has its own reds and
+ * @brief The colours a culture's layouts draw in for a theme. The Klingon theme has its own reds and
  * amber, and every other theme brings the colours it uses on the other layouts.
  *
+ * @param culture The look the layout is drawn in.
  * @param theme The theme setting value.
  * @return Its colours.
  */
-KlingonColours klingon_colours_for_theme(uint8_t theme);
+CultureColours culture_colours_for_theme(Culture culture, uint8_t theme);
 
 /** @} */

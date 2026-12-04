@@ -201,9 +201,9 @@ void widgets_draw_glyph(GContext *ctx, uint32_t res, GRect box)
 
     // on the Klingon layouts a glyph takes the reading colour beside it, since nothing else there is
     // white. the cache is emptied on leaving them, so the LCARS layouts get their white masters back
-    if (layout_is_klingon())
+    if (layout_culture() != CULTURE_STARFLEET)
     {
-        icon_tint(bmp, klingon_colours_for_theme(stardate_active_theme()).reading);
+        icon_tint(bmp, layout_colours().reading);
     }
 
     GSize sz = icon_size(res);
@@ -305,7 +305,7 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word)
                          : 0;
     int rule_x = bar.origin.x + word_w + 3;
 
-    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+    CultureColours colours = layout_colours();
 
     if (rule_x < mark_x - 3)
     {
@@ -328,7 +328,7 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word)
 
 void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
 {
-    if (chrome->angular)
+    if (chrome->culture != CULTURE_STARFLEET)
     {
         // in place of a bar, each panel gets a rule and a triangle beside its word
         for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
@@ -368,10 +368,10 @@ static GRect between_caps(GRect bar)
 
 void widgets_draw_labels(GContext *ctx, const OpsChrome *chrome)
 {
-    if (chrome->angular)
+    if (chrome->culture != CULTURE_STARFLEET)
     {
         // the word sits straight on the black in the theme's word colour, with no holder box behind it
-        graphics_context_set_text_color(ctx, klingon_colours_for_theme(stardate_active_theme()).word);
+        graphics_context_set_text_color(ctx, layout_colours().word);
 
         for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
         {
@@ -443,7 +443,7 @@ void widgets_draw_core(GContext *ctx, GRect first, int pitch, int cells, int lit
 
 GColor widgets_slat_colour(int index, int lit)
 {
-    KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
+    CultureColours colours = layout_colours();
 
     if (index >= lit)
     {

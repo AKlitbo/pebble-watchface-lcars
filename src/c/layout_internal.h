@@ -12,6 +12,7 @@
 #include "ui/fonts.h"
 #include "ui/engine/engine.h"
 #include "ops/ops.h"
+#include "theme/theme.h"
 
 /**
  * @addtogroup watchface-lcars
@@ -59,7 +60,7 @@ typedef struct
     bool places_clock;             ///< the clock and the date are panels the wearer places once each
     uint32_t big_font;             ///< the stacked clock's font resource, which only loads while it is on show, or 0 for none
     bool theme_text;               ///< a text zone takes the theme's colour, so a theme switch rebuilds
-    bool angular;                  ///< the Klingon look: its own colours, and words and rules over the panels in place of bars
+    Culture culture;               ///< its look, and for Klingon its own colours and words and rules over the panels in place of bars
     bool (*shows_gauge)(uint8_t id); ///< whether one of its rail gauges is set to a pick, or NULL for a layout with none
     void (*chrome)(GContext *ctx); ///< draws what it adds over its frame besides the panels
     void (*place)(int clock_cell, int date_cell); ///< puts its clock, date, and rail words
