@@ -37,7 +37,7 @@
 //
 // only what every layout shares is set here. each layout's place function below puts the rest, its
 // places, sizes, and alignments, on every build
-static Zone s_zones[ZONE_COUNT] = {
+static Zone layout_zones[ZONE_COUNT] = {
     [ZONE_TIME]     = {.align = GTextAlignmentCenter, .color = GColorWhite},
     [ZONE_MERIDIEM] = {.color = GColorWhite},
     [ZONE_DATE]     = {.align = GTextAlignmentCenter, .color = GColorWhite},
@@ -54,7 +54,7 @@ static Zone s_zones[ZONE_COUNT] = {
  * @param out The buffer.
  * @param size Its size.
  */
-static void hours_text(char *out, size_t size)
+static void layout_hours_text(char *out, size_t size)
 {
     readout_time(out, size);
 
@@ -78,7 +78,7 @@ static void hours_text(char *out, size_t size)
  * @param out The buffer.
  * @param size Its size.
  */
-static void minutes_text(char *out, size_t size)
+static void layout_minutes_text(char *out, size_t size)
 {
     char time[16];
     readout_time(time, sizeof(time));
@@ -92,7 +92,7 @@ static void minutes_text(char *out, size_t size)
  *
  * @return True when Time Format is .beats.
  */
-static bool clock_is_beats(void)
+static bool layout_clock_is_beats(void)
 {
     return settings_u8(SETTING_TIME_FORMAT) == TIME_FORMAT_BEATS;
 }
@@ -103,9 +103,9 @@ static bool clock_is_beats(void)
  * @param out The buffer.
  * @param size Its size.
  */
-static void engineering_meridiem_text(char *out, size_t size)
+static void layout_engineering_meridiem_text(char *out, size_t size)
 {
-    if (clock_is_beats())
+    if (layout_clock_is_beats())
     {
         snprintf(out, size, ".BEATS");
         return;
@@ -194,7 +194,7 @@ static OpsGrid s_klingon_transporter_grid = {
 
 // the layout and side on show, which are Stardate's while the frame the settings want is not on the watch
 static uint8_t shown_layout(void);
-static bool shown_rail_right(void);
+static bool layout_rail_right(void);
 
 // Klingon Stardate's four panels, two columns of two under the clock. they sit in the middle of the face,
 // clear of the elbows on either side, so they stay where they are when the frame is mirrored
@@ -210,7 +210,7 @@ static OpsGrid s_klingon_stardate_grid = {
 /** @brief How far what sits inside the frame moves left: the rail's width with the rail down the right. */
 static int inside_shift(void)
 {
-    return shown_rail_right() ? RAIL_W : 0;
+    return layout_rail_right() ? RAIL_W : 0;
 }
 
 /**
@@ -232,9 +232,9 @@ static GRect inside(GRect box)
  * @param box Its place with the rail on the left.
  * @return Its place on the screen.
  */
-static GRect on_rail(GRect box)
+static GRect layout_on_rail(GRect box)
 {
-    if (shown_rail_right())
+    if (layout_rail_right())
     {
         box.origin.x = PBL_DISPLAY_WIDTH - box.origin.x - box.size.w;
     }
@@ -251,12 +251,12 @@ static GRect on_rail(GRect box)
 static void place_grids(void)
 {
     int shift = inside_shift();
-    GRect engineering_col = on_rail(GRect(ENGINEERING_COL, 0, OPS_R_R - ENGINEERING_COL, 0));
+    GRect engineering_col = layout_on_rail(GRect(ENGINEERING_COL, 0, OPS_R_R - ENGINEERING_COL, 0));
 
     s_engineering_grid.col_x[0] = engineering_col.origin.x;
     s_engineering_grid.col_right[0] = engineering_col.origin.x + engineering_col.size.w;
 
-    GRect klingon_col = on_rail(GRect(KLINGON_ENGINEERING_COL, 0, KLINGON_ENGINEERING_R - KLINGON_ENGINEERING_COL, 0));
+    GRect klingon_col = layout_on_rail(GRect(KLINGON_ENGINEERING_COL, 0, KLINGON_ENGINEERING_R - KLINGON_ENGINEERING_COL, 0));
 
     s_klingon_engineering_grid.col_x[0] = klingon_col.origin.x;
     s_klingon_engineering_grid.col_right[0] = klingon_col.origin.x + klingon_col.size.w;
@@ -348,7 +348,7 @@ static const OpsGrid *cell_grid(int cell)
  * @param cell The cell, across all the layout's grids.
  * @return The bar's top row.
  */
-static int cell_bar_y(int cell)
+static int layout_cell_bar_y(int cell)
 {
     const OpsGrid *grid = cell_grid(cell);
 
@@ -372,7 +372,7 @@ static uint8_t stored_pick(int cell)
  * @param cell The cell, 0 to 3.
  * @return An OpsId.
  */
-static uint8_t stardate_pick(int cell)
+static uint8_t layout_stardate_pick(int cell)
 {
     static uint8_t (*const slots[])(void) = {
         lcars_slot_lt, lcars_slot_lb, lcars_slot_rt, lcars_slot_rb,
@@ -506,7 +506,7 @@ static int8_t s_owner[CELLS_MAX];
  * @param cell The cell, across all the layout's grids.
  * @return An OpsId.
  */
-static uint8_t pick(int cell)
+static uint8_t layout_pick(int cell)
 {
     return s_ids[cell];
 }
@@ -638,9 +638,9 @@ static const Zone *cell_zone(int cell)
     const OpsGrid *grid = cell_grid(cell);
     int slot = cell % per_area();
     int x = grid->col_x[ops_cell_col(grid, slot)];
-    int y = cell_bar_y(cell);
+    int y = layout_cell_bar_y(cell);
     int right = grid->col_right[ops_cell_col(grid, slot)];
-    bool has_icon = ops_icon(ops_entry(pick(cell))) != 0;
+    bool has_icon = ops_icon(ops_entry(layout_pick(cell))) != 0;
 
     s_cell_zones[cell] = has_icon ? (Zone)OPS_ZONE(x, y, right) : (Zone)OPS_ZONE_WIDE(x, y, right);
 
@@ -655,7 +655,7 @@ static const Zone *cell_zone(int cell)
 // one text formatter per cell. the engine's text-slot signature carries no argument, so the cell
 // each one reads is baked in rather than passed
 #define CELL_TEXT(n) \
-    static void cell_text_##n(char *out, size_t size) { ops_text(ops_entry(pick(n)), out, size); }
+    static void cell_text_##n(char *out, size_t size) { ops_text(ops_entry(layout_pick(n)), out, size); }
 
 CELL_TEXT(0)
 CELL_TEXT(1)
@@ -782,7 +782,7 @@ static uint8_t shown_layout(void)
 }
 
 /** @brief Whether the rail of the layout on show is down the right. */
-static bool shown_rail_right(void)
+static bool layout_rail_right(void)
 {
     if (!s_shown.set)
     {
@@ -985,8 +985,8 @@ static void draw_link_and_quiet(GContext *ctx, GRect link, GRect quiet, int drop
 {
     GFont font = fonts_get(FONT_ANTONIO_12);
 
-    widgets_draw_rail_word(ctx, on_rail(link), "LINK", font, drop, radius, system_store_bluetooth());
-    widgets_draw_rail_word(ctx, on_rail(quiet), "QUIET", font, drop, radius, quiet_time_is_active());
+    widgets_draw_rail_word(ctx, layout_on_rail(link), "LINK", font, drop, radius, system_store_bluetooth());
+    widgets_draw_rail_word(ctx, layout_on_rail(quiet), "QUIET", font, drop, radius, quiet_time_is_active());
 }
 
 /**
@@ -1001,8 +1001,8 @@ static void stardate_chrome(GContext *ctx)
     bool qt_show = settings_u8(SETTING_QUIET_TIME_ICON);
 
     widgets_draw_stardate(ctx, inside(BAR_STARDATE), lcars_labels_right());
-    widgets_draw_battery(ctx, system_store_battery(), on_rail(BATTERY_GAUGE), shown_rail_right());
-    widgets_draw_status(ctx, on_rail(BT_ICON), on_rail(QT_ICON), bt_show, system_store_bluetooth(), qt_show,
+    widgets_draw_battery(ctx, system_store_battery(), layout_on_rail(BATTERY_GAUGE), layout_rail_right());
+    widgets_draw_status(ctx, layout_on_rail(BT_ICON), layout_on_rail(QT_ICON), bt_show, system_store_bluetooth(), qt_show,
                         quiet_time_is_active());
 }
 
@@ -1014,7 +1014,7 @@ static void stardate_chrome(GContext *ctx)
  */
 static void tactical_chrome(GContext *ctx)
 {
-    widgets_draw_battery(ctx, system_store_battery(), on_rail(BATTERY_GAUGE), shown_rail_right());
+    widgets_draw_battery(ctx, system_store_battery(), layout_on_rail(BATTERY_GAUGE), layout_rail_right());
     draw_link_and_quiet(ctx, TACTICAL_LINK, TACTICAL_QUIET, TACTICAL_PILL_WORD_DROP, TACTICAL_PILL_RADIUS);
 }
 
@@ -1043,12 +1043,12 @@ static void draw_strip_date(GContext *ctx, GRect area, bool right)
  */
 static void engineering_chrome(GContext *ctx)
 {
-    draw_strip_date(ctx, on_rail(ENGINEERING_DATE), shown_rail_right());
+    draw_strip_date(ctx, layout_on_rail(ENGINEERING_DATE), layout_rail_right());
 
     PanelGauge gauge;
     panels_gauge(lcars_engineering_core(), false, &gauge);
     int lit = widgets_lit_cells(gauge.pct, ENGINEERING_CELLS);
-    widgets_draw_core(ctx, on_rail(ENGINEERING_CELL), ENGINEERING_CELL_PITCH, ENGINEERING_CELLS, lit);
+    widgets_draw_core(ctx, layout_on_rail(ENGINEERING_CELL), ENGINEERING_CELL_PITCH, ENGINEERING_CELLS, lit);
 
     draw_link_and_quiet(ctx, ENGINEERING_LINK, ENGINEERING_QUIET, ENGINEERING_RAIL_WORD_DROP, 0);
 }
@@ -1251,12 +1251,12 @@ static void draw_klingon_engineering_meridiem_box(GContext *ctx, KlingonColours 
     char marker[4];
     readout_meridiem(marker, sizeof(marker));
 
-    if (!marker[0] || clock_is_beats())
+    if (!marker[0] || layout_clock_is_beats())
     {
         return;
     }
 
-    GRect zone = on_rail(KLINGON_ENGINEERING_MERIDIEM);
+    GRect zone = layout_on_rail(KLINGON_ENGINEERING_MERIDIEM);
     int word_w = graphics_text_layout_get_content_size(marker, fonts_get(FONT_ANTONIO_10), GRect(0, 0, 200, 20),
                                                        GTextOverflowModeFill, GTextAlignmentLeft).w;
 
@@ -1285,8 +1285,8 @@ static void draw_klingon_lat(GContext *ctx)
 
     graphics_context_set_text_color(ctx, klingon_colours_for_theme(stardate_active_theme()).reading);
     readout_lat(text, sizeof(text));
-    graphics_draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), on_rail(KLINGON_LAT), GTextOverflowModeFill,
-                       shown_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
+    graphics_draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), layout_on_rail(KLINGON_LAT), GTextOverflowModeFill,
+                       layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
 }
 
 /**
@@ -1298,8 +1298,8 @@ static void draw_klingon_lat(GContext *ctx)
  */
 static void draw_klingon_top(GContext *ctx)
 {
-    GRect date = on_rail(KLINGON_DATE);
-    GTextAlignment align = shown_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
+    GRect date = layout_on_rail(KLINGON_DATE);
+    GTextAlignment align = layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
 
     char text[24];
     GFont font = fonts_get(FONT_ANTONIO_10);
@@ -1362,8 +1362,8 @@ static void klingon_transporter_chrome(GContext *ctx)
 static void klingon_engineering_chrome(GContext *ctx)
 {
     draw_klingon_top(ctx);
-    draw_slat_gauge(ctx, lcars_engineering_core(), on_rail(KLINGON_ENGINEERING_WORD), on_rail(KLINGON_ENGINEERING_READING),
-                    KLINGON_ENGINEERING_SLAT_TOP, KLINGON_ENGINEERING_SLAT_BOTTOM, shown_rail_right());
+    draw_slat_gauge(ctx, lcars_engineering_core(), layout_on_rail(KLINGON_ENGINEERING_WORD), layout_on_rail(KLINGON_ENGINEERING_READING),
+                    KLINGON_ENGINEERING_SLAT_TOP, KLINGON_ENGINEERING_SLAT_BOTTOM, layout_rail_right());
     draw_klingon_engineering_meridiem_box(ctx, klingon_colours_for_theme(stardate_active_theme()));
     draw_klingon_foot(ctx, KLINGON_ENGINEERING_FOOT_DROP);
 }
@@ -1404,7 +1404,7 @@ static void draw_klingon_ladder(GContext *ctx)
 
         for (int row = y; row < y + KLINGON_LADDER_DASH_H; row++)
         {
-            graphics_fill_rect(ctx, on_rail(GRect(ladder_row_x(row), row, KLINGON_LADDER_DASH_W, 1)), 0, GCornerNone);
+            graphics_fill_rect(ctx, layout_on_rail(GRect(ladder_row_x(row), row, KLINGON_LADDER_DASH_W, 1)), 0, GCornerNone);
         }
     }
 }
@@ -1424,13 +1424,13 @@ static void klingon_stardate_chrome(GContext *ctx)
 }
 
 /** @brief Whether Engineering's core is set to a pick. */
-static bool engineering_shows_gauge(uint8_t id)
+static bool layout_engineering_shows_gauge(uint8_t id)
 {
     return lcars_engineering_core() == id;
 }
 
 /** @brief Whether either of Transporter's gauges is set to a pick. */
-static bool transporter_shows_gauge(uint8_t id)
+static bool layout_transporter_shows_gauge(uint8_t id)
 {
     return lcars_gauge_left() == id || lcars_gauge_right() == id;
 }
@@ -1475,11 +1475,11 @@ void stardate_setup(Window *window)
  * @param font Its font.
  * @param meridiem Where its AM/PM sits.
  */
-static void set_clock(GRect time, FontId font, GRect meridiem)
+static void layout_set_clock(GRect time, FontId font, GRect meridiem)
 {
-    s_zones[ZONE_TIME].rect = time;
-    s_zones[ZONE_TIME].font_id = font;
-    s_zones[ZONE_MERIDIEM].rect = meridiem;
+    layout_zones[ZONE_TIME].rect = time;
+    layout_zones[ZONE_TIME].font_id = font;
+    layout_zones[ZONE_MERIDIEM].rect = meridiem;
 }
 
 /**
@@ -1488,9 +1488,9 @@ static void set_clock(GRect time, FontId font, GRect meridiem)
  * @param fonts The font at each step, biggest first.
  * @param rects The place at each step. A zero-sized place skips its step.
  */
-static void set_date(const FontId fonts[4], const GRect rects[4])
+static void layout_set_date(const FontId fonts[4], const GRect rects[4])
 {
-    Zone *date = &s_zones[ZONE_DATE];
+    Zone *date = &layout_zones[ZONE_DATE];
 
     date->font_id = fonts[0];
     date->rect = rects[0];
@@ -1516,10 +1516,10 @@ static void place_stardate(int clock_cell, int date_cell)
 {
     const GRect dates[4] = {inside(SLOT_BANNER), inside(SLOT_BANNER_SM), inside(SLOT_BANNER_XS), inside(SLOT_BANNER_XXS)};
 
-    set_clock(inside(SLOT_TIME), FONT_ANTONIO_62, inside(SLOT_MERIDIEM));
-    set_date(s_date_fonts, dates);
-    s_zones[ZONE_LAT].rect = on_rail(SLOT_LAT);
-    s_zones[ZONE_LON].rect = on_rail(SLOT_LON);
+    layout_set_clock(inside(SLOT_TIME), FONT_ANTONIO_62, inside(SLOT_MERIDIEM));
+    layout_set_date(s_date_fonts, dates);
+    layout_zones[ZONE_LAT].rect = layout_on_rail(SLOT_LAT);
+    layout_zones[ZONE_LON].rect = layout_on_rail(SLOT_LON);
 }
 
 /**
@@ -1533,42 +1533,42 @@ static void place_tactical(int clock_cell, int date_cell)
 {
     if (clock_cell >= 0)
     {
-        int y = cell_bar_y(clock_cell);
+        int y = layout_cell_bar_y(clock_cell);
 
-        if (pick(clock_cell) == OPS_CLOCK_COMPACT)
+        if (layout_pick(clock_cell) == OPS_CLOCK_COMPACT)
         {
-            set_clock(inside(TACTICAL_TIME_COMPACT(y)), FONT_ANTONIO_32, inside(TACTICAL_MERIDIEM_COMPACT(y)));
+            layout_set_clock(inside(TACTICAL_TIME_COMPACT(y)), FONT_ANTONIO_32, inside(TACTICAL_MERIDIEM_COMPACT(y)));
         }
         else
         {
-            set_clock(inside(TACTICAL_TIME(y)), FONT_ANTONIO_62, inside(TACTICAL_MERIDIEM(y)));
+            layout_set_clock(inside(TACTICAL_TIME(y)), FONT_ANTONIO_62, inside(TACTICAL_MERIDIEM(y)));
         }
     }
 
     if (date_cell >= 0)
     {
-        int y = cell_bar_y(date_cell);
+        int y = layout_cell_bar_y(date_cell);
 
-        if (pick(date_cell) == OPS_STARDATE_COMPACT)
+        if (layout_pick(date_cell) == OPS_STARDATE_COMPACT)
         {
             // the same three steps down a reading takes. the fourth's place is zero-sized, which skips it
             static const FontId compact_fonts[4] = {FONT_ANTONIO_16, FONT_ANTONIO_14, FONT_ANTONIO_12, FONT_ANTONIO_12};
             const GRect dates[4] = {inside(TACTICAL_DATE_COMPACT(y, 0)), inside(TACTICAL_DATE_COMPACT(y, OPS_DY_FB)),
                                     inside(TACTICAL_DATE_COMPACT(y, OPS_DY_FB2)), GRectZero};
 
-            set_date(compact_fonts, dates);
+            layout_set_date(compact_fonts, dates);
         }
         else
         {
             const GRect dates[4] = {inside(TACTICAL_DATE(y)), inside(TACTICAL_DATE_SM(y)), inside(TACTICAL_DATE_XS(y)),
                                     inside(TACTICAL_DATE_XXS(y))};
 
-            set_date(s_date_fonts, dates);
+            layout_set_date(s_date_fonts, dates);
         }
     }
 
-    s_zones[ZONE_LAT].rect = on_rail(TACTICAL_LAT);
-    s_zones[ZONE_LON].rect = on_rail(TACTICAL_LON);
+    layout_zones[ZONE_LAT].rect = layout_on_rail(TACTICAL_LAT);
+    layout_zones[ZONE_LON].rect = layout_on_rail(TACTICAL_LON);
 }
 
 /**
@@ -1580,25 +1580,25 @@ static void place_tactical(int clock_cell, int date_cell)
  */
 static void place_engineering(int clock_cell, int date_cell)
 {
-    s_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_12;
-    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    layout_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_12;
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
 
-    if (clock_is_beats())
+    if (layout_clock_is_beats())
     {
-        set_clock(on_rail(ENGINEERING_BEATS), FONT_ANTONIO_62, on_rail(ENGINEERING_BEATS_WORD));
+        layout_set_clock(layout_on_rail(ENGINEERING_BEATS), FONT_ANTONIO_62, layout_on_rail(ENGINEERING_BEATS_WORD));
     }
     else
     {
-        set_clock(on_rail(ENGINEERING_HOURS), FONT_ANTONIO_100, on_rail(ENGINEERING_MERIDIEM));
+        layout_set_clock(layout_on_rail(ENGINEERING_HOURS), FONT_ANTONIO_100, layout_on_rail(ENGINEERING_MERIDIEM));
     }
 
-    s_zones[ZONE_MINUTES].rect = on_rail(ENGINEERING_MINUTES);
-    s_zones[ZONE_MINUTES].color = label_color_for_theme(stardate_active_theme());
+    layout_zones[ZONE_MINUTES].rect = layout_on_rail(ENGINEERING_MINUTES);
+    layout_zones[ZONE_MINUTES].color = label_color_for_theme(stardate_active_theme());
     // the core's word and reading are centred across the rail, the way Transporter's rails set theirs
-    s_zones[ZONE_POWER].rect = on_rail(ENGINEERING_POWER);
-    s_zones[ZONE_POWER].align = GTextAlignmentCenter;
-    s_zones[ZONE_CORE_WORD].rect = on_rail(ENGINEERING_CORE_WORD);
-    s_zones[ZONE_CORE_WORD].align = GTextAlignmentCenter;
+    layout_zones[ZONE_POWER].rect = layout_on_rail(ENGINEERING_POWER);
+    layout_zones[ZONE_POWER].align = GTextAlignmentCenter;
+    layout_zones[ZONE_CORE_WORD].rect = layout_on_rail(ENGINEERING_CORE_WORD);
+    layout_zones[ZONE_CORE_WORD].align = GTextAlignmentCenter;
 }
 
 /**
@@ -1611,9 +1611,9 @@ static void place_engineering(int clock_cell, int date_cell)
 static void place_transporter(int clock_cell, int date_cell)
 {
     // the AM/PM sits on the nub on the frame's side, so it is black and centred like the rails' words
-    s_zones[ZONE_MERIDIEM].color = GColorBlack;
-    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
-    set_clock(TRANSPORTER_TIME, FONT_ANTONIO_62, TRANSPORTER_MERIDIEM);
+    layout_zones[ZONE_MERIDIEM].color = GColorBlack;
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    layout_set_clock(TRANSPORTER_TIME, FONT_ANTONIO_62, TRANSPORTER_MERIDIEM);
 }
 
 /**
@@ -1626,10 +1626,10 @@ static void place_klingon_hexagon_clock(GRect time)
 {
     GColor clock = klingon_colours_for_theme(stardate_active_theme()).clock;
 
-    s_zones[ZONE_TIME].color = clock;
-    s_zones[ZONE_MERIDIEM].color = clock;
-    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
-    set_clock(time, FONT_ANTONIO_62, GRectZero);
+    layout_zones[ZONE_TIME].color = clock;
+    layout_zones[ZONE_MERIDIEM].color = clock;
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    layout_set_clock(time, FONT_ANTONIO_62, GRectZero);
 }
 
 /**
@@ -1660,8 +1660,8 @@ static void place_klingon_stardate(int clock_cell, int date_cell)
                             KLINGON_STARDATE_DATE_14};
 
     place_klingon_hexagon_clock(KLINGON_STARDATE_TIME);
-    set_date(fonts, dates);
-    s_zones[ZONE_DATE].color = klingon_colours_for_theme(stardate_active_theme()).reading;
+    layout_set_date(fonts, dates);
+    layout_zones[ZONE_DATE].color = klingon_colours_for_theme(stardate_active_theme()).reading;
 }
 
 /**
@@ -1675,21 +1675,21 @@ static void place_klingon_engineering(int clock_cell, int date_cell)
 {
     KlingonColours colours = klingon_colours_for_theme(stardate_active_theme());
 
-    s_zones[ZONE_TIME].color = colours.clock;
-    s_zones[ZONE_MERIDIEM].color = colours.clock;
-    s_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    layout_zones[ZONE_TIME].color = colours.clock;
+    layout_zones[ZONE_MERIDIEM].color = colours.clock;
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
 
-    if (clock_is_beats())
+    if (layout_clock_is_beats())
     {
-        set_clock(on_rail(KLINGON_ENGINEERING_BEATS), FONT_ANTONIO_62, on_rail(KLINGON_ENGINEERING_BEATS_WORD));
+        layout_set_clock(layout_on_rail(KLINGON_ENGINEERING_BEATS), FONT_ANTONIO_62, layout_on_rail(KLINGON_ENGINEERING_BEATS_WORD));
     }
     else
     {
-        set_clock(on_rail(KLINGON_ENGINEERING_HOURS), FONT_ANTONIO_100, on_rail(KLINGON_ENGINEERING_MERIDIEM));
+        layout_set_clock(layout_on_rail(KLINGON_ENGINEERING_HOURS), FONT_ANTONIO_100, layout_on_rail(KLINGON_ENGINEERING_MERIDIEM));
     }
 
-    s_zones[ZONE_MINUTES].rect = on_rail(KLINGON_ENGINEERING_MINUTES);
-    s_zones[ZONE_MINUTES].color = colours.word;
+    layout_zones[ZONE_MINUTES].rect = layout_on_rail(KLINGON_ENGINEERING_MINUTES);
+    layout_zones[ZONE_MINUTES].color = colours.word;
 }
 
 /**
@@ -1701,20 +1701,20 @@ static void place_klingon_engineering(int clock_cell, int date_cell)
 static void place_zones(int clock_cell, int date_cell)
 {
     // the words on the rail sit against its edge nearest the panels, so they turn with it
-    GTextAlignment rail_align = shown_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
+    GTextAlignment rail_align = layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
     int zones_on_rail[] = {ZONE_LAT, ZONE_LON};
 
     for (size_t index = 0; index < ARRAY_LENGTH(zones_on_rail); index++)
     {
-        s_zones[zones_on_rail[index]].align = rail_align;
+        layout_zones[zones_on_rail[index]].align = rail_align;
     }
 
     // the clock is white and the AM or PM a small white word tucked against it, unless the layout
     // moves or recolours them
-    s_zones[ZONE_TIME].color = GColorWhite;
-    s_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_10;
-    s_zones[ZONE_MERIDIEM].align = GTextAlignmentRight;
-    s_zones[ZONE_MERIDIEM].color = GColorWhite;
+    layout_zones[ZONE_TIME].color = GColorWhite;
+    layout_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_10;
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentRight;
+    layout_zones[ZONE_MERIDIEM].color = GColorWhite;
 
     layout()->place(clock_cell, date_cell);
 }
@@ -1732,7 +1732,7 @@ _Static_assert(ENGINE_SLOTS_MAX >= 18, "stardate_build writes up to eighteen slo
  * @param i The next free slot.
  * @return The next free slot after the cells.
  */
-static uint8_t add_cells(EngineSlot *out, uint8_t i)
+static uint8_t layout_add_cells(EngineSlot *out, uint8_t i)
 {
     for (int cell = 0; cell < cell_count(); cell++)
     {
@@ -1756,18 +1756,18 @@ static uint8_t build_framed(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
     if (clock)
     {
-        out[i++] = (EngineSlot){.zone = &s_zones[ZONE_TIME],     .text = readout_time};
-        out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MERIDIEM], .text = readout_meridiem};
+        out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = readout_time};
+        out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = readout_meridiem};
     }
 
     if (date)
     {
-        out[i++] = (EngineSlot){.zone = &s_zones[ZONE_DATE],     .text = readout_date};
+        out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_DATE],     .text = readout_date};
     }
 
-    i = add_cells(out, i);
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_LAT],          .text = readout_lat};
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_LON],          .text = readout_lon};
+    i = layout_add_cells(out, i);
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_LAT],          .text = readout_lat};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_LON],          .text = readout_lon};
     return i;
 }
 
@@ -1809,12 +1809,12 @@ static void core_word_text(char *out, size_t size)
  */
 static uint8_t build_engineering(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_TIME],     .text = hours_text};
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MINUTES],  .text = minutes_text};
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MERIDIEM], .text = engineering_meridiem_text};
-    i = add_cells(out, i);
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_CORE_WORD], .text = core_word_text};
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_POWER],    .text = core_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = layout_hours_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MINUTES],  .text = layout_minutes_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = layout_engineering_meridiem_text};
+    i = layout_add_cells(out, i);
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_CORE_WORD], .text = core_word_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_POWER],    .text = core_text};
     return i;
 }
 
@@ -1828,11 +1828,11 @@ static uint8_t build_engineering(EngineSlot *out, uint8_t i, bool clock, bool da
  * @param date Unused, since its date is part of its chrome.
  * @return The next free slot.
  */
-static uint8_t build_transporter(EngineSlot *out, uint8_t i, bool clock, bool date)
+static uint8_t layout_build_transporter(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_TIME],     .text = readout_time};
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MERIDIEM], .text = readout_meridiem};
-    return add_cells(out, i);
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = readout_time};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = readout_meridiem};
+    return layout_add_cells(out, i);
 }
 
 /**
@@ -1847,8 +1847,8 @@ static uint8_t build_transporter(EngineSlot *out, uint8_t i, bool clock, bool da
  */
 static uint8_t build_klingon_stardate(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_DATE], .text = readout_date};
-    return build_transporter(out, i, clock, date);
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_DATE], .text = readout_date};
+    return layout_build_transporter(out, i, clock, date);
 }
 
 /**
@@ -1863,15 +1863,15 @@ static uint8_t build_klingon_stardate(EngineSlot *out, uint8_t i, bool clock, bo
  */
 static uint8_t build_klingon_engineering(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_TIME],     .text = hours_text};
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MINUTES],  .text = minutes_text};
-    out[i++] = (EngineSlot){.zone = &s_zones[ZONE_MERIDIEM], .text = engineering_meridiem_text};
-    return add_cells(out, i);
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = layout_hours_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MINUTES],  .text = layout_minutes_text};
+    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_MERIDIEM], .text = layout_engineering_meridiem_text};
+    return layout_add_cells(out, i);
 }
 
 static const LayoutSpec s_layouts[LCARS_LAYOUT_COUNT] = {
     [LCARS_LAYOUT_STARDATE] = {
-        .grids = &s_stardate_grid, .areas = 1, .pick = stardate_pick,
+        .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick,
         .chrome = stardate_chrome, .place = place_stardate, .build = build_framed,
     },
     [LCARS_LAYOUT_TACTICAL] = {
@@ -1880,30 +1880,30 @@ static const LayoutSpec s_layouts[LCARS_LAYOUT_COUNT] = {
     },
     [LCARS_LAYOUT_ENGINEERING] = {
         .grids = &s_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .big_font = RESOURCE_ID_FONT_ANTONIO_100,
-        .theme_text = true, .shows_gauge = engineering_shows_gauge, .chrome = engineering_chrome,
+        .theme_text = true, .shows_gauge = layout_engineering_shows_gauge, .chrome = engineering_chrome,
         .place = place_engineering, .build = build_engineering,
     },
     [LCARS_LAYOUT_TRANSPORTER] = {
         .grids = s_transporter_grids, .areas = 2, .pick = lcars_slot_transporter,
-        .shows_gauge = transporter_shows_gauge, .chrome = transporter_chrome, .place = place_transporter,
-        .build = build_transporter,
+        .shows_gauge = layout_transporter_shows_gauge, .chrome = transporter_chrome, .place = place_transporter,
+        .build = layout_build_transporter,
     },
     // Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
     // Transporter's do
     [LCARS_LAYOUT_KLINGON_TRANSPORTER] = {
         .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .angular = true, .theme_text = true,
-        .shows_gauge = transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
-        .build = build_transporter,
+        .shows_gauge = layout_transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
+        .build = layout_build_transporter,
     },
     // Klingon Engineering shares Engineering's six picks and its power core pick
     [LCARS_LAYOUT_KLINGON_ENGINEERING] = {
         .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .angular = true,
-        .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = engineering_shows_gauge,
+        .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
         .chrome = klingon_engineering_chrome, .place = place_klingon_engineering, .build = build_klingon_engineering,
     },
     // Klingon Stardate shares the Stardate layout's four picks
     [LCARS_LAYOUT_KLINGON_STARDATE] = {
-        .grids = &s_klingon_stardate_grid, .areas = 1, .pick = stardate_pick, .angular = true, .theme_text = true,
+        .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .angular = true, .theme_text = true,
         .chrome = klingon_stardate_chrome, .place = place_klingon_stardate, .build = build_klingon_stardate,
     },
 };
