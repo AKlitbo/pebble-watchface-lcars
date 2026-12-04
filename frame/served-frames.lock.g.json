@@ -1,231 +1,6 @@
 {
  "platforms": {
   "emery": {
-   "klingon/engineering-mirrored/borg-replica": {
-    "sha256": "8d1c16cc55a17613009acd087f29bfbfa8b7ebfaf56d7d13e189ac88015b3613",
-    "hash": 4037079800,
-    "bytes": 2308
-   },
-   "klingon/engineering-mirrored/cardassian-replica": {
-    "sha256": "ad7b97a345823a06e90f01bab20af5ec9bdac2f8c5b294ea2c1462a39f290574",
-    "hash": 1017761010,
-    "bytes": 2897
-   },
-   "klingon/engineering-mirrored/classic": {
-    "sha256": "725d79d5e2e103718820c606014b0268e3e5deea55f3d5ae6cc74fa70396c92d",
-    "hash": 2838616320,
-    "bytes": 2969
-   },
-   "klingon/engineering-mirrored/deep-space-nine": {
-    "sha256": "5b67b5a7fe45d881127a3592f0a62db473b3bf1a5228dfaac4d32463b852d4a1",
-    "hash": 3650613424,
-    "bytes": 2634
-   },
-   "klingon/engineering-mirrored/defiant": {
-    "sha256": "b3cc575f29fcb5d3a5ba1da20bb8d7fb38bc5e79be139019f5ef030010ae2195",
-    "hash": 1404388423,
-    "bytes": 2861
-   },
-   "klingon/engineering-mirrored/klingon": {
-    "sha256": "eb751a543c82eaf6c28137d6d07aa93fea7c9e867cc70eade1fd9264dd3a87c9",
-    "hash": 3171115805,
-    "bytes": 2497
-   },
-   "klingon/engineering-mirrored/lower-decks": {
-    "sha256": "3b1bc27358901de808e11f0cba915a5a48f945d97d81eb3ca43e0db13e8954cd",
-    "hash": 1534055821,
-    "bytes": 2789
-   },
-   "klingon/engineering-mirrored/lower-decks-mono": {
-    "sha256": "f7a6a199e4ee800693c09f3eb3a5d44a1025fbf61bbcd7fd61635d117f803ed9",
-    "hash": 1990218518,
-    "bytes": 1738
-   },
-   "klingon/engineering-mirrored/lower-decks-padd": {
-    "sha256": "5af1a7ae94ed7ddec0441ab5e0f34090b3f864419858b251f000706142dec976",
-    "hash": 2117391365,
-    "bytes": 2645
-   },
-   "klingon/engineering-mirrored/lower-decks-padd-mono": {
-    "sha256": "ee4b13eae57925ce60e21c4e736d049dbdac692f9942bf0d7342d5eb9b022472",
-    "hash": 1643352414,
-    "bytes": 1706
-   },
-   "klingon/engineering-mirrored/mono": {
-    "sha256": "6b34e255962501669f693a4266fbc171da0cbceb388a70eb66b72c9dbcb1830c",
-    "hash": 2157228325,
-    "bytes": 2202
-   },
-   "klingon/engineering-mirrored/nemesis-blue": {
-    "sha256": "22171642468ced64a28c332dc27edbbaa3656c8585d178b7ca14c3b37854bcef",
-    "hash": 3623105450,
-    "bytes": 2969
-   },
-   "klingon/engineering-mirrored/romulan-replica": {
-    "sha256": "8715a52195d309f49abf86eb835520783c1e369a7e1b46c108b483256542d338",
-    "hash": 1640052510,
-    "bytes": 2819
-   },
-   "klingon/engineering-mirrored/voyager": {
-    "sha256": "b0425845c1536045193b2248fb08c6562d1d071191fe585e934a9a4c2f6c6c3c",
-    "hash": 2846322032,
-    "bytes": 2794
-   },
-   "klingon/engineering-mirrored/voyager-mono": {
-    "sha256": "b9ba70f360b824dfa206d979a8253ad3f7d8d84e0135635bf2df907e6a33f818",
-    "hash": 3513332836,
-    "bytes": 1988
-   },
-   "klingon/engineering/borg-replica": {
-    "sha256": "ca5a2a8fca7d0f8ef340f963c5d4b0a45ca274469e6e87e8932e69c091b2b707",
-    "hash": 3814271251,
-    "bytes": 2298
-   },
-   "klingon/engineering/cardassian-replica": {
-    "sha256": "f0f8f77b409936544b560ee880b782ad63ac07a88dce05e39fd2d2da16a18ea3",
-    "hash": 2608731677,
-    "bytes": 2888
-   },
-   "klingon/engineering/classic": {
-    "sha256": "d9992d74b23a9fba593538af7609e46bdfdd28ab9627c1eef377696db0f659c4",
-    "hash": 2002122056,
-    "bytes": 2966
-   },
-   "klingon/engineering/deep-space-nine": {
-    "sha256": "35381f5dba9d20cbce5085585285edf1cb6995c0ac51ca7253ba91b9176e5160",
-    "hash": 1343571039,
-    "bytes": 2617
-   },
-   "klingon/engineering/defiant": {
-    "sha256": "7669d782b2574344060fb2bfb2eb92df130fd6f194037cd3e864fce89ee8ab1d",
-    "hash": 3980663281,
-    "bytes": 2863
-   },
-   "klingon/engineering/klingon": {
-    "sha256": "c9ec795bdf3db27176c29c9b40cae47a1c000a47421efa2b78682dabe3e18389",
-    "hash": 4259436390,
-    "bytes": 2478
-   },
-   "klingon/engineering/lower-decks": {
-    "sha256": "a09a5b74965568359bde20c5ad36e884a7be26ee95affd95697816c37576ab1c",
-    "hash": 2176123747,
-    "bytes": 2786
-   },
-   "klingon/engineering/lower-decks-mono": {
-    "sha256": "fb1a39ee4c51ae27aa541b100253114894ce35ab3867007272681f9565c09efe",
-    "hash": 1309749156,
-    "bytes": 1731
-   },
-   "klingon/engineering/lower-decks-padd": {
-    "sha256": "dadf67601de469575998f4c057922d571b8c97a5f7a624946aafcabf475a6b68",
-    "hash": 231356685,
-    "bytes": 2634
-   },
-   "klingon/engineering/lower-decks-padd-mono": {
-    "sha256": "67fc8d82bc2c902037e7d97a408d4bfd68528363bfccd1463dea940d1bf8c0c9",
-    "hash": 758377206,
-    "bytes": 1703
-   },
-   "klingon/engineering/mono": {
-    "sha256": "c1738d7a326d843ad1c43434b7dd13ddc6c69a6d583611643fcefb7b427e2272",
-    "hash": 277793749,
-    "bytes": 2201
-   },
-   "klingon/engineering/nemesis-blue": {
-    "sha256": "8a8b4e8f935fb9e605dd5cf78d56bd89cdce1e37057a894a1e35b9a5d3b6793f",
-    "hash": 1413775479,
-    "bytes": 2965
-   },
-   "klingon/engineering/romulan-replica": {
-    "sha256": "6b49b1d8401c625c92a166e1172a34488dd12655689f656fa87d28e30277f07b",
-    "hash": 3222667014,
-    "bytes": 2806
-   },
-   "klingon/engineering/voyager": {
-    "sha256": "26a73c91a0e642e5a32cb60688e91e3b0563b950f4a93dc4cd877d55a5fe45cb",
-    "hash": 1067710920,
-    "bytes": 2789
-   },
-   "klingon/engineering/voyager-mono": {
-    "sha256": "553ee545eed2596295060cf4d6c580153176e2507cb3d5fdc67e4269b04ec569",
-    "hash": 3931641090,
-    "bytes": 1980
-   },
-   "klingon/transporter/borg-replica": {
-    "sha256": "4c70fdfadf0e2033e4f47ca7b9f439a85e8e7740b3475184810e8f529f86cee9",
-    "hash": 1673840703,
-    "bytes": 1643
-   },
-   "klingon/transporter/cardassian-replica": {
-    "sha256": "983f93f9bb9a20880be305f7b0f0795ef73957cf60040a03cff6af2abf524b99",
-    "hash": 1924941351,
-    "bytes": 2024
-   },
-   "klingon/transporter/classic": {
-    "sha256": "e9ecfdbe4e49be710112a444e9d6c3b83085bd30a9a941b310484d8ea207a331",
-    "hash": 1717156567,
-    "bytes": 2076
-   },
-   "klingon/transporter/deep-space-nine": {
-    "sha256": "5435d8d44d11e0bcc525063a98cc799d5a541458a51cf7a29c0ba02e91e3cadf",
-    "hash": 2200753855,
-    "bytes": 1883
-   },
-   "klingon/transporter/defiant": {
-    "sha256": "5a51b0601dc6eed275eddd847d8d0918048b6016c487725b38c3e7d7be6a94f4",
-    "hash": 1088489198,
-    "bytes": 2005
-   },
-   "klingon/transporter/klingon": {
-    "sha256": "c6d3c1ad97ba26d69136bdfba0ab27a57265a01df90fccaa6c8410b1f88fcf52",
-    "hash": 737041312,
-    "bytes": 1807
-   },
-   "klingon/transporter/lower-decks": {
-    "sha256": "6114dbe4fea1aadaecc87b8570417056373be964b43250f8502097e80a99d9f5",
-    "hash": 3110193630,
-    "bytes": 2003
-   },
-   "klingon/transporter/lower-decks-mono": {
-    "sha256": "9ba9b9e4ea9f3355dd9fc19e2bb6b15cf5e1e107c7b72a8822e0acfaa94d1481",
-    "hash": 4215916133,
-    "bytes": 1352
-   },
-   "klingon/transporter/lower-decks-padd": {
-    "sha256": "f0c19da59cf19358955f0139ce755fb52b7fcb348e395d1d017a11bf4585ad1e",
-    "hash": 183026342,
-    "bytes": 1887
-   },
-   "klingon/transporter/lower-decks-padd-mono": {
-    "sha256": "127dff579cb6ae1174e98dcebcc39c7b98dad4e4298d674d9a29f8ed6ed005d9",
-    "hash": 780638629,
-    "bytes": 1321
-   },
-   "klingon/transporter/mono": {
-    "sha256": "bd4d2270ca4bb219870af37f00d93c2bbefada7ccbe3553198c84ee823b979ff",
-    "hash": 1129314027,
-    "bytes": 1534
-   },
-   "klingon/transporter/nemesis-blue": {
-    "sha256": "6532a05ec172868b769b0335fd6b0b56a15b91592ee37cc0691cd4865ca9463a",
-    "hash": 1579865623,
-    "bytes": 2076
-   },
-   "klingon/transporter/romulan-replica": {
-    "sha256": "9e2bd49090c912236774f3013b13be3d58431eb0e03e3a0674b6a793a15785da",
-    "hash": 1818591079,
-    "bytes": 2040
-   },
-   "klingon/transporter/voyager": {
-    "sha256": "50fb08498dd77b61e3792b43fdddf6870a0ee768a16eaa4bc728763eb858dd32",
-    "hash": 2680553869,
-    "bytes": 2004
-   },
-   "klingon/transporter/voyager-mono": {
-    "sha256": "70eb840e9c3954ed6789668b43aeb106c3b28249edf7e7dbae1d6107281914b1",
-    "hash": 853537240,
-    "bytes": 1489
-   },
    "starfleet/engineering-mirrored/borg-replica": {
     "sha256": "f58abdc568576aa39040ee0501c3dd2c60a305f283d0318de0ee9e4e447d0ded",
     "hash": 927359087,
@@ -746,155 +521,380 @@
     "hash": 2623475961,
     "bytes": 510
    },
+   "klingon/engineering-mirrored/borg-replica": {
+    "sha256": "d27100b672c025e595a3e2281793816c0cfbee5ac83aaebc4bca92148c371847",
+    "hash": 4251910163,
+    "bytes": 2297
+   },
+   "klingon/engineering-mirrored/cardassian-replica": {
+    "sha256": "1c59df88583a921a59bf8c7eda46cec13edb3b6beb83c74425125f41cc61aab6",
+    "hash": 1982357570,
+    "bytes": 2891
+   },
+   "klingon/engineering-mirrored/classic": {
+    "sha256": "26cfa970c1b1ae595121b5b15c1db07a5610465f18718c26620715a94a17f35d",
+    "hash": 269524407,
+    "bytes": 2960
+   },
+   "klingon/engineering-mirrored/deep-space-nine": {
+    "sha256": "ab446e53644d3ffbe1f780980451dd5cb2836a861f82bdce594f121a6ac52dc1",
+    "hash": 385183873,
+    "bytes": 2626
+   },
+   "klingon/engineering-mirrored/defiant": {
+    "sha256": "0b80c9768add8f878fbcf355f0148a7a5a4330f0d0dd7d1f47e8ed005a77f081",
+    "hash": 943853795,
+    "bytes": 2850
+   },
+   "klingon/engineering-mirrored/klingon": {
+    "sha256": "fe4c4bca7733a33ae7b0440b1767fd7fb40b297160ba33f2fc45a509d8662fbf",
+    "hash": 2528272364,
+    "bytes": 2489
+   },
+   "klingon/engineering-mirrored/lower-decks": {
+    "sha256": "3d8b51314dbd00980290ae54157a9ad5c40151404f793e1fd61cfb0e379059be",
+    "hash": 4231425461,
+    "bytes": 2783
+   },
+   "klingon/engineering-mirrored/lower-decks-mono": {
+    "sha256": "1e5902527d03ff5962ee7be3232bc8fc471cbe57240153a18c5447e87c0b5bbe",
+    "hash": 1985691902,
+    "bytes": 1734
+   },
+   "klingon/engineering-mirrored/lower-decks-padd": {
+    "sha256": "f3dee74a1236c1e78891fced1e03c25316d35bc626da0609aec3918082b65bac",
+    "hash": 3575562981,
+    "bytes": 2636
+   },
+   "klingon/engineering-mirrored/lower-decks-padd-mono": {
+    "sha256": "5468e2cde7835dd420ae3cd68c55868f3f94822bc1c04879d737154a81fa7d6b",
+    "hash": 659660650,
+    "bytes": 1696
+   },
+   "klingon/engineering-mirrored/mono": {
+    "sha256": "934fff77b81af4fef107fd01e6544b01a4cc2cca147feda1c32dda5ceb173464",
+    "hash": 2803505741,
+    "bytes": 2201
+   },
+   "klingon/engineering-mirrored/nemesis-blue": {
+    "sha256": "7cf09bc8388e2b1b4e3b62e56ac5fa0f8df12f28f3edae41c5ff97796ebc33c9",
+    "hash": 35708721,
+    "bytes": 2960
+   },
+   "klingon/engineering-mirrored/romulan-replica": {
+    "sha256": "db0e342ead2818fa43815311285cd829f69989ead30d401fe7de41c007d55185",
+    "hash": 1823502468,
+    "bytes": 2812
+   },
+   "klingon/engineering-mirrored/voyager": {
+    "sha256": "e837e6acac58138ead12e9b524a6c03743130d27a545588fbfe60346467dc098",
+    "hash": 2311772317,
+    "bytes": 2789
+   },
+   "klingon/engineering-mirrored/voyager-mono": {
+    "sha256": "23bf49c46e470606b1c2e2f8db2cd6d7006e884a36bf420f718b83d5d9f661be",
+    "hash": 2913228647,
+    "bytes": 1982
+   },
+   "klingon/engineering/borg-replica": {
+    "sha256": "68921852cfed2f8901aca92dff5646a4ec5cb2a52cfb1d2a0a0cc70fbdd1607b",
+    "hash": 87490977,
+    "bytes": 2298
+   },
+   "klingon/engineering/cardassian-replica": {
+    "sha256": "f0f5dffa287d42e0e7c4cf1c0361d810b541c5908336f9007c47b4894d5bb394",
+    "hash": 2240477678,
+    "bytes": 2886
+   },
+   "klingon/engineering/classic": {
+    "sha256": "fa35739528fdf8b572759a50344345df5b51b283012ba7c7719904a32ec03d88",
+    "hash": 418835383,
+    "bytes": 2958
+   },
+   "klingon/engineering/deep-space-nine": {
+    "sha256": "bbe554739f5cc5b7f282ab2b53bf8a02a137720bf051451e62249d8e815f5ac0",
+    "hash": 907275570,
+    "bytes": 2611
+   },
+   "klingon/engineering/defiant": {
+    "sha256": "d1327c43034019a7050d8fec7766d1622a4d9aa6ef427517aa818cd873cbaf61",
+    "hash": 133052443,
+    "bytes": 2854
+   },
+   "klingon/engineering/klingon": {
+    "sha256": "4c0ed8fc20d22766d6f92c3544c9b918c37fbdf167fb491514d6eaa333b8796f",
+    "hash": 3062955936,
+    "bytes": 2479
+   },
+   "klingon/engineering/lower-decks": {
+    "sha256": "08cb57f985bf96097f4262a07b8a27f0fe55db7cc683e7116b92d2ad3b93f3d4",
+    "hash": 3478447028,
+    "bytes": 2782
+   },
+   "klingon/engineering/lower-decks-mono": {
+    "sha256": "31880df4a10042d846f5aa5c12e08446ea20a3dc1a5808d9c8468f79ac8ecb1c",
+    "hash": 3358847284,
+    "bytes": 1727
+   },
+   "klingon/engineering/lower-decks-padd": {
+    "sha256": "2718a676fe6f2bfc9cbed52a5a0704f74d14a81027258e8b67a6695c111b1540",
+    "hash": 1860539260,
+    "bytes": 2631
+   },
+   "klingon/engineering/lower-decks-padd-mono": {
+    "sha256": "98b03b5b398dab5e75b33d3f002f9ac5f50fb9bd78556a6e6e4acc1427820d1d",
+    "hash": 20845684,
+    "bytes": 1692
+   },
+   "klingon/engineering/mono": {
+    "sha256": "751aa22f04a558748129603217c4a02848de9b67722b48031ddaa7859a90927e",
+    "hash": 3793294991,
+    "bytes": 2199
+   },
+   "klingon/engineering/nemesis-blue": {
+    "sha256": "77771d369856699f6d7058182ff236fb465db5e77b8285854d0230eaabc48ad5",
+    "hash": 323791473,
+    "bytes": 2956
+   },
+   "klingon/engineering/romulan-replica": {
+    "sha256": "0f7021c930f3b9dbeec02bbf4f0c37d4b7248ab086edcfebe450ee47b805dd04",
+    "hash": 1489911549,
+    "bytes": 2802
+   },
+   "klingon/engineering/voyager": {
+    "sha256": "53cf0a26aaee7ddeeb192bd0d60b1fe4b6f11281b0caa23cf07924081318352a",
+    "hash": 3768038800,
+    "bytes": 2785
+   },
+   "klingon/engineering/voyager-mono": {
+    "sha256": "935f398a15be2ee0767ec8d63d6588711a046adaf73e506215dec871c8157916",
+    "hash": 3316987939,
+    "bytes": 1976
+   },
    "klingon/stardate-mirrored/borg-replica": {
-    "sha256": "92bb8574b0c2dea17bb65ac7f51e5b16b0e9b538c6cbdcd5f9c422acdd166502",
-    "hash": 1290504546,
-    "bytes": 2211
+    "sha256": "90bcaaa3f9214400ee73921dbd360c28231cc595c5616d6b976ac9c8dfe0ca49",
+    "hash": 2011274848,
+    "bytes": 2209
    },
    "klingon/stardate-mirrored/cardassian-replica": {
-    "sha256": "3593ba6dc8da36bd396eb82e23680ef6933429b0d40d2f1fdb1597b20635ee4f",
-    "hash": 355625953,
-    "bytes": 2591
+    "sha256": "82a5937116be13459efd8419794e7a4ad290a0fbbf5fae35a2330d1245b80982",
+    "hash": 4060835113,
+    "bytes": 2579
    },
    "klingon/stardate-mirrored/classic": {
-    "sha256": "cec9b159d0256cadec89038d223b0e7066721110af7d77b830d6d193f67f012e",
-    "hash": 394734378,
-    "bytes": 2667
-   },
-   "klingon/stardate-mirrored/deep-space-nine": {
-    "sha256": "3147e69ec2663dd571dc86eff6d315518f29294e029c3551e0c64bda3c060860",
-    "hash": 957416562,
-    "bytes": 2507
-   },
-   "klingon/stardate-mirrored/defiant": {
-    "sha256": "81cf37f33de2345dfa0e8a023fbf6eed76a54e21c2aa2ce1b5470fa2c9122173",
-    "hash": 2717100922,
-    "bytes": 2534
-   },
-   "klingon/stardate-mirrored/klingon": {
-    "sha256": "5df7b7cc687df80295643f4e8fa5edd1fc36642da088d012e852b428809e6318",
-    "hash": 4085023734,
-    "bytes": 2338
-   },
-   "klingon/stardate-mirrored/lower-decks": {
-    "sha256": "1c1e861459cf46ebf08af304169b1305bf4fe91704f94cf143d89fb398585baf",
-    "hash": 2926375777,
-    "bytes": 2589
-   },
-   "klingon/stardate-mirrored/lower-decks-mono": {
-    "sha256": "8cf66d90977b43de3d78a875d2653cf9d7a72dc887c03a3f2eb0e4bf5344b5c9",
-    "hash": 3663445680,
-    "bytes": 1801
-   },
-   "klingon/stardate-mirrored/lower-decks-padd": {
-    "sha256": "98721987b48855f13a77a53e248db92e8b39eca74a8fa978e8556993fbf7f208",
-    "hash": 895812282,
-    "bytes": 2475
-   },
-   "klingon/stardate-mirrored/lower-decks-padd-mono": {
-    "sha256": "5fe832507bcc38c8d310fca764727d812ef3152b01a2887804d40bc88df9899b",
-    "hash": 1494495569,
-    "bytes": 1782
-   },
-   "klingon/stardate-mirrored/mono": {
-    "sha256": "44ea61dccaeb5bdfe65ca5601dd5aebe840e3726afa7fb155daa3d5beba4d732",
-    "hash": 1428649262,
-    "bytes": 1996
-   },
-   "klingon/stardate-mirrored/nemesis-blue": {
-    "sha256": "4988fd203bdec698e68dfddd409bccdd16e25a283eb53b025e00fa46e51690de",
-    "hash": 3565964761,
+    "sha256": "f885122817715562ee21edf160777ba38578ffce8a175fd51ef9392922e4b3d8",
+    "hash": 1135128194,
     "bytes": 2654
    },
-   "klingon/stardate-mirrored/romulan-replica": {
-    "sha256": "a03caeb076fb0b5674f515da330358ec8eef1bf59b9b1decf9bb8b9b571752a6",
-    "hash": 2584618962,
-    "bytes": 2603
+   "klingon/stardate-mirrored/deep-space-nine": {
+    "sha256": "48e92950069e01e0d037d9ec8afdfb7ad30a02997c47615c5f694dc4d00e8c60",
+    "hash": 801889534,
+    "bytes": 2501
    },
-   "klingon/stardate-mirrored/voyager": {
-    "sha256": "fdeb973819ee615fa2b6754dbb22560bfa520d037b2db313de5a941f25b42f2e",
-    "hash": 2376597048,
-    "bytes": 2526
+   "klingon/stardate-mirrored/defiant": {
+    "sha256": "c2bc2b6800e4880d36653919974f14acdcda0f271c01dd30b0112f3161842130",
+    "hash": 152885333,
+    "bytes": 2519
    },
-   "klingon/stardate-mirrored/voyager-mono": {
-    "sha256": "543368185bb951399fdbc9a794e496bd9819744938bf6e373e06eda56bdc802a",
-    "hash": 3881862930,
-    "bytes": 1911
+   "klingon/stardate-mirrored/klingon": {
+    "sha256": "17d89f201c2bfb5f8a0de7ac9372b16208d2182c068c13d69e85a75378ff064c",
+    "hash": 3864404750,
+    "bytes": 2336
    },
-   "klingon/stardate/borg-replica": {
-    "sha256": "b14771e288d862840845c2f1872ec106548ebcdabccbe80ce8bfdb849eaf887a",
-    "hash": 1522378367,
-    "bytes": 2191
+   "klingon/stardate-mirrored/lower-decks": {
+    "sha256": "2b15754fd85f362884898a79bf406216dc54b8c07c937dadc0eec89d72367729",
+    "hash": 286920540,
+    "bytes": 2582
    },
-   "klingon/stardate/cardassian-replica": {
-    "sha256": "e90104965008c7658161ff78c0b203d5d82a0c3c396fd1ed427949a8f96bab5c",
-    "hash": 2811768924,
-    "bytes": 2567
+   "klingon/stardate-mirrored/lower-decks-mono": {
+    "sha256": "7a75c37e194d24d9c5fb1c5a3b82333f9058b2ab24e4ef3ba8f845d80fa141e8",
+    "hash": 3231248820,
+    "bytes": 1794
    },
-   "klingon/stardate/classic": {
-    "sha256": "2065dfcf2a911d42cb4e4aff55f6fbb6363f9ca6d55bf1b61651af18a57bae39",
-    "hash": 2231653117,
-    "bytes": 2660
+   "klingon/stardate-mirrored/lower-decks-padd": {
+    "sha256": "95611d5c14dec8b17176ee8d3a8c7c54c1897b640ee167ea270a03e141fddd88",
+    "hash": 3992254067,
+    "bytes": 2465
    },
-   "klingon/stardate/deep-space-nine": {
-    "sha256": "f6ca09d21d6f4a5694611d2ca3ba8ad47605865d6ebd64520fd135a748be766b",
-    "hash": 173782236,
-    "bytes": 2485
+   "klingon/stardate-mirrored/lower-decks-padd-mono": {
+    "sha256": "53d9ef99b382a2a3aefe164fef144fbf904c84386e0e9d5b39e4ec20da951165",
+    "hash": 1752047006,
+    "bytes": 1774
    },
-   "klingon/stardate/defiant": {
-    "sha256": "2c14e18cb6e4029f68401a9cc30ea869506af05fb803886f0d048002b3c76466",
-    "hash": 1459061090,
-    "bytes": 2516
+   "klingon/stardate-mirrored/mono": {
+    "sha256": "67f1b287ca37e2db9cceb5858cceb4cbeeb90c643fbf5594c973c165d5093041",
+    "hash": 319348717,
+    "bytes": 1993
    },
-   "klingon/stardate/klingon": {
-    "sha256": "5fd7b565486333c30cd66c0ffdb1f896454dc0175c01f178510739a6bb769c82",
-    "hash": 4251219876,
-    "bytes": 2316
-   },
-   "klingon/stardate/lower-decks": {
-    "sha256": "f3934dff6f21a3125ab7a0869e397a80f0c7b2333667e14b4df2e41a19dcb00c",
-    "hash": 754363078,
-    "bytes": 2571
-   },
-   "klingon/stardate/lower-decks-mono": {
-    "sha256": "ba2a90b4a9fd40fdf7bdc7c82a7b861469ea99dc6c652285118fe9a932b840a5",
-    "hash": 4228932852,
-    "bytes": 1792
-   },
-   "klingon/stardate/lower-decks-padd": {
-    "sha256": "500c70e7e7f739124a311f2db73dd9337777c6f2e4267fda9dfff6e55cc747d8",
-    "hash": 2064118496,
-    "bytes": 2458
-   },
-   "klingon/stardate/lower-decks-padd-mono": {
-    "sha256": "08d6affa44a58d95909bdb8aec6ab48ccc24207aff212569df8c5d5aff4ef0fc",
-    "hash": 757443142,
-    "bytes": 1776
-   },
-   "klingon/stardate/mono": {
-    "sha256": "63b59d8f8818de55261aeda039fd3edab68b61b1f493e5815ef3e6183e304e9b",
-    "hash": 3230345914,
-    "bytes": 1986
-   },
-   "klingon/stardate/nemesis-blue": {
-    "sha256": "4b3e9b95c22ec18ed18872c23d4d219bbbf729a58226d49314e32135db9629b0",
-    "hash": 3320266868,
+   "klingon/stardate-mirrored/nemesis-blue": {
+    "sha256": "643e0cfaef3849a57d081e6f31c5539cc4c843eac8abe12835a05fd1e41c2054",
+    "hash": 1755500376,
     "bytes": 2640
    },
+   "klingon/stardate-mirrored/romulan-replica": {
+    "sha256": "acc372c29457fbf269a78200fcc11629f688a462fa44f2b23ec591add1e42c8d",
+    "hash": 1127934040,
+    "bytes": 2596
+   },
+   "klingon/stardate-mirrored/voyager": {
+    "sha256": "4e87d1c5a63d4a05a385f29ca67d3cc4295dc8564a6fe99e8683b303c0a03f24",
+    "hash": 1208001408,
+    "bytes": 2521
+   },
+   "klingon/stardate-mirrored/voyager-mono": {
+    "sha256": "c5a232424a425ea1224f5984b215bb1f037a48aafe9ca62e09d30a2d123503f9",
+    "hash": 261252509,
+    "bytes": 1901
+   },
+   "klingon/stardate/borg-replica": {
+    "sha256": "c2db524efa0b104ec148d1414018faa9f9c73b6a5b71dbd2590d37415a896296",
+    "hash": 3145474772,
+    "bytes": 2186
+   },
+   "klingon/stardate/cardassian-replica": {
+    "sha256": "2e1a34401acfd0a3aca88d55d264122b5ecdeca317dc710eea61afdaba37b913",
+    "hash": 972104296,
+    "bytes": 2555
+   },
+   "klingon/stardate/classic": {
+    "sha256": "45fb254f3004376f32ddad05a4e7f06e38992275dae78c80c75e92c1a21bf333",
+    "hash": 3745704188,
+    "bytes": 2650
+   },
+   "klingon/stardate/deep-space-nine": {
+    "sha256": "3b87f31b640212c585f19c08975059b96346f4f1c0d98302c8e0cddd46769d1e",
+    "hash": 2612304459,
+    "bytes": 2474
+   },
+   "klingon/stardate/defiant": {
+    "sha256": "3d64a4d04c747a3abee21228f1bd0fbd547fbf504cb88b30dd372214e49fc8f5",
+    "hash": 1368817184,
+    "bytes": 2501
+   },
+   "klingon/stardate/klingon": {
+    "sha256": "fea2b8c6a589fdfe2bae8fa26f67240e4506d948f0a5a9990f067321404f8f39",
+    "hash": 405038122,
+    "bytes": 2307
+   },
+   "klingon/stardate/lower-decks": {
+    "sha256": "1464598aad4441d4328c9c4a84fb08b3afde4c4cf8f6a61f83173a503def3f11",
+    "hash": 1256280009,
+    "bytes": 2559
+   },
+   "klingon/stardate/lower-decks-mono": {
+    "sha256": "21a78b23b9c6ecb6778d95c78e50aa1c37c9adcd3cf7ea02768a30fd167168b3",
+    "hash": 1781605280,
+    "bytes": 1783
+   },
+   "klingon/stardate/lower-decks-padd": {
+    "sha256": "b1f2a0e00170b167eea75f2e408059edb700485ce0f511c7e8bbf7e30d356257",
+    "hash": 1143661843,
+    "bytes": 2446
+   },
+   "klingon/stardate/lower-decks-padd-mono": {
+    "sha256": "529aa5f296d3216c0afc663680c734b5803f6d39e82347e2a49ccd943c9c2642",
+    "hash": 290911719,
+    "bytes": 1764
+   },
+   "klingon/stardate/mono": {
+    "sha256": "50c603ed049fd6c276ba8e7335a0d197af82c491bba1c7d661442501c97b664f",
+    "hash": 758251189,
+    "bytes": 1985
+   },
+   "klingon/stardate/nemesis-blue": {
+    "sha256": "ed3730fbf36d41257724ece6050796920db3e403ae9c928f40f48e1ac1996329",
+    "hash": 3361025769,
+    "bytes": 2631
+   },
    "klingon/stardate/romulan-replica": {
-    "sha256": "2f097f51fbb97cdca1f06dd1b198e431741e245fb8b4e747cbc665d8d4ac7102",
-    "hash": 2552187196,
-    "bytes": 2587
+    "sha256": "f56ad642cb12262e8241469c8050d3d489276a4ed7bc5d1a70c9acfd79577b92",
+    "hash": 3491106788,
+    "bytes": 2576
    },
    "klingon/stardate/voyager": {
-    "sha256": "3086580157e2a4557c7b3e3f501f0e86c945676b0a6ed3c4919a2084812df467",
-    "hash": 949185820,
-    "bytes": 2502
+    "sha256": "5643b86a518e822f1e659f45710253164e1973a592ff97f003edf1e017f33b1c",
+    "hash": 29567715,
+    "bytes": 2490
    },
    "klingon/stardate/voyager-mono": {
-    "sha256": "c531d7b34a8034e31a2f302c5f2094c4520367f06b593c43673ffed212aa81b0",
-    "hash": 3698762826,
-    "bytes": 1903
+    "sha256": "6f7d9937bdafb21d106e9d29f90da5aa950c1658be009e61da092d6ffe98c38d",
+    "hash": 1175623096,
+    "bytes": 1891
+   },
+   "klingon/transporter/borg-replica": {
+    "sha256": "08257637f84ddb62df75e49c9179849391b7d4a6dfd24675e57291d2d8940418",
+    "hash": 2633284164,
+    "bytes": 1640
+   },
+   "klingon/transporter/cardassian-replica": {
+    "sha256": "be09c68398614c2e96de73bd267f49059338607afa12b89f1e2e44041e0cd100",
+    "hash": 2727747710,
+    "bytes": 2021
+   },
+   "klingon/transporter/classic": {
+    "sha256": "0a194e9c7c30e341a9cf7029350efc57a8677805403d87cae7457164250e73be",
+    "hash": 501078276,
+    "bytes": 2068
+   },
+   "klingon/transporter/deep-space-nine": {
+    "sha256": "2cc6a6816cd9d8fa963068d3b827168e9b06b0643f67146271e135b0824a404e",
+    "hash": 2248152036,
+    "bytes": 1876
+   },
+   "klingon/transporter/defiant": {
+    "sha256": "eda645d8e2aff54f132692f6ef56eaf7da54e99c6ddf552a8ca0591dc017487a",
+    "hash": 1232777484,
+    "bytes": 2004
+   },
+   "klingon/transporter/klingon": {
+    "sha256": "52d1d4b76bb2b44dcd7b599d47f9d4b31e2b0b625ad15fb3e22395651bf40ac3",
+    "hash": 3275301296,
+    "bytes": 1805
+   },
+   "klingon/transporter/lower-decks": {
+    "sha256": "a10d0cf22d97a4aaa336f7cdaea5dc3e24435c08cb03909b7c4f03c6596b1e09",
+    "hash": 2209833913,
+    "bytes": 2005
+   },
+   "klingon/transporter/lower-decks-mono": {
+    "sha256": "455f5c6f33e9fa8399fd25b60d5830a83164a252e275198ad5bce4397b5fd8c4",
+    "hash": 1012749317,
+    "bytes": 1340
+   },
+   "klingon/transporter/lower-decks-padd": {
+    "sha256": "415ec72909add05dad95660e805ea782ece0d696cd7a515b856cd170324aa5c9",
+    "hash": 4123789682,
+    "bytes": 1879
+   },
+   "klingon/transporter/lower-decks-padd-mono": {
+    "sha256": "481c2d5106c494d56b18b457c28a23cdb61590e63990ecce9cdadb1bca16733f",
+    "hash": 3198820721,
+    "bytes": 1308
+   },
+   "klingon/transporter/mono": {
+    "sha256": "cd148dc5a1a0d585af05c4716dfaf683fdf6226affdbb1134f6f75cf3db76852",
+    "hash": 2681634544,
+    "bytes": 1531
+   },
+   "klingon/transporter/nemesis-blue": {
+    "sha256": "763cd94e56fdd6550e23c045bba0cdf11d10723bc680f3d51f5b2b1f6ec3fd7c",
+    "hash": 798801079,
+    "bytes": 2067
+   },
+   "klingon/transporter/romulan-replica": {
+    "sha256": "d051eb2a6c477e7d5d49b8884940a0faa36b7bd7e5703b3754bfe07fc2e9afef",
+    "hash": 3877938155,
+    "bytes": 2037
+   },
+   "klingon/transporter/voyager": {
+    "sha256": "67b3498d0481f6ffc94780a0a900e1805e4229780400ff8bf96c99f3ab845091",
+    "hash": 443705829,
+    "bytes": 2000
+   },
+   "klingon/transporter/voyager-mono": {
+    "sha256": "119b6e0ad8d9923c79239d66b7289cf02937219a7c5a4398580a94670d5b0155",
+    "hash": 482580358,
+    "bytes": 1480
    }
   }
  }

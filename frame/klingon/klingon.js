@@ -133,8 +133,9 @@
   }
 
   // the border and its cut corners, and the crown, which runs rows 0 to 16 with its triangles on rows 3
-  // to 13, so two clear rows sit inside each edge
-  const frame = poly(chamfer(1, 1, 198, 226, 12), null, border, 1);
+  // to 13, so two clear rows sit inside each edge. the border's line sits on half pixels, so it bakes as
+  // one whole pixel at row and column 1 rather than two dim ones
+  const frame = poly(chamfer(1.5, 1.5, 197, 225, 12), null, border, 1);
   const crown = [[100, 0], [160, 0], [154, 16], [106, 16]];
   const crownColours = [triangles[0], triangles[1], triangles[2], triangles[1], triangles[0]];
   const footColours = [triangles[2], triangles[1], triangles[0], triangles[2], triangles[3], triangles[1], triangles[0]];

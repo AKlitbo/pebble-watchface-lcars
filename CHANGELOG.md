@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Moved the panel presets into a Presets tab beside the panel sizes, and tidied the Ops Panels arranger.
 - Themes and layouts now download from your phone the first time you pick them and stay on the watch after that, so the watch keeps room for more layouts. If a new pick can't arrive because your phone is away, the face shows Stardate in Classic until it does.
 
+### Fixed
+
+- Fixed the border on the Klingon layouts drawing as a dim double line rather than one clear line.
+
 ## [1.20.0] - 2026-11-30
 
 ### Added
