@@ -6,7 +6,7 @@
 	beside the panels, one beside each panel row, and the watch writes the phone link and Quiet Time
 	on them
 
-	every height here is the watch's row times 4.8, so the rows the watch draws to in layout.h line up
+	every height here is the watch's row times 4.8, so the rows the watch draws to in layout_starfleet.h line up
 	the top frame ends at row 79, the band runs to row 150, and the bottom frame takes the rest
 */
 
