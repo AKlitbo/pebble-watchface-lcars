@@ -8,7 +8,10 @@
         "6": "transporter",
         "8": "klingon-transporter",
         "10": "klingon-engineering",
-        "12": "klingon-stardate"
+        "12": "klingon-stardate",
+        "14": "romulan-transporter",
+        "16": "romulan-engineering",
+        "18": "romulan-stardate"
       },
       "previews": {
         "0": ".github/images/lcars-stardate/previews/{key}/classic.png",
