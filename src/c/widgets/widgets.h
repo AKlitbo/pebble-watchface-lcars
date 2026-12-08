@@ -110,10 +110,10 @@ void widgets_draw_word(GContext *ctx, GRect area, const char *text, GFont font, 
 /**
  * @brief Draw a word on a block or pill of the rail, lit while its state is on and dark while it is off.
  *
- * A lit one keeps the colour the frame bakes for it with the word in black, the same as the
+ * A lit one keeps the colour the frame draws for it with the word in black, the same as the
  * coordinates. A dark one is painted black with a grey edge and the word in grey, the same as the
  * core's dim cells. The black covers the whole box, so a pill's box must sit on black outside its
- * curves, as the frames bake it.
+ * curves, as the frames draw it.
  *
  * @param ctx The graphics context.
  * @param box The block or pill.

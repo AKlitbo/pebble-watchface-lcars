@@ -62,7 +62,7 @@ static OpsGrid s_transporter_grids[2] = {
 /** @brief How far what sits inside the frame moves left: the rail's width with the rail down the right. */
 static int inside_shift(void)
 {
-    return layout_rail_right() ? RAIL_W : 0;
+    return lcars_rail_right() ? RAIL_W : 0;
 }
 
 /**
@@ -137,7 +137,7 @@ static void stardate_chrome(GContext *ctx)
     bool qt_show = settings_u8(SETTING_QUIET_TIME_ICON);
 
     widgets_draw_stardate(ctx, inside(BAR_STARDATE), lcars_labels_right());
-    widgets_draw_battery(ctx, system_store_battery(), layout_on_rail(BATTERY_GAUGE), layout_rail_right());
+    widgets_draw_battery(ctx, system_store_battery(), layout_on_rail(BATTERY_GAUGE), lcars_rail_right());
     widgets_draw_status(ctx, layout_on_rail(BT_ICON), layout_on_rail(QT_ICON), bt_show, system_store_bluetooth(), qt_show,
                         quiet_time_is_active());
 }
@@ -150,7 +150,7 @@ static void stardate_chrome(GContext *ctx)
  */
 static void tactical_chrome(GContext *ctx)
 {
-    widgets_draw_battery(ctx, system_store_battery(), layout_on_rail(BATTERY_GAUGE), layout_rail_right());
+    widgets_draw_battery(ctx, system_store_battery(), layout_on_rail(BATTERY_GAUGE), lcars_rail_right());
     draw_link_and_quiet(ctx, TACTICAL_LINK, TACTICAL_QUIET, TACTICAL_PILL_WORD_DROP, TACTICAL_PILL_RADIUS);
 }
 
@@ -179,7 +179,7 @@ static void draw_strip_date(GContext *ctx, GRect area, bool right)
  */
 static void engineering_chrome(GContext *ctx)
 {
-    draw_strip_date(ctx, layout_on_rail(ENGINEERING_DATE), layout_rail_right());
+    draw_strip_date(ctx, layout_on_rail(ENGINEERING_DATE), lcars_rail_right());
 
     PanelGauge gauge;
     panels_gauge(lcars_engineering_core(), false, &gauge);

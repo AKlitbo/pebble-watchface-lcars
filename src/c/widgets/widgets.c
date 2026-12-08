@@ -1,7 +1,7 @@
 /**
  * @file widgets.c
  * @brief Painted overlays: battery gauge, bar labels, the slot glyphs, and the bluetooth and
- * quiet-time glyphs, drawn over the baked frame by the engine's overlays draw-slot.
+ * quiet-time glyphs, drawn over the frame by the engine's overlays draw-slot.
  *
  * @ingroup watchface-lcars
  */

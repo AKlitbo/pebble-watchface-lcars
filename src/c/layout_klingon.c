@@ -61,7 +61,7 @@ void layout_klingon_place_grids(void)
 static void draw_klingon_top(GContext *ctx)
 {
     layout_culture_draw_date(ctx, layout_on_rail(KLINGON_DATE),
-                             layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, layout_colours().reading);
+                             lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, layout_colours().reading);
     layout_culture_draw_lat(ctx, false);
 }
 
@@ -111,7 +111,7 @@ static void klingon_engineering_chrome(GContext *ctx)
     draw_klingon_top(ctx);
     layout_culture_draw_gauge(ctx, lcars_engineering_core(), layout_on_rail(KLINGON_ENGINEERING_WORD),
                               layout_on_rail(KLINGON_ENGINEERING_READING), KLINGON_ENGINEERING_SLAT_TOP,
-                              KLINGON_ENGINEERING_SLAT_BOTTOM, layout_rail_right(), KLINGON_SLAT_LEAN);
+                              KLINGON_ENGINEERING_SLAT_BOTTOM, lcars_rail_right(), KLINGON_SLAT_LEAN);
     layout_culture_draw_meridiem_box(ctx);
     draw_klingon_foot(ctx, KLINGON_ENGINEERING_FOOT_DROP);
 }

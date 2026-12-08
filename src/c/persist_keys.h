@@ -27,10 +27,13 @@
 #define WEATHER_STORE_KEY  255
 
 // --- the frame cache (its own band, well above both) ---
-// the table of slots, then each slot's 32 chunks of 256 bytes from the chunk base on. six slots take
-// 1024 to 1215
-#define FRAME_CACHE_INDEX_KEY  1000
-#define FRAME_CACHE_CHUNK_BASE 1024
+// a watch updated from 1.21.0 can still hold up to six downloaded frames here, the table of slots under
+// the index key and each slot's 32 chunks of 256 bytes from the chunk base on, 1024 to 1215. launch
+// deletes them, and the keys stay out of use so nothing else lands on a leftover
+#define FRAME_CACHE_INDEX_KEY   1000
+#define FRAME_CACHE_CHUNK_BASE  1024
+#define FRAME_CACHE_SLOTS       6
+#define FRAME_CACHE_SLOT_CHUNKS 32
 
 // a stray edit that lets the two bands meet breaks the build instead of a watch in the field
 _Static_assert(LCARS_SETTINGS_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");

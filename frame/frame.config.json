@@ -6,6 +6,5 @@
   "clearTextSelectors": [".time", ".banner", ".data"],
   "hideSelectors": [".lcars-text-bar h3"],
   "unpaintSelectors": [".lcars-text-bar"],
-  "maxColors": 16,
-  "serve": { "bundle": ["starfleet/stardate/classic"] }
+  "maxColors": 16
 }

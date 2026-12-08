@@ -22,8 +22,8 @@
 #include "ui/readouts.h"
 #include "ui/icon_cache.h"
 #include "theme/theme.h"
-#include "io/frame_link.h"
 #include "io/frame_log.h"
+#include "frame/frame_bitmap.h"
 #include "widgets/widgets.h"
 #include "widgets/panels.h"
 #include "io/stores/system_store.h"
@@ -111,7 +111,7 @@ _Static_assert(LCARS_KLINGON_TRANSPORTER_CELLS <= CELLS_MAX, "the cell arrays ha
 
 GRect layout_on_rail(GRect box)
 {
-    if (layout_rail_right())
+    if (lcars_rail_right())
     {
         box.origin.x = PBL_DISPLAY_WIDTH - box.origin.x - box.size.w;
     }
@@ -519,125 +519,36 @@ static void load_fonts(void)
 static BitmapLayer *s_frame_layer;
 static GBitmap *s_frame_bitmap;
 
-/** @brief What a frame load changed. */
-typedef enum
-{
-    FRAME_SAME,     ///< nothing, since the frame on show was already right
-    FRAME_NEW,      ///< the frame, in the same layout and side
-    FRAME_NEW_FACE, ///< the layout or its side too, so every panel and rail moves
-} FrameChange;
+/// no frame loaded yet, which forces the first load
+#define FRAME_NONE 0xFFFF
+
+/// the frame on show, its layout, side, and theme packed into one value, so any of them changing reloads
+static uint16_t s_loaded_frame = FRAME_NONE;
 
 /**
- * The face on show. While the watch has the frame the settings want, it is the layout, side, and
- * theme they want. While it does not, it stays the face already on show for a few seconds if the
- * phone is there to send the frame, and otherwise it is Stardate, unmirrored, in Classic, whose frame
- * the watch keeps, so the whole face draws as one Stardate Classic face. The settings keep what the wearer picked
- * either way, and the wanted face comes back as soon as its frame arrives.
- */
-static struct
-{
-    bool set;        ///< false until it is first worked out, and again after teardown
-    uint8_t layout;  ///< the LcarsLayout on show
-    bool rail_right; ///< whether its rail is down the right
-    uint8_t theme;   ///< the theme on show, which every paint reads its colours from
-    uint16_t id;     ///< its frame's id
-    uint8_t from;    ///< a FrameSource
-} s_shown;
-
-static uint8_t wanted_theme(void);
-
-/** @brief Puts the face on show back to Stardate Classic, unmirrored, with the frame the watch keeps. */
-static void show_fallback(void)
-{
-    uint16_t id = frame_id_for(0, LCARS_LAYOUT_STARDATE, false);
-
-    s_shown.layout = LCARS_LAYOUT_STARDATE;
-    s_shown.rail_right = false;
-    s_shown.theme = 0;
-    s_shown.id = id;
-    s_shown.from = frame_link_source(id);
-}
-
-/**
- * @brief Works out the face to show from the settings and the frames the watch has.
+ * @brief (Re)load the frame for the layout, side, and theme the settings want.
  *
- * frame_link_pick asks for a frame the watch doesn't have. While the phone is there, the face on show
- * stays up so the new pick replaces it in one step. With the phone away, with nothing on show yet, or
- * once the hold runs out, the face shows Stardate Classic until the frame comes.
+ * The old frame is let go before the new one is drawn, so the two are never both held. A frame that
+ * can't be drawn, such as when the heap is short, leaves black under the panels and is tried again on
+ * the next load.
+ *
+ * @return True when the settings moved to another frame, false when they still want the one on show.
+ * A retry of a frame that didn't draw counts as no change, so it never sets off a rebuild of its own.
  */
-static void decide_shown(void)
+static bool load_frame(void)
 {
-    uint8_t theme = wanted_theme();
+    uint8_t theme = stardate_active_theme();
     uint8_t layout = lcars_layout();
     bool rail_right = lcars_rail_right();
-    uint16_t id = frame_id_for(theme, layout, rail_right);
-    FrameShow show = frame_link_pick(id, s_shown.set);
+    uint16_t frame = (uint16_t)((layout << 9) | (rail_right << 8) | theme);
+    bool changed = frame != s_loaded_frame;
 
-    s_shown.set = true;
-
-    if (show == FRAME_SHOW_KEEP)
+    if (!changed && s_frame_bitmap)
     {
-        return;
+        return false;
     }
 
-    if (show == FRAME_SHOW_FALLBACK)
-    {
-        show_fallback();
-        return;
-    }
-
-    s_shown.layout = layout;
-    s_shown.rail_right = rail_right;
-    s_shown.theme = theme;
-    s_shown.id = id;
-    s_shown.from = frame_link_source(id);
-}
-
-/** @brief The layout on show, which is what the engine builds and every paint draws. */
-static uint8_t shown_layout(void)
-{
-    if (!s_shown.set)
-    {
-        decide_shown();
-    }
-
-    return s_shown.layout;
-}
-
-bool layout_rail_right(void)
-{
-    if (!s_shown.set)
-    {
-        decide_shown();
-    }
-
-    return s_shown.rail_right;
-}
-
-/**
- * @brief (Re)load the frame for the face the settings want, or for Stardate Classic while the watch
- * does not have that frame yet.
- *
- * Where the frame comes from is settled before the old one is let go, so the two are never both held.
- *
- * @return What changed.
- */
-static FrameChange load_frame(void)
-{
-    bool had = s_shown.set && s_frame_bitmap;
-    uint8_t old_layout = s_shown.layout;
-    bool old_rail_right = s_shown.rail_right;
-    uint8_t old_theme = s_shown.theme;
-    uint16_t old_id = s_shown.id;
-    uint8_t old_from = s_shown.from;
-
-    decide_shown();
-
-    if (had && s_shown.id == old_id && s_shown.theme == old_theme && s_shown.from == old_from &&
-        s_shown.layout == old_layout && s_shown.rail_right == old_rail_right)
-    {
-        return FRAME_SAME;
-    }
+    s_loaded_frame = frame;
 
     if (s_frame_bitmap)
     {
@@ -645,26 +556,21 @@ static FrameChange load_frame(void)
         s_frame_bitmap = NULL;
     }
 
-    s_frame_bitmap = frame_link_load(s_shown.id);
+#if FRAME_LOG_ON
+    int heap_before = (int)heap_bytes_free();
+#endif
 
-    // a kept frame that won't decode, such as when the heap is short, shows Stardate Classic rather
-    // than a black screen under the panels
-    if (!s_frame_bitmap && s_shown.from == FRAME_SOURCE_CACHE)
-    {
-        show_fallback();
-        s_frame_bitmap = frame_link_load(s_shown.id);
-    }
+    s_frame_bitmap = frame_bitmap_create(theme, layout, rail_right);
 
     if (s_frame_layer)
     {
         bitmap_layer_set_bitmap(s_frame_layer, s_frame_bitmap);
     }
 
-    FRAME_LOG("frames: show %d src=%s theme %d layout %d, heap %d", (int)s_shown.id,
-              s_shown.from == FRAME_SOURCE_CACHE ? "cache" : s_shown.from == FRAME_SOURCE_RESOURCE ? "res" : "none",
-              (int)s_shown.theme, (int)s_shown.layout, (int)heap_bytes_free());
+    FRAME_LOG("frames: theme %d layout %d rail %d %s, heap %d before and %d after", (int)theme, (int)layout,
+              (int)rail_right, s_frame_bitmap ? "drawn" : "NOT DRAWN", heap_before, (int)heap_bytes_free());
 
-    return had && s_shown.layout == old_layout && s_shown.rail_right == old_rail_right ? FRAME_NEW : FRAME_NEW_FACE;
+    return changed;
 }
 
 /**
@@ -694,15 +600,7 @@ static bool is_night(void)
     return solar_day_progress(rise, set, now_min) < 0;
 }
 
-/**
- * @brief The theme the face wants right now, whether or not the watch has its frame yet.
- *
- * In Fixed mode this is the picked theme. In Day / Night / Quiet mode it is the night or Quiet Time
- * theme when those are on and in effect, and the picked one otherwise.
- *
- * @return A theme setting value.
- */
-static uint8_t wanted_theme(void)
+uint8_t stardate_active_theme(void)
 {
     uint8_t day = settings_u8(SETTING_THEME);
 
@@ -726,29 +624,15 @@ static uint8_t wanted_theme(void)
     }
 }
 
-uint8_t stardate_active_theme(void)
+void stardate_refresh_theme(void)
 {
-    if (!s_shown.set)
-    {
-        decide_shown();
-    }
-
-    return s_shown.theme;
-}
-
-bool stardate_refresh_theme(void)
-{
-    FrameChange change = load_frame();
-
     // Engineering's minutes take the theme's word colour when the engine makes their layer, so a
     // Day / Night or Quiet switch that loads another frame rebuilds to repaint them in the new one.
     // that is a rebuild a few times a day at most, against keeping the colour on every tick
-    if (change == FRAME_NEW && layout()->theme_text)
+    if (load_frame() && layout()->theme_text)
     {
         engine_rebuild();
     }
-
-    return change == FRAME_NEW_FACE;
 }
 
 /**
@@ -866,7 +750,7 @@ void layout_set_date(const FontId fonts[4], const GRect rects[4])
 static void place_zones(int clock_cell, int date_cell)
 {
     // the words on the rail sit against its edge nearest the panels, so they turn with it
-    GTextAlignment rail_align = layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
+    GTextAlignment rail_align = lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
     int zones_on_rail[] = {ZONE_LAT, ZONE_LON};
 
     for (size_t index = 0; index < ARRAY_LENGTH(zones_on_rail); index++)
@@ -939,7 +823,7 @@ static const LayoutSpec *layout(void)
 {
     // the settings clamp the pick, and an unknown layout still draws Stardate rather than reading
     // past the table, as the frame lookup does
-    uint8_t index = shown_layout();
+    uint8_t index = lcars_layout();
 
     return s_layouts[index < LCARS_LAYOUT_COUNT ? index : LCARS_LAYOUT_STARDATE];
 }
@@ -995,54 +879,6 @@ void stardate_apply_theme(void)
     load_frame();
 }
 
-bool stardate_reload_frame(void)
-{
-    return load_frame() != FRAME_SAME;
-}
-
-int stardate_frames_needed(uint16_t *out)
-{
-    uint8_t layout = lcars_layout();
-    bool rail_right = lcars_rail_right();
-    uint8_t themes[FRAME_LINK_NEEDS_MAX] = {wanted_theme(), settings_u8(SETTING_THEME)};
-    int theme_count = 2;
-
-    // the night and Quiet Time frames come ahead of time, so the swap at dusk or at Quiet Time has them
-    // whether or not the phone is there then
-    if (lcars_theme_mode() == THEME_MODE_DAYNIGHT)
-    {
-        if (lcars_use_night_theme())
-        {
-            themes[theme_count++] = lcars_night_theme();
-        }
-
-        if (lcars_use_quiet_theme())
-        {
-            themes[theme_count++] = lcars_quiet_theme();
-        }
-    }
-
-    int count = 0;
-
-    for (int at = 0; at < theme_count; at++)
-    {
-        uint16_t id = frame_id_for(themes[at], layout, rail_right);
-        bool repeat = false;
-
-        for (int seen = 0; seen < count; seen++)
-        {
-            repeat = repeat || out[seen] == id;
-        }
-
-        if (!repeat)
-        {
-            out[count++] = id;
-        }
-    }
-
-    return count;
-}
-
 void stardate_teardown(void)
 {
     widgets_unload();
@@ -1057,6 +893,5 @@ void stardate_teardown(void)
     }
 
     fonts_unload_all();
-    frame_link_end_hold();
-    s_shown.set = false;  // force a reload if the window is recreated
+    s_loaded_frame = FRAME_NONE;  // force a reload if the window is recreated
 }

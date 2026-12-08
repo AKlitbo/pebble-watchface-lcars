@@ -17,9 +17,7 @@
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
 #include "dev/dev.h"
-#include "io/frame_link.h"
 #include "io/frame_log.h"
-#include "served_frames.g.h"
 #include "layout.h"
 #include "ops/ops.h"
 #include "persist_keys.h"
@@ -34,7 +32,7 @@
 // the calendar polls the phone this often while a calendar panel shows it
 #define CALENDAR_POLL_MIN 30
 
-// the inbox the phone's messages land in. a frame chunk takes up to 3 KB of it
+// the inbox the phone's messages land in
 #define INBOX_SIZE 4096
 
 static Window *s_window;
@@ -163,13 +161,14 @@ static TimeConfig time_cfg(void)
 }
 
 /**
- * @brief Applies the whole face: re-theme, rebuild the slots, and re-arm the ticker and the stores for
- * the panels on show.
+ * @brief Redraw after a settings change: re-theme, rebuild the slots, and re-arm the ticker and the
+ * stores for the panels on show.
  *
- * A settings change runs it, and so does a frame arriving or a tick that moves the face between the
- * layout the wearer picked and Stardate Classic, since the panels on show change with the layout.
+ * @param time_or_date_changed True if a time or date format changed (unused: a rebuild re-pulls
+ * every readout anyway, and the ticker is re-armed on every change, since Hourly Vibration picks it
+ * too).
  */
-static void apply_face(void)
+static void on_settings_changed(bool time_or_date_changed)
 {
     // swap the frame bitmap then rebuild so the slots repaint. the rebuild re-pulls every
     // readout covering a steps-mode / unit / format change
@@ -191,34 +190,6 @@ static void apply_face(void)
 }
 
 /**
- * @brief Redraw after a settings change: apply the face, and ask for any frame it needs.
- *
- * @param time_or_date_changed True if a time or date format changed (unused: a rebuild re-pulls
- * every readout anyway, and the ticker is re-armed on every change, since Hourly Vibration picks it
- * too).
- */
-static void on_settings_changed(bool time_or_date_changed)
-{
-    apply_face();
-
-    // a new layout or a night or Quiet Time theme can need frames the watch does not have yet
-    frame_link_sync();
-}
-
-/**
- * @brief A frame arrived from the phone, or the face stopped waiting for one that didn't come. The
- * face works out again what to show, so the layout and theme the wearer picked take over from
- * Stardate Classic, or Stardate Classic takes over from the face that was held.
- */
-static void on_frames_changed(void)
-{
-    if (stardate_reload_frame())
-    {
-        apply_face();
-    }
-}
-
-/**
  * @brief Tick callback: repaint the slots and fire the hourly vibe.
  *
  * vibe_hourly buzzes once per hour however many tickers land in minute 0, and stays silent during
@@ -229,12 +200,8 @@ static void on_frames_changed(void)
  */
 static void on_time_tick(void)
 {
-    // in Day / Night / Quiet mode the frame theme can change with the hour, so reload it if it moved.
-    // a theme whose frame the watch does not have turns the face to Stardate Classic, which moves the panels
-    if (stardate_refresh_theme())
-    {
-        apply_face();
-    }
+    // in Day / Night / Quiet mode the frame theme can change with the hour, so reload it if it moved
+    stardate_refresh_theme();
 
     engine_mark_dirty();
     vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
@@ -252,21 +219,63 @@ static void on_health_changed(void)
     vibe_goal();
 }
 
+/**
+ * @brief Whether persist still holds anything of the frames a watch updated from 1.21.0 kept.
+ *
+ * A download writes its slot's chunks in order from the first, and the table of slots only once a
+ * frame is whole, so a download cut off partway leaves its first chunk and no table. Checking the
+ * table and each slot's first chunk finds both, at seven checks a launch.
+ */
+static bool frame_cache_left(void)
+{
+    if (persist_exists(FRAME_CACHE_INDEX_KEY))
+    {
+        return true;
+    }
+
+    for (uint32_t slot = 0; slot < FRAME_CACHE_SLOTS; slot++)
+    {
+        if (persist_exists(FRAME_CACHE_CHUNK_BASE + slot * FRAME_CACHE_SLOT_CHUNKS))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Deletes the frames a watch updated from 1.21.0 still keeps in persist, which can take up to
+ * 48 KB of it.
+ *
+ * Each slot goes from its last chunk back to its first, and the table of slots goes last of all. A
+ * reset partway through leaves what frame_cache_left looks for, so the next launch finishes the job.
+ */
+static void clear_frame_cache(void)
+{
+    if (!frame_cache_left())
+    {
+        return;
+    }
+
+    for (uint32_t slot = 0; slot < FRAME_CACHE_SLOTS; slot++)
+    {
+        uint32_t first = FRAME_CACHE_CHUNK_BASE + slot * FRAME_CACHE_SLOT_CHUNKS;
+
+        for (uint32_t key = first + FRAME_CACHE_SLOT_CHUNKS; key-- > first;)
+        {
+            persist_delete(key);
+        }
+    }
+
+    persist_delete(FRAME_CACHE_INDEX_KEY);
+}
+
 static void init(void)
 {
     settings_init(lcars_settings_schema());
 
-    // the cache's table is read before the first frame loads, so a kept frame shows at once
-    frame_link_open(&(FrameLinkConfig){
-        .hashes = s_served_frame_hashes,
-        .count = SERVED_FRAME_COUNT,
-        .bundled = s_bundled_frames,
-        .bundled_count = SERVED_FRAME_BUNDLED_COUNT,
-        .index_key = FRAME_CACHE_INDEX_KEY,
-        .chunk_base = FRAME_CACHE_CHUNK_BASE,
-        .needs = stardate_frames_needed,
-        .changed = on_frames_changed,
-    });
+    clear_frame_cache();
 
     // each store owns its own source. init starts it (live) or seeds it. dev mode seeds
     // every store from a fixed fixture (live=false) for deterministic screenshots, and this

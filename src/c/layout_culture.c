@@ -8,6 +8,7 @@
 #include "layout.h"
 #include "layout_internal.h"
 #include "layout_culture.h"
+#include "settings_schema.h"
 
 #include <string.h>
 
@@ -54,7 +55,7 @@ void layout_culture_draw_state(GContext *ctx, GRect box, bool slant_left, bool s
 void layout_culture_draw_lat(GContext *ctx, bool centred)
 {
     char text[24];
-    GTextAlignment align = layout_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
+    GTextAlignment align = lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
 
     graphics_context_set_text_color(ctx, layout_colours().reading);
     readout_lat(text, sizeof(text));

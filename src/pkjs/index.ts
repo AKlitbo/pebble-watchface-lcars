@@ -18,11 +18,6 @@ import slotLayout from './clay/slot-layout-fn';
 import consolePicker from './clay/console-picker-component';
 import themeGallery from './clay/theme-gallery-component';
 import distanceUnit from './distance-unit';
-import { servedFrames, type ServedFrameTable } from '../../paf/ts/frames/feature';
-import served from './served-frames.g';
-
-// the frame plugin writes the table as plain data, so its tuples need telling apart from any other array
-const frameTable = served as unknown as ServedFrameTable;
 
 /**
  * Formats a decimal coordinate in LCARS dash style.
@@ -57,7 +52,5 @@ app.startPebbleApp({
     phone,
     // a Distance Unit never saved starts on the Steps Readout unit, so the Distance Goal Bar matches the steps
     distanceUnit,
-    // the frames the watch does not keep, sent the first time it wants each one
-    servedFrames({ table: frameTable }),
   ],
 });

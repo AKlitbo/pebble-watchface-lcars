@@ -86,9 +86,7 @@
     "HEALTH_GOAL_SLEEP",
     "HEALTH_DISTANCE_UNIT",
     "HEALTH_GOAL_VIBE",
-    "HEALTH_GOAL_VIBE_CUSTOM",
-    "FRAME_REQUEST",
-    "FRAME_DATA"
+    "HEALTH_GOAL_VIBE_CUSTOM"
   ],
   "resources": {
     "media": [
@@ -97,7 +95,6 @@
         "name": "FRAME_TABLES",
         "file": "data/frames.g.bin"
       },
-      { "type": "bitmap", "name": "IMAGE_BG_CLASSIC", "file": "images/background.png" },
       { "type": "bitmap", "name": "IMAGE_KLINGON_MARK", "file": "images/klingon-mark.png" },
       { "type": "bitmap", "name": "ICON_BLUETOOTH", "file": "icons/bluetooth.png" },
       { "type": "bitmap", "name": "ICON_BLUETOOTH_SLASH", "file": "icons/bluetooth-slash.png" },

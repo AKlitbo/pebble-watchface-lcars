@@ -10,7 +10,6 @@
 #include <pebble.h>
 
 #include "ui/engine/engine.h"
-#include "io/frame_link.h"
 #include "theme/theme.h"
 
 /**
@@ -81,7 +80,7 @@ Culture layout_culture(void);
 CultureColours layout_colours(void);
 
 /**
- * @brief Register fonts, build the baked frame + overlays, and set the background.
+ * @brief Register fonts, draw the frame and build the overlays, and set the background.
  *
  * Call after the window exists and before engine_init, so the frame sits under the slots.
  *
@@ -149,10 +148,9 @@ bool stardate_ops_shows_beats(void);
 /**
  * @brief The theme showing right now.
  *
- * In Fixed mode the face wants the picked theme. In Day / Night / Quiet mode it wants the night or
- * Quiet Time theme when those are on and in effect, and the picked one otherwise. While the watch does
- * not have the frame for that theme in the picked layout, the face shows Stardate Classic instead, and
- * this gives Classic. Every paint reads its colours from here, so the whole face stays on one theme.
+ * In Fixed mode this is the picked theme. In Day / Night / Quiet mode it is the night or Quiet Time
+ * theme when those are on and in effect, and the picked one otherwise. Every paint reads its colours
+ * from here, so the whole face stays on one theme.
  *
  * @return A theme setting value.
  */
@@ -163,36 +161,13 @@ uint8_t stardate_active_theme(void);
  *
  * Call it on the clock tick so Day / Night / Quiet mode swaps the frame when dark falls or Quiet
  * Time starts. It does nothing when the theme has not moved.
- *
- * @return True when the layout on show changed too, such as a night theme whose frame the watch does
- * not have turning the face to Stardate Classic. The caller then applies the whole face again, since
- * the panels and what the stores serve them move with it.
  */
-bool stardate_refresh_theme(void);
+void stardate_refresh_theme(void);
 
 /**
  * @brief Re-apply the theme by swapping the frame bitmap.
  */
 void stardate_apply_theme(void);
-
-/**
- * @brief Loads the frame again after one arrived from the phone, if the face was waiting for it.
- *
- * @return True when the face on show changed, which the caller follows by applying the whole face
- * again, so the layout the wearer picked replaces Stardate Classic.
- */
-bool stardate_reload_frame(void);
-
-/**
- * @brief Lists the frames the face needs, for the phone to send. These follow the settings, not the
- * face on show. The frame the face wants on screen comes first, then the picked layout's day theme,
- * then its night and Quiet Time themes when Day / Night / Quiet mode has them on. A repeat is left
- * out. The frame the watch keeps can be listed, and frame_link leaves it out of what it asks for.
- *
- * @param out Where the ids go, FRAME_LINK_NEEDS_MAX long.
- * @return How many it wrote.
- */
-int stardate_frames_needed(uint16_t *out);
 
 /**
  * @brief Tear down the frame, overlays, and fonts.

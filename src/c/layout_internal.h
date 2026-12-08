@@ -105,12 +105,6 @@ void layout_set_date(const FontId fonts[4], const GRect rects[4]);
 
 // --- Rail Side ---
 
-/**
- * @brief Whether the rail of the layout on show is down the right.
- *
- * @return True when it is down the right.
- */
-bool layout_rail_right(void);
 
 /**
  * @brief Where something on the rail sits, given its place with the rail on the left. With the rail

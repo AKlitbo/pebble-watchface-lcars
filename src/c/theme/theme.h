@@ -1,6 +1,6 @@
 /**
  * @file theme.h
- * @brief Theme to frame and accent-colour mapping.
+ * @brief The label and accent colours each theme draws in.
  *
  * @ingroup watchface-lcars
  */
@@ -12,16 +12,6 @@
  * @addtogroup watchface-lcars
  * @{
  */
-
-/**
- * @brief The baked frame for a theme in a layout, with its rail on either side.
- *
- * @param theme The theme setting value.
- * @param layout The layout setting value, a LcarsLayout.
- * @param rail_right True for the mirrored frame, with its rail down the right.
- * @return The frame's id in served_frames.g.h.
- */
-uint16_t frame_id_for(uint8_t theme, uint8_t layout, bool rail_right);
 
 /**
  * @brief Maps the Theme setting to its LCARS label text colour.

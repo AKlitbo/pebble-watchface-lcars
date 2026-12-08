@@ -6,9 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Redrew every frame with crisp straight edges and smooth curves. Themes and layouts now show the moment you pick them, even with your phone away.
+
 ### Fixed
 
 - Fixed the date on a Starfleet layout keeping a Klingon or Romulan layout's colour after switching from one.
+
+### Notes
+
+- This release clears the theme and layout frames the last version kept on the watch, which frees up to 48 KB of its storage. Nothing needs doing.
 
 ## [1.21.0] - 2026-12-04
 
