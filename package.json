@@ -16,7 +16,8 @@
   "scripts": {
     "test": "vitest run --config config/vitest.config.ts",
     "test:watch": "vitest --config config/vitest.config.ts",
-    "test:coverage": "vitest run --config config/vitest.config.ts --coverage"
+    "test:coverage": "vitest run --config config/vitest.config.ts --coverage",
+    "gen:frames": "node tools/frame-render/pack-frames.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

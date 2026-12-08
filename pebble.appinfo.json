@@ -92,6 +92,11 @@
   ],
   "resources": {
     "media": [
+      {
+        "type": "raw",
+        "name": "FRAME_TABLES",
+        "file": "data/frames.g.bin"
+      },
       { "type": "bitmap", "name": "IMAGE_BG_CLASSIC", "file": "images/background.png" },
       { "type": "bitmap", "name": "IMAGE_KLINGON_MARK", "file": "images/klingon-mark.png" },
       { "type": "bitmap", "name": "ICON_BLUETOOTH", "file": "icons/bluetooth.png" },
