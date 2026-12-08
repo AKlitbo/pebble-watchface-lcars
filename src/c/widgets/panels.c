@@ -9,6 +9,8 @@
  */
 #include "widgets/panels.h"
 
+#include "anim/anim.h"
+
 #include "layout.h"
 #include "settings_schema.h"
 #include "draw/fonts.h"
@@ -282,6 +284,9 @@ static void draw_hours(GContext *ctx, int left, int base, int tall, const int he
             h = tall;
         }
 
+        // a wake burst grows each column up from the baseline in a wave from the left
+        h = h * anim_chart_grow(hour, CHART_HOURS) / 1000;
+
         // a reading too small to see still gets a pixel, so it is not mistaken for a gap
         if (h < 1)
         {
@@ -423,6 +428,9 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
  */
 static void draw_segments_in(GContext *ctx, int x0, int y, int span, int segments, int lit, GColor lit_color)
 {
+    // a wake burst fills the bar from empty out to its reading
+    lit = lit * anim_bars_fill() / 1000;
+
     if (layout_culture() == CULTURE_KLINGON)
     {
         draw_triangles_in(ctx, x0, y, span, segments, lit, lit_color);
@@ -2113,7 +2121,14 @@ static void write_gauge_alarm(char *out, size_t n, int minutes)
     }
 }
 
-void panels_gauge(uint8_t id, bool narrow, PanelGauge *out)
+/**
+ * @brief What a rail gauge reads for a pick, before a wake burst has its say.
+ *
+ * @param id The OpsId the gauge is set to.
+ * @param narrow True for a 24 wide rail.
+ * @param out Filled with the word, the fill, and the reading.
+ */
+static void gauge_reading(uint8_t id, bool narrow, PanelGauge *out)
 {
     // each gauge fills the way its tall panel's bar does, asked for in hundredths of one segment so
     // the answer comes back as a percent
@@ -2245,6 +2260,14 @@ void panels_gauge(uint8_t id, bool narrow, PanelGauge *out)
             write_gauge_pct(out->text, sizeof(out->text), out->pct, narrow);
             return;
     }
+}
+
+void panels_gauge(uint8_t id, bool narrow, PanelGauge *out)
+{
+    gauge_reading(id, narrow, out);
+
+    // a wake burst lights the cells from the bottom up to the reading. the reading itself stays put
+    out->pct = out->pct * anim_bars_fill() / 1000;
 }
 
 bool panels_paints(uint8_t id)

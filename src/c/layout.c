@@ -13,6 +13,7 @@
 
 #include "ui/fonts.h"
 #include "ui/engine/engine.h"
+#include "anim/anim.h"
 #include "ui/zone.h"
 #include "dev/dev.h"
 #include "draw/fonts.h"
@@ -660,6 +661,7 @@ static void draw_area(GContext *ctx, int area, const uint8_t *ids, const int8_t 
         chrome.shape[slot] = ops_shape(area_ids[slot]);
         chrome.covered[slot] = area_owner[slot] >= 0 && area_owner[slot] != slot;
         chrome.bare[slot] = entry->bare;
+        chrome.blink[slot] = anim_blink_lit(area_ids[slot]);
     }
 
     // bars first: the label holder boxes are painted over the top of them

@@ -5,6 +5,9 @@
  */
 #include <pebble.h>
 
+#include "anim/anim.h"
+#include "health/goal_latch.h"
+#include "health/goals.h"
 #include "io/appmessage/appmessage.h"
 #include "ui/engine/engine.h"
 #include "ui/readouts.h"
@@ -160,6 +163,8 @@ static TimeConfig time_cfg(void)
     };
 }
 
+static bool next_event_moved(void);
+
 /**
  * @brief Redraw after a settings change: re-theme, rebuild the slots, and re-arm the ticker and the
  * stores for the panels on show.
@@ -187,6 +192,12 @@ static void on_settings_changed(bool time_or_date_changed)
 
     // a calendar or Now Playing panel placed or taken away starts or stops the phone's feed for it
     apply_phone_feeds(false);
+
+    // a calendar store just started has its saved agenda back without calling back, so note its next
+    // event now, or the first reply would blink for an event that was already there
+    next_event_moved();
+
+    anim_enable(lcars_anim(), false);
 }
 
 /**
@@ -207,8 +218,83 @@ static void on_time_tick(void)
     vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
 }
 
+/// how fresh a weather reading has to be for its callback to count as one that just landed, rather
+/// than the store repainting an old one, such as after a units change
+#define WEATHER_FRESH_S 10
+
+/// the goals met so far today, for the panel blink. it keeps its own marks rather than the goal buzz's,
+/// so the blink still plays with the buzz set to None
+static GoalLatch s_goal_blink = GOAL_LATCH_EMPTY;
+
+/// when the weather reading on show was taken, so a callback that only repaints it does not blink
+static time_t s_weather_taken;
+
+/// the next event as last seen, so a calendar reading only blinks when it really moved
+static time_t s_next_start;
+static char s_next_title[CAL_TITLE_LEN];
+
 /**
- * @brief Health store callback: repaint the slots and check the daily goals.
+ * @brief A goal's target, or 0 when the face keeps no such goal.
+ *
+ * @param id The goal's setting.
+ * @param lookup Turns the setting's pick into a target.
+ * @return The target.
+ */
+static int goal_target(SettingId id, int (*lookup)(uint8_t index))
+{
+    return settings_enum_count(id) ? lookup(settings_u8(id)) : 0;
+}
+
+/**
+ * @brief Which goals were met since the last look, as AnimSource bits.
+ *
+ * The first look of a day only marks what is already met, so a launch late in the day does not
+ * blink every goal panel at once.
+ *
+ * @return The goals just met, or ANIM_SOURCE_NONE.
+ */
+static uint8_t goals_just_met(void)
+{
+    const int readings[GOAL_LATCH_COUNT] = {
+        [GOAL_LATCH_STEPS] = health_store_steps(),
+        [GOAL_LATCH_CALORIES] = health_store_calories(),
+        [GOAL_LATCH_DISTANCE] = health_store_distance_m(),
+        [GOAL_LATCH_ACTIVE] = health_store_active_min(),
+    };
+    const int targets[GOAL_LATCH_COUNT] = {
+        [GOAL_LATCH_STEPS] = goal_target(SETTING_GOAL_STEPS, goals_steps),
+        [GOAL_LATCH_CALORIES] = goal_target(SETTING_GOAL_CALORIES, goals_calories),
+        [GOAL_LATCH_DISTANCE] = goal_target(SETTING_GOAL_DISTANCE, goals_distance_m),
+        [GOAL_LATCH_ACTIVE] = goal_target(SETTING_GOAL_ACTIVE, goals_active_min),
+    };
+    uint8_t met = goal_latch_update(&s_goal_blink, time_store_tm()->tm_yday, readings, targets);
+    uint8_t sources = ANIM_SOURCE_NONE;
+
+    if (met & GOAL_LATCH_BIT(GOAL_LATCH_STEPS))
+    {
+        sources |= ANIM_SOURCE_STEP_GOAL;
+    }
+
+    if (met & GOAL_LATCH_BIT(GOAL_LATCH_CALORIES))
+    {
+        sources |= ANIM_SOURCE_CALORIE_GOAL;
+    }
+
+    if (met & GOAL_LATCH_BIT(GOAL_LATCH_DISTANCE))
+    {
+        sources |= ANIM_SOURCE_DISTANCE_GOAL;
+    }
+
+    if (met & GOAL_LATCH_BIT(GOAL_LATCH_ACTIVE))
+    {
+        sources |= ANIM_SOURCE_ACTIVE_GOAL;
+    }
+
+    return sources;
+}
+
+/**
+ * @brief Health store callback: repaint the slots, check the daily goals, and blink a goal just met.
  *
  * The store has one subscriber slot, so the goal buzz rides on the repaint. vibe_goal buzzes each
  * goal once a day, so a call on every reading costs little.
@@ -217,6 +303,103 @@ static void on_health_changed(void)
 {
     engine_mark_dirty();
     vibe_goal();
+    anim_blink(goals_just_met());
+}
+
+/** @brief Weather store callback: repaint the slots, and blink the weather panels for a reading that just landed. */
+static void on_weather_changed(void)
+{
+    engine_mark_dirty();
+
+    int age = weather_store_age_s();
+
+    if (age < 0 || age >= WEATHER_FRESH_S)
+    {
+        return;
+    }
+
+    // the store also calls back to repaint a reading it already has, such as after a units change.
+    // the taken time only moves for a new one, give or take a second of rounding
+    time_t taken = time(NULL) - age;
+
+    if (taken > s_weather_taken + 1)
+    {
+        s_weather_taken = taken;
+        anim_blink(ANIM_SOURCE_WEATHER);
+    }
+}
+
+/**
+ * @brief The next event the panels show, the first that has not ended yet.
+ *
+ * @return The event, or NULL when none is left.
+ */
+static const CalendarEvent *next_event(void)
+{
+    const CalendarStrip *strip = calendar_store_strip();
+    time_t now = time(NULL);
+
+    for (uint8_t index = 0; index < strip->count; index++)
+    {
+        if (strip->event[index].end > now)
+        {
+            return &strip->event[index];
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief Remember the next event, and say whether it moved since the last look.
+ *
+ * An agenda with nothing left in it is no new event, so it reads as false and the event from before
+ * is kept. The same list coming back after a moment empty then blinks nothing.
+ *
+ * @return True when the next event is another one, or its time or name changed.
+ */
+static bool next_event_moved(void)
+{
+    const CalendarEvent *next = next_event();
+
+    if (!next)
+    {
+        return false;
+    }
+
+    bool moved = next->start != s_next_start || strncmp(next->title, s_next_title, sizeof(s_next_title)) != 0;
+
+    s_next_start = next->start;
+    strncpy(s_next_title, next->title, sizeof(s_next_title) - 1);
+    s_next_title[sizeof(s_next_title) - 1] = '\0';
+
+    return moved;
+}
+
+/** @brief Calendar store callback: repaint the slots, and blink the calendar panels when the next event moved. */
+static void on_calendar_changed(void)
+{
+    engine_mark_dirty();
+
+    if (next_event_moved())
+    {
+        anim_blink(ANIM_SOURCE_CALENDAR);
+    }
+}
+
+/**
+ * @brief The phone link came up or dropped. Buzz as the settings say, and play Red Alert on a drop.
+ *
+ * @param connected True when the link just came up.
+ */
+static void on_bluetooth_changed(bool connected)
+{
+    vibe_bt_transition(connected);
+
+    if (!connected)
+    {
+        anim_red_alert();
+    }
 }
 
 /**
@@ -282,7 +465,7 @@ static void init(void)
     // face's own walks seed their readings over it
     if (!dev_seed_stores())
     {
-        system_store_init((SystemConfig){.live = true, .vibe = vibe_bt_transition}, NULL);
+        system_store_init((SystemConfig){.live = true, .vibe = on_bluetooth_changed}, NULL);
         s_health = health_cfg();
         s_health_live = true;
         health_store_init(s_health, NULL);
@@ -299,6 +482,17 @@ static void init(void)
     // after both the health and time stores are up. without it a relaunch close to a goal sees the
     // goal already past on its first check, and that day's buzz is lost
     vibe_goal();
+    // the blink's own marks take the goals already met the same way, and the next event is noted, so
+    // neither blinks for what was already there at launch
+    goals_just_met();
+    next_event_moved();
+
+    int weather_age = weather_store_age_s();
+
+    if (weather_age >= 0)
+    {
+        s_weather_taken = time(NULL) - weather_age;
+    }
 
     s_window = window_create();
     stardate_setup(s_window);              // fonts + frame + overlays
@@ -309,16 +503,20 @@ static void init(void)
     // reading the goal buzz
     time_store_subscribe(on_time_tick);
     health_store_subscribe(on_health_changed);
-    calendar_store_subscribe(engine_mark_dirty);
+    calendar_store_subscribe(on_calendar_changed);
     music_store_subscribe(engine_mark_dirty);
     phone_store_subscribe(engine_mark_dirty);
-    weather_store_subscribe(engine_mark_dirty);
+    weather_store_subscribe(on_weather_changed);
     location_store_subscribe(engine_mark_dirty);
     system_store_subscribe(engine_mark_dirty);
 
     // weather_store + location_store own their channels. main only wires settings
     appmessage_on_settings_changed(on_settings_changed);
     appmessage_open(INBOX_SIZE);
+
+    // the switchboard comes last, so the opening burst paints over a face that is all there
+    anim_init(window_get_root_layer(s_window), engine_mark_dirty);
+    anim_enable(lcars_anim(), true);
 
     // dev mode only: force the theme then paint the fixture then subscribe the tap walk
     dev_start(stardate_apply_theme);
@@ -329,6 +527,7 @@ static void init(void)
 
 static void deinit(void)
 {
+    anim_deinit();
     dev_stop();
     lcars_dev_stop();
     system_store_deinit();

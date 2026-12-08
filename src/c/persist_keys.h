@@ -18,6 +18,9 @@
 #define LCARS_SETTINGS_KEY 5
 #define LCARS_GOALS_KEY    6 // the daily goals and the goal buzz, chained on after key 5
 
+// --- the face's own small values ---
+#define LCARS_ANIM_LAST_KEY 7 // when the last wake burst played, for How Often
+
 // --- store snapshots (high band, handed to each store's init) ---
 // 254 (stock) is left reserved, since this face does not wire it. 249 holds the framework's own
 // copy of the weather source choice

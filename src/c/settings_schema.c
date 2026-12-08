@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define LCARS_SETTINGS_VERSION 10
+#define LCARS_SETTINGS_VERSION 11
 // smallest versioned blob accepted. fields are append-only so this never changes
 #define LCARS_SETTINGS_V1_SIZE 21
 
@@ -78,9 +78,18 @@ typedef struct LcarsSettings
     // --- added in v10 ---
     char    slots_klingon_transporter[24];        // Klingon Transporter's six picks as "23,20,9,0,1,10", in cell order
     uint8_t wind_unit;                // a WindUnit, which the phone sets to the plugin's own while it is the source
+    // --- added in v11 ---
+    bool    anim_on;                  // the Animations switch, which turns every animation off at once
+    bool    anim_red_alert;           // the frame flashes red when the phone drops
+    bool    anim_panel_blink;         // a panel's bar blinks when its reading changes
+    uint8_t anim_trigger;             // an AnimTrigger, what plays the bars and charts
+    uint8_t anim_often;               // an AnimOften, the shortest gap between two of those
+    bool    anim_bars;                // the bars and gauges fill in
+    bool    anim_charts;              // the hourly charts grow
+    bool    anim_low_battery;         // every animation sits out at 20% or under, off the charger
 } LcarsSettings;
 
-_Static_assert(sizeof(LcarsSettings) == 204, "lcars blob size is frozen at 204 bytes (v10)");
+_Static_assert(sizeof(LcarsSettings) == 212, "lcars blob size is frozen at 212 bytes (v11)");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_klingon_transporter) >= 6 * 3 + 5 + 1,
                "slots_klingon_transporter has to hold six three-digit picks");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_transporter) >= 8 * 3 + 7 + 1,
@@ -245,6 +254,27 @@ static const SettingField s_fields[] = {
 
     // the wind's unit, km/h to start. while the plugin is the source the phone sends the plugin's own
     KNOWN_WIND_UNIT(offsetof(LcarsSettings, wind_unit)),
+
+    // the Animations switchboard. everything starts on, with the bars and charts playing as the face
+    // opens, which needs no accelerometer. nothing reads these through the library's typed accessors
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_ON,
+      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_on), .default_num = 1 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_RED_ALERT,
+      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_red_alert), .default_num = 1 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_PANEL_BLINK,
+      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_panel_blink), .default_num = 1 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_TRIGGER,
+      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_trigger),
+      .enum_count = ANIM_TRIGGER_COUNT, .default_num = ANIM_ON_OPEN },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_OFTEN,
+      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_often),
+      .enum_count = ANIM_OFTEN_COUNT, .default_num = ANIM_OFTEN_ALWAYS },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_BARS,
+      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_bars), .default_num = 1 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_CHARTS,
+      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_charts), .default_num = 1 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_LOW_BATTERY,
+      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_low_battery), .default_num = 1 },
 
     // the ZONE 1 readout's zone. the id is SETTING_COUNT because nothing reads this through the
     // library's typed accessors, only the two helpers at the bottom of this file
@@ -501,6 +531,21 @@ uint8_t lcars_slot_klingon_transporter(int cell)
 int lcars_wind(int kmh)
 {
     return wind_from_kmh(kmh, (WindUnit) s_settings.wind_unit);
+}
+
+AnimConfig lcars_anim(void)
+{
+    bool on = s_settings.anim_on;
+
+    return (AnimConfig){
+        .red_alert = on && s_settings.anim_red_alert,
+        .panel_blink = on && s_settings.anim_panel_blink,
+        .bars = on && s_settings.anim_bars,
+        .charts = on && s_settings.anim_charts,
+        .trigger = (AnimTrigger)s_settings.anim_trigger,
+        .often = (AnimOften)s_settings.anim_often,
+        .skip_low_battery = s_settings.anim_low_battery,
+    };
 }
 
 uint8_t lcars_gauge_left(void)

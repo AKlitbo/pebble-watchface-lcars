@@ -309,8 +309,9 @@ static int mark_width(Culture culture)
  * @param bar The slot's bar, stretched across both columns for a wide or full panel.
  * @param word The panel's word, so the rule starts clear of it.
  * @param culture The layout's look.
+ * @param blink True to draw the rule and the mark white, for the panel blink.
  */
-static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture)
+static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture, bool blink)
 {
     bool romulan = culture == CULTURE_ROMULAN;
     int right = bar.origin.x + bar.size.w;
@@ -321,6 +322,12 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
     int rule_x = bar.origin.x + word_w + 3;
 
     CultureColours colours = layout_colours();
+
+    if (blink)
+    {
+        colours.rule = GColorWhite;
+        colours.mark = GColorWhite;
+    }
 
     if (rule_x < mark_x - 3)
     {
@@ -366,7 +373,8 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
         {
             if (slot_draws(chrome, slot))
             {
-                draw_angular_head(ctx, slot_bar(chrome, slot), chrome->label[slot], chrome->culture);
+                draw_angular_head(ctx, slot_bar(chrome, slot), chrome->label[slot], chrome->culture,
+                                  chrome->blink[slot]);
             }
         }
 
@@ -381,7 +389,9 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
     {
         if (slot_draws(chrome, slot))
         {
-            lcars_bar(ctx, slot_bar(chrome, slot), cap, body);
+            bool lit = chrome->blink[slot];
+
+            lcars_bar(ctx, slot_bar(chrome, slot), lit ? GColorWhite : cap, lit ? GColorWhite : body);
         }
     }
 }

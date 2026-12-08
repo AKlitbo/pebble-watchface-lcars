@@ -13,6 +13,7 @@ An LCARS watchface for the Pebble Time 2. The time sits inside a *Star Trek* com
 - Your coordinates, a bluetooth glyph, and an optional Quiet Time glyph on the rail, and a battery gauge in the top corner. Tactical shows the phone link and Quiet Time as LINK and QUIET pills that light up, Engineering and Transporter as blocks in their rails, whose cells fill with a reading you pick, and the Klingon and Romulan layouts as blocks at the ends of their foot.
 - Fifteen frame themes, with an optional swap after dark or during Quiet Time, and the rail on either side.
 - Optional buzzes on the hour and when the phone connects or drops.
+- Animations you switch on one by one: the frame flashing red when the phone drops, a panel's bar blinking when its reading changes, and the bars and charts filling in as you look at the watch.
 
 ## Installation
 
@@ -54,6 +55,19 @@ Each layout has a section of its own, which shows while that layout is picked.
 | Setting | What It Does |
 | :-- | :-- |
 | The Panel Builder | Drag a readout onto a panel, or one panel onto another to swap them. It shows the panels of the layout picked above, and each layout keeps its own, though Romulan Transporter shares Klingon Transporter's six. Default puts back the layout's starting panels, and on Tactical, Engineering, Transporter, and Klingon Transporter the Activity, Weather, Data, Sleep, and Creator buttons fill them with a ready-made arrangement. Clear empties them. A panel that needs a plugin your phone cannot use says so under the face. |
+
+### Animations
+
+| Setting | What It Does |
+| :-- | :-- |
+| Animations | Turns every animation below on or off at once. On by default. |
+| Red Alert | The frame flashes red three times when the phone drops. On by default. |
+| Panel Blink | A panel's bar blinks twice when new weather lands, the next event changes, or you meet a goal. On by default. |
+| Play On | What fills in the bars and grows the charts. Opening the Face, the default, or that and a Flick of the Wrist, or that and Raise to Look, which checks your wrist twice a second. |
+| How Often | Every Time, the default, or at most every 15 minutes or once an hour. |
+| Bars Fill In | Goal bars, progress bars, and the rail gauges sweep out from empty. On by default. |
+| Charts Grow | The steps and heart rate charts grow up in a wave. On by default. |
+| Rest on Low Battery | Skips every animation at 20% or under while off the charger. On by default. |
 
 ### Bluetooth
 

@@ -170,6 +170,97 @@ function layoutSettings(title: string, picks: number[], items: ClayConfigItem[])
   };
 }
 
+/**
+ * The Animations switchboard: one switch for everything, then each animation's own switch, grouped by
+ * what plays it. Every row under the main switch hides while it is off, and each keeps its pick for
+ * when it comes back on.
+ */
+function animationSection(): ClayConfigItem {
+  const shown = { 'key': 'ANIMATION_ON', 'in': [true] };
+  const rows: ClayConfigItem[] = [
+    { 'type': 'heading', 'defaultValue': 'When Something Happens', 'size': 5 },
+    {
+      'type': 'toggle',
+      'messageKey': 'ANIMATION_RED_ALERT',
+      'label': 'Red Alert',
+      'description': 'The frame flashes red three times when your phone disconnects.',
+      'defaultValue': true,
+    },
+    {
+      'type': 'toggle',
+      'messageKey': 'ANIMATION_PANEL_BLINK',
+      'label': 'Panel Blink',
+      'description': "A panel's bar blinks twice when new weather lands, the next event changes, or you meet a goal.",
+      'defaultValue': true,
+    },
+    { 'type': 'heading', 'defaultValue': 'When You Look', 'size': 5 },
+    {
+      'type': 'select',
+      'messageKey': 'ANIMATION_TRIGGER',
+      'label': 'Play On',
+      'description': 'What plays the animations in this group. Opening the face includes a notification closing over it. Raise to Look checks your wrist twice a second, which costs a little battery.',
+      'defaultValue': 0,
+      'options': [
+        { 'label': 'Opening the Face (Default)', 'value': 0 },
+        { 'label': 'Opening or a Flick of the Wrist', 'value': 1 },
+        { 'label': 'Opening or Raise to Look', 'value': 2 },
+      ],
+    },
+    {
+      'type': 'select',
+      'messageKey': 'ANIMATION_OFTEN',
+      'label': 'How Often',
+      'description': 'The shortest time between two plays. A longer gap saves battery.',
+      'defaultValue': 0,
+      'options': [
+        { 'label': 'Every Time (Default)', 'value': 0 },
+        { 'label': 'At Most Every 15 Minutes', 'value': 1 },
+        { 'label': 'At Most Once an Hour', 'value': 2 },
+      ],
+    },
+    {
+      'type': 'toggle',
+      'messageKey': 'ANIMATION_BARS',
+      'label': 'Bars Fill In',
+      'description': 'Goal bars, progress bars, and the rail gauges sweep out from empty to their reading.',
+      'defaultValue': true,
+    },
+    {
+      'type': 'toggle',
+      'messageKey': 'ANIMATION_CHARTS',
+      'label': 'Charts Grow',
+      'description': 'The steps and heart rate charts grow up from their baseline in a wave.',
+      'defaultValue': true,
+    },
+    { 'type': 'heading', 'defaultValue': 'Battery', 'size': 5 },
+    {
+      'type': 'toggle',
+      'messageKey': 'ANIMATION_LOW_BATTERY',
+      'label': 'Rest on Low Battery',
+      'description': 'Skips every animation at 20% or under while the watch is off the charger.',
+      'defaultValue': true,
+    },
+  ];
+
+  const head: ClayConfigItem[] = [
+    { 'type': 'heading', 'defaultValue': 'Animations' },
+    {
+      'type': 'toggle',
+      'messageKey': 'ANIMATION_ON',
+      'label': 'Animations',
+      'description': 'Turns every animation below on or off at once. Each keeps its own pick while they are off.',
+      'defaultValue': true,
+    },
+  ];
+
+  return {
+    'type': 'section',
+    'items': head.concat(rows.map(function (item) {
+      return Object.assign({}, item, { 'visibleWhen': shown });
+    })),
+  };
+}
+
 /** A layout's Mirrored switch, which runs its rail down the right while its panels keep their places. */
 function mirrorRow(messageKey: string): ClayConfigItem {
   return {
@@ -469,6 +560,7 @@ const config = buildConfig({
         },
       ],
     },
+    animationSection(),
   ],
   // the date line runs through readout_date, so it can end in a .beats reading. it opens on the
   // numeric stardate-style date

@@ -7,6 +7,7 @@
  * @ingroup watchface-lcars
  */
 #pragma once
+#include "anim/anim.h"
 #include "system/settings/settings.h"
 
 /**
@@ -115,6 +116,14 @@ typedef enum
  * @return True for the right.
  */
 bool lcars_rail_right(void);
+
+/**
+ * @brief The Animations switchboard as one set of picks. The Animations switch is already folded in,
+ * so with it off every animation reads as off.
+ *
+ * @return The picks.
+ */
+AnimConfig lcars_anim(void);
 
 /**
  * @brief Whether each bar's word sits at its right end.
