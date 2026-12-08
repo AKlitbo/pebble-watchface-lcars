@@ -20,7 +20,7 @@ The SVG sources for the weather and glyph icons are not in this repository. They
 
 ## Template
 
-- **LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com)**: the HTML/CSS the LCARS Stardate frame backgrounds are baked from, used with modifications. Fetched separately and not bundled. Please visit the site to download and support the creator.
+- **LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com)**: the HTML/CSS the Starfleet frames were designed in. The frames the face draws for them are traced from those pages, with modifications, and the template itself isn't bundled. The Klingon and Romulan frames don't use it. Please visit the site to download it and support the creator.
 
 ## Trademarks
 

@@ -200,7 +200,7 @@ Heart Rate Today shows the day's high, average, and low beside your heart rate n
 
 ## Credits
 
-- **LCARS Design:** LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com), with modifications.
+- **LCARS Design:** The Starfleet frames are traced from the LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com), with modifications. The Klingon and Romulan frames are my own.
 - **Typography:** [Antonio](https://fonts.google.com/specimen/Antonio).
 - **Glyphs:** Heart, step, thermometer, UV, spark, fire, snooze, late, calendar, globe, alarm, and volume icons from [UXWing](https://uxwing.com).
 - **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons), for the weather, the sun, humidity, wind, and the moon phases.
@@ -225,9 +225,9 @@ You need [`paf`](https://github.com/AKlitbo/pebble-app-framework-cli#install) an
 ```sh
 paf sync                                     # fills paf/ from the framework tag in paf.config.json and installs node_modules
 paf build lcars-stardate [--clean]           # the .pbw, into targets/lcars-stardate/build/, from WSL with the Pebble SDK installed
-paf gen lcars-stardate all                   # every generator: the Clay components, icons, thumbnails, theme previews, and backgrounds
-paf gen lcars-stardate <kind>                # one of clay, icons, thumbnails, theme-previews, or background
-paf gen lcars-stardate background --frame starfleet/stardate/voyager   # re-bake one background from frame/starfleet/stardate/voyager~emery.html
+paf gen lcars-stardate all                   # every generator: the Clay components, icons, thumbnails, and theme previews
+paf gen lcars-stardate <kind>                # one of clay, icons, thumbnails, or theme-previews
+npm run gen:frames                           # packs the frame tables in src/frames into resources/data/frames.g.bin, from WSL
 paf tool lcars-stardate clay-preview         # the settings page in a browser, from the dev plugin
 paf tool lcars-stardate tap-walk             # screenshot every state of the dev walk, from WSL
 ```
@@ -244,18 +244,18 @@ paf check                                    # the Clay components, icons, thumb
 
 `paf pin lcars-stardate <tag>` moves the face to another framework release and prints the breaking changes between the two tags.
 
-Never edit a file with `.g.` in its name by hand. Rerun the matching `paf gen lcars-stardate <kind>`, and `paf check` says which one is out of date.
+Never edit a file with `.g.` in its name by hand. Rerun the matching `paf gen lcars-stardate <kind>`, and `paf check` says which one is out of date. `frames.g.bin` comes from `npm run gen:frames` instead, and `paf test` fails when it's out of date.
 
 ### Project Structure
 
 * **`pebble.appinfo.json`**: the face's identity (uuid, version, message keys, resources).
-* **`src/`**: `src/c/` is the watch code, `src/pkjs/` the settings page and the phone side, and `src/data/` the starting layout the settings page offers.
-* **`resources/`**: the fonts, icons, baked backgrounds, and Clay thumbnails.
-* **`frame/`**: the HTML the backgrounds are baked from.
+* **`src/`**: `src/c/` is the watch code, `src/pkjs/` the settings page and the phone side, `src/data/` the starting layout the settings page offers, and `src/frames/` every frame as tables of shapes in C, in a folder for each of Starfleet, Klingon, and Romulan.
+* **`resources/`**: the fonts, icons, Clay thumbnails, and the frame tables packed into `data/frames.g.bin`.
+* **`tools/frame-render/`**: the packer `npm run gen:frames` runs, and a tool that draws every frame on the computer.
 * **`config/`**: the face's test and typecheck setup. The lint comes from the framework's `code-style` plugin.
 * **`paf/`**: the shared [framework](https://github.com/AKlitbo/pebble-app-framework), filled by `paf sync` from the tag in `paf.config.json` and gitignored. `paf.config.json` also lists the plugins the face uses.
 * **`targets/<target>/`**: the build sandbox waf runs in, generated and gitignored.
-* **`vendor/`**: third-party source SVGs and the LCARS template (gitignored, see [Third-Party Assets](#third-party-assets)).
+* **`vendor/`**: the third-party source SVGs the icons render from (gitignored, see [Third-Party Assets](#third-party-assets)).
 
 ## How I Release It
 
@@ -273,7 +273,7 @@ The workflow first checks that the tag matches `version` in `pebble.appinfo.json
 
 ## Third-Party Assets
 
-The repo holds the fonts, the icon PNGs, and the baked backgrounds, each under its own licence, listed in [NOTICES](NOTICES.md). The SVGs behind the icons and the TheLCARS.com template aren't mine to share, so they aren't in the repo. To regenerate the icons or re-bake a frame, download them into `vendor/weather-icons/`, `vendor/uxwing/`, `vendor/svgrepo/`, and `vendor/the-lcars/`. Please get the template from [TheLCARS.com](https://www.thelcars.com) and support its creator.
+The repo holds the fonts and the icon PNGs, each under its own licence, listed in [NOTICES](NOTICES.md). The SVGs behind the icons aren't mine to share, so they aren't in the repo. To regenerate the icons, download them into `vendor/weather-icons/`, `vendor/uxwing/`, and `vendor/svgrepo/`. The Starfleet frames were designed on the LCARS template from [TheLCARS.com](https://www.thelcars.com). Please visit the site and support its creator.
 
 ## Licence
 

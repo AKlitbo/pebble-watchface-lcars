@@ -4,7 +4,6 @@
       "sources": "vendor"
     },
     "thumbnails": {},
-    "frame": {},
     "dev": {},
     "code-style": {
       "prettier": true
