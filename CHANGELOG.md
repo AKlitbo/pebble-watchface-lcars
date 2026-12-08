@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Redrew every frame with crisp straight edges and smooth curves. Themes and layouts now show the moment you pick them, even with your phone away.
+- Filled the empty corner beside Klingon Stardate's date with the grid from Chang's targeting display.
 
 ### Fixed
 
