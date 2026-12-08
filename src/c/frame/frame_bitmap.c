@@ -68,6 +68,12 @@ static int look_for(uint8_t theme, uint8_t layout, bool rail_right, bool *mirror
         case LCARS_LAYOUT_ROMULAN_STARDATE:
             frame = rail_right ? ROMULAN_STARDATE_MIRRORED : ROMULAN_STARDATE;
             return FRAME_LOOKS_ROMULAN + frame * FRAME_THEMES + romulan_theme;
+        case LCARS_LAYOUT_KLINGON_TACTICAL:
+            frame = rail_right ? KLINGON_TACTICAL_MIRRORED : KLINGON_TACTICAL;
+            return FRAME_LOOKS_KLINGON + frame * FRAME_THEMES + klingon_theme;
+        case LCARS_LAYOUT_ROMULAN_TACTICAL:
+            frame = rail_right ? ROMULAN_TACTICAL_MIRRORED : ROMULAN_TACTICAL;
+            return FRAME_LOOKS_ROMULAN + frame * FRAME_THEMES + romulan_theme;
         case LCARS_LAYOUT_TACTICAL:
             frame = STARFLEET_TACTICAL;
             break;

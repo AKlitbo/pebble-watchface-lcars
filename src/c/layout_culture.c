@@ -32,18 +32,22 @@ void layout_culture_draw_state(GContext *ctx, GRect box, bool slant_left, bool s
     GPath *path = gpath_create(&info);
     CultureColours colours = layout_colours();
 
-    if (on)
+    // a heap too full to make the path leaves the block out for this paint, though its word still shows
+    if (path && on)
     {
         graphics_context_set_fill_color(ctx, colours.block);
         gpath_draw_filled(ctx, path);
     }
-    else
+    else if (path)
     {
         graphics_context_set_stroke_color(ctx, colours.off);
         gpath_draw_outline(ctx, path);
     }
 
-    gpath_destroy(path);
+    if (path)
+    {
+        gpath_destroy(path);
+    }
     graphics_context_set_text_color(ctx, on ? GColorBlack : colours.off_word);
     // the word is centred on the block's middle, which a slanted left end moves right by half the slant
     // and a slanted right end moves left by the same
@@ -204,7 +208,9 @@ void layout_culture_draw_ladder(GContext *ctx, const LadderSpec *ladder)
 
         for (int row = y; row < y + ladder->h; row++)
         {
-            graphics_fill_rect(ctx, layout_on_rail(GRect(ladder->row_x(row), row, ladder->w, 1)), 0, GCornerNone);
+            int w = ladder->row_w ? ladder->row_w(row) : ladder->w;
+
+            graphics_fill_rect(ctx, layout_on_rail(GRect(ladder->row_x(row), row, w, 1)), 0, GCornerNone);
         }
     }
 }
@@ -246,4 +252,36 @@ uint8_t layout_culture_build_stardate(EngineSlot *out, uint8_t i, bool clock, bo
 {
     out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_DATE], .text = readout_date};
     return layout_build_transporter(out, i, clock, date);
+}
+
+void layout_culture_place_tactical(int clock_cell, int date_cell)
+{
+    CultureColours colours = layout_colours();
+
+    layout_place_tactical(clock_cell, date_cell);
+    layout_zones[ZONE_TIME].color = colours.clock;
+    layout_zones[ZONE_MERIDIEM].color = colours.clock;
+    layout_zones[ZONE_DATE].color = colours.reading;
+}
+
+uint8_t layout_culture_build_tactical(EngineSlot *out, uint8_t i, bool clock, bool date)
+{
+    return layout_build_tactical(out, i, clock, date, false);
+}
+
+void layout_culture_draw_coords(GContext *ctx, GRect lat, GRect lon, GTextAlignment align)
+{
+    char text[24];
+    GFont font = fonts_get(FONT_ANTONIO_10);
+
+    if (lcars_rail_right() && align != GTextAlignmentCenter)
+    {
+        align = align == GTextAlignmentRight ? GTextAlignmentLeft : GTextAlignmentRight;
+    }
+
+    graphics_context_set_text_color(ctx, layout_colours().reading);
+    readout_lat(text, sizeof(text));
+    graphics_draw_text(ctx, text, font, layout_on_rail(lat), GTextOverflowModeFill, align, NULL);
+    readout_lon(text, sizeof(text));
+    graphics_draw_text(ctx, text, font, layout_on_rail(lon), GTextOverflowModeFill, align, NULL);
 }

@@ -201,6 +201,65 @@ const LayoutSpec layout_romulan_engineering = {
     .chrome = romulan_engineering_chrome, .place = layout_culture_place_stacked_clock, .build = layout_build_stacked,
 };
 
+/**
+ * @brief Where a row of Romulan Tactical's battery tile starts: at the strip's edge on every row.
+ *
+ * @param row Unused, since the tiles start square at the left.
+ * @return Their left edge with the rail on the left.
+ */
+static int tactical_battery_row_x(int row)
+{
+    (void)row;
+    return ROMULAN_TACTICAL_BATTERY_LEFT;
+}
+
+/**
+ * @brief How wide a row of Romulan Tactical's battery tile is, so it ends 3.5 pixels short of the
+ * funnel's lower-left slant on that row.
+ *
+ * The slant falls 36 pixels across for every 42 rows down, from x=8 on row 28. A tile ends at
+ * 8 + (row - 28) * 6 / 7 - 3.5 and starts at x=4, so its width is half a pixel plus six sevenths of a
+ * pixel a row. Worked in fourteenths, adding 7 rounds it to the nearest pixel.
+ *
+ * @param row The tile row.
+ * @return Its width.
+ */
+static int tactical_battery_row_w(int row)
+{
+    return (7 + 12 * (row - 28) + 7) / 14;
+}
+
+// Romulan Tactical's battery, a column of tiles in the funnel's corner, each ending on its slant
+static const LadderSpec s_romulan_tactical_battery = {
+    .top = ROMULAN_TACTICAL_BATTERY_TOP, .count = ROMULAN_BATTERY_TILES, .pitch = ROMULAN_TACTICAL_BATTERY_PITCH,
+    .w = 0, .h = 2, .row_x = tactical_battery_row_x, .row_w = tactical_battery_row_w,
+};
+
+/**
+ * @brief Romulan Tactical's chrome: the battery tiles in the funnel's corner, the LINK and QUIET cells in
+ * the chip cluster, and the coordinates in the readout box under the radar. The frame image carries the
+ * rest, and the panels, the clock, and the date are Tactical's.
+ *
+ * @param ctx The graphics context.
+ */
+static void romulan_tactical_chrome(GContext *ctx)
+{
+    layout_culture_draw_ladder(ctx, &s_romulan_tactical_battery);
+    layout_culture_draw_state(ctx, layout_on_rail(ROMULAN_TACTICAL_LINK), false, false, ROMULAN_STATE_DROP, "LINK",
+                              system_store_bluetooth());
+    layout_culture_draw_state(ctx, layout_on_rail(ROMULAN_TACTICAL_QUIET), false, false, ROMULAN_STATE_DROP, "QUIET",
+                              quiet_time_is_active());
+    layout_culture_draw_coords(ctx, ROMULAN_TACTICAL_LAT, ROMULAN_TACTICAL_LON, GTextAlignmentCenter);
+}
+
+// Romulan Tactical shares Tactical's twelve picks, its three grids, and its clock and date placed as
+// panels, the same way Klingon Tactical does
+const LayoutSpec layout_romulan_tactical = {
+    .grids = layout_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
+    .culture = CULTURE_ROMULAN, .theme_text = true, .chrome = romulan_tactical_chrome,
+    .place = layout_culture_place_tactical, .build = layout_culture_build_tactical,
+};
+
 // Romulan Stardate shares the Stardate layout's four picks
 const LayoutSpec layout_romulan_stardate = {
     .grids = &s_romulan_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_ROMULAN,

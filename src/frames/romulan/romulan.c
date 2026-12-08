@@ -25,4 +25,6 @@ const FrameLook *const frame_romulan_looks[ROMULAN_LAYOUT_COUNT] = {
     [ROMULAN_ENGINEERING_MIRRORED] = frame_romulan_engineering_mirrored_looks,
     [ROMULAN_STARDATE] = frame_romulan_stardate_looks,
     [ROMULAN_STARDATE_MIRRORED] = frame_romulan_stardate_mirrored_looks,
+    [ROMULAN_TACTICAL] = frame_romulan_tactical_looks,
+    [ROMULAN_TACTICAL_MIRRORED] = frame_romulan_tactical_mirrored_looks,
 };

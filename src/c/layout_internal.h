@@ -77,6 +77,8 @@ extern const LayoutSpec layout_klingon_stardate;       ///< Klingon Stardate
 extern const LayoutSpec layout_romulan_transporter;    ///< Romulan Transporter
 extern const LayoutSpec layout_romulan_engineering;    ///< Romulan Engineering
 extern const LayoutSpec layout_romulan_stardate;       ///< Romulan Stardate
+extern const LayoutSpec layout_klingon_tactical;       ///< Klingon Tactical
+extern const LayoutSpec layout_romulan_tactical;       ///< Romulan Tactical
 
 // --- Text Zones ---
 
@@ -144,6 +146,36 @@ void layout_place_column(OpsGrid *grid, int x, int right);
  * the left edge and the clock sits beside the rail, the same way round as its frame.
  */
 void layout_starfleet_place_grids(void);
+
+/// Tactical's three grids, the most any layout has
+#define AREAS_MAX 3
+
+/// Tactical's three grids, which Klingon and Romulan Tactical share, placed by layout_starfleet_place_grids
+extern OpsGrid layout_tactical_grids[AREAS_MAX];
+
+/**
+ * @brief Puts Tactical's clock and date in the cells that hold them, at the size each pick asks for, and
+ * Tactical's coordinates on its bottom frame's rail. Klingon and Romulan Tactical start from this and then
+ * recolour the clock and the date.
+ *
+ * @param clock_cell The cell the clock fills, or -1.
+ * @param date_cell The cell the date fills, or -1.
+ */
+void layout_place_tactical(int clock_cell, int date_cell);
+
+/**
+ * @brief The text slots of the Stardate layout and the Tacticals: the clock and the date where they show,
+ * the cells, and the coordinates when asked for.
+ *
+ * @param out The slots.
+ * @param i The next free slot.
+ * @param clock Whether the clock is on the face.
+ * @param date Whether the date is on the face.
+ * @param coords Whether the coordinates are text slots, which they are not on a layout that draws them
+ * with its chrome.
+ * @return The next free slot.
+ */
+uint8_t layout_build_tactical(EngineSlot *out, uint8_t i, bool clock, bool date, bool coords);
 
 /**
  * @brief Puts Klingon Engineering's column on the side the rail leaves it, so with the rail down the
@@ -353,6 +385,7 @@ typedef struct
     int w;               ///< each bar's width
     int h;               ///< each bar's height in rows
     int (*row_x)(int row); ///< where a row of a bar starts with the rail on the left
+    int (*row_w)(int row); ///< how wide a row of a bar is, for bars that end on a slant, or NULL to take w
 } LadderSpec;
 
 /**
@@ -393,5 +426,37 @@ void layout_culture_place_stacked_clock(int clock_cell, int date_cell);
  * @return The next free slot.
  */
 uint8_t layout_culture_build_stardate(EngineSlot *out, uint8_t i, bool clock, bool date);
+
+/**
+ * @brief Klingon and Romulan Tactical's places: Tactical's clock and date, in the cells that hold them,
+ * in the culture's clock and reading colours.
+ *
+ * @param clock_cell The cell the clock fills, or -1.
+ * @param date_cell The cell the date fills, or -1.
+ */
+void layout_culture_place_tactical(int clock_cell, int date_cell);
+
+/**
+ * @brief Klingon and Romulan Tactical's text slots: Tactical's, less the coordinates, which their chrome
+ * draws in its own readout.
+ *
+ * @param out The slots.
+ * @param i The next free slot.
+ * @param clock Whether the clock is on the face.
+ * @param date Whether the date is on the face.
+ * @return The next free slot.
+ */
+uint8_t layout_culture_build_tactical(EngineSlot *out, uint8_t i, bool clock, bool date);
+
+/**
+ * @brief Draw the latitude over the longitude in a culture's readout, in its reading colour.
+ *
+ * @param ctx The graphics context.
+ * @param lat The latitude's box with the rail on the left.
+ * @param lon The longitude's box with the rail on the left.
+ * @param align How each line sits in its box with the rail on the left. A right alignment turns left when
+ * the rail is on the right, so the lines keep to the side nearest the readout's band.
+ */
+void layout_culture_draw_coords(GContext *ctx, GRect lat, GRect lon, GTextAlignment align);
 
 /** @} */

@@ -331,6 +331,7 @@ const CONSOLES: ConsoleFamily[] = [
     colour: '#e8452c',
     layouts: [
       { label: 'Stardate', value: 12, hint: 'Sharp angles and a hexagon mesh, with the date over the clock and four panels below.' },
+      { label: 'Tactical', value: 20, hint: "Up to twelve panels in three bays, with Chang's lamps and a coordinate readout down the left." },
       { label: 'Engineering', value: 10, hint: 'The hours over the minutes in a tall hexagon, beside six panels.' },
       { label: 'Transporter', value: 8, hint: 'The clock in a hexagon over six panels, with a slat gauge down each side.' },
     ],
@@ -340,6 +341,7 @@ const CONSOLES: ConsoleFamily[] = [
     colour: '#2fc4a2',
     layouts: [
       { label: 'Stardate', value: 18, hint: 'Thin double lines and stepped corners, with the date over the clock and four panels below.' },
+      { label: 'Tactical', value: 22, hint: 'Up to twelve panels in three bays, with a radar and a coordinate readout down the left.' },
       { label: 'Engineering', value: 16, hint: 'The hours over the minutes, beside six panels.' },
       { label: 'Transporter', value: 14, hint: 'The clock over six panels, with a gauge down each side.' },
     ],
@@ -387,6 +389,10 @@ const config = buildConfig({
         { 'label': 'Romulan Engineering', 'value': 16 },
         { 'label': 'Romulan Engineering Mirrored', 'value': 17 },
         { 'label': 'Romulan Transporter', 'value': 14 },
+        { 'label': 'Klingon Tactical', 'value': 20 },
+        { 'label': 'Klingon Tactical Mirrored', 'value': 21 },
+        { 'label': 'Romulan Tactical', 'value': 22 },
+        { 'label': 'Romulan Tactical Mirrored', 'value': 23 },
       ],
     },
     {
@@ -459,7 +465,8 @@ const config = buildConfig({
     // Klingon Stardate and Romulan Stardate share the Stardate layout's settings, its Mirrored switch
     // among them
     layoutSettings('Stardate Settings', [0, 1, 12, 13, 18, 19], [mirrorRow('APPEARANCE_MIRROR_STARDATE')]),
-    layoutSettings('Tactical Settings', [2, 3], [mirrorRow('APPEARANCE_MIRROR_TACTICAL')]),
+    // Klingon Tactical and Romulan Tactical share Tactical's settings, its Mirrored switch among them
+    layoutSettings('Tactical Settings', [2, 3, 20, 21, 22, 23], [mirrorRow('APPEARANCE_MIRROR_TACTICAL')]),
     // Klingon Engineering and Romulan Engineering share Engineering's settings, its Mirrored switch and
     // power core among them
     layoutSettings('Engineering Settings', [4, 5, 10, 11, 16, 17], [
@@ -585,7 +592,7 @@ const config = buildConfig({
 
 // the two glyph toggles only drive the Stardate layout's glyphs. Tactical reads the phone link and
 // Quiet Time in its pills, Engineering and Transporter in their rails, and the Klingon and Romulan layouts
-// in the blocks along their foot, whatever they say, so they hide while any of those is picked. Klingon Stardate
+// in their own blocks, lamps, and cells, whatever they say, so they hide while any of those is picked. Klingon Stardate
 // shows Stardate Settings, so they stay in that section and hide there on their own
 const STARDATE_ONLY = ['CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON'];
 

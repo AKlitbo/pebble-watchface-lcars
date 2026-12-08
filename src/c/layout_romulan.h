@@ -125,4 +125,24 @@
 // the console's notch reaches row 205, so the foot sits 2 rows lower than Romulan Transporter's
 #define ROMULAN_STARDATE_FOOT_DROP 2
 
+// --- Romulan Tactical ---
+// it keeps Tactical's three grids, so its chrome lives in the strip down the left
+
+// LINK and QUIET, the two big cells in the chip cluster, their flat ends against the bracket's dark
+// line at x=45.5
+#define ROMULAN_TACTICAL_LINK GRect(14, 91, 32, 13)
+#define ROMULAN_TACTICAL_QUIET GRect(14, 105, 32, 13)
+
+// the battery, eight tiles two rows high, four rows apart from row 38. each runs from x=4 out to 3.5
+// pixels short of the funnel's lower-left slant, which falls from x=8 on row 28 to x=44 on row 70
+#define ROMULAN_TACTICAL_BATTERY_TOP 38
+#define ROMULAN_TACTICAL_BATTERY_PITCH 4
+#define ROMULAN_TACTICAL_BATTERY_LEFT 4
+
+// the latitude over the longitude, centred in the readout box under the radar. its inside runs x=17
+// to 49, clear of the panels from x=52, and rows 190 to 214 before its lower corners step in. Antonio
+// 10 draws a row below the top of its box, so these put the readings on rows 193 to 201 and 205 to 213
+#define ROMULAN_TACTICAL_LAT GRect(17, 192, 33, 12)
+#define ROMULAN_TACTICAL_LON GRect(17, 204, 33, 12)
+
 /** @} */

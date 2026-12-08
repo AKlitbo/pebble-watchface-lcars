@@ -1,13 +1,13 @@
 # LCARS Stardate
 
-<img src=".github/images/lcars-stardate/previews/stardate/classic.png" width="100" title="Stardate, Classic"> <img src=".github/images/lcars-stardate/previews/tactical/nemesis-blue.png" width="100" title="Tactical, Nemesis Blue"> <img src=".github/images/lcars-stardate/previews/engineering/lower-decks.png" width="100" title="Engineering, Lower Decks"> <img src=".github/images/lcars-stardate/previews/transporter/voyager.png" width="100" title="Transporter, Voyager"> <img src=".github/images/lcars-stardate/previews/klingon-stardate/klingon-replica.png" width="100" title="Klingon Stardate, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-engineering/klingon-replica.png" width="100" title="Klingon Engineering, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-transporter/klingon-replica.png" width="100" title="Klingon Transporter, Klingon"> <img src=".github/images/lcars-stardate/previews/romulan-stardate/romulan-replica.png" width="100" title="Romulan Stardate, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-engineering/romulan-replica.png" width="100" title="Romulan Engineering, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-transporter/romulan-replica.png" width="100" title="Romulan Transporter, Romulan">
+<img src=".github/images/lcars-stardate/previews/stardate/classic.png" width="100" title="Stardate, Classic"> <img src=".github/images/lcars-stardate/previews/tactical/nemesis-blue.png" width="100" title="Tactical, Nemesis Blue"> <img src=".github/images/lcars-stardate/previews/engineering/lower-decks.png" width="100" title="Engineering, Lower Decks"> <img src=".github/images/lcars-stardate/previews/transporter/voyager.png" width="100" title="Transporter, Voyager"> <img src=".github/images/lcars-stardate/previews/klingon-stardate/klingon-replica.png" width="100" title="Klingon Stardate, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-tactical/klingon-replica.png" width="100" title="Klingon Tactical, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-engineering/klingon-replica.png" width="100" title="Klingon Engineering, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-transporter/klingon-replica.png" width="100" title="Klingon Transporter, Klingon"> <img src=".github/images/lcars-stardate/previews/romulan-stardate/romulan-replica.png" width="100" title="Romulan Stardate, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-tactical/romulan-replica.png" width="100" title="Romulan Tactical, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-engineering/romulan-replica.png" width="100" title="Romulan Engineering, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-transporter/romulan-replica.png" width="100" title="Romulan Transporter, Romulan">
 
 An LCARS watchface for the Pebble Time 2. The time sits inside a *Star Trek* computer frame, beside ops panels that show the readouts you pick.
 
 ## Features
 
 - The time in 12-hour, 24-hour, or Swatch Internet Time (.beats), and a stardate-style date on the STARDATE banner.
-- Stardate, Tactical, Engineering, and Transporter layouts, plus Klingon and Romulan takes on Stardate, Engineering, and Transporter.
+- Stardate, Tactical, Engineering, and Transporter layouts, plus Klingon and Romulan takes on all four.
 - Ops panels, filled by dragging readouts onto a picture of the face.
 - Readouts for your health, the watch and phone batteries, the sun, the moon, the weather, day counts, .beats, the Unix time, a second time zone, and your next alarm.
 - Your coordinates, a battery gauge, and lights for the phone link and Quiet Time.
@@ -31,7 +31,7 @@ Open LCARS Stardate's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Layout | Stardate, the default, puts the big clock over four panels. Tactical splits the clock, the panels, and the date into frames you can rearrange, for up to twelve panels. Engineering stacks the hours over the minutes beside six panels. Transporter puts the clock over eight panels between two gauges. The Klingon and Romulan layouts are my takes on Stardate, Engineering, and Transporter, with six panels on their Transporters. Each comes with its own Klingon or Romulan theme and works with every other theme. |
+| Layout | Stardate, the default, puts the big clock over four panels. Tactical splits the clock, the panels, and the date into frames you can rearrange, for up to twelve panels. Engineering stacks the hours over the minutes beside six panels. Transporter puts the clock over eight panels between two gauges. The Klingon and Romulan layouts are my takes on all four, with six panels on their Transporters. Each comes with its own Klingon or Romulan theme and works with every other theme. |
 | Bar Labels | Which end of each bar its word sits at. Left by default. |
 | Frame Theme | The frame's colour scheme, from fifteen. Classic by default. |
 | Theme Mode | Fixed, the default, keeps the Frame Theme. Day / Night / Quiet swaps in another after dark or during Quiet Time. |
@@ -44,7 +44,7 @@ Each layout's section shows while that layout is picked.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Mirrored | Runs the rail down the right, with your panels in the same places. Stardate, Tactical, and Engineering each have one, and the Klingon and Romulan versions of Stardate and Engineering share theirs. Off by default. |
+| Mirrored | Runs the rail down the right, with your panels in the same places. Stardate, Tactical, and Engineering each have one, and their Klingon and Romulan versions share it. Off by default. |
 | Show Connection Icon | Stardate only. The bluetooth glyph on the rail, slashed when the phone drops. On by default. |
 | Show Quiet Time Icon | Stardate only. A muted speaker on the rail during Quiet Time. Off by default. |
 | Power Core | What Engineering's rail fills with, such as the phone's battery, a daily goal, or the moon. The battery by default. |

@@ -83,12 +83,15 @@ typedef enum
     LCARS_LAYOUT_ROMULAN_TRANSPORTER, ///< Romulan Transporter: Romulan shapes, the clock in a funnel over Klingon Transporter's six panels between two gauges
     LCARS_LAYOUT_ROMULAN_ENGINEERING, ///< Romulan Engineering: Romulan shapes, the stacked clock in a tall funnel beside Engineering's six panels
     LCARS_LAYOUT_ROMULAN_STARDATE,    ///< Romulan Stardate: Romulan shapes, the date over the clock in a funnel and the Stardate layout's four panels
+    LCARS_LAYOUT_KLINGON_TACTICAL,    ///< Klingon Tactical: Klingon shapes round Tactical's three grids, with Chang's lamps and readout in the strip
+    LCARS_LAYOUT_ROMULAN_TACTICAL,    ///< Romulan Tactical: Romulan shapes round Tactical's three grids, with a chip cluster, a radar, and a readout box in the strip
     LCARS_LAYOUT_COUNT
 } LcarsLayout;
 
 /// How many values the Layout pick can hold. Each layout saves as twice its LcarsLayout, so Stardate
 /// is 0, Tactical 2, Engineering 4, Transporter 6, Klingon Transporter 8, Klingon Engineering 10,
-/// Klingon Stardate 12, Romulan Transporter 14, Romulan Engineering 16, and Romulan Stardate 18.
+/// Klingon Stardate 12, Romulan Transporter 14, Romulan Engineering 16, Romulan Stardate 18, Klingon
+/// Tactical 20, and Romulan Tactical 22.
 /// One more than a layout's number reads as that layout mirrored, the same as its Mirrored switch. The
 /// Transporters have a gauge down each side, so a 7, a 9, and a 15 draw as the even pick below them
 #define LCARS_LAYOUT_PICKS (LCARS_LAYOUT_COUNT * 2)

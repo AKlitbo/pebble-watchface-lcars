@@ -26,4 +26,6 @@ const FrameLook *const frame_klingon_looks[KLINGON_LAYOUT_COUNT] = {
     [KLINGON_ENGINEERING_MIRRORED] = frame_klingon_engineering_mirrored_looks,
     [KLINGON_STARDATE] = frame_klingon_stardate_looks,
     [KLINGON_STARDATE_MIRRORED] = frame_klingon_stardate_mirrored_looks,
+    [KLINGON_TACTICAL] = frame_klingon_tactical_looks,
+    [KLINGON_TACTICAL_MIRRORED] = frame_klingon_tactical_mirrored_looks,
 };

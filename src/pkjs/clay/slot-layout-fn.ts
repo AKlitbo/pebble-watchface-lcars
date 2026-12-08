@@ -52,8 +52,8 @@ export default function slotLayout(this: ClayPage): void {
     }
 
     // each layout's Mirrored switch, by the layout's number. the Transporters have a gauge down each
-    // side and no switch, the Klingon and Romulan Engineering layouts share Engineering's, and the
-    // Klingon and Romulan Stardate layouts share Stardate's
+    // side and no switch, and the Klingon and Romulan Stardate, Engineering, and Tactical layouts share
+    // the switches of Stardate, Engineering, and Tactical
     const stardate = this.getItemByMessageKey('APPEARANCE_MIRROR_STARDATE');
     const engineering = this.getItemByMessageKey('APPEARANCE_MIRROR_ENGINEERING');
     const switches = [
@@ -67,6 +67,8 @@ export default function slotLayout(this: ClayPage): void {
       undefined,
       engineering,
       stardate,
+      this.getItemByMessageKey('APPEARANCE_MIRROR_TACTICAL'),
+      this.getItemByMessageKey('APPEARANCE_MIRROR_TACTICAL'),
     ];
 
     const saved = parseInt(String(picker.get()), 10) || 0;
@@ -92,18 +94,20 @@ export default function slotLayout(this: ClayPage): void {
     });
 
     // the theme pickers relabel a console's own theme by its name and lead with it while one of its
-    // layouts is picked, then put it back. the Klingon layouts are 8, 10, and 12, and the watch keeps the
-    // Klingon theme at 12. the Romulan layouts are 14, 16, and 18, and it keeps the Romulan theme at 14
+    // layouts is picked, then put it back. the Klingon layouts are 8, 10, 12, and 20, and the watch keeps
+    // the Klingon theme at 12. the Romulan layouts are 14, 16, 18, and 22, and it keeps the Romulan theme
+    // at 14
     const themePickers = ['APPEARANCE_THEME', 'APPEARANCE_NIGHT_THEME', 'APPEARANCE_QUIET_THEME']
       .map((key) => this.getItemByMessageKey(key));
     const ownTheme = (): number | null => {
       const layout = Math.floor((parseInt(String(picker.get()), 10) || 0) / 2);
 
-      if (layout >= 4 && layout <= 6) {
+      // Klingon and Romulan Tactical are layouts 10 and 11, after the other culture layouts
+      if ((layout >= 4 && layout <= 6) || layout === 10) {
         return 12;
       }
 
-      return layout >= 7 && layout <= 9 ? 14 : null;
+      return (layout >= 7 && layout <= 9) || layout === 11 ? 14 : null;
     };
 
     const relabel = (): void => {

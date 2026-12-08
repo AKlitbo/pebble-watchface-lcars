@@ -814,6 +814,8 @@ static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
     [LCARS_LAYOUT_ROMULAN_TRANSPORTER] = &layout_romulan_transporter,
     [LCARS_LAYOUT_ROMULAN_ENGINEERING] = &layout_romulan_engineering,
     [LCARS_LAYOUT_ROMULAN_STARDATE] = &layout_romulan_stardate,
+    [LCARS_LAYOUT_KLINGON_TACTICAL] = &layout_klingon_tactical,
+    [LCARS_LAYOUT_ROMULAN_TACTICAL] = &layout_romulan_tactical,
 };
 
 /**

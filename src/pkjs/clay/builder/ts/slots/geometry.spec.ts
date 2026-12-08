@@ -15,6 +15,7 @@ import {
   canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT,
   LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
   LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER,
+  LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL,
   layoutOfPick, panelsOf, railRightOfPick,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
   SLOT_KEYS, SLOT_STORE_CLASS,
@@ -275,7 +276,11 @@ describe('the Layout pick', () => {
     [17, LAYOUT_ROMULAN_ENGINEERING, true],
     [18, LAYOUT_ROMULAN_STARDATE, false],
     [19, LAYOUT_ROMULAN_STARDATE, true],
-    [20, LAYOUT_STARDATE, false],
+    [20, LAYOUT_KLINGON_TACTICAL, false],
+    [21, LAYOUT_KLINGON_TACTICAL, true],
+    [22, LAYOUT_ROMULAN_TACTICAL, false],
+    [23, LAYOUT_ROMULAN_TACTICAL, true],
+    [24, LAYOUT_STARDATE, false],
   ])('reads pick %i as its layout and rail side', (pick, layout, railRight) => {
     const result = { layout: layoutOfPick(pick), railRight: railRightOfPick(pick) };
 
@@ -320,6 +325,19 @@ describe('the Layout pick', () => {
     const result = panelsOf(LAYOUT_KLINGON_STARDATE);
 
     expect(result).toBe(LAYOUT_STARDATE);
+  });
+
+  /**
+   * Klingon and Romulan Tactical draw Tactical's twelve picks on the watch, so the builder has to edit
+   * those, or a change made on either would never reach the face.
+   */
+  test.each([
+    [LAYOUT_KLINGON_TACTICAL],
+    [LAYOUT_ROMULAN_TACTICAL],
+  ])('edits the Tactical picks on layout %i', (layout) => {
+    const result = panelsOf(layout);
+
+    expect(result).toBe(LAYOUT_TACTICAL);
   });
 
   /**

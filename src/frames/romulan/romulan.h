@@ -23,3 +23,9 @@ extern const FrameLook frame_romulan_stardate_looks[FRAME_THEMES];
 
 /** @brief Romulan Stardate Mirrored's look for each theme. */
 extern const FrameLook frame_romulan_stardate_mirrored_looks[FRAME_THEMES];
+
+/** @brief Romulan Tactical's look for each theme. */
+extern const FrameLook frame_romulan_tactical_looks[FRAME_THEMES];
+
+/** @brief Romulan Tactical Mirrored's look for each theme. */
+extern const FrameLook frame_romulan_tactical_mirrored_looks[FRAME_THEMES];

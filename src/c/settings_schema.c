@@ -460,6 +460,9 @@ bool lcars_rail_right(void)
             // Klingon and Romulan Stardate share the Stardate layout's settings, its Mirrored switch among them
             return odd || s_settings.mirror_stardate;
         case LCARS_LAYOUT_TACTICAL:
+        case LCARS_LAYOUT_KLINGON_TACTICAL:
+        case LCARS_LAYOUT_ROMULAN_TACTICAL:
+            // Klingon and Romulan Tactical share Tactical's settings, its Mirrored switch among them
             return odd || s_settings.mirror_tactical;
         case LCARS_LAYOUT_ENGINEERING:
         case LCARS_LAYOUT_KLINGON_ENGINEERING:

@@ -11,7 +11,9 @@
         "12": "klingon-stardate",
         "14": "romulan-transporter",
         "16": "romulan-engineering",
-        "18": "romulan-stardate"
+        "18": "romulan-stardate",
+        "20": "klingon-tactical",
+        "22": "romulan-tactical"
       },
       "previews": {
         "0": ".github/images/lcars-stardate/previews/{key}/classic.png",

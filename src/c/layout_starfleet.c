@@ -16,8 +16,6 @@
 #include "io/stores/system_store.h"
 #include "system/settings/settings.h"
 
-// Tactical's three grids, the most any Starfleet layout has
-#define AREAS_MAX 3
 
 // a grid of two columns of two rows from its first bar, as the Stardate layout and each of
 // Tactical's frames hold. the columns are placed on each build, since they follow the rail
@@ -41,7 +39,8 @@ static OpsGrid s_engineering_grid = {
     .bottom = ENGINEERING_ROW(5) + TACTICAL_ROW_H,
 };
 
-static OpsGrid s_tactical_grids[AREAS_MAX] = {
+// Tactical's three grids, which Klingon and Romulan Tactical share
+OpsGrid layout_tactical_grids[AREAS_MAX] = {
     TACTICAL_GRID(TACTICAL_ROW_TOP),
     TACTICAL_GRID(TACTICAL_ROW_MID),
     TACTICAL_GRID(TACTICAL_ROW_BOTTOM),
@@ -98,7 +97,7 @@ void layout_starfleet_place_grids(void)
     for (int index = 0; index <= AREAS_MAX; index++)
     {
         // the Stardate layout's grid first, then each of Tactical's
-        OpsGrid *grid = index == 0 ? &s_stardate_grid : &s_tactical_grids[index - 1];
+        OpsGrid *grid = index == 0 ? &s_stardate_grid : &layout_tactical_grids[index - 1];
 
         grid->col_x[0] = OPS_COL_L - shift;
         grid->col_x[1] = OPS_COL_R - shift;
@@ -276,7 +275,7 @@ static void place_stardate(int clock_cell, int date_cell)
  * @param clock_cell The cell the clock fills, or -1.
  * @param date_cell The cell the date fills, or -1.
  */
-static void place_tactical(int clock_cell, int date_cell)
+void layout_place_tactical(int clock_cell, int date_cell)
 {
     if (clock_cell >= 0)
     {
@@ -375,6 +374,11 @@ static void place_transporter(int clock_cell, int date_cell)
  */
 static uint8_t build_framed(EngineSlot *out, uint8_t i, bool clock, bool date)
 {
+    return layout_build_tactical(out, i, clock, date, true);
+}
+
+uint8_t layout_build_tactical(EngineSlot *out, uint8_t i, bool clock, bool date, bool coords)
+{
     if (clock)
     {
         out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_TIME],     .text = readout_time};
@@ -387,8 +391,13 @@ static uint8_t build_framed(EngineSlot *out, uint8_t i, bool clock, bool date)
     }
 
     i = layout_add_cells(out, i);
-    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_LAT],          .text = readout_lat};
-    out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_LON],          .text = readout_lon};
+
+    if (coords)
+    {
+        out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_LAT], .text = readout_lat};
+        out[i++] = (EngineSlot){.zone = &layout_zones[ZONE_LON], .text = readout_lon};
+    }
+
     return i;
 }
 
@@ -442,8 +451,8 @@ const LayoutSpec layout_starfleet_stardate = {
 };
 
 const LayoutSpec layout_starfleet_tactical = {
-    .grids = s_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
-    .chrome = tactical_chrome, .place = place_tactical, .build = build_framed,
+    .grids = layout_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
+    .chrome = tactical_chrome, .place = layout_place_tactical, .build = build_framed,
 };
 
 const LayoutSpec layout_starfleet_engineering = {

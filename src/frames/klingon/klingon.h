@@ -23,3 +23,9 @@ extern const FrameLook frame_klingon_stardate_looks[FRAME_THEMES];
 
 /** @brief Klingon Stardate Mirrored's look for each theme. */
 extern const FrameLook frame_klingon_stardate_mirrored_looks[FRAME_THEMES];
+
+/** @brief Klingon Tactical's look for each theme. */
+extern const FrameLook frame_klingon_tactical_looks[FRAME_THEMES];
+
+/** @brief Klingon Tactical Mirrored's look for each theme. */
+extern const FrameLook frame_klingon_tactical_mirrored_looks[FRAME_THEMES];

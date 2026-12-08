@@ -184,6 +184,132 @@ static void place_klingon_stardate(int clock_cell, int date_cell)
     layout_zones[ZONE_DATE].color = layout_colours().reading;
 }
 
+/**
+ * @brief Where a row of Klingon Tactical's ladder bar starts, against the corner strut on that row. It
+ * works the same way as ladder_row_x, from the strut's foot at row 69.5.
+ *
+ * @param row The bar row.
+ * @return Its left edge with the rail on the left.
+ */
+static int tactical_ladder_row_x(int row)
+{
+    return (22 * 36 + 16 * (69 - row) + 18) / 36;
+}
+
+// Klingon Tactical's battery ladder, against the corner strut by the clock bay
+static const LadderSpec s_klingon_tactical_ladder = {
+    .top = KLINGON_TACTICAL_LADDER_TOP, .count = KLINGON_LADDER_DASHES, .pitch = KLINGON_LADDER_PITCH,
+    .w = KLINGON_LADDER_DASH_W, .h = KLINGON_LADDER_DASH_H, .row_x = tactical_ladder_row_x,
+};
+
+/**
+ * @brief A column of the strip, flipped across the face when the rail is on the right.
+ *
+ * @param x The column with the rail on the left.
+ * @return The column on the screen.
+ */
+static int on_rail_x(int x)
+{
+    return lcars_rail_right() ? PBL_DISPLAY_WIDTH - 1 - x : x;
+}
+
+/**
+ * @brief Fills one row of a lamp, given with the rail on the left.
+ *
+ * @param ctx The graphics context.
+ * @param y The row.
+ * @param left Its first column.
+ * @param right Its last column.
+ */
+static void fill_lamp_row(GContext *ctx, int y, int left, int right)
+{
+    int x = lcars_rail_right() ? on_rail_x(right) : left;
+
+    graphics_fill_rect(ctx, GRect(x, y, right - left + 1, 1), 0, GCornerNone);
+}
+
+/**
+ * @brief How far a lamp's row reaches out from its two pixel tip, from nothing at the tip to the full
+ * reach at the base.
+ *
+ * @param step How many rows the row is from the tip.
+ * @param rows How many rows the lamp has.
+ * @return The columns the row reaches past the tip on each side.
+ */
+static int lamp_reach(int step, int rows)
+{
+    int reach = KLINGON_TACTICAL_LAMP_MIDDLE - KLINGON_TACTICAL_LAMP_LEFT;
+
+    return (step * reach * 2 + rows - 1) / (2 * (rows - 1));
+}
+
+/**
+ * @brief One of Chang's lamps on Klingon Tactical's lamp block, with its word in black on the block
+ * beside it. A lit lamp is a triangle in the culture's top colour inside a black cut a pixel bigger all
+ * round, and an unlit one is the black cut alone.
+ *
+ * The triangle is filled a row at a time rather than as a path, since a path fill leaves out the pixels
+ * on its right edge and would lean the lamp to the left. Each row is the same either side of the two
+ * pixel tip, so the lamp stays even on either rail.
+ *
+ * @param ctx The graphics context.
+ * @param top The lamp's first row.
+ * @param bottom Its last row.
+ * @param up True for a lamp pointing up, false for one pointing down.
+ * @param word The lamp's word.
+ * @param word_box Where the word is centred, with the rail on the left.
+ * @param on Whether the lamp is lit.
+ */
+static void draw_lamp(GContext *ctx, int top, int bottom, bool up, const char *word, GRect word_box, bool on)
+{
+    int middle = KLINGON_TACTICAL_LAMP_MIDDLE;
+    int rows = bottom - top + 1;
+    int tip = up ? top : bottom;
+    int towards_base = up ? 1 : -1;
+
+    // the cut, a row past the tip and a row past the base, and a column wider each side in between
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    fill_lamp_row(ctx, tip - towards_base, middle, middle + 1);
+    for (int step = 0; step <= rows; step++)
+    {
+        int reach = lamp_reach(step < rows ? step : rows - 1, rows) + 1;
+
+        fill_lamp_row(ctx, tip + step * towards_base, middle - reach, middle + 1 + reach);
+    }
+
+    if (on)
+    {
+        graphics_context_set_fill_color(ctx, layout_colours().top);
+        for (int step = 0; step < rows; step++)
+        {
+            int reach = lamp_reach(step, rows);
+
+            fill_lamp_row(ctx, tip + step * towards_base, middle - reach, middle + 1 + reach);
+        }
+    }
+
+    graphics_context_set_text_color(ctx, GColorBlack);
+    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_10), layout_on_rail(word_box), GTextOverflowModeFill,
+                       GTextAlignmentCenter, NULL);
+}
+
+/**
+ * @brief Klingon Tactical's chrome: the battery ladder by the corner strut, the LINK and QUIET lamps in
+ * Chang's lamp block, and the coordinates in the readout against the band. The frame image carries the
+ * rest, and the panels, the clock, and the date are Tactical's.
+ *
+ * @param ctx The graphics context.
+ */
+static void klingon_tactical_chrome(GContext *ctx)
+{
+    layout_culture_draw_ladder(ctx, &s_klingon_tactical_ladder);
+    draw_lamp(ctx, KLINGON_TACTICAL_LINK_TOP, KLINGON_TACTICAL_LINK_BOTTOM, true, "LINK", KLINGON_TACTICAL_LINK_WORD,
+              system_store_bluetooth());
+    draw_lamp(ctx, KLINGON_TACTICAL_QUIET_TOP, KLINGON_TACTICAL_QUIET_BOTTOM, false, "QUIET",
+              KLINGON_TACTICAL_QUIET_WORD, quiet_time_is_active());
+    layout_culture_draw_coords(ctx, KLINGON_TACTICAL_LAT, KLINGON_TACTICAL_LON, GTextAlignmentRight);
+}
+
 // Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
 // Transporter's do
 const LayoutSpec layout_klingon_transporter = {
@@ -197,6 +323,14 @@ const LayoutSpec layout_klingon_engineering = {
     .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .culture = CULTURE_KLINGON,
     .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
     .chrome = klingon_engineering_chrome, .place = layout_culture_place_stacked_clock, .build = layout_build_stacked,
+};
+
+// Klingon Tactical shares Tactical's twelve picks, its three grids, and its clock and date placed as
+// panels, so its panels sit where Tactical's do and move with them when mirrored
+const LayoutSpec layout_klingon_tactical = {
+    .grids = layout_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
+    .culture = CULTURE_KLINGON, .theme_text = true, .chrome = klingon_tactical_chrome,
+    .place = layout_culture_place_tactical, .build = layout_culture_build_tactical,
 };
 
 // Klingon Stardate shares the Stardate layout's four picks

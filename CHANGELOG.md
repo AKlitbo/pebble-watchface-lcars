@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added Klingon and Romulan versions of Tactical.
 - Added animations, which you can turn on and off on the settings page.
 
 ### Changed

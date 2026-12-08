@@ -27,7 +27,7 @@ static const char *const LAYOUTS[STARFLEET_LAYOUT_COUNT] = {"stardate", "tactica
 
 /// the Klingon and Romulan layouts, in the same order
 static const char *const CULTURE_LAYOUTS[KLINGON_LAYOUT_COUNT] = {
-    "transporter", "engineering", "engineering-mirrored", "stardate", "stardate-mirrored",
+    "transporter", "engineering", "engineering-mirrored", "stardate", "stardate-mirrored", "tactical", "tactical-mirrored",
 };
 
 /** @brief Draws one frame and writes it out. */
