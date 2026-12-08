@@ -213,9 +213,15 @@ static void on_time_tick(void)
 {
     // in Day / Night / Quiet mode the frame theme can change with the hour, so reload it if it moved
     stardate_refresh_theme();
+    anim_rebuilt();
 
     engine_mark_dirty();
     vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
+
+    // the digits that just changed, for the minute change, measured after any theme swap so their
+    // place and colour are the ones now on screen
+    AnimClockBox changed[ANIM_CLOCK_BOXES];
+    anim_minute(changed, stardate_clock_changed(changed, anim_minute_on()));
 }
 
 /// how fresh a weather reading has to be for its callback to count as one that just landed, rather
@@ -515,7 +521,12 @@ static void init(void)
     appmessage_open(INBOX_SIZE);
 
     // the switchboard comes last, so the opening burst paints over a face that is all there
-    anim_init(window_get_root_layer(s_window), engine_mark_dirty);
+    anim_init(window_get_root_layer(s_window), &(AnimHooks){
+        .repaint = engine_mark_dirty,
+        .clock_boxes = stardate_clock_boxes,
+        .accent = stardate_accent,
+        .frame = stardate_frame,
+    });
     anim_enable(lcars_anim(), true);
 
     // dev mode only: force the theme then paint the fixture then subscribe the tap walk

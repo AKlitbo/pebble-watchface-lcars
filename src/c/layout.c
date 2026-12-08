@@ -840,6 +840,171 @@ CultureColours layout_colours(void)
     return culture_colours_for_theme(layout()->culture, stardate_active_theme());
 }
 
+/// the clock's text slots as the last build placed them, the hours first on a stacked clock
+static const Zone *s_clock_zones[ANIM_CLOCK_BOXES];
+static void (*s_clock_texts[ANIM_CLOCK_BOXES])(char *out, size_t size);
+static uint8_t s_clock_count;
+
+/// what each clock slot read at the last look, so the minute change can tell which digits moved
+static char s_clock_seen[ANIM_CLOCK_BOXES][16];
+
+/**
+ * @brief The width a piece of text takes in a font.
+ *
+ * @param text The text.
+ * @param font The font.
+ * @return Its width in pixels.
+ */
+static int text_width(const char *text, GFont font)
+{
+    return graphics_text_layout_get_content_size(text, font, GRect(0, 0, 1000, 200), GTextOverflowModeTrailingEllipsis,
+                                                 GTextAlignmentLeft).w;
+}
+
+/**
+ * @brief The box on screen that a clock slot's text takes, from one character to the end.
+ *
+ * The engine fits a slot's text with the largest of its zone's font tiers that holds it, with 2px to
+ * spare, so the same pick is made here. The box runs the zone's full height and a pixel past the text
+ * on each side, since the effects only touch the pixels in it that are not black.
+ *
+ * @param zone The slot's zone.
+ * @param text The text it shows.
+ * @param from The first character the box covers.
+ * @return The box.
+ */
+static GRect clock_box(const Zone *zone, const char *text, int from)
+{
+    const FontId fonts[4] = {zone->font_id, zone->font_id_fallback, zone->font_id_fallback2, zone->font_id_fallback3};
+    const GRect rects[4] = {zone->rect, zone->rect_fallback, zone->rect_fallback2, zone->rect_fallback3};
+    int chosen = 0;
+
+    for (int tier = 0; tier < 4; tier++)
+    {
+        if (tier > 0 && (rects[tier].size.w == 0 || rects[tier].size.h == 0))
+        {
+            break;
+        }
+
+        chosen = tier;
+
+        if (text_width(text, fonts_get(fonts[tier])) <= rects[tier].size.w - 2)
+        {
+            break;
+        }
+    }
+
+    GFont font = fonts_get(fonts[chosen]);
+    GRect rect = rects[chosen];
+    int whole = text_width(text, font);
+    char head[16];
+
+    snprintf(head, sizeof(head), "%.*s", from, text);
+
+    int lead = from > 0 ? text_width(head, font) : 0;
+    int left = zone->align == GTextAlignmentCenter ? rect.origin.x + (rect.size.w - whole) / 2
+             : zone->align == GTextAlignmentRight  ? rect.origin.x + rect.size.w - whole
+             : rect.origin.x;
+
+    return GRect(left + lead - 1, rect.origin.y, whole - lead + 2, rect.size.h);
+}
+
+/**
+ * @brief Note the clock's text slots from a fresh build.
+ *
+ * A slot that reads the same way as before keeps what it last read, so a rebuild on a tick, such as
+ * a theme swap at sunset, still shows that minute's change. A new slot notes what it reads now.
+ *
+ * @param slots The slots the build made.
+ * @param count How many.
+ */
+static void note_clock(const EngineSlot *slots, uint8_t count)
+{
+    uint8_t found = 0;
+
+    for (uint8_t i = 0; i < count && found < ANIM_CLOCK_BOXES; i++)
+    {
+        bool clock = slots[i].zone == &layout_zones[ZONE_TIME] || slots[i].zone == &layout_zones[ZONE_MINUTES];
+
+        if (!clock || !slots[i].text)
+        {
+            continue;
+        }
+
+        if (found >= s_clock_count || s_clock_texts[found] != slots[i].text)
+        {
+            slots[i].text(s_clock_seen[found], sizeof(s_clock_seen[0]));
+        }
+
+        s_clock_zones[found] = slots[i].zone;
+        s_clock_texts[found] = slots[i].text;
+        found++;
+    }
+
+    s_clock_count = found;
+}
+
+GBitmap *stardate_frame(void)
+{
+    return s_frame_bitmap;
+}
+
+uint8_t stardate_clock_boxes(AnimClockBox boxes[ANIM_CLOCK_BOXES])
+{
+    uint8_t count = 0;
+
+    for (uint8_t i = 0; i < s_clock_count; i++)
+    {
+        char now[16];
+        s_clock_texts[i](now, sizeof(now));
+
+        if (now[0])
+        {
+            boxes[count++] = (AnimClockBox){.box = clock_box(s_clock_zones[i], now, 0), .colour = s_clock_zones[i]->color};
+        }
+    }
+
+    return count;
+}
+
+uint8_t stardate_clock_changed(AnimClockBox boxes[ANIM_CLOCK_BOXES], bool measure)
+{
+    uint8_t count = 0;
+
+    for (uint8_t i = 0; i < s_clock_count; i++)
+    {
+        char now[16];
+        s_clock_texts[i](now, sizeof(now));
+
+        // the box starts at the first character that differs and runs to the end, so 14:29 to 14:30
+        // takes the 30, and text that changed length, such as 9:59 to 10:00, takes all of it
+        int from = 0;
+
+        while (now[from] && now[from] == s_clock_seen[i][from])
+        {
+            from++;
+        }
+
+        bool moved = strcmp(now, s_clock_seen[i]) != 0;
+        bool same_length = strlen(now) == strlen(s_clock_seen[i]);
+
+        if (measure && moved && now[from])
+        {
+            boxes[count++] = (AnimClockBox){.box = clock_box(s_clock_zones[i], now, same_length ? from : 0),
+                                            .colour = s_clock_zones[i]->color};
+        }
+
+        snprintf(s_clock_seen[i], sizeof(s_clock_seen[i]), "%s", now);
+    }
+
+    return count;
+}
+
+GColor stardate_accent(void)
+{
+    return layout()->culture == CULTURE_STARFLEET ? bar_cap_for_theme(stardate_active_theme()) : layout_colours().mark;
+}
+
 uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
 {
     const LayoutSpec *spec = layout();
@@ -873,7 +1038,10 @@ uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
     // overlays first so they sit under the text readouts
     out[0] = (EngineSlot){.frame = bounds, .draw = draw_overlays};
 
-    return spec->build(out, 1, !spec->places_clock || clock_cell >= 0, !spec->places_clock || date_cell >= 0);
+    uint8_t count = spec->build(out, 1, !spec->places_clock || clock_cell >= 0, !spec->places_clock || date_cell >= 0);
+
+    note_clock(out, count);
+    return count;
 }
 
 void stardate_apply_theme(void)

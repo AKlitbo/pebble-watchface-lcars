@@ -87,9 +87,11 @@ typedef struct LcarsSettings
     bool    anim_bars;                // the bars and gauges fill in
     bool    anim_charts;              // the hourly charts grow
     bool    anim_low_battery;         // every animation sits out at 20% or under, off the charger
+    bool    anim_beam;                // the clock beams in with the bars and charts
+    uint8_t anim_minute;              // an AnimMinute, what the digits that just changed do
 } LcarsSettings;
 
-_Static_assert(sizeof(LcarsSettings) == 212, "lcars blob size is frozen at 212 bytes (v11)");
+_Static_assert(sizeof(LcarsSettings) == 214, "lcars blob size is frozen at 214 bytes (v11)");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_klingon_transporter) >= 6 * 3 + 5 + 1,
                "slots_klingon_transporter has to hold six three-digit picks");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_transporter) >= 8 * 3 + 7 + 1,
@@ -275,6 +277,12 @@ static const SettingField s_fields[] = {
       .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_charts), .default_num = 1 },
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_LOW_BATTERY,
       .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_low_battery), .default_num = 1 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_BEAM,
+      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_beam), .default_num = 1 },
+    // the minute change starts off, since it plays every minute rather than when the wearer looks
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_MINUTE,
+      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_minute),
+      .enum_count = ANIM_MINUTE_COUNT, .default_num = ANIM_MINUTE_OFF },
 
     // the ZONE 1 readout's zone. the id is SETTING_COUNT because nothing reads this through the
     // library's typed accessors, only the two helpers at the bottom of this file
@@ -542,6 +550,8 @@ AnimConfig lcars_anim(void)
         .panel_blink = on && s_settings.anim_panel_blink,
         .bars = on && s_settings.anim_bars,
         .charts = on && s_settings.anim_charts,
+        .beam = on && s_settings.anim_beam,
+        .minute = on ? (AnimMinute)s_settings.anim_minute : ANIM_MINUTE_OFF,
         .trigger = (AnimTrigger)s_settings.anim_trigger,
         .often = (AnimOften)s_settings.anim_often,
         .skip_low_battery = s_settings.anim_low_battery,

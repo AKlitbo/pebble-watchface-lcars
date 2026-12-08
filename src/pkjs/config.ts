@@ -232,6 +232,26 @@ function animationSection(): ClayConfigItem {
       'description': 'The steps and heart rate charts grow up from their baseline in a wave.',
       'defaultValue': true,
     },
+    {
+      'type': 'toggle',
+      'messageKey': 'ANIMATION_BEAM',
+      'label': 'Transporter Beam',
+      'description': 'The clock beams in out of a sparkle that settles into the digits.',
+      'defaultValue': true,
+    },
+    { 'type': 'heading', 'defaultValue': 'On the Clock', 'size': 5 },
+    {
+      'type': 'select',
+      'messageKey': 'ANIMATION_MINUTE',
+      'label': 'Minute Change',
+      'description': 'What the digits that just changed do each minute. Blink flashes them in the theme\'s accent. Scan wipes them in from the top behind a bright line. Either one wakes the watch a few more times a minute.',
+      'defaultValue': 0,
+      'options': [
+        { 'label': 'Off (Default)', 'value': 0 },
+        { 'label': 'Blink', 'value': 1 },
+        { 'label': 'Scan', 'value': 2 },
+      ],
+    },
     { 'type': 'heading', 'defaultValue': 'Battery', 'size': 5 },
     {
       'type': 'toggle',

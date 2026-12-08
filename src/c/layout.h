@@ -9,6 +9,7 @@
 #pragma once
 #include <pebble.h>
 
+#include "anim/anim.h"
 #include "ui/engine/engine.h"
 #include "theme/theme.h"
 
@@ -168,6 +169,39 @@ void stardate_refresh_theme(void);
  * @brief Re-apply the theme by swapping the frame bitmap.
  */
 void stardate_apply_theme(void);
+
+/**
+ * @brief The boxes the clock's digits sit in on screen, for Transporter Beam.
+ *
+ * @param boxes Filled with a box for each of the clock's text slots, the hours first on a stacked clock.
+ * @return How many, 0 for a layout showing no clock.
+ */
+uint8_t stardate_clock_boxes(AnimClockBox boxes[ANIM_CLOCK_BOXES]);
+
+/**
+ * @brief The boxes of the clock's digits that changed since the last look, for the minute change.
+ * Each call notes what the clock reads now, so call it once a tick.
+ *
+ * @param boxes Filled with a box for each slot whose text changed, from its first changed character.
+ * @param measure False to only note the text, which skips measuring boxes nothing will use.
+ * @return How many, 0 when nothing changed or with measure off.
+ */
+uint8_t stardate_clock_changed(AnimClockBox boxes[ANIM_CLOCK_BOXES], bool measure);
+
+/**
+ * @brief The frame on show, for the clock effects to tell the frame's pixels from the digits'.
+ *
+ * @return The frame, or NULL when none is drawn.
+ */
+GBitmap *stardate_frame(void);
+
+/**
+ * @brief The theme's accent: the bars' end cap colour on a Starfleet layout, or the mark colour on a
+ * Klingon or Romulan one.
+ *
+ * @return The colour.
+ */
+GColor stardate_accent(void);
 
 /**
  * @brief Tear down the frame, overlays, and fonts.

@@ -1,15 +1,17 @@
 /**
  * @file anim.h
- * @brief The Animations switchboard: the bars filling in and the charts growing as the face wakes,
- * Red Alert when the phone drops, and a panel's bar blinking when its reading changes.
+ * @brief The Animations switchboard: the bars filling in, the charts growing, and the clock beaming in
+ * as the face wakes, Red Alert when the phone drops, a panel's bar blinking when its reading changes,
+ * and the digits that just changed blinking or scanning in each minute.
  *
  * A wake burst runs a frame counter from 1 up to ANIM_TICKS - 1 at ANIM_FRAME_MS a frame, repainting
  * each time, then puts it back to 0 and repaints once more. At 0 every reading below is full, so the
  * face between bursts, the dev walks, and the settings-page previews all look the way they do with no
  * burst at all.
  *
- * Red Alert turns the whole screen red a few times, the clock and text included, through a layer
- * over everything that recolours what is already drawn. A blink flashes a panel's bar white
+ * The beam, the minute change, and Red Alert draw on a layer over everything that changes the pixels
+ * already drawn, so the clock and the panels draw as they always do. Red Alert turns the whole screen
+ * red a few times, the clock and text included. A blink flashes a panel's bar white
  * ANIM_BLINKS times. Quiet Time keeps the face still, and so
  * does a low battery while the Low Battery switch is on.
  *
@@ -47,6 +49,41 @@
 
 /// How many times a bar blinks
 #define ANIM_BLINKS 2
+
+/// How long the changed digits stay in the accent for Minute Blink, and then how long they show their own colour
+#define ANIM_MINUTE_BLINK_MS 140
+
+/// How many times the changed digits blink
+#define ANIM_MINUTE_BLINKS 2
+
+/// How many frames Digit Scan takes to wipe the digits in, at ANIM_FRAME_MS each
+#define ANIM_SCAN_STEPS 6
+
+/// How many rows tall the scan line is
+#define ANIM_SCAN_LINE 2
+
+/// How far through the wake burst, in thousandths, the first digit pixels of the beam land
+#define ANIM_BEAM_START 120
+
+/// How far through it the last of them land, leaving a few frames of whole digits at the end
+#define ANIM_BEAM_END 820
+
+/// In thousandths, how many of the digit pixels still on their way sparkle in a frame
+#define ANIM_BEAM_SPARKLE 140
+
+/// The most boxes the clock takes, the hours and the minutes on a stacked clock
+#define ANIM_CLOCK_BOXES 2
+
+/**
+ * @brief Where some of the clock's digits sit, and the colour they are drawn in. The effects only touch
+ * the pixels in the box that are that colour, so anything else drawn inside it, such as an AM tab,
+ * is left alone.
+ */
+typedef struct
+{
+    GRect box;      ///< the digits' box on screen
+    GColor colour;  ///< the digits' colour
+} AnimClockBox;
 
 // TODO: this wake trigger is copied from Sketchbook Horizon's anim.c. lift both into the framework
 // once a third face wants it. it would then have to share the one accelerometer subscription an app
@@ -94,13 +131,24 @@ typedef enum
     ANIM_OFTEN_COUNT,
 } AnimOften;
 
+/** @brief What the digits that just changed do each minute. The values are what the settings page saves. */
+typedef enum
+{
+    ANIM_MINUTE_OFF = 0,    ///< nothing
+    ANIM_MINUTE_BLINK = 1,  ///< they flash in the theme's accent twice
+    ANIM_MINUTE_SCAN = 2,   ///< they wipe in from the top behind an accent line
+    ANIM_MINUTE_COUNT,
+} AnimMinute;
+
 /** @brief The switchboard's picks, with the Animations switch already folded in. */
 typedef struct
 {
-    bool red_alert;         ///< the frame pulses red when the phone drops
+    bool red_alert;         ///< the screen pulses red when the phone drops
     bool panel_blink;       ///< a panel's bar blinks when its reading changes
     bool bars;              ///< the bars and rail gauges fill in on a wake burst
     bool charts;            ///< the hourly charts grow on a wake burst
+    bool beam;              ///< the clock beams in on a wake burst
+    AnimMinute minute;      ///< what the digits that just changed do each minute
     AnimTrigger trigger;    ///< what plays the wake burst
     AnimOften often;        ///< the shortest gap between two
     bool skip_low_battery;  ///< everything sits out at ANIM_LOW_BATTERY or under, off the charger
@@ -118,14 +166,30 @@ typedef enum
     ANIM_SOURCE_ACTIVE_GOAL = 1 << 5,    ///< the active minutes goal was met
 } AnimSource;
 
+/** @brief What the switchboard asks the face for. */
+typedef struct
+{
+    /// repaints the panels, called once a frame during a burst or a blink and once as it ends
+    void (*repaint)(void);
+
+    /// fills in the boxes the clock's digits sit in and says how many, 0 for a layout showing no clock
+    uint8_t (*clock_boxes)(AnimClockBox boxes[ANIM_CLOCK_BOXES]);
+
+    /// the theme's accent, which Minute Blink and Digit Scan draw in
+    GColor (*accent)(void);
+
+    /// the frame on show, so a pixel of the frame in the digits' colour is not taken for a digit
+    GBitmap *(*frame)(void);
+} AnimHooks;
+
 /**
- * @brief Remember what repaints the panels, and put Red Alert's layer over everything. Starts nothing,
+ * @brief Remember what the face offers, and put the effects layer over everything. Starts nothing,
  * and watches for nothing until anim_enable turns it on.
  *
- * @param root The window's root layer, with every other layer already added, so Red Alert's sits on top.
- * @param repaint Repaints the panels, called once a frame during a burst or a blink and once as it ends.
+ * @param root The window's root layer, with every other layer already added, so the effects layer sits on top.
+ * @param hooks What the face offers. Copied, so it need not outlive the call.
  */
-void anim_init(Layer *root, void (*repaint)(void));
+void anim_init(Layer *root, const AnimHooks *hooks);
 
 /**
  * @brief Take up the switchboard's picks.
@@ -157,6 +221,30 @@ void anim_red_alert(void);
  * @param sources One or more AnimSource bits.
  */
 void anim_blink(uint8_t sources);
+
+/**
+ * @brief The clock just moved on. Play the Minute Change over the digits that changed, if it is on.
+ *
+ * Quiet Time, a low battery with Rest on Low Battery on, and a notification over the face all skip it.
+ * A dev build never plays it, since the dev walks shoot still frames.
+ *
+ * @param boxes The boxes the changed digits sit in.
+ * @param count How many boxes, 0 when nothing changed.
+ */
+void anim_minute(const AnimClockBox *boxes, uint8_t count);
+
+/**
+ * @brief The face rebuilt its layers, such as for a theme swap on a tick. A wake burst still running
+ * takes the clock's place again, and the effects layer goes back over the new layers.
+ */
+void anim_rebuilt(void);
+
+/**
+ * @brief Whether the Minute Change is on, so the face can skip measuring digits nothing will use.
+ *
+ * @return True for Blink or Scan.
+ */
+bool anim_minute_on(void);
 
 /**
  * @brief Whether a panel's bar is lit white right now.

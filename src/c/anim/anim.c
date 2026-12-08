@@ -16,17 +16,26 @@
  */
 
 static AnimConfig s_config;
-static void (*s_repaint)(void);
+static AnimHooks s_hooks;
 
 static uint8_t s_tick;     ///< the wake burst's frame, from 1 up during a burst and 0 when still
 static AppTimer *s_timer;  ///< steps the wake burst
 
-static Layer *s_root;          ///< the window's root, which Red Alert's layer is put back on top of
-static Layer *s_red_layer;     ///< sits over everything and turns the screen red during Red Alert
+static Layer *s_root;          ///< the window's root, which the effects layer is put back on top of
+static Layer *s_fx_layer;      ///< sits over everything and changes what is already drawn, for the clock and Red Alert
 static bool s_red_on;          ///< the screen is red right now
 static uint8_t s_reds[64];     ///< the red each of the 64 colours turns, by its colour bits
 static uint8_t s_red_phase;    ///< the Red Alert step, red on the even ones
 static AppTimer *s_red_timer;  ///< steps Red Alert
+
+static AnimClockBox s_beam_boxes[ANIM_CLOCK_BOXES];  ///< the clock's digits the wake burst beams in
+static uint8_t s_beam_count;                  ///< how many of s_beam_boxes hold a box
+
+static AnimClockBox s_minute_boxes[ANIM_CLOCK_BOXES];  ///< the digits that just changed
+static uint8_t s_minute_count;                  ///< how many of s_minute_boxes hold a box
+static GColor s_minute_colours[ANIM_CLOCK_BOXES];  ///< the colour each box blinks and scans in
+static uint8_t s_minute_phase;                  ///< the minute effect's step
+static AppTimer *s_minute_timer;                ///< steps the minute effect
 
 static uint8_t s_blink_sources;  ///< the AnimSource bits blinking now
 static uint8_t s_blink_phase;    ///< the blink step, lit on the even ones
@@ -63,10 +72,33 @@ static bool keep_still(void)
 /** @brief Repaint the panels, once anim_init has said how. */
 static void repaint(void)
 {
-    if (s_repaint)
+    if (s_hooks.repaint)
     {
-        s_repaint();
+        s_hooks.repaint();
     }
+}
+
+/**
+ * @brief Put the effects layer back on top and ask for a repaint.
+ *
+ * A rebuild of the panels adds their layers over it, so it goes back on top before each effect starts.
+ *
+ * @param raise True as an effect starts, false for its later steps.
+ */
+static void fx_dirty(bool raise)
+{
+    if (!s_fx_layer)
+    {
+        return;
+    }
+
+    if (raise)
+    {
+        layer_remove_from_parent(s_fx_layer);
+        layer_add_child(s_root, s_fx_layer);
+    }
+
+    layer_mark_dirty(s_fx_layer);
 }
 
 // --- the wake burst ---
@@ -170,13 +202,23 @@ static bool take_turn(void)
  */
 static void start_burst(bool preview)
 {
-    if (s_timer || !(s_config.bars || s_config.charts) || keep_still() || (!preview && !take_turn()))
+    if (s_timer || !(s_config.bars || s_config.charts || s_config.beam) || keep_still() ||
+        (!preview && !take_turn()))
     {
         return;
     }
 
     s_tick = 1;
     s_timer = app_timer_register(ANIM_FRAME_MS, on_frame, NULL);
+
+    // the clock's place is read as the burst starts, since a save can move it
+    s_beam_count = s_config.beam && s_hooks.clock_boxes ? s_hooks.clock_boxes(s_beam_boxes) : 0;
+
+    if (s_beam_count)
+    {
+        fx_dirty(true);
+    }
+
     repaint();
 }
 
@@ -597,18 +639,255 @@ static GColor red_of(GColor colour)
          : GColorBulgarianRose;
 }
 
+/** @brief Turn everything already drawn red. Each pixel is one lookup in s_reds. */
+static void paint_red(GBitmap *screen)
+{
+    GRect bounds = gbitmap_get_bounds(screen);
+
+    for (int y = bounds.origin.y; y < bounds.origin.y + bounds.size.h; y++)
+    {
+        GBitmapDataRowInfo row = gbitmap_get_data_row_info(screen, y);
+
+        for (int x = row.min_x; x <= row.max_x; x++)
+        {
+            row.data[x] = s_reds[row.data[x] & 0x3F];
+        }
+    }
+}
+
 /**
- * @brief Turn everything already drawn red, pixel by pixel, while Red Alert is on.
+ * @brief A steady random number for a pixel and a step, so the sparkle holds still within a frame.
  *
- * It sits over every other layer, so the frame, the bars, the panels, and the clock all turn
- * together. Each pixel is one lookup in s_reds, which costs a few milliseconds a pulse.
+ * @param x The pixel's column.
+ * @param y Its row.
+ * @param step The frame, or any number that picks another set.
+ * @return 0 to 999.
+ */
+static int pixel_roll(int x, int y, int step)
+{
+    uint32_t h = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u + (uint32_t)step * 2246822519u;
+
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return (int)((h ^ (h >> 16)) % 1000);
+}
+
+/**
+ * @brief The rows of a box that are on the screen.
+ *
+ * @param screen The frame buffer.
+ * @param box The box.
+ * @param top Set to its first row on screen.
+ * @param bottom Set to one past its last.
+ */
+static void rows_on_screen(GBitmap *screen, GRect box, int *top, int *bottom)
+{
+    GRect bounds = gbitmap_get_bounds(screen);
+
+    *top = box.origin.y < bounds.origin.y ? bounds.origin.y : box.origin.y;
+    *bottom = box.origin.y + box.size.h;
+
+    if (*bottom > bounds.origin.y + bounds.size.h)
+    {
+        *bottom = bounds.origin.y + bounds.size.h;
+    }
+}
+
+/**
+ * @brief The colour bits of the frame's own pixel at a spot, for a 16 colour frame.
+ *
+ * @param frame The frame.
+ * @param x The column.
+ * @param y The row.
+ * @return The low six colour bits, or 0xFF where the frame has no pixel to read.
+ */
+static uint8_t frame_colour(GBitmap *frame, int x, int y)
+{
+    GRect bounds = gbitmap_get_bounds(frame);
+
+    if (x < bounds.origin.x || y < bounds.origin.y || x >= bounds.origin.x + bounds.size.w ||
+        y >= bounds.origin.y + bounds.size.h)
+    {
+        return 0xFF;
+    }
+
+    const uint8_t *data = gbitmap_get_data(frame);
+    const GColor *palette = gbitmap_get_palette(frame);
+
+    // two pixels a byte, the left one in the high half
+    uint8_t byte = data[y * gbitmap_get_bytes_per_row(frame) + x / 2];
+    uint8_t index = x % 2 == 0 ? byte >> 4 : byte & 0x0F;
+
+    return palette[index].argb & 0x3F;
+}
+
+/**
+ * @brief Calls back once for each of a box's pixels drawn in the digits' colour, with a pointer to it.
+ *
+ * The box is cut to the screen first, so a clock near an edge never reaches past it. A Klingon or
+ * Romulan clock sits over the frame's mesh or grid, which some themes, such as Mono, draw in the
+ * clock's own colour. A pixel where the frame itself has that colour belongs to the frame, so it is
+ * left alone.
+ *
+ * @param screen The frame buffer.
+ * @param digits The box and the digits' colour.
+ * @param visit Called for each pixel, with its place and the pixel.
+ * @param data Handed on to visit.
+ */
+static void each_lit(GBitmap *screen, AnimClockBox digits, void (*visit)(int x, int y, uint8_t *pixel, void *data),
+                     void *data)
+{
+    GRect box = digits.box;
+    // the low six bits hold the colour. the top two are the alpha, which the screen keeps opaque
+    uint8_t colour = digits.colour.argb & 0x3F;
+    GBitmap *frame = s_hooks.frame ? s_hooks.frame() : NULL;
+    int top;
+    int bottom;
+
+    if (frame && (gbitmap_get_format(frame) != GBitmapFormat4BitPalette || !gbitmap_get_palette(frame)))
+    {
+        frame = NULL;
+    }
+
+    rows_on_screen(screen, box, &top, &bottom);
+
+    for (int y = top; y < bottom; y++)
+    {
+        GBitmapDataRowInfo row = gbitmap_get_data_row_info(screen, y);
+        int left = box.origin.x < row.min_x ? row.min_x : box.origin.x;
+        int right = box.origin.x + box.size.w - 1;
+
+        if (right > row.max_x)
+        {
+            right = row.max_x;
+        }
+
+        for (int x = left; x <= right; x++)
+        {
+            if ((row.data[x] & 0x3F) == colour && !(frame && frame_colour(frame, x, y) == colour))
+            {
+                visit(x, y, &row.data[x], data);
+            }
+        }
+    }
+}
+
+/**
+ * @brief Transporter Beam: a digit pixel stays dark until its turn, with a sparkle playing over the
+ * digits that are still on their way.
+ *
+ * @param x The pixel's column.
+ * @param y Its row.
+ * @param pixel The pixel.
+ * @param data The burst's progress, 0 to 1000, as an int pointer.
+ */
+static void beam_pixel(int x, int y, uint8_t *pixel, void *data)
+{
+    int progress = *(const int *)data;
+
+    // every pixel lands somewhere between ANIM_BEAM_START and ANIM_BEAM_END of the way through
+    int ready = ANIM_BEAM_START + pixel_roll(x, y, 7) * (ANIM_BEAM_END - ANIM_BEAM_START) / 1000;
+
+    if (progress >= ready)
+    {
+        return;
+    }
+
+    *pixel = pixel_roll(x, y, s_tick) < ANIM_BEAM_SPARKLE ? GColorCelesteARGB8 : GColorBlackARGB8;
+}
+
+/**
+ * @brief Minute Blink: a digit pixel takes the accent.
+ *
+ * @param x Unused.
+ * @param y Unused.
+ * @param pixel The pixel.
+ * @param data The colour, as a GColor pointer.
+ */
+static void blink_pixel(int x, int y, uint8_t *pixel, void *data)
+{
+    *pixel = ((const GColor *)data)->argb;
+}
+
+/**
+ * @brief Digit Scan: a digit pixel below the scan line goes dark.
+ *
+ * @param x Unused.
+ * @param y The pixel's row.
+ * @param pixel The pixel.
+ * @param data The scan line's row, as an int pointer.
+ */
+static void scan_pixel(int x, int y, uint8_t *pixel, void *data)
+{
+    if (y > *(const int *)data)
+    {
+        *pixel = GColorBlackARGB8;
+    }
+}
+
+/**
+ * @brief Draw the minute effect's step over the digits that just changed.
+ *
+ * @param screen The frame buffer.
+ */
+static void paint_minute(GBitmap *screen)
+{
+    for (int i = 0; i < s_minute_count; i++)
+    {
+        AnimClockBox digits = s_minute_boxes[i];
+        GRect box = digits.box;
+
+        if (s_config.minute == ANIM_MINUTE_BLINK)
+        {
+            if (s_minute_phase % 2 == 0)
+            {
+                each_lit(screen, digits, blink_pixel, &s_minute_colours[i]);
+            }
+
+            continue;
+        }
+
+        // the line runs from the top of the digits to their foot over the steps, then the digits stand whole
+        int line = box.origin.y + s_minute_phase * box.size.h / (ANIM_SCAN_STEPS - 1);
+
+        each_lit(screen, digits, scan_pixel, &line);
+
+        // the scan line itself, across the whole box, kept to the rows on screen
+        int top;
+        int bottom;
+
+        rows_on_screen(screen, box, &top, &bottom);
+
+        for (int y = line < top ? top : line; y < line + ANIM_SCAN_LINE && y < bottom; y++)
+        {
+            GBitmapDataRowInfo row = gbitmap_get_data_row_info(screen, y);
+
+            for (int x = box.origin.x; x < box.origin.x + box.size.w; x++)
+            {
+                if (x >= row.min_x && x <= row.max_x)
+                {
+                    row.data[x] = s_minute_colours[i].argb;
+                }
+            }
+        }
+    }
+}
+
+/**
+ * @brief The effects layer's paint: the beam and the minute effect over the clock, then Red Alert over
+ * everything.
+ *
+ * It sits over every other layer and changes the pixels already drawn, so the clock and the panels
+ * keep drawing as they always do. Nothing here runs between effects.
  *
  * @param layer Unused.
  * @param ctx The graphics context.
  */
-static void draw_red(Layer *layer, GContext *ctx)
+static void draw_fx(Layer *layer, GContext *ctx)
 {
-    if (!s_red_on)
+    bool beam = s_config.beam && s_tick != 0 && s_beam_count > 0;
+    bool minute = s_minute_timer != NULL && s_minute_count > 0;
+
+    if (!beam && !minute && !s_red_on)
     {
         return;
     }
@@ -620,16 +899,24 @@ static void draw_red(Layer *layer, GContext *ctx)
         return;
     }
 
-    GRect bounds = gbitmap_get_bounds(screen);
-
-    for (int y = bounds.origin.y; y < bounds.origin.y + bounds.size.h; y++)
+    if (beam)
     {
-        GBitmapDataRowInfo row = gbitmap_get_data_row_info(screen, y);
+        int progress = (s_tick - 1) * 1000 / (ANIM_TICKS - 2);
 
-        for (int x = row.min_x; x <= row.max_x; x++)
+        for (int i = 0; i < s_beam_count; i++)
         {
-            row.data[x] = s_reds[row.data[x] & 0x3F];
+            each_lit(screen, s_beam_boxes[i], beam_pixel, &progress);
         }
+    }
+
+    if (minute)
+    {
+        paint_minute(screen);
+    }
+
+    if (s_red_on)
+    {
+        paint_red(screen);
     }
 
     graphics_release_frame_buffer(ctx, screen);
@@ -643,20 +930,7 @@ static void draw_red(Layer *layer, GContext *ctx)
 static void set_red(bool red)
 {
     s_red_on = red;
-
-    if (!s_red_layer)
-    {
-        return;
-    }
-
-    // a rebuild of the panels adds their layers over this one, so it goes back on top first
-    if (red)
-    {
-        layer_remove_from_parent(s_red_layer);
-        layer_add_child(s_root, s_red_layer);
-    }
-
-    layer_mark_dirty(s_red_layer);
+    fx_dirty(red);
 }
 
 /** @brief Stop Red Alert where it stands and give the screen its own colours back. */
@@ -697,7 +971,7 @@ void anim_red_alert(void)
     return;
 #endif
 
-    if (!s_config.red_alert || !s_red_layer || keep_still())
+    if (!s_config.red_alert || !s_fx_layer || keep_still())
     {
         return;
     }
@@ -832,11 +1106,100 @@ bool anim_blink_lit(uint8_t id)
     return s_blink_timer && s_blink_phase % 2 == 0 && (s_blink_sources & source_of(id));
 }
 
+// --- the minute change ---
+
+/** @brief Stop the minute effect where it stands, with no repaint. */
+static void stop_minute(void)
+{
+    if (s_minute_timer)
+    {
+        app_timer_cancel(s_minute_timer);
+        s_minute_timer = NULL;
+    }
+}
+
+/**
+ * @brief Step the minute effect on, or end it and give the digits back.
+ *
+ * @param data Unused.
+ */
+static void on_minute(void *data)
+{
+    s_minute_phase++;
+
+    int steps = s_config.minute == ANIM_MINUTE_BLINK ? ANIM_MINUTE_BLINKS * 2 : ANIM_SCAN_STEPS;
+    int step_ms = s_config.minute == ANIM_MINUTE_BLINK ? ANIM_MINUTE_BLINK_MS : ANIM_FRAME_MS;
+
+    s_minute_timer = s_minute_phase < steps ? app_timer_register(step_ms, on_minute, NULL) : NULL;
+    fx_dirty(false);
+}
+
+bool anim_minute_on(void)
+{
+    return s_config.minute != ANIM_MINUTE_OFF;
+}
+
+void anim_minute(const AnimClockBox *boxes, uint8_t count)
+{
+#if DEV_MODE
+    // the dev walks shoot still frames, so nothing moves over them
+    return;
+#endif
+
+    if (s_config.minute == ANIM_MINUTE_OFF || count == 0 || !s_fx_layer || keep_still())
+    {
+        return;
+    }
+
+#if !DEV_MODE
+    if (!s_focused)
+    {
+        return;
+    }
+#endif
+
+    stop_minute();
+    s_minute_count = count > ANIM_CLOCK_BOXES ? ANIM_CLOCK_BOXES : count;
+    memcpy(s_minute_boxes, boxes, s_minute_count * sizeof(AnimClockBox));
+
+    GColor accent = s_hooks.accent ? s_hooks.accent() : GColorOrange;
+
+    // a box whose digits are already the accent would blink and scan to no effect, so it takes white,
+    // or orange on white digits. each box checks its own, since a stacked clock colours its hours and
+    // minutes apart
+    for (int i = 0; i < s_minute_count; i++)
+    {
+        GColor own = boxes[i].colour;
+
+        s_minute_colours[i] = !gcolor_equal(accent, own)        ? accent
+                            : gcolor_equal(own, GColorWhite)    ? GColorOrange
+                            : GColorWhite;
+    }
+    s_minute_phase = 0;
+
+    int step_ms = s_config.minute == ANIM_MINUTE_BLINK ? ANIM_MINUTE_BLINK_MS : ANIM_FRAME_MS;
+
+    s_minute_timer = app_timer_register(step_ms, on_minute, NULL);
+    fx_dirty(true);
+}
+
+void anim_rebuilt(void)
+{
+    if (s_tick == 0)
+    {
+        return;
+    }
+
+    // the rebuild can move the clock or change its colour, and its new layers sit over the effects layer
+    s_beam_count = s_config.beam && s_hooks.clock_boxes ? s_hooks.clock_boxes(s_beam_boxes) : 0;
+    fx_dirty(true);
+}
+
 // --- the switchboard ---
 
-void anim_init(Layer *root, void (*repaint_fn)(void))
+void anim_init(Layer *root, const AnimHooks *hooks)
 {
-    s_repaint = repaint_fn;
+    s_hooks = *hooks;
 
     for (int bits = 0; bits < 64; bits++)
     {
@@ -844,9 +1207,9 @@ void anim_init(Layer *root, void (*repaint_fn)(void))
     }
 
     s_root = root;
-    s_red_layer = layer_create(layer_get_bounds(root));
-    layer_set_update_proc(s_red_layer, draw_red);
-    layer_add_child(root, s_red_layer);
+    s_fx_layer = layer_create(layer_get_bounds(root));
+    layer_set_update_proc(s_fx_layer, draw_fx);
+    layer_add_child(root, s_fx_layer);
 
 #if !DEV_MODE
     app_focus_service_subscribe_handlers((AppFocusHandlers){.will_focus = on_will_focus,
@@ -869,7 +1232,18 @@ void anim_enable(AnimConfig config, bool launch)
         repaint();
     }
 
-    bool waking = config.bars || config.charts;
+    // a save rebuilds the face and can move the clock or switch between Blink and Scan, so a minute
+    // change still playing just stops. the next minute plays the new pick
+    if (s_minute_timer)
+    {
+        stop_minute();
+        fx_dirty(false);
+    }
+
+    bool waking = config.bars || config.charts || config.beam;
+
+    // a burst still running when a save lands keeps going, over the rebuilt face
+    anim_rebuilt();
 
 #if DEV_MODE
     // the dev walk steps on the same tap and shoots still frames, so it keeps the face still
@@ -886,8 +1260,8 @@ void anim_enable(AnimConfig config, bool launch)
 
     // playing the opening burst here rather than on the launch's focus event means the first paint
     // already has the bars empty. a burst on a save shows the picks on the watch straight away, and
-    // one already running is left to finish
-    // a save that lands while a notification covers the face plays nothing nobody would see
+    // one already running is left to finish. a save that lands while a notification covers the face
+    // plays nothing, since nobody would see it
     if (!s_focused)
     {
         return;
@@ -908,6 +1282,7 @@ void anim_deinit(void)
     // the window is on its way down, so everything just stops with no repaint
     stop_burst();
     stop_blink();
+    stop_minute();
 
     if (s_red_timer)
     {
@@ -915,10 +1290,10 @@ void anim_deinit(void)
         s_red_timer = NULL;
     }
 
-    if (s_red_layer)
+    if (s_fx_layer)
     {
-        layer_destroy(s_red_layer);
-        s_red_layer = NULL;
+        layer_destroy(s_fx_layer);
+        s_fx_layer = NULL;
     }
 }
 
