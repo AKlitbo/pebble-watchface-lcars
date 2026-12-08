@@ -56,6 +56,23 @@ void layout_culture_draw_state(GContext *ctx, GRect box, bool slant_left, bool s
                        GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 }
 
+/**
+ * @brief Cuts a coordinate to two decimals, so 33-440 reads 33-44. The phone sends three, which the
+ * culture readouts have no room for at Antonio 10, and two still place the watch to within a kilometre.
+ *
+ * @param text The coordinate as the phone sent it, cut in place.
+ */
+static void two_decimals(char *text)
+{
+    // the fraction follows the last dash, and a dash at the very start is the minus sign
+    char *dash = strrchr(text + 1, '-');
+
+    if (dash && strlen(dash + 1) > 2)
+    {
+        dash[3] = '\0';
+    }
+}
+
 void layout_culture_draw_lat(GContext *ctx, bool centred)
 {
     char text[24];
@@ -63,6 +80,7 @@ void layout_culture_draw_lat(GContext *ctx, bool centred)
 
     graphics_context_set_text_color(ctx, layout_colours().reading);
     readout_lat(text, sizeof(text));
+    two_decimals(text);
     graphics_draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), layout_on_rail(CULTURE_LAT), GTextOverflowModeFill,
                        centred ? GTextAlignmentCenter : align, NULL);
 }
@@ -281,7 +299,9 @@ void layout_culture_draw_coords(GContext *ctx, GRect lat, GRect lon, GTextAlignm
 
     graphics_context_set_text_color(ctx, layout_colours().reading);
     readout_lat(text, sizeof(text));
+    two_decimals(text);
     graphics_draw_text(ctx, text, font, layout_on_rail(lat), GTextOverflowModeFill, align, NULL);
     readout_lon(text, sizeof(text));
+    two_decimals(text);
     graphics_draw_text(ctx, text, font, layout_on_rail(lon), GTextOverflowModeFill, align, NULL);
 }
