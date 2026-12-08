@@ -874,9 +874,11 @@ static void place_zones(int clock_cell, int date_cell)
         layout_zones[zones_on_rail[index]].align = rail_align;
     }
 
-    // the clock is white and the AM or PM a small white word tucked against it, unless the layout
-    // moves or recolours them
+    // the clock and the date are white and the AM or PM a small white word tucked against the clock,
+    // unless the layout moves or recolours them. each goes back to white here, since a Klingon or
+    // Romulan layout's colour would otherwise stay on the next layout picked
     layout_zones[ZONE_TIME].color = GColorWhite;
+    layout_zones[ZONE_DATE].color = GColorWhite;
     layout_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_10;
     layout_zones[ZONE_MERIDIEM].align = GTextAlignmentRight;
     layout_zones[ZONE_MERIDIEM].color = GColorWhite;
