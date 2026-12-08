@@ -183,14 +183,14 @@ function animationSection(): ClayConfigItem {
       'type': 'toggle',
       'messageKey': 'ANIMATION_RED_ALERT',
       'label': 'Red Alert',
-      'description': 'The frame flashes red three times when your phone disconnects.',
+      'description': 'The whole screen flashes red when your phone disconnects.',
       'defaultValue': true,
     },
     {
       'type': 'toggle',
       'messageKey': 'ANIMATION_PANEL_BLINK',
       'label': 'Panel Blink',
-      'description': "A panel's bar blinks twice when new weather lands, the next event changes, or you meet a goal.",
+      'description': "A panel's bar blinks when new weather arrives, your next event changes, or you meet a goal.",
       'defaultValue': true,
     },
     { 'type': 'heading', 'defaultValue': 'When You Look', 'size': 5 },
@@ -198,7 +198,7 @@ function animationSection(): ClayConfigItem {
       'type': 'select',
       'messageKey': 'ANIMATION_TRIGGER',
       'label': 'Play On',
-      'description': 'What plays the animations in this group. Opening the face includes a notification closing over it. Raise to Look checks your wrist twice a second, which costs a little battery.',
+      'description': 'What starts the animations below. Opening the face also counts when a notification closes. Raise to Look watches your wrist, which uses a little more battery.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Opening the Face (Default)', 'value': 0 },
@@ -210,7 +210,7 @@ function animationSection(): ClayConfigItem {
       'type': 'select',
       'messageKey': 'ANIMATION_OFTEN',
       'label': 'How Often',
-      'description': 'The shortest time between two plays. A longer gap saves battery.',
+      'description': 'Limits how often they play. A longer gap saves battery.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Every Time (Default)', 'value': 0 },
@@ -222,21 +222,21 @@ function animationSection(): ClayConfigItem {
       'type': 'toggle',
       'messageKey': 'ANIMATION_BARS',
       'label': 'Bars Fill In',
-      'description': 'Goal bars, progress bars, and the rail gauges sweep out from empty to their reading.',
+      'description': 'Goal bars, progress bars, and gauges fill in from empty.',
       'defaultValue': true,
     },
     {
       'type': 'toggle',
       'messageKey': 'ANIMATION_CHARTS',
       'label': 'Charts Grow',
-      'description': 'The steps and heart rate charts grow up from their baseline in a wave.',
+      'description': 'The steps and heart rate charts rise in a wave.',
       'defaultValue': true,
     },
     {
       'type': 'toggle',
       'messageKey': 'ANIMATION_BEAM',
       'label': 'Transporter Beam',
-      'description': 'The clock beams in out of a sparkle that settles into the digits.',
+      'description': 'The clock sparkles into place, like a transporter beam.',
       'defaultValue': true,
     },
     { 'type': 'heading', 'defaultValue': 'On the Clock', 'size': 5 },
@@ -244,7 +244,7 @@ function animationSection(): ClayConfigItem {
       'type': 'select',
       'messageKey': 'ANIMATION_MINUTE',
       'label': 'Minute Change',
-      'description': 'What the digits that just changed do each minute. Blink flashes them in the theme\'s accent. Scan wipes them in from the top behind a bright line. Either one wakes the watch a few more times a minute.',
+      'description': 'Animates the digits that change each minute. Blink flashes them in the theme\'s accent. Scan wipes them in from the top. Either one uses a little more battery.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Off (Default)', 'value': 0 },
@@ -257,7 +257,7 @@ function animationSection(): ClayConfigItem {
       'type': 'toggle',
       'messageKey': 'ANIMATION_LOW_BATTERY',
       'label': 'Rest on Low Battery',
-      'description': 'Skips every animation at 20% or under while the watch is off the charger.',
+      'description': 'Pauses every animation at 20% battery or less, unless the watch is charging.',
       'defaultValue': true,
     },
   ];
@@ -268,7 +268,7 @@ function animationSection(): ClayConfigItem {
       'type': 'toggle',
       'messageKey': 'ANIMATION_ON',
       'label': 'Animations',
-      'description': 'Turns every animation below on or off at once. Each keeps its own pick while they are off.',
+      'description': 'Turns every animation off at once. Your choices below are kept for when you turn them back on.',
       'defaultValue': true,
     },
   ];
@@ -287,7 +287,7 @@ function mirrorRow(messageKey: string): ClayConfigItem {
     'type': 'toggle',
     'messageKey': messageKey,
     'label': 'Mirrored',
-    'description': 'Runs the rail down the right. Your panels keep their places.',
+    'description': 'Puts the rail on the right. Your panels stay where they are.',
     'defaultValue': false,
   };
 }
@@ -318,54 +318,33 @@ const THEME_OPTIONS = [
 const CONSOLES: ConsoleFamily[] = [
   {
     label: 'Starfleet',
+    colour: '#ff9c00',
     layouts: [
-      { label: 'Stardate', value: 0, hint: 'The classic LCARS frame, with four panels under the clock.' },
-      { label: 'Tactical', value: 2, hint: 'Panels in all three frames, with the clock and date as panels you can move.' },
-      { label: 'Engineering', value: 4, hint: 'The clock stacked beside six panels.' },
-      { label: 'Transporter', value: 6, hint: 'The clock over eight panels between two gauge rails.' },
+      { label: 'Stardate', value: 0, hint: 'The classic LCARS look, with a big clock and the stardate over four panels.' },
+      { label: 'Tactical', value: 2, hint: 'Up to twelve panels in three frames. The clock and date are panels too, so you can move them or swap them out.' },
+      { label: 'Engineering', value: 4, hint: 'The hours over the minutes beside six panels, with a power core gauge down the rail.' },
+      { label: 'Transporter', value: 6, hint: 'The clock in its own frame over eight panels, with a gauge down each side.' },
     ],
   },
   {
     label: 'Klingon',
+    colour: '#e8452c',
     layouts: [
-      { label: 'Stardate', value: 12, hint: 'My take on a Klingon console you can read, with the clock over the date and four panels.' },
-      { label: 'Engineering', value: 10, hint: 'My take on a Klingon console you can read, with the clock stacked beside six panels.' },
-      { label: 'Transporter', value: 8, hint: 'My take on a Klingon console you can read, with the clock over six panels between two gauges.' },
+      { label: 'Stardate', value: 12, hint: 'Sharp angles and a hexagon mesh, with the date over the clock and four panels below.' },
+      { label: 'Engineering', value: 10, hint: 'The hours over the minutes in a tall hexagon, beside six panels.' },
+      { label: 'Transporter', value: 8, hint: 'The clock in a hexagon over six panels, with a slat gauge down each side.' },
     ],
   },
   {
     label: 'Romulan',
+    colour: '#2fc4a2',
     layouts: [
-      { label: 'Stardate', value: 18, hint: 'My take on a Romulan console you can read, with the date over the clock and four panels.' },
-      { label: 'Engineering', value: 16, hint: 'My take on a Romulan console you can read, with the clock stacked beside six panels.' },
-      { label: 'Transporter', value: 14, hint: 'My take on a Romulan console you can read, with the clock over six panels between two gauges.' },
+      { label: 'Stardate', value: 18, hint: 'Thin double lines and stepped corners, with the date over the clock and four panels below.' },
+      { label: 'Engineering', value: 16, hint: 'The hours over the minutes, beside six panels.' },
+      { label: 'Transporter', value: 14, hint: 'The clock over six panels, with a gauge down each side.' },
     ],
   },
 ];
-
-// the line under the Frame Theme tiles for the picked theme, by the name its tile shows, so it says
-// which schemes come from the shows and which are my own. Klingon is the name Klingon Replica takes
-// on the Klingon and Romulan layouts, and Romulan the name Romulan Replica takes on the Romulan ones,
-// where each is that console's own theme
-const THEME_HINTS: Record<string, string> = {
-  'Classic': 'The LCARS colours from The Next Generation.',
-  'Nemesis Blue': 'The blue LCARS from Star Trek: Nemesis.',
-  'Deep Space Nine': 'The LCARS colours from Deep Space Nine.',
-  'Defiant': 'The LCARS colours from the USS Defiant.',
-  'Voyager': 'The LCARS colours from Voyager.',
-  'Lower Decks': 'The LCARS colours from Lower Decks.',
-  'Lower Decks PADD': 'The PADD screens from Lower Decks.',
-  'Classic Mono': 'My take on Classic in a single colour.',
-  'Voyager Mono': 'My take on Voyager in a single colour.',
-  'Lower Decks Mono': 'My take on Lower Decks in a single colour.',
-  'Lower Decks PADD Mono': 'My take on Lower Decks PADD in a single colour.',
-  'Borg Replica': 'My take on LCARS, inspired by the colour scheme of Borg screens.',
-  'Klingon Replica': 'My take on LCARS, inspired by the colour scheme of Klingon screens.',
-  'Cardassian Replica': 'My take on LCARS, inspired by the colour scheme of Cardassian screens.',
-  'Romulan Replica': 'My take on LCARS, inspired by the colour scheme of Romulan screens.',
-  'Klingon': 'My take on the colours of a Klingon console.',
-  'Romulan': 'My take on the colours of a Romulan console.',
-};
 
 const config = buildConfig({
   heading: 'Watchface Configuration',
@@ -410,7 +389,7 @@ const config = buildConfig({
         { 'label': 'Romulan Transporter', 'value': 14 },
       ],
     },
-    Object.assign({
+    {
       // the face's own themePreview, drawn as a grid of shots, stands in for the framework's
       'type': 'themePreview',
       'messageKey': 'APPEARANCE_THEME',
@@ -420,12 +399,12 @@ const config = buildConfig({
       // each layout has its own shot of every theme, so the picture follows the Layout picked above
       'previews': themePreviews,
       'previewsByKey': 'APPEARANCE_LAYOUT',
-    }, { 'hints': THEME_HINTS }),
+    },
     {
       'type': 'select',
       'messageKey': 'APPEARANCE_BAR_LABELS',
       'label': 'Bar Labels',
-      'description': 'Which end of each bar its word sits at, such as VITALS or STARDATE.',
+      'description': 'Which end of each panel\'s bar shows its name, such as VITALS or STARDATE.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Left (Default)', 'value': 0 },
@@ -436,7 +415,7 @@ const config = buildConfig({
       'type': 'select',
       'messageKey': 'APPEARANCE_THEME_MODE',
       'label': 'Theme Mode',
-      'description': 'How the frame theme above is chosen. Fixed keeps it. Day / Night / Quiet keeps it by day and swaps to another after dark or while Quiet Time is on.',
+      'description': 'Fixed keeps the theme above all the time. Day / Night / Quiet can switch to other themes after dark or during Quiet Time.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Fixed', 'value': 0 },
@@ -448,7 +427,7 @@ const config = buildConfig({
       'messageKey': 'APPEARANCE_NIGHT_THEME_ON',
       'visibleWhen': { 'key': 'APPEARANCE_THEME_MODE', 'in': [1] },
       'label': 'Use Night Theme',
-      'description': 'In Day / Night / Quiet mode, use a different frame theme after dark. Off keeps the daytime one all night. Night follows your sunrise and sunset.',
+      'description': 'Switch to another theme from sunset to sunrise.',
       'defaultValue': false,
     },
     {
@@ -464,7 +443,7 @@ const config = buildConfig({
       'messageKey': 'APPEARANCE_QUIET_THEME_ON',
       'visibleWhen': { 'key': 'APPEARANCE_THEME_MODE', 'in': [1] },
       'label': 'Use Quiet Time Theme',
-      'description': 'In Day / Night / Quiet mode, use a different frame theme while Quiet Time is on. Quiet Time wins over night.',
+      'description': 'Switch to another theme during Quiet Time. This one wins over the night theme.',
       'defaultValue': false,
     },
     {
@@ -489,7 +468,7 @@ const config = buildConfig({
         'type': 'select',
         'messageKey': 'APPEARANCE_ENGINEERING_CORE',
         'label': 'Power Core',
-        'description': 'What the cells down the rail fill with. The word over its reading says which.',
+        'description': 'What the power core down the rail shows. The word above its reading tells you which.',
         'defaultValue': 72,
         'options': GAUGE_OPTIONS,
       },
@@ -500,7 +479,7 @@ const config = buildConfig({
         'type': 'select',
         'messageKey': 'APPEARANCE_GAUGE_LEFT',
         'label': 'Left Gauge',
-        'description': 'What the cells down the left rail fill with. The word on top of the rail says which.',
+        'description': 'What the left gauge shows. The word at its top tells you which.',
         'defaultValue': 72,
         'options': GAUGE_OPTIONS,
       },
@@ -508,7 +487,7 @@ const config = buildConfig({
         'type': 'select',
         'messageKey': 'APPEARANCE_GAUGE_RIGHT',
         'label': 'Right Gauge',
-        'description': 'What the cells down the right rail fill with.',
+        'description': 'What the right gauge shows.',
         'defaultValue': 64,
         'options': GAUGE_OPTIONS,
       },
@@ -522,7 +501,7 @@ const config = buildConfig({
         },
         {
           'type': 'text',
-          'defaultValue': 'The panels of the layout picked above, four on Stardate, up to twelve on Tactical, six on Engineering, eight on Transporter, and six on the Klingon and Romulan Transporters. Each layout keeps its own. The sun and weather readouts need a weather source set up below.',
+          'defaultValue': 'Drag readouts onto the layout picked above. Each layout keeps its own panels. Sun and weather readouts need a weather source, set up below.',
         },
         // the panels the builder does not own outright. a Clay component carries one message key,
         // so the Stardate layout's other three ride hidden stores it writes to by class, and the watch
@@ -595,11 +574,11 @@ const config = buildConfig({
   hourlyVibe: {},
   steps: {
     label: 'Steps Readout',
-    description: 'Whether a panel set to Steps counts steps or shows the distance walked.',
+    description: 'Whether Steps panels show your step count or the distance you walked.',
   },
   // no panel draws a heart rate bar, so the Heart Rate Limit stays off
   goals: {
-    distanceUnit: { description: 'The unit the Distance Goal Bar reads in. It starts on your Steps Readout unit.' },
+    distanceUnit: { description: 'The unit the Distance Goal Bar uses. It starts on your Steps Readout unit.' },
     alerts: { custom: true },
   },
 });

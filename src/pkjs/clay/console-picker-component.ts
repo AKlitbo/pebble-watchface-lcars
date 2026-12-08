@@ -28,9 +28,10 @@ import type { ClayOption } from '../../../paf/ts/clay/types';
 /** One layout a console offers, by the pick the watch reads, with the line shown while it is picked. */
 export type ConsoleLayout = ClayOption & { hint?: string };
 
-/** One console and the layouts it offers. */
+/** One console and the layouts it offers, with the colour its bar takes while it is picked. */
 export interface ConsoleFamily {
   label: string;
+  colour?: string;
   layouts: ConsoleLayout[];
 }
 
@@ -64,12 +65,13 @@ export default {
   /** The component type name, matched by a Clay config item's own `type: 'consolePicker'`. */
   name: 'consolePicker',
 
-  // the Console dropdown takes Clay's own select look, the chosen name with an arrow beside it over an
-  // unseen native select. the layout buttons and their line sit under it. Clay needs a value to hold,
-  // so the row keeps a hidden one, though with no messageKey nothing saves it
+  // the Console dropdown is a bar in the console's colour, the chosen name large with an arrow beside it
+  // over an unseen native select, so it reads as the heading the layout buttons sit under. the buttons
+  // and their line sit under it. Clay needs a value to hold, so the row keeps a hidden one, though with
+  // no messageKey nothing saves it
   template: [
     '<div class="component component-select lcars-console">',
-    '  <label class="tap-highlight">',
+    '  <label class="tap-highlight lcars-console-bar">',
     '    <span class="label lcars-console-label"></span>',
     '    <span class="value"></span>',
     '    <select class="lcars-console-family"></select>',
@@ -80,14 +82,19 @@ export default {
     '</div>',
   ].join(''),
 
-  // the buttons share one row in equal columns, however many the console has, so none is left on a
-  // line of its own. Clay insets a select row's label and description 12px from its edge but leaves
-  // the row itself unpadded, so the buttons take the same inset to line up under the label. they
-  // take the page's narrow LCARS lettering where the page carries it, and the
-  // lettering shrinks with the screen, so the longest name still fits a quarter of a 320 pixel phone.
-  // the lit one takes Clay's orange
+  // the buttons sit two to a row in equal columns, since four in one row cut ENGINEERING and
+  // TRANSPORTER short on a phone. Clay insets a select row's label and description 12px from its edge
+  // but leaves the row itself unpadded, so the buttons take the same inset to line up under the label.
+  // they take the page's narrow LCARS lettering where the page carries it, and the lettering shrinks
+  // with the screen
+  // the lit one takes Clay's orange. the bar takes the console's colour, with black lettering and a black
+  // arrow, so it stands apart from the grey buttons under it
   style: [
-    '.lcars-console .lcars-console-layouts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.4rem; margin: 0.2rem 12px 0.7rem; }',
+    '.lcars-console .lcars-console-bar { display: flex; align-items: center; justify-content: space-between; margin: 0.5rem 12px 0.6rem; padding: 0.55rem 1.1rem; background: #ff9c00; border-radius: 1.6rem; }',
+    '.lcars-console .lcars-console-bar .lcars-console-label { color: #000000; font-family: LcarsAntonio, "Arial Narrow", sans-serif; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }',
+    '.lcars-console .lcars-console-bar .value { color: #000000; font-family: LcarsAntonio, "Arial Narrow", sans-serif; font-size: clamp(18px, 5.5vw, 24px); letter-spacing: 0.04em; text-transform: uppercase; padding-right: 1.4rem; }',
+    '.lcars-console .lcars-console-bar .value:after { border-top-color: #000000; }',
+    '.lcars-console .lcars-console-layouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin: 0.2rem 12px 0.7rem; }',
     '.lcars-console .lcars-console-layouts:empty { display: none; }',
     '.lcars-console .lcars-console-btn { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; padding: 0.5rem 0.2rem; font: inherit; font-family: LcarsAntonio, "Arial Narrow", sans-serif; font-size: clamp(11px, 3.4vw, 16px); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ececec; background: #333333; border: 2px solid #5b5b5b; border-radius: 1.2rem; cursor: pointer; }',
     '.lcars-console .lcars-console-btn.lcars-console-on { color: #000000; background: #ff4700; border-color: #ff4700; }',
@@ -115,6 +122,7 @@ export default {
     const families = config.families || [];
     const family = root.querySelector('.lcars-console-family') as HTMLSelectElement;
     const valueSpan = root.querySelector('.value') as HTMLElement;
+    const bar = root.querySelector('.lcars-console-bar') as HTMLElement;
     const buttons = root.querySelector('.lcars-console-layouts') as HTMLElement;
     const desc = root.querySelector('.lcars-console-desc') as HTMLElement;
     let target: ConsoleTarget | undefined;
@@ -165,6 +173,7 @@ export default {
 
       family.value = 'f' + index;
       valueSpan.textContent = entry ? entry.label : '';
+      bar.style.backgroundColor = (entry && entry.colour) || '';
 
       // the picked layout's own line, or the row's description for a layout without one
       const picked = entry ? entry.layouts.filter((layout) => Number(layout.value) === value)[0] : undefined;
