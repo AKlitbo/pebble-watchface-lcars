@@ -582,7 +582,6 @@ const config = buildConfig({
   location: { gpsDefault: false, placeholder: 'Search a city, e.g. Phoenix' },
   clock: { timeZone: true, timeZonePlaceholder: 'e.g. Phoenix, UTC, or Europe/London' },
   weather: {},
-  calendar: {},
   temperature: {},
   wind: {},
   quietTime: {},

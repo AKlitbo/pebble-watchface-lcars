@@ -21,7 +21,7 @@ An LCARS watchface for the Pebble Time 2. The time sits inside a *Star Trek* com
 1. **Install LCARS Stardate.** Download `lcars-stardate-emery-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchface-lcars/releases) and open it with the Pebble app on your phone. It runs on the Pebble Time 2 (Emery) only, with watch firmware 4.44.3 or later.
 2. **Allow Its Permissions** when the Pebble app asks, as [Permissions](#permissions) covers.
 3. **Set Up the Weather.** Enable Phone GPS is off on a new install, so pick a Manual Location or turn GPS on.
-4. **Turn Plugins On** to use a weather plugin, the Phone Battery readout, or the stock and crypto panels. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview, then pick Pebble App: Preferred Source as the Data Source. Everything else works with plugins off.
+4. **Turn Plugins On** to use a weather plugin, the calendar panels, the Phone Battery readout, or the stock and crypto panels. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview. For a weather plugin, pick Pebble App: Preferred Source as the Data Source. Everything else works with plugins off.
 5. **Pick Your Readouts** under Ops Panels on the settings page.
 
 ## Configuration
@@ -123,14 +123,7 @@ A setup is a whole look: the layout and its mirror, its panels, its gauges or po
 | Fallback to Manual Location | Uses the Manual Location when GPS cannot find you. On by default. |
 | Manual Location | The city the weather is for when GPS is off or cannot find you. |
 
-**Plugins This Face Supports.** A panel at the foot of the settings page lists the weather plugins tested with the face and marks the ones on your phone.
-
-### Calendar
-
-| Setting | What It Does |
-| :-- | :-- |
-| Calendar Source | iCal Link or Pebble App: Preferred Source, shown only while a calendar plugin is on offer. The plugin by default, unless you saved an iCal link. |
-| iCal URL | Your calendar's private iCal (`.ics`) address, for the Agenda and Next Event panels. |
+**Plugins This Face Supports.** A panel at the foot of the settings page lists the plugins tested with the face and marks the ones on your phone.
 
 ## Permissions
 
@@ -139,9 +132,8 @@ The Pebble app asks for these while Plugins / permissions preview is on. None is
 - **Location:** for Enable Phone GPS and for a weather plugin. Without it, a plugin's weather reads NO PERMISSION.
 - **Internet for `open-meteo.com`:** for Open-Meteo, the readings the other sources lack, and the searches on the settings page.
 - **Internet for `openweathermap.org` and `weatherapi.com`:** only while that one is your Data Source.
-- **Internet for any site:** only for an iCal link, since yours can be on any site.
 - **Health:** for the heart rate, steps, calorie, sleep, and goal panels.
-- **Calendar:** for the phone's calendars through Pebble App: Preferred Source.
+- **Calendar:** for the Agenda and Next Event panels.
 - **Read Music:** for the Now Playing panels. The Pebble app shows it as "See what music is playing".
 
 ## Panels
@@ -239,9 +231,17 @@ The stock and crypto panels read from a stock plugin in the Pebble app, so they 
 
 Each panel shows the first four of its kind, so put the ones you care about most at the top of the plugin's list. Stocks + Crypto mixes its crypto into the stock list, so a coin among your first four shows on the stock panels too, where one worth under a cent reads 0.00. The crypto panels keep its first digits past the zeros. A triangle points up while a quote rises and down while it falls, and a quote the plugin cannot fetch shows why, such as RATE LIMIT.
 
+## Calendar
+
+The Agenda and Next Event panels read from a calendar plugin in the Pebble app, so they need plugins turned on.
+
+- **Pebble's Calendar** reads the calendars on your phone, the ones switched on in the Pebble app's calendar settings.
+- **Calendar Enhanced + iCal** adds up to two iCal links to them. The Plugins This Face Supports panel on the settings page links it.
+
 ## Known Limitations
 
 - With the plugin picked and plugins turned off in the Pebble app, the weather reads NO PLUGIN until they are back on.
+- With plugins turned off, the calendar panels keep the events they last had, and those drop off as they pass.
 - Until the weather brings a sunrise and sunset, Day / Night / Quiet counts night as 6 PM to 6 AM.
 - Sunrise, Sunset, Next Alarm, and Alternate Time Zone always read in 24-hour time, since an AM or PM has no room beside the glyph.
 - A panel's bar holds nine characters, so Alternate Time Zone shows the first nine letters of a longer city name.

@@ -68,7 +68,7 @@ describe('the module-meta rows', () => {
     expect(result).toEqual([]);
   });
 
-  /** The music and calendar panels only fill from a plugin or an iCal link, so one missing its kind sits empty on the watch with no warning on the page. */
+  /** The music and calendar panels only fill from a plugin, so one missing its kind sits empty on the watch with no warning on the page. */
   test('mark the panels that read music or the calendar', () => {
     const result = Object.keys(moduleMeta)
       .filter((label) => moduleMeta[label].plugin === 'music' || moduleMeta[label].plugin === 'calendar')

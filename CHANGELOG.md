@@ -16,10 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Replaced Theme Mode with Saved Setups, which swap the whole look at night or during Quiet Time rather than only the theme.
+- Changed the calendar panels to read only from the Pebble app's calendar plugin, so they need plugins turned on. The iCal URL setting is gone.
 
 ### Notes
 
 - If you used a night or Quiet Time theme, it is off after this update. Save a setup with that theme on the settings page and pick it as your Night or Quiet Time setup to bring it back.
+- If you used an iCal link, paste it into the Calendar Enhanced + iCal plugin to keep those events on your calendar panels. The Plugins This Face Supports panel on the settings page links it. Until a calendar plugin reaches the face, the calendar panels keep the events they already had, and those drop off as they pass.
 
 ## [1.22.0] - 2026-12-08
 

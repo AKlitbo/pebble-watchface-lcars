@@ -18,7 +18,7 @@
   },
   "providers": {
     "weather": ["plugin", "openmeteo", "owm", "weatherapi"],
-    "calendar": ["plugin", "ical"],
+    "calendar": ["plugin"],
     "stocks": ["plugin"]
   },
   "capabilities": [
@@ -93,7 +93,6 @@
     "APPEARANCE_NIGHT_SETUP",
     "APPEARANCE_QUIET_SETUP",
     "APPEARANCE_SETUPS",
-    "CALENDAR_ICS_URL",
     "HEALTH_GOAL_STEPS",
     "HEALTH_GOAL_DISTANCE",
     "HEALTH_GOAL_CALORIES",

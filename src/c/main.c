@@ -44,9 +44,9 @@
 #define QUOTES_POLL_MIN 60
 
 // the inbox the phone's messages land in. a save sends every key on the settings page, at 7 bytes a key
-// plus its value: 77 keys come to about 540 bytes, and the longest values are the saved setups library
-// at about 600, the goal buzz patterns at 186, an iCal link of a few hundred, and the panel lists and
-// the two setup codes at about 280. that comes to about 2.4 KB, so 4096 leaves room for a long link
+// plus its value: 76 keys come to about 530 bytes, and the longest values are the saved setups library
+// at about 600, the goal buzz patterns at 186, and the panel lists and the two setup codes at about 280.
+// that comes to about 2 KB, so 4096 leaves room to spare
 #define INBOX_SIZE 4096
 
 static Window *s_window;

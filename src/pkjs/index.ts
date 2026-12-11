@@ -63,7 +63,14 @@ app.startPebbleApp({
   // the watchlist lives in the plugin, so the notes say where it comes from and which plugin does
   // both kinds. the crypto note for no plugin is left empty, since the stock one already covers it
   // the layout builder's warnings for both kinds end by linking Stocks + Crypto
+  // the calendar comes from a plugin alone too, so its notes point a wearer with an iCal feed at
+  // Calendar Enhanced + iCal, and its builder warning links it
   pluginTexts: {
+    calendar: {
+      source: "Calendar panels show the events from the Pebble app's calendar plugin. Calendar Enhanced + iCal adds your iCal feeds.",
+      noPlugin: 'Calendar panels need a calendar plugin. The Pebble app has one built in, and Calendar Enhanced + iCal adds your iCal feeds. {panel} lists both.',
+      suggested: 'calendar-ical',
+    },
     stocks: {
       source: "Stock panels show the first four tickers of your stock plugin's watchlist. Stocks + Crypto adds crypto, your own Finnhub, Twelve Data, or Alpha Vantage key, and the market's state.",
       noPlugin: 'Stock and crypto panels need a stock plugin. Stocks + Crypto does both, and {panel} links it.',
