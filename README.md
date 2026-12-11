@@ -112,7 +112,6 @@ A setup is a whole look: the layout and its mirror, its panels, its gauges or po
 | Temperature Unit | Celsius, the default, or Fahrenheit. |
 | Wind Speed Unit | km/h, the default, mph, knots, or m/s. |
 | Data Source | Where the weather comes from, as [Weather Sources](#weather-sources) covers. Open-Meteo by default, or the plugin on a new install when one serves the weather. |
-| API Key | Your OpenWeatherMap or WeatherAPI.com key. Each source keeps its own. |
 
 ### Location Settings
 
@@ -129,8 +128,7 @@ A setup is a whole look: the layout and its mirror, its panels, its gauges or po
 The Pebble app asks for these while Plugins / permissions preview is on. None is required, so allow only what you use.
 
 - **Location:** for Enable Phone GPS and for a weather plugin. Without it, a plugin's weather reads NO PERMISSION.
-- **Internet for `open-meteo.com`:** for Open-Meteo, the readings the other sources lack, and the searches on the settings page.
-- **Internet for `openweathermap.org` and `weatherapi.com`:** only while that one is your Data Source.
+- **Internet for `open-meteo.com`:** for Open-Meteo and the searches on the settings page.
 - **Health:** for the heart rate, steps, calorie, sleep, and goal panels.
 - **Calendar:** for the Agenda and Next Event panels.
 - **Read Music:** for the Now Playing panels. The Pebble app shows it as "See what music is playing".
@@ -210,14 +208,15 @@ Heart Rate Today shows the day's high, average, and low beside your heart rate n
 
 - **Pebble App: Preferred Source:** the weather plugin you prefer in the Pebble app, such as its own Weather or Weather Enhanced. It needs plugins turned on.
 - **Open-Meteo:** free, with no account or key.
-- **OpenWeatherMap** and **WeatherAPI.com:** free tiers, each needing an account and an API key.
+
+For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source. The Plugins This Face Supports panel on the settings page links it.
 
 > [!WARNING]
 > LCARS Stardate does not need plugins today. If the Pebble app ever makes them the default, the face's own sources may go and the weather would need a plugin.
 
 **From a Plugin.** The weather follows the Pebble app's first weather location and its units, so the face hides its own unit and location settings. The coordinates on the left rail need a plugin that sends them, such as Weather Enhanced.
 
-**From a Fetch.** OpenWeatherMap's free tier has no UV index or high and low, so the phone fills those from Open-Meteo. With Enable Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
+**From Open-Meteo.** With Enable Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
 
 **When It Refreshes.** Every 30 minutes, and straight away after you save a weather setting. The watch keeps the last good reading while a fetch fails.
 
@@ -252,7 +251,7 @@ The Agenda and Next Event panels read from a calendar plugin in the Pebble app, 
 - **Glyphs:** Heart, step, thermometer, UV, spark, fire, snooze, late, calendar, globe, alarm, and volume icons from [UXWing](https://uxwing.com).
 - **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons), for the weather, the sun, humidity, wind, and the moon phases.
 - **Bluetooth Icons:** Bluetooth on and slash icons from [SVG Repo](https://www.svgrepo.com).
-- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather data © [OpenWeather](https://openweathermap.org). Powered by [WeatherAPI.com](https://www.weatherapi.com).
+- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 
 The licences these come under are in [NOTICES](NOTICES.md).

@@ -19,12 +19,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Changed the calendar panels to read only from the Pebble app's calendar plugin, so they need plugins turned on. The iCal URL setting is gone.
 - Changed the panel builder on the settings page to show the panels in Klingon or Romulan shapes while a Klingon or Romulan layout is picked.
 - Dropped the Hourly Vibration and Vibrate on Disconnect settings, since the watch's own Settings now has both, under Sounds & Haptics or Vibrations. Vibrate on Connect stays.
+- Dropped OpenWeatherMap and WeatherAPI.com as weather sources. The Weather Enhanced plugin offers both, and the settings page points to it.
 
 ### Notes
 
 - If you used a night or Quiet Time theme, it is off after this update. Save a setup with that theme on the settings page and pick it as your Night or Quiet Time setup to bring it back.
 - If you used an iCal link, paste it into the Calendar Enhanced + iCal plugin to keep those events on your calendar panels. The Plugins This Face Supports panel on the settings page links it. Until a calendar plugin reaches the face, the calendar panels keep the events they already had, and those drop off as they pass.
 - If you used Hourly Vibration or Vibrate on Disconnect, turn on Hourly Notice or On Disconnect in the watch's Settings, under Sounds & Haptics or Vibrations, to keep the buzz.
+- If your weather came from OpenWeatherMap or WeatherAPI.com, it comes from Open-Meteo after this update. To keep your source, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source as the Data Source. The key you had saved in the face is cleared.
 
 ## [1.22.0] - 2026-12-08
 

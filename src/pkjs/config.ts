@@ -643,7 +643,27 @@ function glyphTogglesToStardate(items: ClayConfigItem[]): void {
   });
 }
 
+// the face offers Open-Meteo and the plugin, so the line above the weather's Data Source says where
+// the other two providers went. the framework drops this line with the select on a page that has none
+const WEATHER_LEAD = 'Choose where your watch pulls its weather data. Open-Meteo works right out of the box with no setup required. '
+  + 'For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, which Plugins This Face Supports links, '
+  + 'and pick Pebble App: Preferred Source.';
+
+/**
+ * Points the weather's lead line at Weather Enhanced for the providers this face leaves out.
+ *
+ * @param items The page's rows, searched down through every section.
+ */
+function weatherLeadToPlugin(items: ClayConfigItem[]): void {
+  allItems(items).forEach(function (item) {
+    if (item.pluginSourceLead === 'WEATHER_PROVIDER') {
+      item.defaultValue = WEATHER_LEAD;
+    }
+  });
+}
+
 hideOffStardate(config);
 glyphTogglesToStardate(config);
+weatherLeadToPlugin(config);
 
 export default config;

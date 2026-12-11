@@ -17,7 +17,7 @@
     "ENGINE_SLOTS_MAX": 20
   },
   "providers": {
-    "weather": ["plugin", "openmeteo", "owm", "weatherapi"],
+    "weather": ["plugin", "openmeteo"],
     "calendar": ["plugin"],
     "stocks": ["plugin"]
   },
