@@ -3,10 +3,11 @@
  * @brief Painters for the ops panels bigger than one slot: the daylight bar, steps and heart rate by
  * the hour, now playing, the next event, the hour, day, week, and year progress bars, the daily goal
  * bars, the countdown to the next sunrise or sunset, today's heart rate and steps, now playing with
- * its art, the agenda, the hourly and four day forecasts across all four, and the Sensors Block and
- * the other tall panels down a column. The weekday readout is painted here too, though it fills one
- * slot, since its days are drawn rather than written. The rail gauges read their fill from here too,
- * the same way the tall panels they stand for fill their bars.
+ * its art, the agenda, the hourly and four day forecasts across all four, the stock and crypto quotes
+ * in a block, a bar, and across all four, and the Sensors Block and the other tall panels down a
+ * column. The weekday readout is painted here too, though it fills one slot, since its days are drawn
+ * rather than written. The rail gauges read their fill from here too, the same way the tall panels
+ * they stand for fill their bars.
  *
  * @ingroup watchface-lcars
  */

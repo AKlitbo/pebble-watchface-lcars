@@ -15,6 +15,7 @@
 #include "settings_schema.h"
 #include "draw/fonts.h"
 #include "ops/ops.h"
+#include "ops/ops_quotes.h"
 #include "ops/ops_text.h"
 #include "theme/theme.h"
 #include "widgets/widgets.h"
@@ -2082,6 +2083,312 @@ static void draw_tall_event(GContext *ctx, GRect body, uint8_t theme)
     put_text(ctx, title, FONT_ANTONIO_12, room, GTextAlignmentCenter, label);
 }
 
+// --- the stock and crypto quotes ---
+
+#define QUOTE_BIG_W 9    ///< The characters a block's or a watchlist's price can take, two places on any price
+#define QUOTE_TREND_H 5  ///< A trend triangle beside a line of Antonio 12, 9 wide and as tall as about half its capitals
+#define QUOTE_TREND_W (QUOTE_TREND_H * 2 - 1)
+#define QUOTE_TREND_GAP 2 ///< From a trend triangle to its percent
+#define QUOTE_TREND_LIFT 4 ///< From the foot of Antonio 12's capitals up to their middle, where the triangle centres
+#define QUOTE_GAP 3      ///< Between a ticker, its price, and its change
+#define QUOTE_ROW_H 13   ///< One line of the watchlist, its rule, and a blank row either side of the rule
+
+/**
+ * @brief How wide a quote's change draws, its triangle and the gap after it included.
+ *
+ * @param change The change as text.
+ * @return Its width.
+ */
+static int change_width(const char *change)
+{
+    return QUOTE_TREND_W + QUOTE_TREND_GAP + text_width(change, FONT_ANTONIO_12);
+}
+
+/**
+ * @brief A quote's change: its trend triangle, then the signed percent in Antonio 12.
+ *
+ * A flat quote keeps the triangle's room empty, so its percent lines up with the others. The percent
+ * sits against the right of its room, so a flat 0.00% with no sign keeps its digits under the signed
+ * percents of a column.
+ *
+ * @param ctx The graphics context.
+ * @param slot The quote.
+ * @param change The change as text.
+ * @param x Where the triangle starts.
+ * @param text_w The room the percent has after the triangle, at least its own width.
+ * @param foot Where the capitals end.
+ */
+static void put_change(GContext *ctx, const StockSlot *slot, const char *change, int x, int text_w, int foot)
+{
+    GColor color = reading_colour();
+    int text_x = x + QUOTE_TREND_W + QUOTE_TREND_GAP;
+
+    ops_quote_draw_trend(ctx, GPoint(x + QUOTE_TREND_H - 1, foot - QUOTE_TREND_LIFT), QUOTE_TREND_H,
+                         slot->change_pct, color);
+    put_on_line(ctx, change, FONT_ANTONIO_12, GRect(text_x, 0, text_w + 2, 0), foot, GTextAlignmentRight, color);
+}
+
+/**
+ * @brief The first quote: its price big and centred, its ticker under it, and its change where the other
+ * blocks put their bar.
+ *
+ * A failed quote shows its status word where the ticker goes, under two dashes for the price. A price
+ * is not a share of anything, so the block draws no bar.
+ *
+ * @param ctx The graphics context.
+ * @param body The panel's body.
+ * @param theme The active theme.
+ * @param quotes Which store it reads.
+ */
+static void draw_quote_tall(GContext *ctx, GRect body, uint8_t theme, OpsQuotes quotes)
+{
+    const StockSlot *slot = ops_quote_slot(quotes, 0);
+    int foot = body.origin.y + TALL_BIG_FOOT;
+
+    if (!slot)
+    {
+        tall_big(ctx, body, 0, "--", foot, FONT_ANTONIO_24, reading_colour());
+        return;
+    }
+
+    char symbol[STOCK_SYMBOL_LEN];
+    ops_quote_symbol(slot, symbol, sizeof(symbol));
+
+    if (!slot->ok)
+    {
+        tall_big(ctx, body, 0, "--", foot, FONT_ANTONIO_24, reading_colour());
+        tall_note(ctx, body, theme, symbol, body.origin.y + TALL_SUB_FOOT);
+        return;
+    }
+
+    char price[OPS_QUOTE_TEXT_LEN];
+    ops_quote_price(slot, price, sizeof(price), QUOTE_BIG_W);
+    tall_big(ctx, body, 0, price, foot, FONT_ANTONIO_24, reading_colour());
+    tall_note(ctx, body, theme, symbol, body.origin.y + TALL_SUB_FOOT);
+
+    // the triangle and the percent are centred as one, with their foot on the foot of the other blocks' bar
+    char change[OPS_QUOTE_TEXT_LEN];
+    ops_quote_change(slot, change, sizeof(change));
+
+    GRect span = tall_span(body);
+    put_change(ctx, slot, change, span.origin.x + (span.size.w - change_width(change)) / 2,
+               text_width(change, FONT_ANTONIO_12),
+               body.origin.y + TALL_BAR_Y + PROGRESS_BAR_H);
+}
+
+/**
+ * @brief One quote on a line: its ticker, its price, and its change when there is room, or its status
+ * word at the ticker's size for a failed one.
+ *
+ * The price steps down from Antonio 16 to make room. When even Antonio 14 leaves no room for the
+ * percent, the triangle alone follows the price. When Antonio 12 leaves no room for the triangle, a
+ * price of a dollar or more drops places from its end, and a coin under a dollar drops the triangle.
+ *
+ * @param ctx The graphics context.
+ * @param slot The quote.
+ * @param left Where the line starts.
+ * @param right Where it has to end.
+ * @param foot Where the capitals end.
+ * @param label The theme's label colour, for the ticker and a status word.
+ */
+static void draw_quote_line(GContext *ctx, const StockSlot *slot, int left, int right, int foot, GColor label)
+{
+    char symbol[STOCK_SYMBOL_LEN];
+    ops_quote_symbol(slot, symbol, sizeof(symbol));
+
+    if (!slot->ok)
+    {
+        // the word stands where the ticker goes, so it takes the ticker's size
+        put_on_line(ctx, symbol, FONT_ANTONIO_12, GRect(left, 0, right - left, 0), foot, GTextAlignmentLeft,
+                    label);
+        return;
+    }
+
+    int symbol_w = text_width(symbol, FONT_ANTONIO_12);
+    put_on_line(ctx, symbol, FONT_ANTONIO_12, GRect(left, 0, symbol_w + 2, 0), foot, GTextAlignmentLeft, label);
+
+    char price[OPS_QUOTE_TEXT_LEN];
+    char change[OPS_QUOTE_TEXT_LEN];
+    ops_quote_price_short(slot, price, sizeof(price));
+    ops_quote_change(slot, change, sizeof(change));
+
+    int price_x = left + symbol_w + QUOTE_GAP;
+    int room = right - price_x - QUOTE_GAP;
+
+    // a long ticker beside a long price can outgrow half a row even at Antonio 12
+    // a price of a dollar or more gives up places from its end until it and the triangle fit
+    // a coin under a dollar would cut to zeros that way, so it keeps its digits and gives up the triangle
+    bool under_dollar = strncmp(price, "0.", 2) == 0;
+
+    for (size_t width = strlen(price) - 1;
+         !under_dollar && width > 0 && text_width(price, FONT_ANTONIO_12) > room - QUOTE_TREND_W; width--)
+    {
+        ops_quote_price(slot, price, sizeof(price), width);
+    }
+
+    bool with_trend = text_width(price, FONT_ANTONIO_12) <= room - QUOTE_TREND_W;
+    bool with_percent = text_width(price, FONT_ANTONIO_14) + change_width(change) <= room;
+    FontId font = fit_font(price, room - (with_percent ? change_width(change) : (with_trend ? QUOTE_TREND_W : 0)));
+    int price_w = text_width(price, font);
+    int trend_x = price_x + price_w + QUOTE_GAP;
+
+    put_on_line(ctx, price, font, GRect(price_x, 0, price_w + 2, 0), foot, GTextAlignmentLeft, reading_colour());
+
+    if (with_percent)
+    {
+        put_change(ctx, slot, change, trend_x, text_width(change, FONT_ANTONIO_12), foot);
+        return;
+    }
+
+    if (with_trend)
+    {
+        ops_quote_draw_trend(ctx, GPoint(trend_x + QUOTE_TREND_H - 1, foot - QUOTE_TREND_LIFT), QUOTE_TREND_H,
+                             slot->change_pct, reading_colour());
+    }
+}
+
+/**
+ * @brief The first two quotes side by side across a row, each with its ticker, price, and change.
+ *
+ * @param ctx The graphics context.
+ * @param body The panel's body.
+ * @param theme The active theme.
+ * @param quotes Which store it reads.
+ */
+static void draw_quote_wide(GContext *ctx, GRect body, uint8_t theme, OpsQuotes quotes)
+{
+    GColor label = label_color_for_theme(theme);
+    int text_y = body.origin.y - TEXT_LIFT;
+    int foot = text_y + cap_foot(FONT_ANTONIO_16);
+    int half = body.size.w / 2;
+
+    if (!ops_quote_slot(quotes, 0))
+    {
+        put_text(ctx, "--", FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, body.size.w - 3, 18), GTextAlignmentLeft,
+                 reading_colour());
+        return;
+    }
+
+    for (uint8_t index = 0; index < 2; index++)
+    {
+        const StockSlot *slot = ops_quote_slot(quotes, index);
+
+        if (!slot)
+        {
+            break;
+        }
+
+        // the first quote stops a gap short of the middle, and the second a pixel or two inside the panel
+        int left = body.origin.x + 3 + index * half;
+        int right = index == 0 ? body.origin.x + half - QUOTE_GAP : body.origin.x + body.size.w - WIDE_RIGHT;
+
+        draw_quote_line(ctx, slot, left, right, foot, label);
+    }
+}
+
+/**
+ * @brief Up to four quotes, a line each, with a thin rule between them: the tickers down the left, the
+ * changes against the right edge, and the prices lined up on their right ends before them.
+ *
+ * A failed quote's status word runs across its line.
+ *
+ * @param ctx The graphics context.
+ * @param body The panel's body.
+ * @param theme The active theme.
+ * @param quotes Which store it reads.
+ */
+static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes quotes)
+{
+    GColor label = label_color_for_theme(theme);
+    const StockSlot *slots[STOCK_SLOTS_MAX];
+    int count = 0;
+
+    for (uint8_t index = 0; index < STOCK_SLOTS_MAX; index++)
+    {
+        const StockSlot *slot = ops_quote_slot(quotes, index);
+
+        if (!slot)
+        {
+            break;
+        }
+
+        slots[count++] = slot;
+    }
+
+    if (count == 0)
+    {
+        put_text(ctx, "--", FONT_ANTONIO_14, GRect(body.origin.x + CHART_LEFT, body.origin.y - TEXT_LIFT + 1,
+                                                   body.size.w - CHART_LEFT, 18), GTextAlignmentLeft, reading_colour());
+        return;
+    }
+
+    // the columns line up across the lines, so each is as wide as its widest entry
+    char symbols[STOCK_SLOTS_MAX][STOCK_SYMBOL_LEN];
+    char changes[STOCK_SLOTS_MAX][OPS_QUOTE_TEXT_LEN];
+    int symbol_w = 0;
+    int change_w = 0;
+
+    for (int row = 0; row < count; row++)
+    {
+        ops_quote_symbol(slots[row], symbols[row], sizeof(symbols[row]));
+        ops_quote_change(slots[row], changes[row], sizeof(changes[row]));
+
+        if (!slots[row]->ok)
+        {
+            continue;
+        }
+
+        int width = text_width(symbols[row], FONT_ANTONIO_12);
+        symbol_w = width > symbol_w ? width : symbol_w;
+        width = change_width(changes[row]);
+        change_w = width > change_w ? width : change_w;
+    }
+
+    int left = body.origin.x + CHART_LEFT;
+    int right = body.origin.x + body.size.w - VALUE_RIGHT;
+    int change_x = right - change_w;
+    int price_x = left + symbol_w + QUOTE_GAP;
+    int price_w = change_x - QUOTE_GAP - price_x;
+
+    for (int row = 0; row < count; row++)
+    {
+        const StockSlot *slot = slots[row];
+        // four lines at 13 fill the body to its last row, so the first starts a row higher than other panels
+        int top = body.origin.y - TEXT_LIFT + row * QUOTE_ROW_H;
+        int foot = top + cap_foot(FONT_ANTONIO_12);
+
+        // the rule sits in the gap between the capitals of the line above and this one's, a blank row
+        // clear of each
+        if (row > 0)
+        {
+            graphics_context_set_stroke_color(ctx, GColorDarkGray);
+            graphics_draw_line(ctx, GPoint(left, top), GPoint(right, top));
+        }
+
+        if (!slot->ok)
+        {
+            put_on_line(ctx, symbols[row], FONT_ANTONIO_12, GRect(left, 0, right - left, 0), foot, GTextAlignmentLeft,
+                        label);
+            continue;
+        }
+
+        // a price too wide for its column drops its places the way a single readout's does
+        char price[OPS_QUOTE_TEXT_LEN];
+        ops_quote_price(slot, price, sizeof(price), QUOTE_BIG_W);
+
+        if (text_width(price, FONT_ANTONIO_12) > price_w)
+        {
+            ops_quote_price_short(slot, price, sizeof(price));
+        }
+
+        put_on_line(ctx, symbols[row], FONT_ANTONIO_12, GRect(left, 0, symbol_w + 2, 0), foot, GTextAlignmentLeft,
+                    label);
+        put_on_line(ctx, price, FONT_ANTONIO_12, GRect(price_x, 0, price_w, 0), foot, GTextAlignmentRight,
+                    reading_colour());
+        put_change(ctx, slot, changes[row], change_x, change_w - QUOTE_TREND_W - QUOTE_TREND_GAP, foot);
+    }
+}
+
 // --- the rail gauges ---
 
 /**
@@ -2419,6 +2726,24 @@ void panels_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
             break;
         case OPS_TALL_EVENT:
             draw_tall_event(ctx, body, theme);
+            break;
+        case OPS_TALL_STOCK:
+            draw_quote_tall(ctx, body, theme, OPS_QUOTES_STOCK);
+            break;
+        case OPS_WIDE_STOCK:
+            draw_quote_wide(ctx, body, theme, OPS_QUOTES_STOCK);
+            break;
+        case OPS_FULL_STOCK:
+            draw_quote_full(ctx, body, theme, OPS_QUOTES_STOCK);
+            break;
+        case OPS_TALL_CRYPTO:
+            draw_quote_tall(ctx, body, theme, OPS_QUOTES_CRYPTO);
+            break;
+        case OPS_WIDE_CRYPTO:
+            draw_quote_wide(ctx, body, theme, OPS_QUOTES_CRYPTO);
+            break;
+        case OPS_FULL_CRYPTO:
+            draw_quote_full(ctx, body, theme, OPS_QUOTES_CRYPTO);
             break;
         default:
             break;

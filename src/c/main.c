@@ -26,6 +26,7 @@
 #include "layout.h"
 #include "look.h"
 #include "ops/ops.h"
+#include "ops/ops_quotes.h"
 #include "persist_keys.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
@@ -248,8 +249,11 @@ static void on_settings_changed(bool time_or_date_changed)
     apply_phone_feeds(false);
 
     // a calendar store just started has its saved agenda back without calling back, so note its next
-    // event now, or the first reply would blink for an event that was already there
+    // event now, or the first reply would blink for an event that was already there. the same goes for
+    // the quotes a stock or crypto store just started has back
     next_event_moved();
+    ops_quotes_turned(OPS_QUOTES_STOCK);
+    ops_quotes_turned(OPS_QUOTES_CRYPTO);
 
     anim_enable(lcars_anim(), false);
 }
@@ -473,6 +477,33 @@ static void on_calendar_changed(void)
 }
 
 /**
+ * @brief Stock store callback: repaint the slots, and blink the quote panels when a quote turned.
+ *
+ * The plugin sends each change of price, so a blink on every reply would blink all day. Only a quote
+ * that starts rising or falling, or whose status changes, blinks.
+ */
+static void on_stocks_changed(void)
+{
+    engine_mark_dirty();
+
+    if (ops_quotes_turned(OPS_QUOTES_STOCK))
+    {
+        anim_blink(ANIM_SOURCE_STOCKS);
+    }
+}
+
+/** @brief Crypto store callback: repaint the slots, and blink the quote panels when a pair turned. */
+static void on_crypto_changed(void)
+{
+    engine_mark_dirty();
+
+    if (ops_quotes_turned(OPS_QUOTES_CRYPTO))
+    {
+        anim_blink(ANIM_SOURCE_STOCKS);
+    }
+}
+
+/**
  * @brief The phone link came up or dropped. Buzz as the settings say, and play Red Alert on a drop.
  *
  * @param connected True when the link just came up.
@@ -583,10 +614,12 @@ static void init(void)
     // after both the health and time stores are up. without it a relaunch close to a goal sees the
     // goal already past on its first check, and that day's buzz is lost
     vibe_goal();
-    // the blink's own marks take the goals already met the same way, and the next event is noted, so
-    // neither blinks for what was already there at launch
+    // the blink's own marks take the goals already met the same way, and the next event and the quotes
+    // are noted, so none of them blinks for what was already there at launch
     goals_just_met();
     next_event_moved();
+    ops_quotes_turned(OPS_QUOTES_STOCK);
+    ops_quotes_turned(OPS_QUOTES_CRYPTO);
 
     int weather_age = weather_store_age_s();
 
@@ -614,8 +647,8 @@ static void init(void)
     calendar_store_subscribe(on_calendar_changed);
     music_store_subscribe(engine_mark_dirty);
     phone_store_subscribe(engine_mark_dirty);
-    stock_store_subscribe(engine_mark_dirty);
-    crypto_store_subscribe(engine_mark_dirty);
+    stock_store_subscribe(on_stocks_changed);
+    crypto_store_subscribe(on_crypto_changed);
     weather_store_subscribe(on_weather_changed);
     location_store_subscribe(engine_mark_dirty);
     system_store_subscribe(engine_mark_dirty);

@@ -1109,6 +1109,15 @@ static uint8_t source_of(uint8_t id)
         case OPS_WIDE_ACTIVE_GOAL:
         case OPS_TALL_ACTIVE_GOAL:
             return ANIM_SOURCE_ACTIVE_GOAL;
+        case OPS_STOCK:
+        case OPS_TALL_STOCK:
+        case OPS_WIDE_STOCK:
+        case OPS_FULL_STOCK:
+        case OPS_CRYPTO:
+        case OPS_TALL_CRYPTO:
+        case OPS_WIDE_CRYPTO:
+        case OPS_FULL_CRYPTO:
+            return ANIM_SOURCE_STOCKS;
         default:
             return ANIM_SOURCE_NONE;
     }

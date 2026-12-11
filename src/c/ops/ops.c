@@ -8,6 +8,7 @@
  */
 #include "ops/ops.h"
 
+#include "ops/ops_quotes.h"
 #include "ops/ops_text.h"
 #include "ui/readouts.h"
 
@@ -161,6 +162,17 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_STARDATE]           = {.label = "STARDATE",  .shape = OPS_SHAPE_FULL},
     [OPS_CLOCK_COMPACT]      = {.shape = OPS_SHAPE_WIDE, .bare = true},
     [OPS_STARDATE_COMPACT]   = {.label = "STARDATE",  .shape = OPS_SHAPE_WIDE},
+
+    // a single's word is its first quote's ticker and its glyph the trend triangle, drawn in code.
+    // widgets/panels.c draws the bigger ones under their word, from the same code for both stores
+    [OPS_STOCK]       = {.label_for = ops_stock_label,  .glyph = ops_stock_glyph,  .text = ops_text_stock},
+    [OPS_TALL_STOCK]  = {.label = "STOCK",     .shape = OPS_SHAPE_TALL},
+    [OPS_WIDE_STOCK]  = {.label = "STOCKS",    .shape = OPS_SHAPE_WIDE},
+    [OPS_FULL_STOCK]  = {.label = "WATCHLIST", .shape = OPS_SHAPE_FULL},
+    [OPS_CRYPTO]      = {.label_for = ops_crypto_label, .glyph = ops_crypto_glyph, .text = ops_text_crypto},
+    [OPS_TALL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_TALL},
+    [OPS_WIDE_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_WIDE},
+    [OPS_FULL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_FULL},
 };
 
 const OpsReadout *ops_entry(uint8_t id)
@@ -193,6 +205,11 @@ uint32_t ops_icon(const OpsReadout *entry)
     }
 
     return entry->icon;
+}
+
+bool ops_has_glyph(const OpsReadout *entry)
+{
+    return entry->glyph || ops_icon(entry) != 0;
 }
 
 void ops_text(const OpsReadout *entry, char *out, size_t n)

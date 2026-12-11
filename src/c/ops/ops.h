@@ -213,11 +213,20 @@ typedef enum
 } OpsShape;
 
 /**
+ * @brief A glyph drawn in code rather than read from a resource, such as the trend triangle.
+ *
+ * @param ctx The graphics context.
+ * @param box The glyph's box.
+ * @param color The colour the readings beside it take.
+ */
+typedef void (*OpsGlyph)(GContext *ctx, GRect box, GColor color);
+
+/**
  * @brief One catalogue entry: the holder-box word, the glyph, and the value formatter.
  *
  * The two _for hooks are for readouts whose word or glyph moves with the reading, like the sun
  * countdown flipping between DAWN IN and DUSK IN. An entry sets the plain field or the hook,
- * never both.
+ * never both. A glyph drawn in code takes the place of both icon fields.
  */
 typedef struct
 {
@@ -225,6 +234,7 @@ typedef struct
     const char *(*label_for)(void);         ///< Word that moves with the reading, or NULL
     uint32_t    icon;                       ///< Fixed resource id, 0 for no glyph
     uint32_t  (*icon_for)(void);            ///< Glyph that moves with the reading, or NULL
+    OpsGlyph    glyph;                      ///< Glyph drawn in code, or NULL for one from a resource or none
     void      (*text)(char *out, size_t n); ///< Value formatter, or NULL to leave the slot blank
     OpsShape    shape;                      ///< How much of the grid it fills. Anything past one slot is drawn by the face, not the table
     bool        bare;                       ///< Draws no bar of its own, as the clock has none
@@ -256,6 +266,14 @@ const char *ops_label(const OpsReadout *entry);
  * @return The resource id, or 0 when the slot draws no glyph.
  */
 uint32_t ops_icon(const OpsReadout *entry);
+
+/**
+ * @brief Whether an entry has a glyph of either kind, so its reading keeps to the room beside it.
+ *
+ * @param entry The catalogue entry.
+ * @return True for a resource glyph or one drawn in code.
+ */
+bool ops_has_glyph(const OpsReadout *entry);
 
 /**
  * @brief Format an entry's value into a buffer, writing "" for a slot that shows nothing.

@@ -473,7 +473,7 @@ static const Zone *cell_zone(int cell)
     int x = grid->col_x[ops_cell_col(grid, slot)];
     int y = layout_cell_bar_y(cell);
     int right = grid->col_right[ops_cell_col(grid, slot)];
-    bool has_icon = ops_icon(ops_entry(layout_pick(cell))) != 0;
+    bool has_icon = ops_has_glyph(ops_entry(layout_pick(cell)));
 
     s_cell_zones[cell] = has_icon ? (Zone)OPS_ZONE(x, y, right) : (Zone)OPS_ZONE_WIDE(x, y, right);
 
@@ -605,6 +605,7 @@ static void draw_area(GContext *ctx, int area, const uint8_t *ids, const int8_t 
         const OpsReadout *entry = ops_entry(area_ids[slot]);
         chrome.label[slot] = ops_label(entry);
         chrome.icon[slot] = ops_icon(entry);
+        chrome.glyph[slot] = entry->glyph;
         chrome.shape[slot] = ops_shape(area_ids[slot]);
         chrome.covered[slot] = area_owner[slot] >= 0 && area_owner[slot] != slot;
         chrome.bare[slot] = entry->bare;

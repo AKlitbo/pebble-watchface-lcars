@@ -532,10 +532,23 @@ void widgets_draw_glyphs(GContext *ctx, const OpsChrome *chrome)
     // the cache loads each glyph once and hands back the same picture on later paints
     for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
     {
-        // a slot showing nothing hands over 0 and the cache has no picture for that
-        if (slot_draws(chrome, slot) && chrome->icon[slot])
+        if (!slot_draws(chrome, slot))
         {
-            GPoint at = slot_origin(chrome, slot);
+            continue;
+        }
+
+        GPoint at = slot_origin(chrome, slot);
+
+        // a glyph drawn in code takes white, or the reading colour on the Klingon and Romulan layouts, the
+        // same as a resource glyph
+        if (chrome->glyph[slot])
+        {
+            chrome->glyph[slot](ctx, OPS_GLYPH(at.x, at.y),
+                                layout_culture() != CULTURE_STARFLEET ? layout_colours().reading : GColorWhite);
+        }
+        // a slot showing nothing hands over 0 and the cache has no picture for that
+        else if (chrome->icon[slot])
+        {
             widgets_draw_glyph(ctx, chrome->icon[slot], OPS_GLYPH(at.x, at.y));
         }
     }

@@ -28,6 +28,7 @@ typedef struct
     const OpsGrid *grid;                ///< The ops grid, which places each slot's chrome
     const char *label[OPS_CELLS_MAX];   ///< Holder-box word per slot, "" for a slot that draws none
     uint32_t    icon[OPS_CELLS_MAX];    ///< Glyph resource per slot, 0 for none
+    OpsGlyph    glyph[OPS_CELLS_MAX];   ///< Glyph drawn in code per slot, NULL for none, which takes the resource's place
     OpsShape    shape[OPS_CELLS_MAX];   ///< How much of the grid each slot's pick fills
     bool        covered[OPS_CELLS_MAX]; ///< A bigger panel covers the slot, so it draws no chrome of its own
     bool        bare[OPS_CELLS_MAX];    ///< The slot's pick draws no bar, word, or glyph, as the clock has none
@@ -181,7 +182,8 @@ void widgets_draw_battery(GContext *ctx, int level, GRect box, bool flipped);
 /**
  * @brief Draw the slot glyphs.
  *
- * The glyphs come from the shared icon cache, so each one loads a single time.
+ * The glyphs come from the shared icon cache, so each one loads a single time. A glyph drawn in code
+ * is drawn in the colour a resource glyph would be tinted.
  *
  * @param ctx The graphics context.
  * @param chrome What the four slots resolved to.
