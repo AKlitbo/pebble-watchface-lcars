@@ -58,6 +58,8 @@ const OPS_OPTIONS = [
   { label: 'Days Left', value: 49 },
   { label: 'Weeks Left', value: 50 },
   { label: 'Weekday Dots', value: 51 },
+  { label: 'Stock', value: 89 },
+  { label: 'Crypto', value: 93 },
   { label: 'Empty', value: 20 },
 ];
 
@@ -86,6 +88,8 @@ const BIG_PANELS = [
   { label: 'Week Progress Block', value: 81 },
   { label: 'Year Progress Block', value: 82 },
   { label: 'Next Event Block (SCHEDULE)', value: 83 },
+  { label: 'Stock Block', value: 90 },
+  { label: 'Crypto Block', value: 94 },
   { label: 'Daylight Bar (DAYLIGHT)', value: 28 },
   { label: 'Steps by the Hour (TRAVERSAL)', value: 29 },
   { label: 'Heart Rate by the Hour (VITALS)', value: 32 },
@@ -105,12 +109,16 @@ const BIG_PANELS = [
   { label: 'Active Minutes Goal Bar (EXERTION GOAL)', value: 61 },
   { label: 'Sleep Goal Bar (REGEN GOAL)', value: 62 },
   { label: 'Next Sunrise / Sunset and Countdown', value: 63 },
+  { label: 'Stock Bar (STOCKS)', value: 91 },
+  { label: 'Crypto Bar', value: 95 },
   { label: 'Now Playing with Art (AUDIO)', value: 34 },
   { label: 'Agenda (SCHEDULE)', value: 35 },
   { label: 'Hourly Forecast Board', value: 52 },
   { label: '4-Day Forecast Board', value: 53 },
   { label: 'Heart Rate Today (VITALS TODAY)', value: 30 },
   { label: 'Steps Today (TRAVERSAL TODAY)', value: 31 },
+  { label: 'Watchlist', value: 92 },
+  { label: 'Crypto Watchlist (CRYPTO)', value: 96 },
   // the clock and the date as panels, which only Tactical places, once each
   { label: 'Clock', value: 84 },
   { label: 'Date (STARDATE)', value: 85 },
@@ -191,7 +199,7 @@ function animationSection(): ClayConfigItem {
       'type': 'toggle',
       'messageKey': 'ANIMATION_PANEL_BLINK',
       'label': 'Panel Blink',
-      'description': "A panel's bar blinks when new weather arrives, your next event changes, or you meet a goal.",
+      'description': "A panel's bar blinks when new weather arrives, your next event changes, a quote turns up or down, or you meet a goal.",
       'defaultValue': true,
     },
     { 'type': 'heading', 'defaultValue': 'When You Look', 'size': 5 },
@@ -482,7 +490,7 @@ const config = buildConfig({
         },
         {
           'type': 'text',
-          'defaultValue': 'Drag readouts onto the layout picked above. Each layout keeps its own panels. Sun and weather readouts need a weather source, set up below.',
+          'defaultValue': 'Drag readouts onto the layout picked above. Each layout keeps its own panels. Sun and weather readouts need a weather source, set up below. Stock and crypto readouts need a plugin, and Stocks + Crypto serves both.',
         },
         // the panels the builder does not own outright. a Clay component carries one message key,
         // so the Stardate layout's other three ride hidden stores it writes to by class, and the watch

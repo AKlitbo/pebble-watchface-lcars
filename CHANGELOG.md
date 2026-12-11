@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added Saved Setups, five saved looks with their layout, panels, and theme. One can take over at night and one during Quiet Time.
 - Added a choice of when night starts, at sunset or at set times.
 - Added a Raise Delay setting for how long Raise to Look waits before the animations play.
+- Added stock and crypto panels in every size, read from a stock plugin such as Stocks + Crypto.
 
 ### Changed
 

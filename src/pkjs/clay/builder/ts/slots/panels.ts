@@ -35,6 +35,7 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
   { name: 'Clock', icon: '⏰' },
   { name: 'Date', icon: '📅' },
   { name: 'Calendar', icon: '🗓' },
+  { name: 'Finance', icon: '📈' },
   { name: 'Music', icon: '🎵' },
   { name: 'Status', icon: '🔋' },
 ];

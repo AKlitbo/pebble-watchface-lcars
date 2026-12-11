@@ -24,7 +24,7 @@ import type { ModuleMeta } from '../../../paf/ts/clay/types';
 /** One readout's row: the framework's fields, plus where the palette files it and what it reads. */
 export interface LcarsModuleMeta extends ModuleMeta {
   group: string;
-  plugin?: 'weather' | 'calendar' | 'music' | 'phone';
+  plugin?: 'weather' | 'calendar' | 'music' | 'phone' | 'stocks' | 'crypto';
 }
 
 const moduleMeta: Record<string, LcarsModuleMeta> = {
@@ -127,6 +127,16 @@ const moduleMeta: Record<string, LcarsModuleMeta> = {
   'Next Sunrise / Sunset and Countdown': { icon: '⏳', blockColor: '#ff8f00', slug: 'sun-next-wide', group: 'Sky', plugin: 'weather' },
   'Hourly Forecast Board': { icon: '⛅', blockColor: '#2196f3', slug: 'forecast-hourly', group: 'Weather', plugin: 'weather' },
   '4-Day Forecast Board':   { icon: '📅', blockColor: '#1976d2', slug: 'forecast-daily', group: 'Weather', plugin: 'weather' },
+
+  // the stock plugin's watchlist and its crypto pairs, in every size
+  'Stock':                     { icon: '📈', blockColor: '#43a047', slug: 'stock', group: 'Finance', plugin: 'stocks' },
+  'Stock Block':               { icon: '📈', blockColor: '#43a047', slug: 'stock-block', group: 'Finance', plugin: 'stocks' },
+  'Stock Bar (STOCKS)':        { icon: '📈', blockColor: '#43a047', slug: 'stock-bar', group: 'Finance', plugin: 'stocks' },
+  'Watchlist':                 { icon: '📈', blockColor: '#2e7d32', slug: 'watchlist', group: 'Finance', plugin: 'stocks' },
+  'Crypto':                    { icon: '🪙', blockColor: '#f7931a', slug: 'crypto', group: 'Finance', plugin: 'crypto' },
+  'Crypto Block':              { icon: '🪙', blockColor: '#f7931a', slug: 'crypto-block', group: 'Finance', plugin: 'crypto' },
+  'Crypto Bar':                { icon: '🪙', blockColor: '#f7931a', slug: 'crypto-bar', group: 'Finance', plugin: 'crypto' },
+  'Crypto Watchlist (CRYPTO)': { icon: '🪙', blockColor: '#e65100', slug: 'crypto-watchlist', group: 'Finance', plugin: 'crypto' },
 };
 
 // the panel shapes this face's thumbnails come in: one ops slot, a block filling two cells of a

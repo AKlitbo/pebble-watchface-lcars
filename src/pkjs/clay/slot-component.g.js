@@ -766,6 +766,7 @@ module.exports = {
             { name: "Clock", icon: "\u23F0" },
             { name: "Date", icon: "\u{1F4C5}" },
             { name: "Calendar", icon: "\u{1F5D3}" },
+            { name: "Finance", icon: "\u{1F4C8}" },
             { name: "Music", icon: "\u{1F3B5}" },
             { name: "Status", icon: "\u{1F50B}" }
           ];
@@ -1230,10 +1231,10 @@ module.exports = {
           })[0];
           const tiles = document.createElement("div");
           tiles.className = "pf-palette-tiles";
-          const listed = showing ? [showing] : sections;
-          for (let index = 0; index < listed.length; index++) {
-            for (let moduleIndex = 0; moduleIndex < listed[index].modules.length; moduleIndex++) {
-              tiles.appendChild(buildTile(listed[index].modules[moduleIndex], activeSize));
+          const listed2 = showing ? [showing] : sections;
+          for (let index = 0; index < listed2.length; index++) {
+            for (let moduleIndex = 0; moduleIndex < listed2[index].modules.length; moduleIndex++) {
+              tiles.appendChild(buildTile(listed2[index].modules[moduleIndex], activeSize));
             }
           }
           pane.appendChild(tiles);
@@ -1314,9 +1315,18 @@ module.exports = {
         }
       });
 
+      // paf/ts/clay/control-style.ts
+      var LINK;
+      var init_control_style = __esm({
+        "paf/ts/clay/control-style.ts"() {
+          LINK = "color: var(--pf-accent, #ff4700); text-decoration: underline; text-underline-offset: 2px;";
+        }
+      });
+
       // paf/ts/clay/builder/ts/shared/plugin-warnings.ts
-      function pluginWarnings(panels, panelKinds, states, picked) {
+      function pluginWarnings(panels, panelKinds, states, picked, suggestions = {}) {
         const off = [];
+        const offKinds = [];
         const missing = {};
         panels.forEach(function(panel) {
           const kind = panelKinds[panel];
@@ -1327,6 +1337,9 @@ module.exports = {
           let named;
           if (state === "off") {
             named = off;
+            if (offKinds.indexOf(kind) < 0) {
+              offKinds.push(kind);
+            }
           } else if (state === "missing") {
             named = missing[kind] = missing[kind] || [];
           }
@@ -1335,50 +1348,130 @@ module.exports = {
           }
         });
         const warnings = [];
+        const suggest = function(warning, kinds) {
+          const plugins = [];
+          kinds.forEach(function(kind) {
+            const plugin = suggestions[kind];
+            if (plugin && !plugins.some((known) => known.listing === plugin.listing)) {
+              plugins.push(plugin);
+            }
+          });
+          if (plugins.length) {
+            warning.suggested = plugins;
+          }
+          return warning;
+        };
         if (off.length) {
-          warnings.push({ state: "off", kind: null, panels: off });
+          warnings.push(suggest({ state: "off", kind: null, panels: off }, offKinds));
         }
         KIND_NEEDS.forEach(function(entry) {
           const named = missing[entry[0]];
           if (named) {
-            warnings.push({ state: "missing", kind: entry[0], panels: named });
+            warnings.push(suggest({ state: "missing", kind: entry[0], panels: named }, [entry[0]]));
           }
         });
         return warnings;
       }
-      function nameList(panels) {
-        if (panels.length < 3) {
-          return panels.join(" and ");
-        }
-        return panels.slice(0, -1).join(", ") + ", and " + panels[panels.length - 1];
-      }
-      function warningText(warning) {
-        const subject = nameList(warning.panels) + (warning.panels.length > 1 ? " need " : " needs ");
-        if (warning.state === "off") {
-          return subject + "plugins turned on in the Pebble app, under Settings, Plugins.";
-        }
-        let needs = "a plugin";
-        KIND_NEEDS.forEach(function(entry) {
-          if (entry[0] === warning.kind) {
-            needs = entry[1];
+      function listed(items) {
+        const pieces = [];
+        items.forEach(function(item, index) {
+          if (index > 0) {
+            pieces.push(index < items.length - 1 ? ", " : items.length > 2 ? ", and " : " and ");
           }
+          pieces.push(item);
         });
-        return subject + needs + " in the Pebble app, and your phone has none yet.";
+        return pieces;
       }
-      function readStates() {
-        const store = document.querySelector("." + KINDS_ROW_CLASS);
-        if (!store || !store.value) {
+      function warningPieces(warning) {
+        const subject = listed(warning.panels).join("") + (warning.panels.length > 1 ? " need " : " needs ");
+        let sentence;
+        if (warning.state === "off") {
+          sentence = subject + "plugins turned on in the Pebble app, under Settings, Plugins.";
+        } else {
+          let needs = "a plugin";
+          KIND_NEEDS.forEach(function(entry) {
+            if (entry[0] === warning.kind) {
+              needs = entry[1];
+            }
+          });
+          sentence = subject + needs + " in the Pebble app, and your phone has none yet.";
+        }
+        const suggested = warning.suggested || [];
+        if (!suggested.length) {
+          return [sentence];
+        }
+        return [sentence + " Get ", ...listed(suggested), "."];
+      }
+      function readObject(text) {
+        if (!text) {
           return {};
         }
         try {
-          const parsed = JSON.parse(store.value);
+          const parsed = JSON.parse(text);
           return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
         } catch (e) {
           return {};
         }
       }
+      function kindsRow() {
+        return document.querySelector("." + KINDS_ROW_CLASS);
+      }
+      function readStates() {
+        const store = kindsRow();
+        return readObject(store ? store.value : null);
+      }
+      function readSuggestions() {
+        const store = kindsRow();
+        const read = readObject(store ? store.getAttribute(SUGGESTED_ATTRIBUTE) : null);
+        const suggestions = {};
+        Object.keys(read).forEach(function(kind) {
+          const entry = read[kind];
+          if (entry && typeof entry.name === "string" && entry.name && typeof entry.listing === "string" && entry.listing.indexOf("https://") === 0) {
+            suggestions[kind] = { name: entry.name, listing: entry.listing };
+          }
+        });
+        return suggestions;
+      }
+      function readOpener() {
+        const host = window.Pebble;
+        return host && typeof host.openUrl === "function" ? host : null;
+      }
+      function pluginName(plugin, opener) {
+        if (!opener) {
+          const name = document.createElement("span");
+          name.className = "pf-plugin-name";
+          name.textContent = plugin.name;
+          return name;
+        }
+        const link = document.createElement("a");
+        link.className = "pf-plugin-link";
+        link.setAttribute("style", LINK);
+        link.href = plugin.listing;
+        link.textContent = plugin.name;
+        link.addEventListener("click", function(event) {
+          event.preventDefault();
+          try {
+            const asked = opener.openUrl(plugin.listing);
+            if (asked && typeof asked.then === "function") {
+              asked.then(null, function() {
+              });
+            }
+          } catch (e) {
+          }
+        });
+        return link;
+      }
+      function addressLine(plugin) {
+        const line = document.createElement("span");
+        line.className = "pf-plugin-address";
+        line.setAttribute("style", "display: block; opacity: 0.7; font-size: 0.9em; word-break: break-all;");
+        line.textContent = plugin.listing.slice("https://".length);
+        return line;
+      }
       function createPluginWarnings(env) {
         const states = readStates();
+        const suggestions = readSuggestions();
+        const opener = readOpener();
         const box = document.createElement("div");
         let panels = [];
         let picked = {};
@@ -1389,7 +1482,7 @@ module.exports = {
         }
         function draw() {
           box.innerHTML = "";
-          pluginWarnings(panels, env.panelKinds, states, picked).forEach(function(warning) {
+          pluginWarnings(panels, env.panelKinds, states, picked, suggestions).forEach(function(warning) {
             const note = document.createElement("div");
             const badge = document.createElement("span");
             const words = document.createElement("span");
@@ -1397,7 +1490,14 @@ module.exports = {
             note.setAttribute("style", CALLOUT_BOX);
             badge.setAttribute("style", CALLOUT_BADGE);
             badge.textContent = "!";
-            words.textContent = warningText(warning);
+            warningPieces(warning).forEach(function(piece) {
+              words.appendChild(typeof piece === "string" ? document.createTextNode(piece) : pluginName(piece, opener));
+            });
+            if (!opener) {
+              (warning.suggested || []).forEach(function(plugin) {
+                words.appendChild(addressLine(plugin));
+              });
+            }
             note.appendChild(badge);
             note.appendChild(words);
             box.appendChild(note);
@@ -1418,11 +1518,13 @@ module.exports = {
           setPicked
         };
       }
-      var KINDS_ROW_CLASS, CHOSEN_KINDS, KIND_NEEDS;
+      var KINDS_ROW_CLASS, SUGGESTED_ATTRIBUTE, CHOSEN_KINDS, KIND_NEEDS;
       var init_plugin_warnings = __esm({
         "paf/ts/clay/builder/ts/shared/plugin-warnings.ts"() {
           init_callout_style();
+          init_control_style();
           KINDS_ROW_CLASS = "pf-plugin-kinds";
+          SUGGESTED_ATTRIBUTE = "data-pf-suggested";
           CHOSEN_KINDS = ["weather", "stocks", "calendar"];
           KIND_NEEDS = [
             ["phone", "the Phone plugin"],

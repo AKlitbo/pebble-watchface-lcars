@@ -62,14 +62,17 @@ app.startPebbleApp({
   ],
   // the watchlist lives in the plugin, so the notes say where it comes from and which plugin does
   // both kinds. the crypto note for no plugin is left empty, since the stock one already covers it
+  // the layout builder's warnings for both kinds end by linking Stocks + Crypto
   pluginTexts: {
     stocks: {
       source: "Stock panels show the first four tickers of your stock plugin's watchlist. Stocks + Crypto adds crypto, your own Finnhub, Twelve Data, or Alpha Vantage key, and the market's state.",
       noPlugin: 'Stock and crypto panels need a stock plugin. Stocks + Crypto does both, and {panel} links it.',
+      suggested: 'stocks-crypto',
     },
     crypto: {
       source: "Crypto panels show the first four crypto pairs of Stocks + Crypto's watchlist.",
       noPlugin: '',
+      suggested: 'stocks-crypto',
     },
   },
 });
