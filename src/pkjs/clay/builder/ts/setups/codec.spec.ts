@@ -65,7 +65,7 @@ describe('decodeSetup', () => {
 
   /** A panel the catalogue has no readout for would draw as an empty labelled panel. */
   test('refuses a code with a panel past the catalogue', () => {
-    const result = decodeSetup('0,0,0,72,64,72|23,20,0,89');
+    const result = decodeSetup('0,0,0,72,64,72|23,20,0,97');
 
     expect(result).toBeNull();
   });

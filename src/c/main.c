@@ -15,7 +15,9 @@
 #include "io/stores/health_store.h"
 #include "io/stores/music_store.h"
 #include "io/stores/phone_store.h"
+#include "io/stores/crypto_store.h"
 #include "io/stores/location_store.h"
+#include "io/stores/stock_store.h"
 #include "io/stores/system_store.h"
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
@@ -36,6 +38,10 @@
 // the calendar polls the phone this often while a calendar panel shows it
 #define CALENDAR_POLL_MIN 30
 
+// the stock and crypto stores ask the phone this often while a panel shows them. the plugin sends each
+// change by itself, so this is only a long fallback
+#define QUOTES_POLL_MIN 60
+
 // the inbox the phone's messages land in. a save sends every key on the settings page, at 7 bytes a key
 // plus its value: 77 keys come to about 540 bytes, and the longest values are the saved setups library
 // at about 600, the goal buzz patterns at 186, an iCal link of a few hundred, and the panel lists and
@@ -49,10 +55,12 @@ static Window *s_window;
 static HealthConfig s_health;
 static bool s_health_live;
 
-// whether the calendar, music, and phone stores were last started live
+// whether the calendar, music, phone, stock, and crypto stores were last started live
 static bool s_calendar_live;
 static bool s_music_live;
 static bool s_phone_live;
+static bool s_stock_live;
+static bool s_crypto_live;
 
 /** @brief Whether a panel that shows the calendar is placed. */
 static bool calendar_shown(void)
@@ -72,14 +80,29 @@ static bool phone_shown(void)
     return stardate_ops_placed(OPS_PHONE_BATTERY) || stardate_gauge_placed(OPS_PHONE_BATTERY);
 }
 
+/** @brief Whether a panel that shows the stock watchlist is placed. */
+static bool stock_shown(void)
+{
+    return stardate_ops_placed(OPS_STOCK) || stardate_ops_placed(OPS_TALL_STOCK) ||
+           stardate_ops_placed(OPS_WIDE_STOCK) || stardate_ops_placed(OPS_FULL_STOCK);
+}
+
+/** @brief Whether a panel that shows the crypto pairs is placed. */
+static bool crypto_shown(void)
+{
+    return stardate_ops_placed(OPS_CRYPTO) || stardate_ops_placed(OPS_TALL_CRYPTO) ||
+           stardate_ops_placed(OPS_WIDE_CRYPTO) || stardate_ops_placed(OPS_FULL_CRYPTO);
+}
+
 /**
- * @brief Starts the calendar, music, and phone stores live only while something on the face shows
- * them, and again when a save adds the first one or takes the last one off.
+ * @brief Starts the calendar, music, phone, stock, and crypto stores live only while something on the
+ * face shows them, and again when a save adds the first one or takes the last one off.
  *
  * A live calendar store asks the phone for the agenda every half hour, a live music store has the
- * phone send every change of track, and a live phone store has it send the phone's battery as it
- * moves. With nothing showing them, each would only wake the watch for nothing. A music store started
- * not live tells the phone so, and the phone stops sending.
+ * phone send every change of track, a live phone store has it send the phone's battery as it moves,
+ * and a live stock or crypto store has it send each quote the plugin moves. With nothing showing them,
+ * each would only wake the watch for nothing. A music, phone, stock, or crypto store started not live
+ * tells the phone so, and the phone stops sending.
  *
  * "Showing" counts every look the watch can wear, the Night and Quiet Time setups as well as the day
  * look. A feed then runs by day for a panel only the Night setup shows, which costs a few wakes an hour.
@@ -115,6 +138,22 @@ static void apply_phone_feeds(bool first)
     {
         s_phone_live = phone_live;
         phone_store_init((PhoneConfig){.live = phone_live}, NULL);
+    }
+
+    bool stock_live = stock_shown();
+    if (first || stock_live != s_stock_live)
+    {
+        s_stock_live = stock_live;
+        stock_store_init((StockConfig){.live = stock_live, .poll_min = QUOTES_POLL_MIN,
+                                       .persist_key = STOCK_STORE_KEY}, NULL);
+    }
+
+    bool crypto_live = crypto_shown();
+    if (first || crypto_live != s_crypto_live)
+    {
+        s_crypto_live = crypto_live;
+        crypto_store_init((CryptoConfig){.live = crypto_live, .poll_min = QUOTES_POLL_MIN,
+                                         .persist_key = CRYPTO_STORE_KEY}, NULL);
     }
 }
 
@@ -204,7 +243,8 @@ static void on_settings_changed(bool time_or_date_changed)
         health_store_init(s_health, NULL);
     }
 
-    // a calendar or Now Playing panel placed or taken away starts or stops the phone's feed for it
+    // a calendar, Now Playing, phone, stock, or crypto panel placed or taken away starts or stops the
+    // phone's feed for it
     apply_phone_feeds(false);
 
     // a calendar store just started has its saved agenda back without calling back, so note its next
@@ -574,6 +614,8 @@ static void init(void)
     calendar_store_subscribe(on_calendar_changed);
     music_store_subscribe(engine_mark_dirty);
     phone_store_subscribe(engine_mark_dirty);
+    stock_store_subscribe(engine_mark_dirty);
+    crypto_store_subscribe(engine_mark_dirty);
     weather_store_subscribe(on_weather_changed);
     location_store_subscribe(engine_mark_dirty);
     system_store_subscribe(engine_mark_dirty);

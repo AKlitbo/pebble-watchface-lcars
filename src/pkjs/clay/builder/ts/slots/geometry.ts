@@ -214,9 +214,15 @@ export const ID_CLOCK = 84;
 export const ID_STARDATE = 85;
 export const ID_CLOCK_COMPACT = 86;
 export const ID_STARDATE_COMPACT = 87;
+export const ID_TALL_STOCK = 90;
+export const ID_WIDE_STOCK = 91;
+export const ID_FULL_STOCK = 92;
+export const ID_TALL_CRYPTO = 94;
+export const ID_WIDE_CRYPTO = 95;
+export const ID_FULL_CRYPTO = 96;
 
 /** How many readouts the catalogue has, the watch's OPS_COUNT. A pick at or past it reads as empty. */
-export const ID_COUNT = 89;
+export const ID_COUNT = 97;
 
 /**
  * The clock and the date, each in its two sizes. A group goes on the face once at most, so a compact
@@ -309,6 +315,12 @@ const SHAPES: Record<number, Shape> = {
   [ID_STARDATE]: SHAPE_FULL,
   [ID_CLOCK_COMPACT]: SHAPE_WIDE,
   [ID_STARDATE_COMPACT]: SHAPE_WIDE,
+  [ID_TALL_STOCK]: SHAPE_TALL,
+  [ID_WIDE_STOCK]: SHAPE_WIDE,
+  [ID_FULL_STOCK]: SHAPE_FULL,
+  [ID_TALL_CRYPTO]: SHAPE_TALL,
+  [ID_WIDE_CRYPTO]: SHAPE_WIDE,
+  [ID_FULL_CRYPTO]: SHAPE_FULL,
 };
 
 /** A slot's message key, in slot order. The first is the component's own. */

@@ -10,6 +10,8 @@ import weather from '../../paf/ts/weather/feature';
 import calendar from '../../paf/ts/calendar/feature';
 import music from '../../paf/ts/music/feature';
 import phone from '../../paf/ts/phone/feature';
+import stocks from '../../paf/ts/stock/feature';
+import crypto from '../../paf/ts/crypto/feature';
 import type { WeatherResult } from '../../paf/ts/weather/util';
 import hiddenStoreComponent from '../../paf/ts/clay/hidden-store-component';
 import clayConfig from './config';
@@ -52,7 +54,22 @@ app.startPebbleApp({
     music.withArtwork({ w: 48, h: 48 }),
     // the phone's battery, for its panel and the rail gauges
     phone,
+    // the stock and crypto panels, read from a stock plugin alone
+    stocks,
+    crypto,
     // a Distance Unit never saved starts on the Steps Readout unit, so the Distance Goal Bar matches the steps
     distanceUnit,
   ],
+  // the watchlist lives in the plugin, so the notes say where it comes from and which plugin does
+  // both kinds. the crypto note for no plugin is left empty, since the stock one already covers it
+  pluginTexts: {
+    stocks: {
+      source: "Stock panels show the first four tickers of your stock plugin's watchlist. Stocks + Crypto adds crypto, your own Finnhub, Twelve Data, or Alpha Vantage key, and the market's state.",
+      noPlugin: 'Stock and crypto panels need a stock plugin. Stocks + Crypto does both, and {panel} links it.',
+    },
+    crypto: {
+      source: "Crypto panels show the first four crypto pairs of Stocks + Crypto's watchlist.",
+      noPlugin: '',
+    },
+  },
 });

@@ -23,11 +23,12 @@
 #define LCARS_ANIM_LAST_KEY 7 // when the last wake burst played, for How Often
 
 // --- store snapshots (high band, handed to each store's init) ---
-// 254 (stock) is left reserved, since this face does not wire it. 249 holds the framework's own
-// copy of the weather source choice
+// 249 holds the framework's own copy of the weather source choice, and 250 is free
+#define CRYPTO_STORE_KEY   248
 #define CALENDAR_STORE_KEY 251
 #define HEALTH_STORE_KEY   252
 #define LOCATION_STORE_KEY 253
+#define STOCK_STORE_KEY    254
 #define WEATHER_STORE_KEY  255
 
 // --- the frame cache (its own band, well above both) ---
@@ -40,8 +41,8 @@
 #define FRAME_CACHE_SLOT_CHUNKS 32
 
 // a stray edit that lets the two bands meet breaks the build instead of a watch in the field
-_Static_assert(LCARS_SETTINGS_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
-_Static_assert(LCARS_GOALS_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
-_Static_assert(LCARS_ROLES_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
+_Static_assert(LCARS_SETTINGS_KEY < CRYPTO_STORE_KEY, "settings keys must stay below the store keys");
+_Static_assert(LCARS_GOALS_KEY < CRYPTO_STORE_KEY, "settings keys must stay below the store keys");
+_Static_assert(LCARS_ROLES_KEY < CRYPTO_STORE_KEY, "settings keys must stay below the store keys");
 _Static_assert(WEATHER_STORE_KEY < FRAME_CACHE_INDEX_KEY && FRAME_CACHE_INDEX_KEY < FRAME_CACHE_CHUNK_BASE,
                "the frame cache keys must stay above the store keys and below its chunks");

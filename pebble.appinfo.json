@@ -12,11 +12,14 @@
     "PLUGIN_CALENDAR": 1,
     "PLUGIN_MUSIC": 1,
     "PLUGIN_PHONE": 1,
+    "PLUGIN_STOCKS": 1,
+    "PLUGIN_CRYPTO": 1,
     "ENGINE_SLOTS_MAX": 20
   },
   "providers": {
     "weather": ["plugin", "openmeteo", "owm", "weatherapi"],
-    "calendar": ["plugin", "ical"]
+    "calendar": ["plugin", "ical"],
+    "stocks": ["plugin"]
   },
   "capabilities": [
     "health"

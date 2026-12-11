@@ -132,6 +132,16 @@ typedef enum
     OPS_STARDATE_COMPACT,
     // the phone's battery, as the Pebble app's Phone plugin reports it
     OPS_PHONE_BATTERY,
+    // the stock plugin's watchlist and its crypto pairs, each as a single, a block, a bar, and a full
+    // panel
+    OPS_STOCK,
+    OPS_TALL_STOCK,
+    OPS_WIDE_STOCK,
+    OPS_FULL_STOCK,
+    OPS_CRYPTO,
+    OPS_TALL_CRYPTO,
+    OPS_WIDE_CRYPTO,
+    OPS_FULL_CRYPTO,
     OPS_COUNT
 } OpsId;
 
