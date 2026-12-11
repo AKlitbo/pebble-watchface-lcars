@@ -7386,6 +7386,496 @@
           }
         }
       ]
+    },
+    "finance": {
+      "date": "2026-10-28",
+      "stores": {
+        "stocks": [
+          {
+            "symbol": "AAPL",
+            "price": 187.42,
+            "change": 1.25
+          },
+          {
+            "symbol": "NVDA",
+            "price": 1180.5,
+            "change": -3.4
+          },
+          {
+            "symbol": "TSLA",
+            "price": 251.3,
+            "change": 0
+          },
+          {
+            "symbol": "BRK.A",
+            "price": 612345.67,
+            "change": 0.82
+          }
+        ],
+        "crypto": [
+          {
+            "symbol": "BTC",
+            "price": 98123.45,
+            "change": 2.1
+          },
+          {
+            "symbol": "SHIB",
+            "price": 0.00001234,
+            "change": -1.5
+          },
+          {
+            "symbol": "ETH",
+            "price": 3456.78,
+            "change": -1.2
+          },
+          {
+            "symbol": "DOGE",
+            "price": 0.51234567,
+            "change": 4.2
+          }
+        ],
+        "system": {
+          "battery": 64,
+          "charging": false,
+          "bluetooth": true
+        }
+      },
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 89,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 93,
+            "APPEARANCE_SLOT_RIGHT_TOP": 90,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 94,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 89,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 93,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          },
+          "stores": {
+            "crypto": [
+              {
+                "symbol": "SHIB",
+                "price": 0.00001234,
+                "change": -1.5
+              },
+              {
+                "symbol": "BTC",
+                "price": 98123.45,
+                "change": 2.1
+              }
+            ]
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 91,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 95,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 92,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 96,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 89,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 93,
+            "APPEARANCE_SLOT_RIGHT_TOP": 90,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          },
+          "stores": {
+            "stocks": [
+              {
+                "symbol": "INVALID KEY",
+                "price": 0,
+                "change": 0,
+                "ok": false
+              }
+            ],
+            "crypto": [
+              {
+                "symbol": "NO PLUGIN",
+                "price": 0,
+                "change": 0,
+                "ok": false
+              }
+            ]
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 91,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 94,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          },
+          "stores": {
+            "stocks": [
+              {
+                "symbol": "AAPL",
+                "price": 187.42,
+                "change": 1.25
+              },
+              {
+                "symbol": "NO DATA",
+                "price": 0,
+                "change": 0,
+                "ok": false
+              },
+              {
+                "symbol": "NVDA",
+                "price": 1180.5,
+                "change": -3.4
+              },
+              {
+                "symbol": "RATE LIMIT",
+                "price": 0,
+                "change": 0,
+                "ok": false
+              }
+            ],
+            "crypto": [
+              {
+                "symbol": "NO PLUGIN",
+                "price": 0,
+                "change": 0,
+                "ok": false
+              }
+            ]
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 92,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          },
+          "stores": {
+            "stocks": [
+              {
+                "symbol": "AAPL",
+                "price": 187.42,
+                "change": 1.25
+              },
+              {
+                "symbol": "NO DATA",
+                "price": 0,
+                "change": 0,
+                "ok": false
+              },
+              {
+                "symbol": "NVDA",
+                "price": 1180.5,
+                "change": -3.4
+              },
+              {
+                "symbol": "RATE LIMIT",
+                "price": 0,
+                "change": 0,
+                "ok": false
+              }
+            ]
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 89,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 93,
+            "APPEARANCE_SLOT_RIGHT_TOP": 90,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          },
+          "stores": {
+            "stocks": [],
+            "crypto": []
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 91,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 95,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          },
+          "stores": {
+            "stocks": [],
+            "crypto": []
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOT_LEFT_TOP": 92,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          },
+          "stores": {
+            "stocks": []
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,90,20,89,93,85,20,20,20",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,96,20,20,20,85,20,20,20",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 12,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 90,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 89,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 93,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 12,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 91,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 95,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 12,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 92,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 12,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 94,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 12,
+            "APPEARANCE_LAYOUT": 12,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 96,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 94,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 89,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 93,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 91,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 95,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 96,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 90,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        },
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 14,
+            "APPEARANCE_LAYOUT": 18,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_SLOT_LEFT_TOP": 92,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 20,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 20,
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_BAR_LABELS": 0
+          }
+        }
+      ]
     }
   },
   "stores": {
