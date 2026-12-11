@@ -105,6 +105,30 @@ export function panelsOf(layout: number): number {
   return layout === LAYOUT_ROMULAN_TRANSPORTER ? LAYOUT_KLINGON_TRANSPORTER : layout;
 }
 
+/** A layout's culture, the name its panel pictures are filed under. Starfleet's are the main ones. */
+export type Culture = 'klingon' | 'romulan' | null;
+
+/**
+ * Which culture's frame a layout draws, Klingon, Romulan, or Starfleet. The theme picker names its
+ * own theme after it, and the builder shows the panel pictures drawn in its shapes.
+ *
+ * @param layout One of the LAYOUT_ numbers.
+ * @return 'klingon' or 'romulan', or null for a Starfleet layout.
+ */
+export function cultureOf(layout: number): Culture {
+  if (layout === LAYOUT_KLINGON_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING ||
+    layout === LAYOUT_KLINGON_STARDATE || layout === LAYOUT_KLINGON_TACTICAL) {
+    return 'klingon';
+  }
+
+  if (layout === LAYOUT_ROMULAN_TRANSPORTER || layout === LAYOUT_ROMULAN_ENGINEERING ||
+    layout === LAYOUT_ROMULAN_STARDATE || layout === LAYOUT_ROMULAN_TACTICAL) {
+    return 'romulan';
+  }
+
+  return null;
+}
+
 /** Engineering's panels: one column of six down the right of the screen. */
 export const ENGINEERING_GRID: Grid = { cols: 1, rows: 6, areas: 1, placesClock: false };
 

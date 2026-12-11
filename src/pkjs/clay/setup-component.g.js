@@ -89,6 +89,15 @@ module.exports = {
         }
         return layout === LAYOUT_ROMULAN_TRANSPORTER ? LAYOUT_KLINGON_TRANSPORTER : layout;
       }
+      function cultureOf(layout) {
+        if (layout === LAYOUT_KLINGON_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING || layout === LAYOUT_KLINGON_STARDATE || layout === LAYOUT_KLINGON_TACTICAL) {
+          return "klingon";
+        }
+        if (layout === LAYOUT_ROMULAN_TRANSPORTER || layout === LAYOUT_ROMULAN_ENGINEERING || layout === LAYOUT_ROMULAN_STARDATE || layout === LAYOUT_ROMULAN_TACTICAL) {
+          return "romulan";
+        }
+        return null;
+      }
       function gridFor(layout) {
         const grids = [
           STARDATE_GRID,
@@ -396,11 +405,11 @@ module.exports = {
         return { pick, theme, labels, gaugeLeft, gaugeRight, core, panels };
       }
       function themeName(theme, layout) {
-        const culture = KLINGON_LAYOUTS.indexOf(layout) >= 0 || ROMULAN_LAYOUTS.indexOf(layout) >= 0;
-        if (theme === 12 && culture) {
+        const culture = cultureOf(layout);
+        if (theme === 12 && culture !== null) {
           return "Klingon";
         }
-        if (theme === 14 && ROMULAN_LAYOUTS.indexOf(layout) >= 0) {
+        if (theme === 14 && culture === "romulan") {
           return "Romulan";
         }
         return THEME_NAMES[theme] || THEME_NAMES[0];
@@ -413,7 +422,7 @@ module.exports = {
       function cleanName(name) {
         return (name || "").trim().slice(0, NAME_MAX).trim();
       }
-      var NO_SETUP, THEME_COUNT, LABELS_COUNT, NAME_MAX, LAYOUT_NAMES, THEME_NAMES, KLINGON_LAYOUTS, ROMULAN_LAYOUTS;
+      var NO_SETUP, THEME_COUNT, LABELS_COUNT, NAME_MAX, LAYOUT_NAMES, THEME_NAMES;
       var init_codec = __esm({
         "src/pkjs/clay/builder/ts/setups/codec.ts"() {
           init_geometry();
@@ -452,8 +461,6 @@ module.exports = {
             "Cardassian Replica",
             "Romulan Replica"
           ];
-          KLINGON_LAYOUTS = [4, 5, 6, 10];
-          ROMULAN_LAYOUTS = [7, 8, 9, 11];
         }
       });
 

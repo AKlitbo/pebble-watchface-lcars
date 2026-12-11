@@ -14,6 +14,7 @@ import engineeringPresets from '../data/engineering-presets.json';
 import transporterPresets from '../data/transporter-presets.json';
 import klingonTransporterPresets from '../data/klingon-transporter-presets.json';
 import moduleThumbnails from './clay/module-thumbnails.g';
+import moduleThumbnailSets from './clay/module-thumbnail-sets.g';
 import moduleMeta from './clay/module-meta';
 import themePreviews from './clay/theme-previews-layout-theme.g';
 
@@ -545,6 +546,7 @@ const config = buildConfig({
           'defaultValue': '23',
           'moduleOptions': BUILDER_OPTIONS,
           'moduleThumbnails': moduleThumbnails,
+          'moduleThumbnailSets': moduleThumbnailSets,
         },
       ],
     },

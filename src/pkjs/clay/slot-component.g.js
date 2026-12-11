@@ -176,6 +176,7 @@ module.exports = {
         cellCount: () => cellCount,
         cellsFor: () => cellsFor,
         colOf: () => colOf,
+        cultureOf: () => cultureOf,
         fitsGrid: () => fitsGrid,
         gridFor: () => gridFor,
         layoutOfPick: () => layoutOfPick,
@@ -207,6 +208,15 @@ module.exports = {
           return LAYOUT_TACTICAL;
         }
         return layout === LAYOUT_ROMULAN_TRANSPORTER ? LAYOUT_KLINGON_TRANSPORTER : layout;
+      }
+      function cultureOf(layout) {
+        if (layout === LAYOUT_KLINGON_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING || layout === LAYOUT_KLINGON_STARDATE || layout === LAYOUT_KLINGON_TACTICAL) {
+          return "klingon";
+        }
+        if (layout === LAYOUT_ROMULAN_TRANSPORTER || layout === LAYOUT_ROMULAN_ENGINEERING || layout === LAYOUT_ROMULAN_STARDATE || layout === LAYOUT_ROMULAN_TACTICAL) {
+          return "romulan";
+        }
+        return null;
       }
       function gridFor(layout) {
         const grids = [
@@ -823,6 +833,20 @@ module.exports = {
         const byModule = thumbs[label];
         return byModule && byModule[size] || null;
       }
+      function withSet(thumbs, sets, name) {
+        const set = name !== null && sets && Object.prototype.hasOwnProperty.call(sets, name) ? sets[name] : null;
+        if (!set) {
+          return thumbs;
+        }
+        const merged = {};
+        Object.keys(thumbs).forEach(function(label) {
+          merged[label] = Object.assign({}, thumbs[label]);
+        });
+        Object.keys(set).forEach(function(label) {
+          merged[label] = Object.assign(merged[label] || {}, set[label]);
+        });
+        return merged;
+      }
       var init_thumbs = __esm({
         "paf/ts/clay/builder/ts/shared/thumbs.ts"() {
         }
@@ -1093,7 +1117,7 @@ module.exports = {
             const ghost = doc.createElement("div");
             const shape = shapeOf(dragged.id);
             ghost.className = "sb-ghost" + (shape === SHAPE_SINGLE ? "" : " " + shape);
-            fillVisual(ghost, readoutById(env.readouts, dragged.id), env.thumbs);
+            fillVisual(ghost, readoutById(env.readouts, dragged.id), env.getThumbs());
             return ghost;
           },
           hitTest: slotUnder,
@@ -1732,6 +1756,8 @@ module.exports = {
         const fireChange = this.trigger.bind(this);
         const READOUTS = buildReadoutList(cfg.moduleOptions || []);
         const THUMBS = cfg.moduleThumbnails || {};
+        let culture = null;
+        let thumbs = THUMBS;
         const hidden = root.querySelector(".sb-value");
         const faceEl = root.querySelector(".sb-face");
         const slotsEl = root.querySelector(".sb-slots");
@@ -1791,7 +1817,7 @@ module.exports = {
             const readout = slots[slot] === ID_EMPTY ? null : readoutById(READOUTS, slots[slot]);
             el.style.display = covered ? "none" : "";
             el.style.gridArea = sketchRow(slot) + " / " + (colOf(slot, grid()) + 1) + " / span " + span.rows + " / span " + span.cols;
-            fillVisual(el, readout, THUMBS);
+            fillVisual(el, readout, thumbs);
             el.classList.toggle("filled", Boolean(readout));
             if (readout) {
               placed.push(readout.value);
@@ -1827,7 +1853,9 @@ module.exports = {
         const drag = installDrag({
           root,
           readouts: READOUTS,
-          thumbs: THUMBS,
+          getThumbs: function() {
+            return thumbs;
+          },
           slotEls,
           getGrid: grid,
           getSlots: current,
@@ -1844,7 +1872,7 @@ module.exports = {
             return { key: size.key, wide: size.wide };
           }),
           thumbFor: function(value) {
-            return thumbFor(THUMBS, readoutById(READOUTS, value));
+            return thumbFor(thumbs, readoutById(READOUTS, value));
           },
           onPick: function(module, size, event) {
             drag.fromPalette(module.value, event);
@@ -1903,8 +1931,17 @@ module.exports = {
           const pick = parseInt(value, 10) || 0;
           const next = panelsOf(layoutOfPick(pick));
           faceEl.classList.toggle("sb-mirror", railRightOfPick(pick));
+          const nextCulture = cultureOf(layoutOfPick(pick));
+          const cultureMoved = nextCulture !== culture;
+          if (cultureMoved) {
+            culture = nextCulture;
+            thumbs = withSet(THUMBS, cfg.moduleThumbnailSets, culture);
+            palette.redraw();
+          }
           if (next !== layout) {
             showLayout(next);
+          } else if (cultureMoved) {
+            render();
           }
         };
         function readAll() {
@@ -1946,6 +1983,7 @@ module.exports = {
           init_presets();
           init_panels();
           init_visuals();
+          init_thumbs();
           init_palette();
           init_plugin_warnings();
           init_drag2();

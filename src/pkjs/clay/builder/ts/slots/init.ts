@@ -8,16 +8,19 @@
  * The builder keeps both layouts' picks and edits the one the Layout picker holds. The face's page
  * code hands it the layout through the `_sbLayout` hook once the page is built and on every change,
  * so switching the picker redraws the grid without touching the other layout's picks.
+ * A Klingon or Romulan layout also switches the panel pictures to that culture's set, so the grid and
+ * the palette show the panels in the shapes its frame draws them in.
  */
 
-import { ID_EMPTY, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL, LAYOUT_STARDATE, LAYOUT_TRANSPORTER, LIST_LAYOUTS, UNIQUE_IDS, areaOf, cellCount, colOf, fitsGrid, gridFor, layoutOfPick, owners, panelsOf, railRightOfPick, rowOf, shapeOf, spanOf } from './geometry';
-import type { Grid } from './geometry';
+import { ID_EMPTY, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL, LAYOUT_STARDATE, LAYOUT_TRANSPORTER, LIST_LAYOUTS, UNIQUE_IDS, areaOf, cellCount, colOf, cultureOf, fitsGrid, gridFor, layoutOfPick, owners, panelsOf, railRightOfPick, rowOf, shapeOf, spanOf } from './geometry';
+import type { Culture, Grid } from './geometry';
 import { formatId, moveUnique, readList, readSlots, sanitize, writeList, writeStores } from './codec';
 import { presetFor } from './presets';
 import { PALETTE_GROUPS, PALETTE_SIZES, sizeKeyOf, warningName } from './panels';
 import { buildReadoutList, fillVisual, readoutById, thumbFor } from './visuals';
 import type { Readout } from './visuals';
-import type { Thumbs } from '../../../../../../paf/ts/clay/builder/ts/types';
+import type { ThumbSets, Thumbs } from '../../../../../../paf/ts/clay/builder/ts/types';
+import { withSet } from '../../../../../../paf/ts/clay/builder/ts/shared/thumbs';
 import { createPalette } from '../../../../../../paf/ts/clay/builder/ts/shared/palette';
 import type { PaletteModule } from '../../../../../../paf/ts/clay/builder/ts/shared/palette';
 import { createPluginWarnings } from '../../../../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
@@ -28,7 +31,7 @@ import { addPresetsTab } from './presets-tab';
 /** What Clay binds initialize to. */
 interface ClayContext {
   $element: HTMLElement[];
-  config?: { moduleOptions?: unknown[]; moduleThumbnails?: Thumbs };
+  config?: { moduleOptions?: unknown[]; moduleThumbnails?: Thumbs; moduleThumbnailSets?: ThumbSets };
   trigger: (event: string) => void;
 }
 
@@ -44,6 +47,10 @@ export function init(this: ClayContext): void {
 
   const READOUTS: Readout[] = buildReadoutList((cfg.moduleOptions || []) as never[]);
   const THUMBS: Thumbs = cfg.moduleThumbnails || {};
+  // the pictures in the shapes of the picked layout's frame, Starfleet's until a Klingon or Romulan
+  // layout is picked. a culture's set only holds the panels it draws differently
+  let culture: Culture = null;
+  let thumbs: Thumbs = THUMBS;
 
   const hidden = root.querySelector('.sb-value') as HTMLInputElement;
   const faceEl = root.querySelector('.sb-face') as HTMLElement;
@@ -136,7 +143,7 @@ export function init(this: ClayContext): void {
 
       el.style.display = covered ? 'none' : '';
       el.style.gridArea = sketchRow(slot) + ' / ' + (colOf(slot, grid()) + 1) + ' / span ' + span.rows + ' / span ' + span.cols;
-      fillVisual(el, readout, THUMBS);
+      fillVisual(el, readout, thumbs);
       el.classList.toggle('filled', Boolean(readout));
 
       if (readout) {
@@ -190,7 +197,9 @@ export function init(this: ClayContext): void {
   const drag = installDrag({
     root: root,
     readouts: READOUTS,
-    thumbs: THUMBS,
+    getThumbs: function () {
+      return thumbs;
+    },
     slotEls: slotEls,
     getGrid: grid,
     getSlots: current,
@@ -211,7 +220,7 @@ export function init(this: ClayContext): void {
       return { key: size.key, wide: size.wide };
     }),
     thumbFor: function (value) {
-      return thumbFor(THUMBS, readoutById(READOUTS, value));
+      return thumbFor(thumbs, readoutById(READOUTS, value));
     },
     onPick: function (module, size, event) {
       drag.fromPalette(module.value, event);
@@ -310,8 +319,19 @@ export function init(this: ClayContext): void {
 
     faceEl.classList.toggle('sb-mirror', railRightOfPick(pick));
 
+    const nextCulture = cultureOf(layoutOfPick(pick));
+    const cultureMoved = nextCulture !== culture;
+
+    if (cultureMoved) {
+      culture = nextCulture;
+      thumbs = withSet(THUMBS, cfg.moduleThumbnailSets, culture);
+      palette.redraw();
+    }
+
     if (next !== layout) {
       showLayout(next);
+    } else if (cultureMoved) {
+      render();
     }
   };
 

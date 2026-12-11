@@ -3,7 +3,12 @@
     "icons": {
       "sources": "vendor"
     },
-    "thumbnails": {},
+    "thumbnails": {
+      "sets": {
+        "klingon": "resources/thumbnails/klingon",
+        "romulan": "resources/thumbnails/romulan"
+      }
+    },
     "dev": {},
     "code-style": {
       "prettier": true

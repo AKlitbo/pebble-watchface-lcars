@@ -16,7 +16,7 @@ import {
   LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
   LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER,
   LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL,
-  layoutOfPick, panelsOf, railRightOfPick,
+  cultureOf, layoutOfPick, panelsOf, railRightOfPick,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
   SLOT_KEYS, SLOT_STORE_CLASS,
   ID_HEART, ID_STEPS, ID_EMPTY, ID_SENSORS,
@@ -363,5 +363,30 @@ describe('the Layout pick', () => {
     const result = panelsOf(layout);
 
     expect(result).toBe(panels);
+  });
+});
+
+describe('cultureOf', () => {
+  /**
+   * The builder shows each layout's panels in its own frame's shapes and the theme picker names the
+   * culture's theme by it. A layout read as the wrong culture shows Klingon panels on a Romulan face.
+   */
+  test.each([
+    [LAYOUT_STARDATE, null],
+    [LAYOUT_TACTICAL, null],
+    [LAYOUT_ENGINEERING, null],
+    [LAYOUT_TRANSPORTER, null],
+    [LAYOUT_KLINGON_TRANSPORTER, 'klingon'],
+    [LAYOUT_KLINGON_ENGINEERING, 'klingon'],
+    [LAYOUT_KLINGON_STARDATE, 'klingon'],
+    [LAYOUT_KLINGON_TACTICAL, 'klingon'],
+    [LAYOUT_ROMULAN_TRANSPORTER, 'romulan'],
+    [LAYOUT_ROMULAN_ENGINEERING, 'romulan'],
+    [LAYOUT_ROMULAN_STARDATE, 'romulan'],
+    [LAYOUT_ROMULAN_TACTICAL, 'romulan'],
+  ])('reads layout %i as culture %s', (layout, culture) => {
+    const result = cultureOf(layout);
+
+    expect(result).toBe(culture);
   });
 });

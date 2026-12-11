@@ -8,7 +8,7 @@
  * and codec.spec.ts pins it with literal codes, so the two sides are checked against the same examples.
  */
 
-import { ID_COUNT, LAYOUT_COUNT, cellCount, gridFor, layoutOfPick, panelsOf, railRightOfPick } from '../slots/geometry';
+import { ID_COUNT, LAYOUT_COUNT, cellCount, cultureOf, gridFor, layoutOfPick, panelsOf, railRightOfPick } from '../slots/geometry';
 
 /** What the stores and the watch hold for "no setup". An empty string would be ignored by the watch. */
 export const NO_SETUP = '0';
@@ -117,22 +117,18 @@ export function decodeSetup(code: string | null | undefined): Setup | null {
   return { pick, theme, labels, gaugeLeft, gaugeRight, core, panels };
 }
 
-// the Klingon and Romulan layouts, by number, which the theme picker names its own theme for
-const KLINGON_LAYOUTS = [4, 5, 6, 10];
-const ROMULAN_LAYOUTS = [7, 8, 9, 11];
-
 /**
  * A theme's name as the theme picker shows it beside a layout. On a Klingon or Romulan layout the
  * Klingon Replica theme is called Klingon, and on a Romulan one the Romulan Replica theme is called Romulan.
  */
 function themeName(theme: number, layout: number): string {
-  const culture = KLINGON_LAYOUTS.indexOf(layout) >= 0 || ROMULAN_LAYOUTS.indexOf(layout) >= 0;
+  const culture = cultureOf(layout);
 
-  if (theme === 12 && culture) {
+  if (theme === 12 && culture !== null) {
     return 'Klingon';
   }
 
-  if (theme === 14 && ROMULAN_LAYOUTS.indexOf(layout) >= 0) {
+  if (theme === 14 && culture === 'romulan') {
     return 'Romulan';
   }
 

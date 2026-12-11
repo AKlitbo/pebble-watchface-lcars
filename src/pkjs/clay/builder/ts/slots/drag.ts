@@ -18,7 +18,8 @@ import { createDrag } from '../../../../../../paf/ts/clay/builder/ts/drag';
 export interface DragEnv {
   root: HTMLElement;
   readouts: Readout[];
-  thumbs: Thumbs;
+  /** The panel pictures for the layout on show, which change with its culture. */
+  getThumbs: () => Thumbs;
   /** The panel boxes, in cell order. A hidden one reports an empty rect and is skipped. */
   slotEls: HTMLElement[];
   /** The grid of the layout on show. */
@@ -149,7 +150,7 @@ export function installDrag(env: DragEnv) {
       const shape = shapeOf(dragged.id);
 
       ghost.className = 'sb-ghost' + (shape === SHAPE_SINGLE ? '' : ' ' + shape);
-      fillVisual(ghost, readoutById(env.readouts, dragged.id), env.thumbs);
+      fillVisual(ghost, readoutById(env.readouts, dragged.id), env.getThumbs());
       return ghost;
     },
 

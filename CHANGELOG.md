@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Replaced Theme Mode with Saved Setups, which swap the whole look at night or during Quiet Time rather than only the theme.
 - Changed the calendar panels to read only from the Pebble app's calendar plugin, so they need plugins turned on. The iCal URL setting is gone.
+- Changed the panel builder on the settings page to show the panels in Klingon or Romulan shapes while a Klingon or Romulan layout is picked.
 
 ### Notes
 
