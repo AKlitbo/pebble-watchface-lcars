@@ -60,7 +60,7 @@ Each layout's section shows while that layout is picked.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Animations | Turns every animation below on or off at once. On by default. |
+| Animations | Turns every animation below on or off at once. They all hold still during Quiet Time. On by default. |
 | Red Alert | The screen flashes red when the phone drops. On by default. |
 | Panel Blink | A panel's bar blinks when new weather lands, the next event changes, or you meet a goal. On by default. |
 | Play On | What plays the bars and charts. Opening the Face by default, or also a Flick of the Wrist or Raise to Look. |
@@ -114,6 +114,13 @@ Each layout's section shows while that layout is picked.
 
 **Plugins This Face Supports.** A panel at the foot of the settings page lists the weather plugins tested with the face and marks the ones on your phone.
 
+### Calendar
+
+| Setting | What It Does |
+| :-- | :-- |
+| Calendar Source | iCal Link or Pebble App: Preferred Source, shown only while a calendar plugin is on offer. The plugin by default, unless you saved an iCal link. |
+| iCal URL | Your calendar's private iCal (`.ics`) address, for the Agenda and Next Event panels. |
+
 ## Permissions
 
 The Pebble app asks for these while Plugins / permissions preview is on. None is required, so allow only what you use.
@@ -121,7 +128,10 @@ The Pebble app asks for these while Plugins / permissions preview is on. None is
 - **Location:** for Enable Phone GPS and for a weather plugin. Without it, a plugin's weather reads NO PERMISSION.
 - **Internet for `open-meteo.com`:** for Open-Meteo, the readings the other sources lack, and the searches on the settings page.
 - **Internet for `openweathermap.org` and `weatherapi.com`:** only while that one is your Data Source.
+- **Internet for any site:** only for an iCal link, since yours can be on any site.
 - **Health:** for the heart rate, steps, calorie, sleep, and goal panels.
+- **Calendar:** for the phone's calendars through Pebble App: Preferred Source.
+- **Read Music:** for the Now Playing panels. The Pebble app shows it as "See what music is playing".
 
 ## Panels
 
