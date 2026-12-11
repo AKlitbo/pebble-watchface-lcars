@@ -12,8 +12,8 @@
  * the picker's odd options come off the list.
  *
  * The Klingon layouts' first theme is Klingon, which the watch keeps at Klingon Replica's number, and
- * the Romulan layouts' is Romulan, kept at Romulan Replica's. So while one is picked, the theme pickers
- * call that option by the console's name and list it first, and switching to one picks it. Neither
+ * the Romulan layouts' is Romulan, kept at Romulan Replica's. So while one is picked, the theme picker
+ * calls that option by the console's name and lists it first, and switching to one picks it. Neither
  * replica has a frame of its own there, so it never shows by that name. On a Romulan layout Klingon
  * Replica's frame is drawn in the Klingon colours, so it is called Klingon in its own place.
  *
@@ -22,7 +22,7 @@
  */
 
 /** The builder's element, with the hook it takes the layout through. */
-type HookedElement = HTMLElement & { _sbLayout?: (layout: string) => void };
+type HookedElement = HTMLElement & { _sbLayout?: (layout: string) => void; _suPage?: (page: ClayPage) => void };
 
 /** The bits of a Clay row this reaches. */
 interface ClayRow {
@@ -93,11 +93,11 @@ export default function slotLayout(this: ClayPage): void {
       }
     });
 
-    // the theme pickers relabel a console's own theme by its name and lead with it while one of its
-    // layouts is picked, then put it back. the Klingon layouts are 8, 10, 12, and 20, and the watch keeps
+    // the theme picker relabels a console's own theme by its name and leads with it while one of its
+    // layouts is picked, then puts it back. the Klingon layouts are 8, 10, 12, and 20, and the watch keeps
     // the Klingon theme at 12. the Romulan layouts are 14, 16, 18, and 22, and it keeps the Romulan theme
     // at 14
-    const themePickers = ['APPEARANCE_THEME', 'APPEARANCE_NIGHT_THEME', 'APPEARANCE_QUIET_THEME']
+    const themePickers = ['APPEARANCE_THEME']
       .map((key) => this.getItemByMessageKey(key));
     const ownTheme = (): number | null => {
       const layout = Math.floor((parseInt(String(picker.get()), 10) || 0) / 2);
@@ -175,6 +175,15 @@ export default function slotLayout(this: ClayPage): void {
       wasOwn = own;
     });
     relabel();
+
+    // the saved setups read and set the look through the page, which a component is never handed, so
+    // it goes to them here, once every row and store is built
+    const setups = this.getItemByMessageKey('APPEARANCE_SETUPS');
+    const setupsHost = setups && setups.$element ? setups.$element[0] : undefined;
+
+    if (setupsHost && typeof setupsHost._suPage === 'function') {
+      setupsHost._suPage(this);
+    }
 
     // the rest only matters with the builder on the page to tell
     const builder = this.getItemByMessageKey('APPEARANCE_SLOT_LEFT_TOP');

@@ -22,6 +22,7 @@
 #include "dev/dev.h"
 #include "io/frame_log.h"
 #include "layout.h"
+#include "look.h"
 #include "ops/ops.h"
 #include "persist_keys.h"
 #include "system/settings/settings.h"
@@ -35,7 +36,10 @@
 // the calendar polls the phone this often while a calendar panel shows it
 #define CALENDAR_POLL_MIN 30
 
-// the inbox the phone's messages land in
+// the inbox the phone's messages land in. a save sends every key on the settings page, at 7 bytes a key
+// plus its value: 77 keys come to about 540 bytes, and the longest values are the saved setups library
+// at about 600, the goal buzz patterns at 186, an iCal link of a few hundred, and the panel lists and
+// the two setup codes at about 280. that comes to about 2.4 KB, so 4096 leaves room for a long link
 #define INBOX_SIZE 4096
 
 static Window *s_window;
@@ -53,19 +57,19 @@ static bool s_phone_live;
 /** @brief Whether a panel that shows the calendar is placed. */
 static bool calendar_shown(void)
 {
-    return stardate_ops_shows(OPS_FULL_AGENDA) || stardate_ops_shows(OPS_WIDE_EVENT) || stardate_ops_shows(OPS_TALL_EVENT);
+    return stardate_ops_placed(OPS_FULL_AGENDA) || stardate_ops_placed(OPS_WIDE_EVENT) || stardate_ops_placed(OPS_TALL_EVENT);
 }
 
 /** @brief Whether a panel that shows what is playing is placed. */
 static bool music_shown(void)
 {
-    return stardate_ops_shows(OPS_WIDE_MUSIC) || stardate_ops_shows(OPS_FULL_MUSIC);
+    return stardate_ops_placed(OPS_WIDE_MUSIC) || stardate_ops_placed(OPS_FULL_MUSIC);
 }
 
 /** @brief Whether a panel or a rail gauge shows the phone's battery. */
 static bool phone_shown(void)
 {
-    return stardate_ops_shows(OPS_PHONE_BATTERY) || stardate_gauge_shows(OPS_PHONE_BATTERY);
+    return stardate_ops_placed(OPS_PHONE_BATTERY) || stardate_gauge_placed(OPS_PHONE_BATTERY);
 }
 
 /**
@@ -76,6 +80,11 @@ static bool phone_shown(void)
  * phone send every change of track, and a live phone store has it send the phone's battery as it
  * moves. With nothing showing them, each would only wake the watch for nothing. A music store started
  * not live tells the phone so, and the phone stops sending.
+ *
+ * "Showing" counts every look the watch can wear, the Night and Quiet Time setups as well as the day
+ * look. A feed then runs by day for a panel only the Night setup shows, which costs a few wakes an hour.
+ * Starting it only when night comes would leave that panel empty until its first reading arrived, and
+ * the agenda half an hour behind.
  *
  * @param first True at launch, when both start whatever they were before.
  */
@@ -119,11 +128,11 @@ static void apply_phone_feeds(bool first)
  */
 static HealthConfig health_cfg(void)
 {
-    bool step_chart = stardate_ops_shows(OPS_WIDE_STEPS) || stardate_ops_shows(OPS_FULL_STEPS) ||
-                      stardate_ops_shows(OPS_TALL_STEPS_HOURS);
+    bool step_chart = stardate_ops_placed(OPS_WIDE_STEPS) || stardate_ops_placed(OPS_FULL_STEPS) ||
+                      stardate_ops_placed(OPS_TALL_STEPS_HOURS);
     // the tall heart panel shows no chart, but its range and average come from the same day of hours
-    bool heart_chart = stardate_ops_shows(OPS_WIDE_HEART) || stardate_ops_shows(OPS_FULL_HEART) ||
-                       stardate_ops_shows(OPS_TALL_HEART_HOURS) || stardate_ops_shows(OPS_TALL_HEART);
+    bool heart_chart = stardate_ops_placed(OPS_WIDE_HEART) || stardate_ops_placed(OPS_FULL_HEART) ||
+                       stardate_ops_placed(OPS_TALL_HEART_HOURS) || stardate_ops_placed(OPS_TALL_HEART);
 
     return (HealthConfig){
         .live = true,
@@ -175,6 +184,11 @@ static bool next_event_moved(void);
  */
 static void on_settings_changed(bool time_or_date_changed)
 {
+    // the Night and Quiet Time setups may have changed, so read them again and put on the look the
+    // hour calls for before the frame and the rebuild below use it
+    look_switch_load();
+    look_switch_sync();
+
     // swap the frame bitmap then rebuild so the slots repaint. the rebuild re-pulls every
     // readout covering a steps-mode / unit / format change
     stardate_apply_theme();
@@ -201,6 +215,21 @@ static void on_settings_changed(bool time_or_date_changed)
 }
 
 /**
+ * @brief Sets the time store up again for the look on show, from a timer of its own.
+ *
+ * A look swap lands on a tick, and that tick can be a .beats one. Reconfiguring from inside it lets the
+ * .beats timer set itself again after the reconfigure stopped it, so a look with no .beats reading would
+ * keep the watch waking every 86.4 seconds. Waiting for the tick to finish costs nothing a wearer sees.
+ *
+ * @param data Unused.
+ */
+static void reconfigure_time(void *data)
+{
+    (void)data;
+    time_store_reconfigure(time_cfg());
+}
+
+/**
  * @brief Tick callback: repaint the slots and fire the hourly vibe.
  *
  * vibe_hourly buzzes once per hour however many tickers land in minute 0, and stays silent during
@@ -211,8 +240,18 @@ static void on_settings_changed(bool time_or_date_changed)
  */
 static void on_time_tick(void)
 {
-    // in Day / Night / Quiet mode the frame theme can change with the hour, so reload it if it moved
-    stardate_refresh_theme();
+    // night or Quiet Time can start or end with the minute, so put on its setup when it does. a new
+    // look can be a new layout, panels, or clock, so it rebuilds the way a settings save does. the
+    // rebuild goes first, so the old layers and fonts are let go before the new frame is drawn
+    if (look_switch_sync())
+    {
+        engine_rebuild();
+        app_timer_register(0, reconfigure_time, NULL);
+    }
+
+    // a frame that could not be drawn, such as on a heap too short at a swap, is tried again every
+    // tick. with the frame already drawn this does nothing
+    stardate_apply_theme();
     anim_rebuilt();
 
     engine_mark_dirty();
@@ -460,9 +499,25 @@ static void clear_frame_cache(void)
     persist_delete(FRAME_CACHE_INDEX_KEY);
 }
 
+/**
+ * @brief The dev walks' hook before each rebuild. A step can set the Night or Quiet Time setup and pin
+ * the clock past sunset, so it reads the setups again and puts on the look that clock calls for before
+ * the frame loads.
+ */
+static void dev_apply_look(void)
+{
+    look_switch_load();
+    look_switch_sync();
+    stardate_apply_theme();
+}
+
 static void init(void)
 {
     settings_init(lcars_settings_schema());
+
+    // the setups are read now, since the feeds below start for every look the watch can wear. which
+    // one is on show waits for the clock and the weather, further down
+    look_switch_load();
 
     clear_frame_cache();
 
@@ -500,6 +555,13 @@ static void init(void)
         s_weather_taken = time(NULL) - weather_age;
     }
 
+    // the time store reads 00:00 until it starts, which would always pick night, so the look is only
+    // put on now. a setup with another clock or a .beats panel needs the ticker set up for it
+    if (look_switch_sync())
+    {
+        time_store_reconfigure(time_cfg());
+    }
+
     s_window = window_create();
     stardate_setup(s_window);              // fonts + frame + overlays
     engine_init(s_window, stardate_build); // build the slot layers over the frame
@@ -530,8 +592,8 @@ static void init(void)
     anim_enable(lcars_anim(), true);
 
     // dev mode only: force the theme then paint the fixture then subscribe the tap walk
-    dev_start(stardate_apply_theme);
-    lcars_dev_start(stardate_apply_theme);
+    dev_start(dev_apply_look);
+    lcars_dev_start(dev_apply_look);
 
     FRAME_LOG("frames: heap %d free after launch", (int)heap_bytes_free());
 }

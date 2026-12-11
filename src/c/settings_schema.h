@@ -8,25 +8,13 @@
  */
 #pragma once
 #include "anim/anim.h"
+#include "look.h"
 #include "system/settings/settings.h"
 
 /**
  * @addtogroup watchface-lcars
  * @{
  */
-
-/**
- * @brief How the frame theme is chosen.
- *
- * Fixed keeps the one theme the wearer picked. Day / Night / Quiet keeps it by day and swaps to the
- * night or Quiet Time theme when those are turned on.
- */
-typedef enum
-{
-    THEME_MODE_FIXED = 0,
-    THEME_MODE_DAYNIGHT,
-    THEME_MODE_COUNT
-} ThemeMode;
 
 /**
  * @brief Gets the settings schema for this face.
@@ -36,39 +24,63 @@ typedef enum
 const SettingsSchema *lcars_settings_schema(void);
 
 /**
- * @brief Which way the frame theme is chosen, a ThemeMode.
+ * @brief The look on show when it is a saved setup, or NULL while the watch wears the day look.
  *
- * @return THEME_MODE_FIXED or THEME_MODE_DAYNIGHT.
+ * @return The setup on show, or NULL.
  */
-uint8_t lcars_theme_mode(void);
+const LcarsLook *lcars_look(void);
 
 /**
- * @brief Whether Day / Night / Quiet mode swaps to the night theme after dark.
+ * @brief Puts a saved setup on show, or the day look back. Every accessor below that reads part of the
+ * look (the layout, its mirror, the theme, Bar Labels, the gauges, the core, and the panels) reads it
+ * from the setup while one is on show.
  *
- * @return True when the night theme is turned on.
+ * @param look The setup, or NULL for the day look. It has to outlive its time on show.
  */
-bool lcars_use_night_theme(void);
+void lcars_set_look(const LcarsLook *look);
 
 /**
- * @brief The theme to show after dark in Day / Night / Quiet mode.
+ * @brief The Frame Theme of the look on show.
  *
  * @return A theme setting value.
  */
-uint8_t lcars_night_theme(void);
+uint8_t lcars_theme(void);
 
 /**
- * @brief Whether Day / Night / Quiet mode swaps to the Quiet Time theme while Quiet Time is on.
+ * @brief When night comes for the Night setup, a NightSchedMode: at sunset and sunrise, or at the set
+ * times.
  *
- * @return True when the Quiet Time theme is turned on.
+ * @return NIGHT_SCHED_SOLAR or NIGHT_SCHED_FIXED.
  */
-bool lcars_use_quiet_theme(void);
+int lcars_night_mode(void);
 
 /**
- * @brief The theme to show while Quiet Time is on in Day / Night / Quiet mode.
+ * @brief When the Night setup comes on at the set times, and until the weather brings a sunset.
  *
- * @return A theme setting value.
+ * @return Minutes past midnight, on the half hour.
  */
-uint8_t lcars_quiet_theme(void);
+int lcars_night_start_min(void);
+
+/**
+ * @brief When the day look comes back at the set times, and until the weather brings a sunrise.
+ *
+ * @return Minutes past midnight, on the half hour.
+ */
+int lcars_night_end_min(void);
+
+/**
+ * @brief The Night setup's code as the phone sent it.
+ *
+ * @return The code, or "0" for none.
+ */
+const char *lcars_night_setup(void);
+
+/**
+ * @brief The Quiet Time setup's code as the phone sent it.
+ *
+ * @return The code, or "0" for none.
+ */
+const char *lcars_quiet_setup(void);
 
 /** @brief The layouts the face can be drawn as. The number is what is saved. */
 typedef enum
@@ -96,8 +108,9 @@ typedef enum
 /// Transporters have a gauge down each side, so a 7, a 9, and a 15 draw as the even pick below them
 #define LCARS_LAYOUT_PICKS (LCARS_LAYOUT_COUNT * 2)
 
-/// How many frame themes the picker offers. The night and Quiet Time overrides count the same set,
-/// and so does the frame table in theme.c, so adding a theme is one bump here
+/// How many frame themes the picker offers. A setup code's theme counts the same set, and so does the
+/// frame table in theme.c, so adding a theme is one bump here and one to THEME_COUNT in the setups'
+/// codec.ts
 #define LCARS_THEME_COUNT 15
 
 /**

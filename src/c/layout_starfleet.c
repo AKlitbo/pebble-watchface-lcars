@@ -457,7 +457,7 @@ const LayoutSpec layout_starfleet_tactical = {
 
 const LayoutSpec layout_starfleet_engineering = {
     .grids = &s_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .big_font = RESOURCE_ID_FONT_ANTONIO_100,
-    .theme_text = true, .shows_gauge = layout_engineering_shows_gauge, .chrome = engineering_chrome,
+    .shows_gauge = layout_engineering_shows_gauge, .chrome = engineering_chrome,
     .place = place_engineering, .build = build_engineering,
 };
 

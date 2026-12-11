@@ -1649,18 +1649,29 @@ module.exports = {
             showLayout(next);
           }
         };
+        function readAll() {
+          const all = {};
+          all[LAYOUT_STARDATE] = readSlots(root, hidden.value);
+          LIST_LAYOUTS.forEach(function(list) {
+            all[list] = readList(root, list);
+          });
+          return all;
+        }
+        hooked._sbReload = function() {
+          const all = readAll();
+          Object.keys(all).forEach(function(key) {
+            picks[Number(key)] = all[Number(key)];
+          });
+          render();
+        };
         showLayout(LAYOUT_STARDATE);
         setTimeout(function() {
-          const late = {};
+          const late = readAll();
           const moved = function(layoutId) {
             return late[layoutId].some(function(id, slot) {
               return id !== picks[layoutId][slot];
             });
           };
-          late[LAYOUT_STARDATE] = readSlots(root, hidden.value);
-          LIST_LAYOUTS.forEach(function(list) {
-            late[list] = readList(root, list);
-          });
           const layouts = [LAYOUT_STARDATE].concat(LIST_LAYOUTS);
           if (layouts.some(moved)) {
             layouts.forEach(function(layoutId) {

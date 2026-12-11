@@ -190,14 +190,14 @@ static void place_romulan_stardate(int clock_cell, int date_cell)
 // Romulan Transporter shares Klingon Transporter's six picks and Transporter's two gauges
 const LayoutSpec layout_romulan_transporter = {
     .grids = &s_romulan_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .culture = CULTURE_ROMULAN,
-    .theme_text = true, .shows_gauge = layout_transporter_shows_gauge, .chrome = romulan_transporter_chrome,
+    .shows_gauge = layout_transporter_shows_gauge, .chrome = romulan_transporter_chrome,
     .place = place_romulan_transporter, .build = layout_build_transporter,
 };
 
 // Romulan Engineering shares Engineering's six picks and its power core pick
 const LayoutSpec layout_romulan_engineering = {
     .grids = &s_romulan_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .culture = CULTURE_ROMULAN,
-    .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
+    .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
     .chrome = romulan_engineering_chrome, .place = layout_culture_place_stacked_clock, .build = layout_build_stacked,
 };
 
@@ -256,13 +256,13 @@ static void romulan_tactical_chrome(GContext *ctx)
 // panels, the same way Klingon Tactical does
 const LayoutSpec layout_romulan_tactical = {
     .grids = layout_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
-    .culture = CULTURE_ROMULAN, .theme_text = true, .chrome = romulan_tactical_chrome,
+    .culture = CULTURE_ROMULAN, .chrome = romulan_tactical_chrome,
     .place = layout_culture_place_tactical, .build = layout_culture_build_tactical,
 };
 
 // Romulan Stardate shares the Stardate layout's four picks
 const LayoutSpec layout_romulan_stardate = {
     .grids = &s_romulan_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_ROMULAN,
-    .theme_text = true, .chrome = romulan_stardate_chrome, .place = place_romulan_stardate,
+    .chrome = romulan_stardate_chrome, .place = place_romulan_stardate,
     .build = layout_culture_build_stardate,
 };

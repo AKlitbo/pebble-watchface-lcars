@@ -20,6 +20,7 @@
 #include "ops/ops.h"
 #include "ops/ops_text.h"
 #include "settings_schema.h"
+#include "look.h"
 #include "ui/readouts.h"
 #include "ui/icon_cache.h"
 #include "theme/theme.h"
@@ -30,8 +31,6 @@
 #include "io/stores/system_store.h"
 #include "io/stores/weather_store.h"
 #include "io/stores/time_store.h"
-#include "clock/solar.h"
-#include "role/role.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 
@@ -416,6 +415,16 @@ bool stardate_gauge_shows(uint8_t id)
     return layout()->shows_gauge && layout()->shows_gauge(id);
 }
 
+bool stardate_ops_placed(uint8_t id)
+{
+    return look_any(stardate_ops_shows, id);
+}
+
+bool stardate_gauge_placed(uint8_t id)
+{
+    return look_any(stardate_gauge_shows, id);
+}
+
 bool stardate_ops_shows_beats(void)
 {
     // the single panel and the wide and tall bars all count beats, and a slot another panel covers
@@ -533,20 +542,17 @@ static uint16_t s_loaded_frame = FRAME_NONE;
  * can't be drawn, such as when the heap is short, leaves black under the panels and is tried again on
  * the next load.
  *
- * @return True when the settings moved to another frame, false when they still want the one on show.
- * A retry of a frame that didn't draw counts as no change, so it never sets off a rebuild of its own.
  */
-static bool load_frame(void)
+static void load_frame(void)
 {
     uint8_t theme = stardate_active_theme();
     uint8_t layout = lcars_layout();
     bool rail_right = lcars_rail_right();
     uint16_t frame = (uint16_t)((layout << 9) | (rail_right << 8) | theme);
-    bool changed = frame != s_loaded_frame;
 
-    if (!changed && s_frame_bitmap)
+    if (frame == s_loaded_frame && s_frame_bitmap)
     {
-        return false;
+        return;
     }
 
     s_loaded_frame = frame;
@@ -570,70 +576,11 @@ static bool load_frame(void)
 
     FRAME_LOG("frames: theme %d layout %d rail %d %s, heap %d before and %d after", (int)theme, (int)layout,
               (int)rail_right, s_frame_bitmap ? "drawn" : "NOT DRAWN", heap_before, (int)heap_bytes_free());
-
-    return changed;
-}
-
-/**
- * @brief Whether the sun is down right now, from the sunrise and sunset the phone sent.
- *
- * Before the phone has sent either, it falls back to a plain six-to-eighteen day, so night still
- * means night rather than reading as day all the time.
- *
- * @return True while it is dark.
- */
-static bool is_night(void)
-{
-    int rise = weather_store_sunrise();
-    int set = weather_store_sunset();
-
-    // the two readings arrive together, so a missing one means neither is known. fall back to the
-    // whole plain day rather than pairing a real time with a made-up one
-    if (rise < 0 || set < 0)
-    {
-        rise = 6 * 60;
-        set = 18 * 60;
-    }
-
-    const struct tm *now = time_store_tm();
-    int now_min = now->tm_hour * 60 + now->tm_min;
-
-    return solar_day_progress(rise, set, now_min) < 0;
 }
 
 uint8_t stardate_active_theme(void)
 {
-    uint8_t day = settings_u8(SETTING_THEME);
-
-    if (lcars_theme_mode() != THEME_MODE_DAYNIGHT)
-    {
-        return day;
-    }
-
-    // Quiet Time wins over night, and each override only counts when its own toggle is on
-    Role role = role_pick(quiet_time_is_active(), lcars_use_quiet_theme(),
-                          is_night(), lcars_use_night_theme());
-
-    switch (role)
-    {
-        case ROLE_QUIET:
-            return lcars_quiet_theme();
-        case ROLE_NIGHT:
-            return lcars_night_theme();
-        default:
-            return day;
-    }
-}
-
-void stardate_refresh_theme(void)
-{
-    // Engineering's minutes take the theme's word colour when the engine makes their layer, so a
-    // Day / Night or Quiet switch that loads another frame rebuilds to repaint them in the new one.
-    // that is a rebuild a few times a day at most, against keeping the colour on every tick
-    if (load_frame() && layout()->theme_text)
-    {
-        engine_rebuild();
-    }
+    return lcars_theme();
 }
 
 /**

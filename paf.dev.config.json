@@ -7124,6 +7124,268 @@
           }
         }
       ]
+    },
+    "setupnight": {
+      "date": "2026-10-28",
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "clock": "14:25",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "APPEARANCE_MIRROR_ENGINEERING": false,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_NIGHT_SETUP": "21,12,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_START": 36,
+            "APPEARANCE_NIGHT_END": 12
+          }
+        },
+        {
+          "clock": "21:10",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "APPEARANCE_MIRROR_ENGINEERING": false,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_NIGHT_SETUP": "21,12,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_START": 36,
+            "APPEARANCE_NIGHT_END": 12
+          }
+        },
+        {
+          "clock": "21:10",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "APPEARANCE_MIRROR_ENGINEERING": false,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_NIGHT_SETUP": "21,12,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_NIGHT_MODE": 2,
+            "APPEARANCE_NIGHT_START": 46,
+            "APPEARANCE_NIGHT_END": 12
+          }
+        },
+        {
+          "clock": "23:30",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "APPEARANCE_MIRROR_ENGINEERING": false,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_NIGHT_SETUP": "21,12,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_NIGHT_MODE": 2,
+            "APPEARANCE_NIGHT_START": 46,
+            "APPEARANCE_NIGHT_END": 12
+          }
+        }
+      ]
+    },
+    "setupbad": {
+      "date": "2026-10-28",
+      "stores": {
+        "weather": {
+          "temp": 18,
+          "cond": "CLEAR",
+          "humidity": 41,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "06:31",
+          "sunset": "19:42",
+          "uv": 5,
+          "tempMax": 24,
+          "tempMin": 12,
+          "precipChance": 40,
+          "feelsLike": 16,
+          "pressure": 1016,
+          "dewPoint": 9,
+          "hourly": {
+            "from": 16,
+            "every": 1,
+            "columns": [
+              ["PCLDY", 18],
+              ["CLDY", 17],
+              ["SHWR", 15],
+              ["RAIN", 14],
+              ["RAIN_NIGHT", 12],
+              ["CLDY_NIGHT", 11],
+              ["PCLDY_NIGHT", 10],
+              ["CLEAR_NIGHT", 9]
+            ]
+          },
+          "daily": {
+            "from": "wed",
+            "columns": [
+              ["SHWR", 18, 9],
+              ["CLEAR", 21, 8],
+              ["PCLDY", 16, 7],
+              ["SNOW", 2, -6],
+              ["STRM", 19, 12],
+              ["FOGGY", 11, 4],
+              ["CLDY", 13, 5]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "clock": "21:10",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "APPEARANCE_MIRROR_ENGINEERING": false,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_NIGHT_SETUP": "21,12,0,72,64,72|84,20,20",
+            "APPEARANCE_NIGHT_MODE": 1
+          }
+        },
+        {
+          "clock": "21:11",
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_SLOTS_TACTICAL": "84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_SLOT_LEFT_TOP": 23,
+            "APPEARANCE_SLOT_LEFT_BOTTOM": 20,
+            "APPEARANCE_SLOT_RIGHT_TOP": 0,
+            "APPEARANCE_SLOT_RIGHT_BOTTOM": 1,
+            "APPEARANCE_BAR_LABELS": 0,
+            "APPEARANCE_SLOTS_ENGINEERING": "23,20,0,1,9,10",
+            "CLOCK_TIME_FORMAT": 0,
+            "CLOCK_DATE_FORMAT": "%Y.%m%d",
+            "APPEARANCE_SLOTS_TRANSPORTER": "23,20,9,0,1,10,20,20",
+            "APPEARANCE_GAUGE_LEFT": 72,
+            "APPEARANCE_GAUGE_RIGHT": 64,
+            "APPEARANCE_SLOTS_KLINGON_TRANSPORTER": "23,20,9,0,1,10",
+            "APPEARANCE_ENGINEERING_CORE": 72,
+            "APPEARANCE_MIRROR_ENGINEERING": false,
+            "APPEARANCE_MIRROR_STARDATE": false,
+            "APPEARANCE_MIRROR_TACTICAL": false,
+            "APPEARANCE_NIGHT_SETUP": "21,15,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20",
+            "APPEARANCE_NIGHT_MODE": 1
+          }
+        }
+      ]
     }
   },
   "stores": {

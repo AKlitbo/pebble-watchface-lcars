@@ -11,7 +11,8 @@ An LCARS watchface for the Pebble Time 2. The time sits inside a *Star Trek* com
 - Ops panels, filled by dragging readouts onto a picture of the face.
 - Readouts for your health, the watch and phone batteries, the sun, the moon, the weather, day counts, .beats, the Unix time, a second time zone, and your next alarm.
 - Your coordinates, a battery gauge, and lights for the phone link and Quiet Time.
-- Fifteen frame themes, with an optional swap after dark or during Quiet Time, and the rail on either side.
+- Fifteen frame themes and the rail on either side.
+- Five saved setups, one of which can take over at night and one during Quiet Time.
 - Optional buzzes on the hour and when the phone connects or drops.
 - Animations you switch on one by one, such as a red alert when the phone drops and bars that fill in as you look at the watch.
 
@@ -34,9 +35,6 @@ Open LCARS Stardate's settings in the Pebble app.
 | Layout | Stardate, the default, puts the big clock over four panels. Tactical splits the clock, the panels, and the date into frames you can rearrange, for up to twelve panels. Engineering stacks the hours over the minutes beside six panels. Transporter puts the clock over eight panels between two gauges. The Klingon and Romulan layouts are my takes on all four, with six panels on their Transporters. Each comes with its own Klingon or Romulan theme and works with every other theme. |
 | Bar Labels | Which end of each bar its word sits at. Left by default. |
 | Frame Theme | The frame's colour scheme, from fifteen. Classic by default. |
-| Theme Mode | Fixed, the default, keeps the Frame Theme. Day / Night / Quiet swaps in another after dark or during Quiet Time. |
-| Use Night Theme and Night Theme | Wears the Night Theme from sunset to sunrise. Off by default. |
-| Use Quiet Time Theme and Quiet Time Theme | Wears the Quiet Time Theme during Quiet Time, even at night. Off by default. |
 
 ### Layout Settings
 
@@ -55,6 +53,18 @@ Each layout's section shows while that layout is picked.
 | Setting | What It Does |
 | :-- | :-- |
 | The Panel Builder | Drag a readout onto a panel, or one panel onto another to swap them. Each layout keeps its own panels, though Romulan Transporter shares Klingon Transporter's. Default puts back the starting panels, Clear empties them, and on Tactical, Engineering, Transporter, and Klingon Transporter the preset buttons fill in a ready-made set. A panel that needs a plugin your phone cannot use says so under the face. |
+
+### Saved Setups
+
+A setup is a whole look: the layout and its mirror, its panels, its gauges or power core, Bar Labels, and the theme.
+
+| Setting | What It Does |
+| :-- | :-- |
+| Save, Load, and Clear | Save keeps the look above in one of five rows, Load puts a row's look back on the page, and Clear empties the row. A row shows its look and is named from its layout and theme, or from a name you type over it. |
+| Night Setup | The setup the watch wears at night. None by default. |
+| Quiet Time Setup | The setup the watch wears during Quiet Time, even at night. None by default. |
+| Night Comes | At Sunset & Sunrise, the default, from your weather source, or At Custom Times. Shown once a Night Setup is picked. |
+| Night Starts and Night Ends | The custom times, 18:00 and 06:00 by default. At Sunset & Sunrise uses them too until the weather brings the sun's times. |
 
 ### Animations
 

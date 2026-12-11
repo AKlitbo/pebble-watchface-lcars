@@ -313,7 +313,7 @@ static void klingon_tactical_chrome(GContext *ctx)
 // Klingon Transporter shares Transporter's two gauges, and its clock and cells build the way
 // Transporter's do
 const LayoutSpec layout_klingon_transporter = {
-    .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .culture = CULTURE_KLINGON, .theme_text = true,
+    .grids = &s_klingon_transporter_grid, .areas = 1, .pick = lcars_slot_klingon_transporter, .culture = CULTURE_KLINGON,
     .shows_gauge = layout_transporter_shows_gauge, .chrome = klingon_transporter_chrome, .place = place_klingon_transporter,
     .build = layout_build_transporter,
 };
@@ -321,7 +321,7 @@ const LayoutSpec layout_klingon_transporter = {
 // Klingon Engineering shares Engineering's six picks and its power core pick
 const LayoutSpec layout_klingon_engineering = {
     .grids = &s_klingon_engineering_grid, .areas = 1, .pick = lcars_slot_engineering, .culture = CULTURE_KLINGON,
-    .theme_text = true, .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
+    .big_font = RESOURCE_ID_FONT_ANTONIO_80, .shows_gauge = layout_engineering_shows_gauge,
     .chrome = klingon_engineering_chrome, .place = layout_culture_place_stacked_clock, .build = layout_build_stacked,
 };
 
@@ -329,12 +329,12 @@ const LayoutSpec layout_klingon_engineering = {
 // panels, so its panels sit where Tactical's do and move with them when mirrored
 const LayoutSpec layout_klingon_tactical = {
     .grids = layout_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
-    .culture = CULTURE_KLINGON, .theme_text = true, .chrome = klingon_tactical_chrome,
+    .culture = CULTURE_KLINGON, .chrome = klingon_tactical_chrome,
     .place = layout_culture_place_tactical, .build = layout_culture_build_tactical,
 };
 
 // Klingon Stardate shares the Stardate layout's four picks
 const LayoutSpec layout_klingon_stardate = {
-    .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_KLINGON, .theme_text = true,
+    .grids = &s_klingon_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_KLINGON,
     .chrome = klingon_stardate_chrome, .place = place_klingon_stardate, .build = layout_culture_build_stardate,
 };

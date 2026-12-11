@@ -137,6 +137,26 @@ bool stardate_shows_date(void);
 bool stardate_gauge_shows(uint8_t id);
 
 /**
+ * @brief Whether any look the watch can wear shows a pick in a slot: the day look, and the Night and
+ * Quiet Time setups when they are assigned.
+ *
+ * main asks this rather than stardate_ops_shows to start a store's feed, so a panel on the Night setup
+ * has its readings ready when night comes.
+ *
+ * @param id The OpsId.
+ * @return True when any of them shows it.
+ */
+bool stardate_ops_placed(uint8_t id);
+
+/**
+ * @brief Whether a rail gauge of any look the watch can wear is set to a pick, the same way.
+ *
+ * @param id The OpsId.
+ * @return True when any of them shows it.
+ */
+bool stardate_gauge_placed(uint8_t id);
+
+/**
  * @brief Whether any drawn ops slot is showing the .beats reading.
  *
  * A beat is 86.4 seconds, so a slot showing one needs its own ticker rather than the minute
@@ -147,23 +167,12 @@ bool stardate_gauge_shows(uint8_t id);
 bool stardate_ops_shows_beats(void);
 
 /**
- * @brief The theme showing right now.
- *
- * In Fixed mode this is the picked theme. In Day / Night / Quiet mode it is the night or Quiet Time
- * theme when those are on and in effect, and the picked one otherwise. Every paint reads its colours
- * from here, so the whole face stays on one theme.
+ * @brief The theme showing right now, the Frame Theme of the look on show. Every paint reads its
+ * colours from here, so the whole face stays on one theme.
  *
  * @return A theme setting value.
  */
 uint8_t stardate_active_theme(void);
-
-/**
- * @brief Reload the frame if the active theme has changed since the last paint.
- *
- * Call it on the clock tick so Day / Night / Quiet mode swaps the frame when dark falls or Quiet
- * Time starts. It does nothing when the theme has not moved.
- */
-void stardate_refresh_theme(void);
 
 /**
  * @brief Re-apply the theme by swapping the frame bitmap.

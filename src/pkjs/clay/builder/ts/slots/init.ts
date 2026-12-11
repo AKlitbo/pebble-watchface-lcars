@@ -289,6 +289,7 @@ export function init(this: ClayContext): void {
     _sbSet?: (value: string) => void;
     _sbGet?: () => string;
     _sbLayout?: (value: string) => void;
+    _sbReload?: () => void;
   }
   const hooked = root as Hooked;
 
@@ -314,20 +315,37 @@ export function init(this: ClayContext): void {
     }
   };
 
+  /** Every layout's picks, read again from the page. */
+  function readAll(): Record<number, number[]> {
+    const all: Record<number, number[]> = {};
+
+    all[LAYOUT_STARDATE] = readSlots(root, hidden.value);
+    LIST_LAYOUTS.forEach(function (list) {
+      all[list] = readList(root, list);
+    });
+    return all;
+  }
+
+  // the saved setups write the stores behind the builder's back when one is loaded, so it reads every
+  // layout's picks again and redraws
+  hooked._sbReload = function (): void {
+    const all = readAll();
+
+    Object.keys(all).forEach(function (key) {
+      picks[Number(key)] = all[Number(key)];
+    });
+    render();
+  };
+
   showLayout(LAYOUT_STARDATE);
 
   // the stores may be built after this component and then the reads above saw nothing. pick them up
   // once the page has finished. the mosaic builder keeps the same safety net
   setTimeout(function () {
-    const late: Record<number, number[]> = {};
+    const late = readAll();
     const moved = function (layoutId: number): boolean {
       return late[layoutId].some(function (id, slot) { return id !== picks[layoutId][slot]; });
     };
-
-    late[LAYOUT_STARDATE] = readSlots(root, hidden.value);
-    LIST_LAYOUTS.forEach(function (list) {
-      late[list] = readList(root, list);
-    });
 
     const layouts = [LAYOUT_STARDATE].concat(LIST_LAYOUTS);
 

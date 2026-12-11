@@ -8,7 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added Saved Setups, five saved looks with their layout, panels, and theme. One can take over at night and one during Quiet Time.
+- Added a choice of when night starts, at sunset or at set times.
 - Added a Raise Delay setting for how long Raise to Look waits before the animations play.
+
+### Changed
+
+- Replaced Theme Mode with Saved Setups, which swap the whole look at night or during Quiet Time rather than only the theme.
+
+### Notes
+
+- If you used a night or Quiet Time theme, it is off after this update. Save a setup with that theme on the settings page and pick it as your Night or Quiet Time setup to bring it back.
 
 ## [1.22.0] - 2026-12-08
 

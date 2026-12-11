@@ -9,6 +9,7 @@ import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import type { ConsoleFamily } from './clay/console-picker-component';
 import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
 import tacticalPresets from '../data/tactical-presets.json';
+import { nightScheduleItems } from './night-schedule';
 import engineeringPresets from '../data/engineering-presets.json';
 import transporterPresets from '../data/transporter-presets.json';
 import klingonTransporterPresets from '../data/klingon-transporter-presets.json';
@@ -433,49 +434,6 @@ const config = buildConfig({
         { 'label': 'Right', 'value': 1 },
       ],
     },
-    {
-      'type': 'select',
-      'messageKey': 'APPEARANCE_THEME_MODE',
-      'label': 'Theme Mode',
-      'description': 'Fixed keeps the theme above all the time. Day / Night / Quiet can switch to other themes after dark or during Quiet Time.',
-      'defaultValue': 0,
-      'options': [
-        { 'label': 'Fixed', 'value': 0 },
-        { 'label': 'Day / Night / Quiet', 'value': 1 },
-      ],
-    },
-    {
-      'type': 'toggle',
-      'messageKey': 'APPEARANCE_NIGHT_THEME_ON',
-      'visibleWhen': { 'key': 'APPEARANCE_THEME_MODE', 'in': [1] },
-      'label': 'Use Night Theme',
-      'description': 'Switch to another theme from sunset to sunrise.',
-      'defaultValue': false,
-    },
-    {
-      'type': 'select',
-      'messageKey': 'APPEARANCE_NIGHT_THEME',
-      'visibleWhen': [{ 'key': 'APPEARANCE_THEME_MODE', 'in': [1] }, { 'key': 'APPEARANCE_NIGHT_THEME_ON', 'in': [true] }],
-      'label': 'Night Theme',
-      'defaultValue': 0,
-      'options': THEME_OPTIONS,
-    },
-    {
-      'type': 'toggle',
-      'messageKey': 'APPEARANCE_QUIET_THEME_ON',
-      'visibleWhen': { 'key': 'APPEARANCE_THEME_MODE', 'in': [1] },
-      'label': 'Use Quiet Time Theme',
-      'description': 'Switch to another theme during Quiet Time. This one wins over the night theme.',
-      'defaultValue': false,
-    },
-    {
-      'type': 'select',
-      'messageKey': 'APPEARANCE_QUIET_THEME',
-      'visibleWhen': [{ 'key': 'APPEARANCE_THEME_MODE', 'in': [1] }, { 'key': 'APPEARANCE_QUIET_THEME_ON', 'in': [true] }],
-      'label': 'Quiet Time Theme',
-      'defaultValue': 0,
-      'options': THEME_OPTIONS,
-    },
   ],
   layoutSections: [
     // Klingon Stardate and Romulan Stardate share the Stardate layout's settings, its Mirrored switch
@@ -580,6 +538,32 @@ const config = buildConfig({
           'moduleOptions': BUILDER_OPTIONS,
           'moduleThumbnails': moduleThumbnails,
         },
+      ],
+    },
+    {
+      'type': 'section',
+      'items': [
+        { 'type': 'heading', 'defaultValue': 'Saved Setups' },
+        // the stores go above the component, since it looks them up as the page is handed over. each
+        // carries a code the watch wears, or "0" for none
+        {
+          'type': 'hiddenStore',
+          'messageKey': 'APPEARANCE_NIGHT_SETUP',
+          'storeClass': 'lc-night',
+          'defaultValue': '0',
+        },
+        {
+          'type': 'hiddenStore',
+          'messageKey': 'APPEARANCE_QUIET_SETUP',
+          'storeClass': 'lc-quiet',
+          'defaultValue': '0',
+        },
+        {
+          'type': 'setupLibrary',
+          'messageKey': 'APPEARANCE_SETUPS',
+          'defaultValue': '',
+        },
+        ...nightScheduleItems(),
       ],
     },
     animationSection(),

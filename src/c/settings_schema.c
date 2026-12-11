@@ -4,7 +4,7 @@
  *
  * Key 5 and the 21-byte v1 size never change, since changing either makes every watch
  * already running the face lose its settings. The daily goals sit in a second struct on key 6,
- * chained on after it.
+ * chained on after it, and the Night and Quiet Time setups in a third on key 8, chained after that.
  *
  * @ingroup watchface-lcars
  */
@@ -12,6 +12,7 @@
 #include "ops/ops.h"
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
+#include "clock/nightsched.h"
 #include "clock/zone_setting.h"
 #include "health/goals.h"
 #include "layout/layout_string.h"
@@ -57,7 +58,8 @@ typedef struct LcarsSettings
     uint8_t slot_rb;
     char    time_zone_offset_1[32]; // "offset,City, Region, CC" as Clay's location search sends it
     // --- added in v7 ---
-    uint8_t theme_mode;       // a ThemeMode
+    // nothing reads these five. the layout only ever appends, so they keep their bytes
+    uint8_t theme_mode;
     bool    use_night_theme;
     uint8_t night_theme;
     bool    use_quiet_theme;
@@ -121,13 +123,6 @@ static LcarsSettings s_settings;
 #define SETTING_SLOT_RT ((SettingId)(SETTING_COUNT + 2))
 #define SETTING_SLOT_RB ((SettingId)(SETTING_COUNT + 3))
 
-// the frame-theme mode and its night and Quiet Time overrides, also this face's own
-#define SETTING_THEME_MODE     ((SettingId)(SETTING_COUNT + 4))
-#define SETTING_NIGHT_THEME_ON ((SettingId)(SETTING_COUNT + 5))
-#define SETTING_NIGHT_THEME    ((SettingId)(SETTING_COUNT + 6))
-#define SETTING_QUIET_THEME_ON ((SettingId)(SETTING_COUNT + 7))
-#define SETTING_QUIET_THEME    ((SettingId)(SETTING_COUNT + 8))
-
 // which layout the face is drawn as, also this face's own
 #define SETTING_LAYOUT         ((SettingId)(SETTING_COUNT + 9))
 
@@ -190,24 +185,6 @@ static const SettingField s_fields[] = {
     { .id = SETTING_SLOT_RB, .message_key = &MESSAGE_KEY_APPEARANCE_SLOT_RIGHT_BOTTOM,
       .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, slot_rb),
       .enum_count = OPS_COUNT, .default_num = OPS_STEPS },
-
-    // the frame-theme mode and its two overrides. the override themes count the same nine themes
-    // as the main picker above, so they stay in step with it
-    { .id = SETTING_THEME_MODE, .message_key = &MESSAGE_KEY_APPEARANCE_THEME_MODE,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, theme_mode),
-      .enum_count = THEME_MODE_COUNT, .default_num = THEME_MODE_FIXED },
-    { .id = SETTING_NIGHT_THEME_ON, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_THEME_ON,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, use_night_theme),
-      .default_num = 0 },
-    { .id = SETTING_NIGHT_THEME, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_THEME,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, night_theme),
-      .enum_count = LCARS_THEME_COUNT, .default_num = 0 },
-    { .id = SETTING_QUIET_THEME_ON, .message_key = &MESSAGE_KEY_APPEARANCE_QUIET_THEME_ON,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, use_quiet_theme),
-      .default_num = 0 },
-    { .id = SETTING_QUIET_THEME, .message_key = &MESSAGE_KEY_APPEARANCE_QUIET_THEME,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, quiet_theme),
-      .enum_count = LCARS_THEME_COUNT, .default_num = 0 },
 
     // the Stardate layout keeps the four slot keys above, and Tactical keeps its twelve picks in one
     // text key, so its grids need no hidden store per cell on the settings page. the id is SETTING_COUNT
@@ -339,6 +316,65 @@ static bool lcars_migrate(int stored_size)
     return true;
 }
 
+#define LCARS_ROLES_VERSION 1
+
+/// how long a setup code can be. the longest, a Tactical with twelve two-digit panels, is 52 characters,
+/// which leaves room for the catalogue to pass a hundred readouts
+#define LCARS_SETUP_LEN 80
+
+/**
+ * @brief The Night and Quiet Time setups and when night comes, saved on their own key after the goals.
+ *
+ * The main blob has no room left for two setup codes. Like the others, members may be renamed but only
+ * ever appended.
+ */
+typedef struct LcarsRoleSettings
+{
+    uint8_t version;                     ///< the roles blob's own version
+    uint8_t night_mode;                  ///< a NightSchedMode, at sunset and sunrise or at the set times
+    uint8_t night_start;                 ///< when night starts at the set times, in half hours from midnight
+    uint8_t night_end;                   ///< when it ends, in half hours from midnight
+    char    night_setup[LCARS_SETUP_LEN]; ///< the Night setup's code, or "0"
+    char    quiet_setup[LCARS_SETUP_LEN]; ///< the Quiet Time setup's code, or "0"
+} LcarsRoleSettings;
+
+// the roles blob's first size. fields are append-only so this never changes
+#define LCARS_ROLES_V1_SIZE 164
+
+_Static_assert(sizeof(LcarsRoleSettings) == LCARS_ROLES_V1_SIZE, "lcars roles blob size is frozen at 164 bytes (v1)");
+
+static LcarsRoleSettings s_roles;
+
+/// half hours in a day, the choices Night Starts and Night Ends offer
+#define HALF_HOURS 48
+
+// night starts at sunset and ends at sunrise to begin with, with six to six standing in until the
+// weather brings the sun's times. the codes start on "0" rather than empty, since the loader ignores an empty string sent for a
+// field whose default is not empty
+static const SettingField s_role_fields[] = {
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_MODE,
+      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsRoleSettings, night_mode),
+      .enum_count = NIGHT_SCHED_COUNT, .default_num = NIGHT_SCHED_SOLAR },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_START,
+      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsRoleSettings, night_start),
+      .enum_count = HALF_HOURS, .default_num = 36 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_END,
+      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsRoleSettings, night_end),
+      .enum_count = HALF_HOURS, .default_num = 12 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_SETUP, .type = SETTING_CSTRING,
+      .offset = offsetof(LcarsRoleSettings, night_setup), .size = LCARS_SETUP_LEN, .default_str = "0" },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_QUIET_SETUP, .type = SETTING_CSTRING,
+      .offset = offsetof(LcarsRoleSettings, quiet_setup), .size = LCARS_SETUP_LEN, .default_str = "0" },
+};
+
+static const SettingsSchema s_roles_schema = {
+    .key = LCARS_ROLES_KEY,
+    .version = LCARS_ROLES_VERSION,
+    SETTINGS_BLOB(s_roles, LCARS_ROLES_V1_SIZE),
+    .fields = s_role_fields,
+    .field_count = ARRAY_LENGTH(s_role_fields),
+};
+
 #define LCARS_GOALS_VERSION 1
 
 /**
@@ -385,6 +421,7 @@ static const SettingsSchema s_goals_schema = {
     SETTINGS_BLOB(s_goals, LCARS_GOALS_V1_SIZE),
     .fields = s_goal_fields,
     .field_count = ARRAY_LENGTH(s_goal_fields),
+    .companion = &s_roles_schema,
 };
 
 static const SettingsSchema s_schema = {
@@ -402,61 +439,93 @@ const SettingsSchema *lcars_settings_schema(void)
     return &s_schema;
 }
 
+/// the saved setup on show, or NULL while the watch wears the day look
+static const LcarsLook *s_look;
+
+const LcarsLook *lcars_look(void)
+{
+    return s_look;
+}
+
+void lcars_set_look(const LcarsLook *look)
+{
+    s_look = look;
+}
+
+/**
+ * @brief One of the setup's panels. Only the layout on show asks, and that is the setup's own, so its
+ * family's panels are the ones it holds.
+ *
+ * @param cell The cell, from 0.
+ * @return An OpsId, OPS_EMPTY past the panels the setup keeps.
+ */
+static uint8_t look_panel(int cell)
+{
+    return cell >= 0 && cell < s_look->panel_count ? s_look->panels[cell] : OPS_EMPTY;
+}
+
 uint8_t lcars_slot_lt(void)
 {
-    return s_settings.slot_lt;
+    return s_look ? look_panel(0) : s_settings.slot_lt;
 }
 
 uint8_t lcars_slot_lb(void)
 {
-    return s_settings.slot_lb;
+    return s_look ? look_panel(1) : s_settings.slot_lb;
 }
 
 uint8_t lcars_slot_rt(void)
 {
-    return s_settings.slot_rt;
+    return s_look ? look_panel(2) : s_settings.slot_rt;
 }
 
 uint8_t lcars_slot_rb(void)
 {
-    return s_settings.slot_rb;
+    return s_look ? look_panel(3) : s_settings.slot_rb;
 }
 
-uint8_t lcars_theme_mode(void)
+uint8_t lcars_theme(void)
 {
-    return s_settings.theme_mode;
+    return s_look ? s_look->theme : settings_u8(SETTING_THEME);
 }
 
-bool lcars_use_night_theme(void)
+int lcars_night_mode(void)
 {
-    return s_settings.use_night_theme;
+    return s_roles.night_mode;
 }
 
-uint8_t lcars_night_theme(void)
+int lcars_night_start_min(void)
 {
-    return s_settings.night_theme;
+    return s_roles.night_start * 30;
 }
 
-bool lcars_use_quiet_theme(void)
+int lcars_night_end_min(void)
 {
-    return s_settings.use_quiet_theme;
+    return s_roles.night_end * 30;
 }
 
-uint8_t lcars_quiet_theme(void)
+const char *lcars_night_setup(void)
 {
-    return s_settings.quiet_theme;
+    return s_roles.night_setup;
+}
+
+const char *lcars_quiet_setup(void)
+{
+    return s_roles.quiet_setup;
 }
 
 uint8_t lcars_layout(void)
 {
-    return s_settings.layout / 2;
+    return (s_look ? s_look->pick : s_settings.layout) / 2;
 }
 
 bool lcars_rail_right(void)
 {
     // an odd Layout pick reads as that layout mirrored, the same as its switch. the settings page
-    // turns one into the plain layout with the switch on
-    bool odd = s_settings.layout % 2 == 1;
+    // turns one into the plain layout with the switch on. a setup carries its mirror in its pick alone,
+    // so the day look's switches only count for the day look
+    bool odd = (s_look ? s_look->pick : s_settings.layout) % 2 == 1;
+    bool day = !s_look;
 
     switch (lcars_layout())
     {
@@ -464,17 +533,17 @@ bool lcars_rail_right(void)
         case LCARS_LAYOUT_KLINGON_STARDATE:
         case LCARS_LAYOUT_ROMULAN_STARDATE:
             // Klingon and Romulan Stardate share the Stardate layout's settings, its Mirrored switch among them
-            return odd || s_settings.mirror_stardate;
+            return odd || (day && s_settings.mirror_stardate);
         case LCARS_LAYOUT_TACTICAL:
         case LCARS_LAYOUT_KLINGON_TACTICAL:
         case LCARS_LAYOUT_ROMULAN_TACTICAL:
             // Klingon and Romulan Tactical share Tactical's settings, its Mirrored switch among them
-            return odd || s_settings.mirror_tactical;
+            return odd || (day && s_settings.mirror_tactical);
         case LCARS_LAYOUT_ENGINEERING:
         case LCARS_LAYOUT_KLINGON_ENGINEERING:
         case LCARS_LAYOUT_ROMULAN_ENGINEERING:
             // Klingon and Romulan Engineering share Engineering's settings, its Mirrored switch among them
-            return odd || s_settings.mirror_engineering;
+            return odd || (day && s_settings.mirror_engineering);
         default:
             // the Transporters have a gauge down each side, so neither has a mirrored frame to turn to
             return false;
@@ -483,7 +552,7 @@ bool lcars_rail_right(void)
 
 bool lcars_labels_right(void)
 {
-    return s_settings.bar_labels == LCARS_SIDE_RIGHT;
+    return (s_look ? s_look->labels : s_settings.bar_labels) == LCARS_SIDE_RIGHT;
 }
 
 /**
@@ -527,22 +596,22 @@ static uint8_t pick_from_list(const char *list, int cell)
 
 uint8_t lcars_slot_tactical(int cell)
 {
-    return pick_from_list(s_settings.slots_tactical, cell);
+    return s_look ? look_panel(cell) : pick_from_list(s_settings.slots_tactical, cell);
 }
 
 uint8_t lcars_slot_engineering(int cell)
 {
-    return pick_from_list(s_settings.slots_engineering, cell);
+    return s_look ? look_panel(cell) : pick_from_list(s_settings.slots_engineering, cell);
 }
 
 uint8_t lcars_slot_transporter(int cell)
 {
-    return pick_from_list(s_settings.slots_transporter, cell);
+    return s_look ? look_panel(cell) : pick_from_list(s_settings.slots_transporter, cell);
 }
 
 uint8_t lcars_slot_klingon_transporter(int cell)
 {
-    return pick_from_list(s_settings.slots_klingon_transporter, cell);
+    return s_look ? look_panel(cell) : pick_from_list(s_settings.slots_klingon_transporter, cell);
 }
 
 int lcars_wind(int kmh)
@@ -570,17 +639,17 @@ AnimConfig lcars_anim(void)
 
 uint8_t lcars_gauge_left(void)
 {
-    return s_settings.gauge_left;
+    return s_look ? s_look->gauge_left : s_settings.gauge_left;
 }
 
 uint8_t lcars_gauge_right(void)
 {
-    return s_settings.gauge_right;
+    return s_look ? s_look->gauge_right : s_settings.gauge_right;
 }
 
 uint8_t lcars_engineering_core(void)
 {
-    return s_settings.engineering_core;
+    return s_look ? s_look->core : s_settings.engineering_core;
 }
 
 bool lcars_zone_1_is_set(void)

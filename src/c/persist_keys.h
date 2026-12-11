@@ -17,6 +17,7 @@
 // --- settings blobs (low band, owned by settings_schema.c) ---
 #define LCARS_SETTINGS_KEY 5
 #define LCARS_GOALS_KEY    6 // the daily goals and the goal buzz, chained on after key 5
+#define LCARS_ROLES_KEY    8 // the Night and Quiet Time setups and when night comes, chained on after key 6
 
 // --- the face's own small values ---
 #define LCARS_ANIM_LAST_KEY 7 // when the last wake burst played, for How Often
@@ -41,5 +42,6 @@
 // a stray edit that lets the two bands meet breaks the build instead of a watch in the field
 _Static_assert(LCARS_SETTINGS_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
 _Static_assert(LCARS_GOALS_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
+_Static_assert(LCARS_ROLES_KEY < CALENDAR_STORE_KEY, "settings keys must stay below the store keys");
 _Static_assert(WEATHER_STORE_KEY < FRAME_CACHE_INDEX_KEY && FRAME_CACHE_INDEX_KEY < FRAME_CACHE_CHUNK_BASE,
                "the frame cache keys must stay above the store keys and below its chunks");

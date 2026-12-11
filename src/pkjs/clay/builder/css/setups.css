@@ -1,0 +1,84 @@
+/* the saved setups: a row for each, its picture beside its name and buttons, then the two role
+   pickers. the buttons take the panel builder's sb-btn look, which that builder already puts on the page */
+
+.su-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+
+.su-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.su-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* the previews are 200 by 228, shown at a quarter size */
+.su-pic {
+  flex: 0 0 auto;
+  width: 50px;
+  height: 57px;
+  border-radius: 6px;
+  background: #16161c center / cover no-repeat;
+}
+
+.su-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.su-name {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 5px;
+  padding: 3px 6px;
+  border: 1px solid #3a3a44;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-family: 'LcarsAntonio', 'Arial Narrow', sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+
+/* an empty row has nothing to name, so its name reads as a plain line */
+.su-empty .su-name {
+  border-color: transparent;
+  opacity: 0.5;
+}
+
+.su-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.su-btns .sb-btn {
+  color: #ccaaff;
+}
+
+.su-btns .sb-btn:active {
+  background: #aa55ff;
+  color: #000;
+}
+
+.su-btns .sb-btn[disabled] {
+  opacity: 0.35;
+}
+
+/* the two role pickers take Clay's own select row, its name on the left and the pick with its arrow on
+   the right, so they match every other select on the page. Clay pads the row's label by 12px, and this
+   component pads its own content by the same again, so the rows reach back out over that to line up
+   with the night rows under them */
+.su-role.component {
+  padding: 0;
+  margin: 0 -12px;
+}

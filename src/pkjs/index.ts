@@ -14,6 +14,7 @@ import type { WeatherResult } from '../../paf/ts/weather/util';
 import hiddenStoreComponent from '../../paf/ts/clay/hidden-store-component';
 import clayConfig from './config';
 import slotComponent from './clay/slot-component.g';
+import setupComponent from './clay/setup-component.g';
 import slotLayout from './clay/slot-layout-fn';
 import consolePicker from './clay/console-picker-component';
 import themeGallery from './clay/theme-gallery-component';
@@ -35,8 +36,9 @@ function fmtCoord(v: number | undefined): string {
 
 app.startPebbleApp({
   clayConfig,
-  // the slot builder, the hidden stores holding the panels it does not own, and the Layout and Frame Theme pickers
-  components: [slotComponent, hiddenStoreComponent, consolePicker, themeGallery],
+  // the slot builder, the saved setups, the hidden stores holding the panels and setup codes neither
+  // owns, and the Layout and Frame Theme pickers
+  components: [slotComponent, setupComponent, hiddenStoreComponent, consolePicker, themeGallery],
   // tells the slot builder which layout the Layout picker holds
   customClay: slotLayout,
   // dash style into two keys. fmtCoord yields '' for a missing coordinate
