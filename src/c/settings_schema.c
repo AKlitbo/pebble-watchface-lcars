@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define LCARS_SETTINGS_VERSION 11
+#define LCARS_SETTINGS_VERSION 12
 // smallest versioned blob accepted. fields are append-only so this never changes
 #define LCARS_SETTINGS_V1_SIZE 21
 
@@ -89,9 +89,11 @@ typedef struct LcarsSettings
     bool    anim_low_battery;         // every animation sits out at 20% or under, off the charger
     bool    anim_beam;                // the clock beams in with the bars and charts
     uint8_t anim_minute;              // an AnimMinute, what the digits that just changed do
+    // --- added in v12 ---
+    uint8_t anim_raise_delay;         // how long Raise to Look waits, an index into anim.c's holds
 } LcarsSettings;
 
-_Static_assert(sizeof(LcarsSettings) == 214, "lcars blob size is frozen at 214 bytes (v11)");
+_Static_assert(sizeof(LcarsSettings) == 215, "lcars blob size is frozen at 215 bytes (v12)");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_klingon_transporter) >= 6 * 3 + 5 + 1,
                "slots_klingon_transporter has to hold six three-digit picks");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_transporter) >= 8 * 3 + 7 + 1,
@@ -283,6 +285,10 @@ static const SettingField s_fields[] = {
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_MINUTE,
       .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_minute),
       .enum_count = ANIM_MINUTE_COUNT, .default_num = ANIM_MINUTE_OFF },
+    // Medium to start, three readings in a row
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_RAISE_DELAY,
+      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_raise_delay),
+      .enum_count = ANIM_RAISE_DELAY_COUNT, .default_num = ANIM_RAISE_DELAY_MEDIUM },
 
     // the ZONE 1 readout's zone. the id is SETTING_COUNT because nothing reads this through the
     // library's typed accessors, only the two helpers at the bottom of this file
@@ -557,6 +563,7 @@ AnimConfig lcars_anim(void)
         .minute = on ? (AnimMinute)s_settings.anim_minute : ANIM_MINUTE_OFF,
         .trigger = (AnimTrigger)s_settings.anim_trigger,
         .often = (AnimOften)s_settings.anim_often,
+        .raise_delay = s_settings.anim_raise_delay,
         .skip_low_battery = s_settings.anim_low_battery,
     };
 }

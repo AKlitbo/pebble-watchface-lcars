@@ -91,8 +91,11 @@ typedef struct
 /// Samples in each accelerometer batch at 10 a second, so the watch wakes twice a second to check
 #define ANIM_LOOK_SAMPLES 5
 
-/// Readings in a row inside the window before a raise counts, 0.3 seconds
-#define ANIM_LOOK_HOLD 3
+/// How many Raise Delay choices there are, Short, Medium, and Long
+#define ANIM_RAISE_DELAY_COUNT 3
+
+/// The Raise Delay a new watch starts on
+#define ANIM_RAISE_DELAY_MEDIUM 1
 
 /// sin² of the flattest tilt that counts as looking, 20°, in thousandths
 #define ANIM_LOOK_MIN_SIN2 117
@@ -151,6 +154,7 @@ typedef struct
     AnimMinute minute;      ///< what the digits that just changed do each minute
     AnimTrigger trigger;    ///< what plays the wake burst
     AnimOften often;        ///< the shortest gap between two
+    uint8_t raise_delay;    ///< how long Raise to Look waits, from 0 for Short to 2 for Long
     bool skip_low_battery;  ///< everything sits out at ANIM_LOW_BATTERY or under, off the charger
 } AnimConfig;
 

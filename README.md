@@ -64,6 +64,7 @@ Each layout's section shows while that layout is picked.
 | Red Alert | The screen flashes red when the phone drops. On by default. |
 | Panel Blink | A panel's bar blinks when new weather lands, the next event changes, or you meet a goal. On by default. |
 | Play On | What plays the bars and charts. Opening the Face by default, or also a Flick of the Wrist or Raise to Look. |
+| Raise Delay | How long the watch has to stay raised before they play under Raise to Look: Short, Medium, or Long. Medium by default. |
 | How Often | How often they play. Every Time by default. |
 | Bars Fill In | Goal bars, progress bars, and the rail gauges sweep out from empty. On by default. |
 | Charts Grow | The steps and heart rate charts grow up in a wave. On by default. |

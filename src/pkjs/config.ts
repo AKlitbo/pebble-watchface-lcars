@@ -208,6 +208,19 @@ function animationSection(): ClayConfigItem {
     },
     {
       'type': 'select',
+      'messageKey': 'ANIMATION_RAISE_DELAY',
+      'visibleWhen': { 'key': 'ANIMATION_TRIGGER', 'in': [2] },
+      'label': 'Raise Delay',
+      'description': 'How long the watch has to stay raised before the animations play. Short starts sooner. Long ignores more arm swings.',
+      'defaultValue': 1,
+      'options': [
+        { 'label': 'Short', 'value': 0 },
+        { 'label': 'Medium (Default)', 'value': 1 },
+        { 'label': 'Long', 'value': 2 },
+      ],
+    },
+    {
+      'type': 'select',
       'messageKey': 'ANIMATION_OFTEN',
       'label': 'How Often',
       'description': 'Limits how often they play. A longer gap saves battery.',
@@ -268,7 +281,7 @@ function animationSection(): ClayConfigItem {
       'type': 'toggle',
       'messageKey': 'ANIMATION_ON',
       'label': 'Animations',
-      'description': 'Turns every animation off at once. Your choices below are kept for when you turn them back on.',
+      'description': 'Turns every animation off at once. Your choices below are kept for when you turn them back on. They all hold still during Quiet Time.',
       'defaultValue': true,
     },
   ];
@@ -276,7 +289,10 @@ function animationSection(): ClayConfigItem {
   return {
     'type': 'section',
     'items': head.concat(rows.map(function (item) {
-      return Object.assign({}, item, { 'visibleWhen': shown });
+      // a row with its own condition keeps it, and the main switch has to be on as well
+      const own = item.visibleWhen;
+
+      return Object.assign({}, item, { 'visibleWhen': own ? [shown, ...(Array.isArray(own) ? own : [own])] : shown });
     })),
   };
 }

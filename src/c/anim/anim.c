@@ -342,10 +342,23 @@ static void on_resume(void *data)
 }
 
 /**
+ * @brief How many readings in a row inside the window a raise needs, from the Raise Delay.
+ *
+ * @return 2, 3, or 5 readings at 10 a second for Short, Medium, and Long. A batch only arrives every
+ * half second, so the burst can land up to that much later.
+ */
+static uint8_t raise_hold(void)
+{
+    static const uint8_t holds[ANIM_RAISE_DELAY_COUNT] = {2, 3, 5};
+
+    return holds[s_config.raise_delay < ANIM_RAISE_DELAY_COUNT ? s_config.raise_delay : ANIM_RAISE_DELAY_MEDIUM];
+}
+
+/**
  * @brief Count one reading towards starting a burst or towards leaving the window.
  *
  * Each step needs a few readings in a row rather than one, so a single jolt counts for nothing.
- * Going in takes ANIM_LOOK_HOLD readings inside the window. Coming out takes ANIM_LOOK_LEAVE readings
+ * Going in takes as many readings inside the window as the Raise Delay asks for. Coming out takes ANIM_LOOK_LEAVE readings
  * past the wider one.
  *
  * @param x The reading across the screen.
@@ -377,7 +390,7 @@ static void take(int32_t x, int32_t y, int32_t z)
 
     s_held++;
 
-    if (s_held >= ANIM_LOOK_HOLD)
+    if (s_held >= raise_hold())
     {
         s_looking = true;
         s_held = 0;
@@ -395,7 +408,7 @@ static void take(int32_t x, int32_t y, int32_t z)
  * Each reading counts on its own rather than as a batch average, so a raise that settles partway
  * through a batch counts from where it settled. A reading taken while the watch was buzzing breaks
  * the run, so a notification's buzz cannot shake the watch into the window. The watch has to stay in
- * the window for ANIM_LOOK_HOLD readings before a burst starts, so an arm swinging through it while
+ * the window for the Raise Delay's readings before a burst starts, so an arm swinging through it while
  * walking starts nothing. Once it has, the watch has to tilt past a wider window before another can
  * start, so holding it up near either edge plays one burst rather than one per wobble.
  *
