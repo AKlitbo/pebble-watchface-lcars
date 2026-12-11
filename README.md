@@ -13,7 +13,7 @@ An LCARS watchface for the Pebble Time 2. The time sits inside a *Star Trek* com
 - Your coordinates, a battery gauge, and lights for the phone link and Quiet Time.
 - Fifteen frame themes and the rail on either side.
 - Five saved setups, one of which can take over at night and one during Quiet Time.
-- Optional buzzes on the hour and when the phone connects or drops.
+- An optional buzz when the phone reconnects. For a buzz on the hour or when the phone drops, turn on Hourly Notice or On Disconnect in the watch's Settings, under Sounds & Haptics or Vibrations.
 - Animations you switch on one by one, such as a red alert when the phone drops and bars that fill in as you look at the watch.
 
 ## Installation
@@ -86,7 +86,7 @@ A setup is a whole look: the layout and its mirror, its panels, its gauges or po
 
 | Setting | What It Does |
 | :-- | :-- |
-| Vibrate on Connect and Vibrate on Disconnect | A Short, Long, or Double buzz when the phone reconnects or drops. None by default. |
+| Vibrate on Connect | A Short, Long, or Double buzz when the phone reconnects. None by default. |
 
 ### Clock
 
@@ -95,7 +95,6 @@ A setup is a whole look: the layout and its mirror, its panels, its gauges or po
 | Date Format | How the banner writes the date. 2026.0618 by default. |
 | Time Format | 12-hour, 24-hour, or .beats. Follows the watch by default. |
 | Alternate Time Zone | The time on the Alternate Time Zone panel. Search a city, or type UTC or an offset like UTC+05:30. |
-| Hourly Vibration | A Short, Long, or Double buzz on the hour, except during Quiet Time. None by default. |
 
 ### Health
 

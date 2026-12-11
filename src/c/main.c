@@ -188,7 +188,6 @@ static HealthConfig health_cfg(void)
 
 /**
  * @brief The time-store rules from the current settings. The cadence follows what is on screen.
- * On a .beats clock the hourly buzz also asks for a wake at the top of each hour.
  *
  * Three things can want the .beats ticker and they are independent: the clock itself, any ops
  * slot picked as BEATS, and a date format ending in a reading. The clock and the date only count
@@ -202,12 +201,10 @@ static TimeConfig time_cfg(void)
     // a .beats clock left off the face hands the minute tick back, since the panels still need it
     bool clock_beats = settings_u8(SETTING_TIME_FORMAT) == TIME_FORMAT_BEATS && stardate_shows_clock();
     bool date_beats = readout_date_shows_beats() && stardate_shows_date();
-    bool hourly = settings_u8(SETTING_HOURLY_VIBE) != VIBE_NONE;
 
     return (TimeConfig){
         .live = true,
         .minute_tick = !clock_beats,  // .beats replaces the clock, and only the clock
-        .hourly = hourly,             // a .beats clock still wakes on the hour for the buzz
         .beats = clock_beats || stardate_ops_shows_beats() || date_beats,
     };
 }
@@ -219,8 +216,7 @@ static bool next_event_moved(void);
  * stores for the panels on show.
  *
  * @param time_or_date_changed True if a time or date format changed (unused: a rebuild re-pulls
- * every readout anyway, and the ticker is re-armed on every change, since Hourly Vibration picks it
- * too).
+ * every readout anyway, and the ticker is re-armed on every change).
  */
 static void on_settings_changed(bool time_or_date_changed)
 {
@@ -234,7 +230,7 @@ static void on_settings_changed(bool time_or_date_changed)
     stardate_apply_theme();
     engine_rebuild();
 
-    time_store_reconfigure(time_cfg());  // on every change, since the formats and the buzz both pick it
+    time_store_reconfigure(time_cfg());  // on every change, since the formats and the panels pick it
 
     // a chart panel placed or taken away starts or stops the hourly part behind it
     HealthConfig health = health_cfg();
@@ -274,13 +270,7 @@ static void reconfigure_time(void *data)
 }
 
 /**
- * @brief Tick callback: repaint the slots and fire the hourly vibe.
- *
- * vibe_hourly buzzes once per hour however many tickers land in minute 0, and stays silent during
- * quiet time and for VIBE_NONE. On a .beats clock the hour tick time_cfg asks for is what lands it
- * there. The SDK sends no hour tick for the hour the clocks repeat in autumn, so on a .beats clock
- * that hour buzzes only when a beat lands in its minute 0. Catching the rest would take the minute
- * tick, sixty wakes an hour all year for one buzz a year.
+ * @brief Tick callback: put on the look night or Quiet Time calls for and repaint the slots.
  */
 static void on_time_tick(void)
 {
@@ -299,7 +289,6 @@ static void on_time_tick(void)
     anim_rebuilt();
 
     engine_mark_dirty();
-    vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
 
     // the digits that just changed, for the minute change, measured after any theme swap so their
     // place and colour are the ones now on screen
@@ -504,15 +493,20 @@ static void on_crypto_changed(void)
 }
 
 /**
- * @brief The phone link came up or dropped. Buzz as the settings say, and play Red Alert on a drop.
+ * @brief The phone link came up or dropped. Buzz as Vibrate on Connect says when it comes up, and play
+ * Red Alert when it drops.
+ *
+ * The face has no buzz on a drop, since the watch's own vibration settings have one.
  *
  * @param connected True when the link just came up.
  */
 static void on_bluetooth_changed(bool connected)
 {
-    vibe_bt_transition(connected);
-
-    if (!connected)
+    if (connected)
+    {
+        vibe_choice(settings_u8(SETTING_BLUETOOTH_VIBE_CONNECT));
+    }
+    else
     {
         anim_red_alert();
     }
@@ -640,8 +634,7 @@ static void init(void)
     engine_init(s_window, stardate_build); // build the slot layers over the frame
     window_stack_push(s_window, true);
 
-    // any store change repaints all slots. the time tick also drives the hourly vibe, and a health
-    // reading the goal buzz
+    // any store change repaints all slots. a health reading also drives the goal buzz
     time_store_subscribe(on_time_tick);
     health_store_subscribe(on_health_changed);
     calendar_store_subscribe(on_calendar_changed);

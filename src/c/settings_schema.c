@@ -49,9 +49,9 @@ typedef struct LcarsSettings
     uint8_t time_format;
     bool    bluetooth_icon;
     uint8_t vibe_connect;
-    uint8_t vibe_disconnect;
+    uint8_t vibe_disconnect;          // nothing reads this. the layout only ever appends, so it keeps its byte
     bool    quiet_time_icon;
-    uint8_t hourly_vibe;
+    uint8_t hourly_vibe;              // nothing reads this either
     uint8_t slot_lt;
     uint8_t slot_lb;
     uint8_t slot_rt;
@@ -155,8 +155,10 @@ static LcarsSettings s_settings;
 // and the heart rate, the steps, and the dusk time down the right
 #define KLINGON_TRANSPORTER_SLOTS_DEFAULT "23,20,9,0,1,10"
 
-// lcars subscribes to every known setting in its frozen struct order. every KNOWN_ entry takes
+// lcars subscribes to the known settings it keeps, in its frozen struct order. every KNOWN_ entry takes
 // its default from the settings page, so the date opens on the numeric stardate-style "%Y.%m%d"
+// the hourly and disconnect buzzes are left out, since the watch's own vibration settings have both
+// with no entry here settings_u8 reads each as VIBE_NONE, so a value still sitting in the blob never buzzes
 static const SettingField s_fields[] = {
     KNOWN_TEMPERATURE_UNIT(offsetof(LcarsSettings, temperature_unit)),
     KNOWN_DATE_FORMAT(LcarsSettings, date_format),
@@ -165,9 +167,7 @@ static const SettingField s_fields[] = {
     KNOWN_TIME_FORMAT(offsetof(LcarsSettings, time_format)),
     KNOWN_BLUETOOTH_ICON(offsetof(LcarsSettings, bluetooth_icon)),
     KNOWN_BLUETOOTH_VIBE_CONNECT(offsetof(LcarsSettings, vibe_connect)),
-    KNOWN_BLUETOOTH_VIBE_DISCONNECT(offsetof(LcarsSettings, vibe_disconnect)),
     KNOWN_QUIET_TIME_ICON(offsetof(LcarsSettings, quiet_time_icon)),
-    KNOWN_HOURLY_VIBE(offsetof(LcarsSettings, hourly_vibe)),
 
     // --- this face's own ---
     // an untouched face shows the weather block filling the left column with the

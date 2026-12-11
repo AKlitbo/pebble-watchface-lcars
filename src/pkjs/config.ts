@@ -586,8 +586,10 @@ const config = buildConfig({
   weather: {},
   temperature: {},
   wind: {},
+  // the watch's own vibration settings buzz when the phone drops, so Bluetooth offers only Vibrate on
+  // Connect. the watch has no buzz for a reconnect
+  bluetooth: { disconnectVibe: false },
   quietTime: {},
-  hourlyVibe: {},
   steps: {
     label: 'Steps Readout',
     description: 'Whether Steps panels show your step count or the distance you walked.',

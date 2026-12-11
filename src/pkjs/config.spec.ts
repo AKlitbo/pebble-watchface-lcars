@@ -3,7 +3,8 @@
  *
  * Each layout's own settings sit in a section that shows only while that layout is picked. Worth
  * pinning is that the rows the framework builds elsewhere, which only one layout uses, end up in that
- * layout's section, since nothing else notices a row left behind where it does nothing.
+ * layout's section, since nothing else notices a row left behind where it does nothing. Bluetooth
+ * holds only Vibrate on Connect, since the face asks buildConfig to leave Vibrate on Disconnect out.
  */
 
 import { describe, test, expect } from 'vitest';
@@ -44,6 +45,19 @@ describe('the settings page', () => {
       bluetooth: { 'key': 'APPEARANCE_LAYOUT', 'in': [0, 1] },
       quiet: { 'key': 'APPEARANCE_LAYOUT', 'in': [0, 1] },
     });
+  });
+
+  /**
+   * The face declares no key for Vibrate on Disconnect and passes bluetooth.disconnectVibe false, so a
+   * row built for it would stop the build. Vibrate on Connect has to stay, since the watch has no buzz
+   * for a reconnect. The connection icon switch moves to Stardate Settings, which leaves it alone here.
+   */
+  test('keeps Vibrate on Connect alone in Bluetooth', () => {
+    const bluetooth = listHolding(config, (item) => item.messageKey === 'CONNECTION_VIBE_CONNECT');
+
+    const result = (bluetooth || []).map((item) => item.messageKey || item.type);
+
+    expect(result).toEqual(['heading', 'CONNECTION_VIBE_CONNECT']);
   });
 
   /**

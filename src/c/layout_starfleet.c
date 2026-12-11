@@ -126,7 +126,7 @@ static void draw_link_and_quiet(GContext *ctx, GRect link, GRect quiet, int drop
 
 /**
  * @brief The Stardate layout's chrome: the STARDATE bar over the date, the battery gauge, and the
- * glyphs, which honour the show/hide settings. The store owns the connect and disconnect vibe.
+ * glyphs, which honour the show/hide settings.
  *
  * @param ctx The graphics context.
  */
