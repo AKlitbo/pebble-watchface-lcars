@@ -154,6 +154,52 @@
   background: #ff5500;
 }
 
+/* a round watch's frame runs all the way round, so its sketch has a rail down each side on every layout,
+   with the outer corners cut to a curve */
+.sb-face.sb-round {
+  max-width: calc(var(--sb-slot-w) * 2 + var(--sb-gap) * 3 + 52px);
+  border-radius: 34px;
+}
+
+.sb-face.sb-round .sb-rail.sb-rail-far {
+  display: flex;
+  transform: scaleX(-1);
+}
+
+.sb-face.sb-round.sb-mirror .sb-rail {
+  transform: scaleX(-1);
+}
+
+.sb-face.sb-round.sb-mirror .sb-rail.sb-rail-far {
+  transform: none;
+}
+
+.sb-face.sb-round .sb-rail-1,
+.sb-face.sb-round .sb-rail-top {
+  border-radius: 100% 2px 2px 2px;
+}
+
+.sb-face.sb-round .sb-rail-2,
+.sb-face.sb-round .sb-rail-bottom {
+  border-radius: 2px 2px 2px 100%;
+}
+
+/* Tactical's far rail has a block beside the top area and one beside the bottom, with the coordinates'
+   place between them left open */
+.sb-face.sb-round.sb-tactical .sb-rail.sb-rail-far {
+  display: grid;
+}
+
+.sb-face.sb-round.sb-tactical .sb-rail-far .sb-rail-1 {
+  display: block;
+  grid-row: 1 / span 2;
+}
+
+.sb-face.sb-round.sb-tactical .sb-rail-far .sb-rail-2 {
+  display: block;
+  grid-row: 7 / span 2;
+}
+
 /* --- the panels --- */
 
 /* the columns give way before the rail does, so a narrow page loses a little panel width rather

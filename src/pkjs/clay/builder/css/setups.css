@@ -21,13 +21,19 @@
   gap: 10px;
 }
 
-/* the previews are 200 by 228, shown at a quarter size */
+/* a rectangular watch's previews are 200 by 228, shown at a quarter size */
 .su-pic {
   flex: 0 0 auto;
   width: 50px;
   height: 57px;
   border-radius: 6px;
   background: #16161c center / cover no-repeat;
+}
+
+/* a round watch's are square, with the corners outside its screen */
+.su-round .su-pic {
+  width: 57px;
+  border-radius: 50%;
 }
 
 .su-main {

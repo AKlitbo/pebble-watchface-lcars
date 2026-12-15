@@ -189,6 +189,23 @@ export default function slotLayout(this: ClayPage): void {
       setupsHost._suPage(this);
     }
 
+    const watch = this.meta ? this.meta.activeWatchInfo : null;
+    const platform = watch && watch.platform ? watch.platform : '';
+
+    // every layout on a round watch has LINK and QUIET on its frame and no glyphs, so the two switches for
+    // the glyphs do nothing there. they are hidden rather than left off the page, since the phone keeps one
+    // set of settings for every watch and a row left off would lose its value for the others
+    if (platform === 'gabbro') {
+      ['CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON'].forEach((key) => {
+        const item = this.getItemByMessageKey(key);
+        const itemEl = item && item.$element ? item.$element[0] : undefined;
+
+        if (itemEl) {
+          itemEl.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+
     // the rest only matters with the builder on the page to tell
     const builder = this.getItemByMessageKey('APPEARANCE_SLOT_LEFT_TOP');
     const host = builder && builder.$element ? builder.$element[0] : undefined;
@@ -199,10 +216,8 @@ export default function slotLayout(this: ClayPage): void {
 
     // the builder leaves the heart rate panels out on a watch with no sensor, so it is told which watch
     // this is before the layout draws
-    const watch = this.meta ? this.meta.activeWatchInfo : null;
-
     if (typeof host._sbPlatform === 'function') {
-      host._sbPlatform(watch && watch.platform ? watch.platform : '');
+      host._sbPlatform(platform);
     }
 
     const push = (): void => {

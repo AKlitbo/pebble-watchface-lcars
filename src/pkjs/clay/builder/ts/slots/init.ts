@@ -16,7 +16,7 @@ import { ID_EMPTY, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL, LAYOUT_STARDATE,
 import type { Culture, Grid } from './geometry';
 import { formatId, moveUnique, readList, readSlots, sanitize, writeList, writeStores } from './codec';
 import { presetFor } from './presets';
-import { hasHeartSensor, needsHeartSensor, standInFor } from './watch';
+import { hasHeartSensor, isRound, needsHeartSensor, standInFor } from './watch';
 import { PALETTE_GROUPS, PALETTE_SIZES, sizeKeyOf, warningName } from './panels';
 import { buildReadoutList, fillVisual, readoutById, thumbFor } from './visuals';
 import type { Readout } from './visuals';
@@ -326,6 +326,7 @@ export function init(this: ClayContext): void {
   // the face's page code calls this with the watch the page was opened from. one with no heart rate
   // sensor loses those panels from the palette, which draws from this same list
   hooked._sbPlatform = function (platform: string): void {
+    faceEl.classList.toggle('sb-round', isRound(platform));
     heartSensor = hasHeartSensor(platform);
 
     if (heartSensor) {

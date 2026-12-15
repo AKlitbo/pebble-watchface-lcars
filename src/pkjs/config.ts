@@ -357,7 +357,7 @@ const CONSOLES: ConsoleFamily[] = [
     colour: '#e8452c',
     layouts: [
       { label: 'Stardate', value: 12, hint: 'Sharp angles and a hexagon mesh, with the date over the clock and four panels below.' },
-      { label: 'Tactical', value: 20, hint: "Up to twelve panels in three bays, with Chang's lamps and a coordinate readout down the left." },
+      { label: 'Tactical', value: 20, hint: "Up to twelve panels in three bays, with Chang's lamps and your coordinates beside them." },
       { label: 'Engineering', value: 10, hint: 'The hours over the minutes in a tall hexagon, beside six panels.' },
       { label: 'Transporter', value: 8, hint: 'The clock in a hexagon over six panels, with a slat gauge down each side.' },
     ],
@@ -367,7 +367,7 @@ const CONSOLES: ConsoleFamily[] = [
     colour: '#2fc4a2',
     layouts: [
       { label: 'Stardate', value: 18, hint: 'Thin double lines and stepped corners, with the date over the clock and four panels below.' },
-      { label: 'Tactical', value: 22, hint: 'Up to twelve panels in three bays, with a radar and a coordinate readout down the left.' },
+      { label: 'Tactical', value: 22, hint: 'Up to twelve panels in three bays, between thin double lines, with your coordinates beside them.' },
       { label: 'Engineering', value: 16, hint: 'The hours over the minutes, beside six panels.' },
       { label: 'Transporter', value: 14, hint: 'The clock over six panels, with a gauge down each side.' },
     ],

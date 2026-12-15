@@ -79,6 +79,7 @@ export default {
     '.lcars-gallery .lcars-gallery-tile { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0.3rem; font: inherit; color: #ececec; background: #2f2f2f; border: 2px solid #484848; border-radius: 0.4rem; cursor: pointer; text-align: center; min-width: 0; overflow: hidden; }',
     '.lcars-gallery .lcars-gallery-tile.lcars-gallery-on { border-color: #ff4700; background: #414141; }',
     '.lcars-gallery .lcars-gallery-img { display: block; width: 100%; max-width: 100%; min-width: 0; height: auto; aspect-ratio: 200 / 228; background: #000000; border-radius: 0.2rem; }',
+    '.lcars-gallery .lcars-gallery-img.lcars-gallery-round { aspect-ratio: 1; border-radius: 50%; }',
     '.lcars-gallery .lcars-gallery-name { font-size: 0.75em; line-height: 1.25; overflow-wrap: anywhere; }',
   ].join(''),
 
@@ -203,7 +204,8 @@ export default {
         if (shot) {
           const img = document.createElement('img');
 
-          img.className = 'lcars-gallery-img';
+          // a round watch's shot is a square with the corners outside its screen
+          img.className = platform === 'gabbro' ? 'lcars-gallery-img lcars-gallery-round' : 'lcars-gallery-img';
           img.alt = '';
           img.src = shot;
           tile.appendChild(img);

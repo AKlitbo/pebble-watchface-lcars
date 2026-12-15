@@ -16,21 +16,66 @@
         "22": "romulan-tactical"
       },
       "previews": {
-        "0": ".github/images/lcars-stardate/previews/{key}/classic.png",
-        "1": ".github/images/lcars-stardate/previews/{key}/lower-decks.png",
-        "2": ".github/images/lcars-stardate/previews/{key}/lower-decks-padd.png",
-        "3": ".github/images/lcars-stardate/previews/{key}/nemesis-blue.png",
-        "4": ".github/images/lcars-stardate/previews/{key}/mono.png",
-        "5": ".github/images/lcars-stardate/previews/{key}/lower-decks-mono.png",
-        "6": ".github/images/lcars-stardate/previews/{key}/lower-decks-padd-mono.png",
-        "7": ".github/images/lcars-stardate/previews/{key}/voyager.png",
-        "8": ".github/images/lcars-stardate/previews/{key}/voyager-mono.png",
-        "9": ".github/images/lcars-stardate/previews/{key}/deep-space-nine.png",
-        "10": ".github/images/lcars-stardate/previews/{key}/defiant.png",
-        "11": ".github/images/lcars-stardate/previews/{key}/borg-replica.png",
-        "12": ".github/images/lcars-stardate/previews/{key}/klingon-replica.png",
-        "13": ".github/images/lcars-stardate/previews/{key}/cardassian-replica.png",
-        "14": ".github/images/lcars-stardate/previews/{key}/romulan-replica.png"
+        "0": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/classic.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/classic.png"
+        },
+        "1": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/lower-decks.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/lower-decks.png"
+        },
+        "2": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/lower-decks-padd.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/lower-decks-padd.png"
+        },
+        "3": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/nemesis-blue.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/nemesis-blue.png"
+        },
+        "4": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/mono.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/mono.png"
+        },
+        "5": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/lower-decks-mono.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/lower-decks-mono.png"
+        },
+        "6": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/lower-decks-padd-mono.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/lower-decks-padd-mono.png"
+        },
+        "7": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/voyager.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/voyager.png"
+        },
+        "8": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/voyager-mono.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/voyager-mono.png"
+        },
+        "9": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/deep-space-nine.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/deep-space-nine.png"
+        },
+        "10": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/defiant.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/defiant.png"
+        },
+        "11": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/borg-replica.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/borg-replica.png"
+        },
+        "12": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/klingon-replica.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/klingon-replica.png"
+        },
+        "13": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/cardassian-replica.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/cardassian-replica.png"
+        },
+        "14": {
+          "emery": ".github/images/lcars-stardate/previews/{key}/romulan-replica.png",
+          "gabbro": ".github/images/lcars-stardate/previews-round/{key}/romulan-replica.png"
+        }
       }
     }
   }

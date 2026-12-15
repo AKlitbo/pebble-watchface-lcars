@@ -13,6 +13,7 @@ import { NONE, SETUP_COUNT, emptyLibrary, readLibrary, rebuildFromCodes, roleCod
 import type { Library } from './library';
 import { applyCurrent, pictureFor, readCurrent } from './current';
 import type { Page } from './current';
+import { isRound } from '../slots/watch';
 
 /** What Clay binds initialize to. */
 interface ClayContext {
@@ -261,6 +262,10 @@ export function init(this: ClayContext): void {
     const night = store(NIGHT_STORE);
     const quiet = store(QUIET_STORE);
 
+    const watch = clayPage.meta ? clayPage.meta.activeWatchInfo : null;
+
+    // the rows' pictures take the shape of the watch's screen
+    root.classList.toggle('su-round', isRound(watch && watch.platform ? watch.platform : ''));
     page = clayPage;
     library = rebuildFromCodes(readLibrary(hidden.value), night ? night.value : '', quiet ? quiet.value : '');
     render();

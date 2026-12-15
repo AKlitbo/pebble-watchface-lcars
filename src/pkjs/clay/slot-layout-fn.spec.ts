@@ -98,6 +98,30 @@ describe('slotLayout', () => {
     expect(fake.watch).toEqual([{ platform: 'gabbro', toldBefore: 0 }]);
   });
 
+  /**
+   * Every round layout has LINK and QUIET on its frame and no glyphs, so a wearer flipping these switches
+   * on a Round 2 would see nothing change. The Pebble Time 2 draws both glyphs and has to keep them.
+   */
+  test.each([['gabbro', ['none', 'none']], ['emery', ['', '']]])('shows the glyph switches as %s needs them', (platform, expected) => {
+    const fake = fakePage('0', true);
+    const shown = ['', ''];
+    const rows = ['CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON'];
+    const find = fake.page.getItemByMessageKey;
+    const page = Object.assign(fake.page, {
+      meta: { activeWatchInfo: { platform: platform } },
+      getItemByMessageKey: (key: string) => {
+        const row = rows.indexOf(key);
+
+        return row < 0 ? find(key) : { $element: [{ style: { setProperty: (_name: string, value: string) => { shown[row] = value; } } }] };
+      },
+    });
+
+    slotLayout.call(page as never);
+    fake.build();
+
+    expect(shown).toEqual(expected);
+  });
+
   /** A returning wearer on Tactical has to see its three grids as the page opens, not Stardate's one grid with eight of their twelve picks hidden. */
   test('hands the saved layout to the builder once the page is built', () => {
     const fake = fakePage('2', true);

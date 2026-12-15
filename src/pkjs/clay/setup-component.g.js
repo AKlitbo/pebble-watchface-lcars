@@ -22,7 +22,7 @@ module.exports = {
 
   template: "<div class=\"component su\">  <p class=\"su-desc\">Save keeps the look above in a row. Load puts a saved look back on the page. Pick one for night and one for Quiet Time, and the watch swaps to it on its own.</p>  <div class=\"su-rows\"></div>  <div class=\"component component-select su-role\">    <label class=\"tap-highlight\">      <span class=\"label\">Night Setup</span>      <span class=\"value su-night-value\"></span>      <select class=\"su-night\"></select>    </label>  </div>  <div class=\"component component-select su-role\">    <label class=\"tap-highlight\">      <span class=\"label\">Quiet Time Setup</span>      <span class=\"value su-quiet-value\"></span>      <select class=\"su-quiet\"></select>    </label>  </div>  <input type=\"hidden\" class=\"su-value\"></div>",
 
-  style: ".su-desc{margin:0 0 10px;font-size:13px;line-height:1.4;opacity:0.75}.su-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.su-row{display:flex;align-items:center;gap:10px}.su-pic{flex:0 0 auto;width:50px;height:57px;border-radius:6px;background:#16161c center / cover no-repeat}.su-main{flex:1 1 auto;min-width:0}.su-name{width:100%;box-sizing:border-box;margin:0 0 5px;padding:3px 6px;border:1px solid #3a3a44;border-radius:4px;background:transparent;color:inherit;font-family:'LcarsAntonio','Arial Narrow',sans-serif;font-size:15px;letter-spacing:0.03em}.su-empty .su-name{border-color:transparent;opacity:0.5}.su-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.su-btns .sb-btn{color:#ccaaff}.su-btns .sb-btn:active{background:#aa55ff;color:#000}.su-btns .sb-btn[disabled]{opacity:0.35}.su-role.component{padding:0;margin:0 -12px}",
+  style: ".su-desc{margin:0 0 10px;font-size:13px;line-height:1.4;opacity:0.75}.su-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.su-row{display:flex;align-items:center;gap:10px}.su-pic{flex:0 0 auto;width:50px;height:57px;border-radius:6px;background:#16161c center / cover no-repeat}.su-round .su-pic{width:57px;border-radius:50%}.su-main{flex:1 1 auto;min-width:0}.su-name{width:100%;box-sizing:border-box;margin:0 0 5px;padding:3px 6px;border:1px solid #3a3a44;border-radius:4px;background:transparent;color:inherit;font-family:'LcarsAntonio','Arial Narrow',sans-serif;font-size:15px;letter-spacing:0.03em}.su-empty .su-name{border-color:transparent;opacity:0.5}.su-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.su-btns .sb-btn{color:#ccaaff}.su-btns .sb-btn:active{background:#aa55ff;color:#000}.su-btns .sb-btn[disabled]{opacity:0.35}.su-role.component{padding:0;margin:0 -12px}",
 
   manipulator: {
     set: function (value) {
@@ -757,6 +757,16 @@ module.exports = {
         }
       });
 
+      // src/pkjs/clay/builder/ts/slots/watch.ts
+      function isRound(platform) {
+        return platform === "gabbro";
+      }
+      var init_watch = __esm({
+        "src/pkjs/clay/builder/ts/slots/watch.ts"() {
+          init_geometry();
+        }
+      });
+
       // src/pkjs/clay/builder/ts/setups/init.ts
       var init_exports = {};
       __export(init_exports, {
@@ -923,6 +933,8 @@ module.exports = {
         hooked._suPage = function(clayPage) {
           const night = store(NIGHT_STORE);
           const quiet = store(QUIET_STORE);
+          const watch = clayPage.meta ? clayPage.meta.activeWatchInfo : null;
+          root.classList.toggle("su-round", isRound(watch && watch.platform ? watch.platform : ""));
           page = clayPage;
           library = rebuildFromCodes(readLibrary(hidden.value), night ? night.value : "", quiet ? quiet.value : "");
           render();
@@ -936,6 +948,7 @@ module.exports = {
           init_codec();
           init_library();
           init_current();
+          init_watch();
           NIGHT_STORE = "lc-night";
           QUIET_STORE = "lc-quiet";
         }

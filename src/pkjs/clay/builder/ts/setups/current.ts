@@ -20,6 +20,8 @@ export interface PageItem {
 
 /** The bits of the Clay page this reaches. */
 export interface Page {
+  /** What Clay holds of the watch the page was opened from. */
+  meta?: { activeWatchInfo?: { platform?: string } | null };
   getItemByMessageKey(messageKey: string): PageItem | undefined;
 }
 
@@ -178,7 +180,7 @@ export function pictureFor(page: Page, setup: Setup): string {
   if (Array.isArray(entry)) {
     pictures = entry;
   } else if (entry && typeof entry === 'object') {
-    // a map by watch, which this face only has one of, so the first is the one
+    // a map by watch. the phone cuts the page to the watch it opens on, so the first is the one
     const names = Object.keys(entry);
 
     pictures = names.length ? (entry as Record<string, unknown>)[names[0]] : [];
