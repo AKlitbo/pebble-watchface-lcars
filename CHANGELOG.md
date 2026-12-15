@@ -4,6 +4,18 @@ All notable changes to the LCARS Stardate watchface are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added support for the Pebble Round 2, with round versions of all twelve layouts in every theme.
+- Added Orbit, a layout just for the Pebble Round 2. The minutes and hours fill two rings around your panels, in Starfleet, Klingon, and Romulan styles.
+
+### Notes
+
+- The Pebble Round 2 has no heart rate sensor, so it shows another panel in place of each heart rate one. Your picks stay saved for a watch that has the sensor.
+- I built all of the round layouts in an emulator, since my own batch 1 Pebble Round 2 is still on its way. Still. If yours got there first, please let me know if anything looks off.
+
 ## [2.0.0] - 2026-12-11
 
 ### Added
