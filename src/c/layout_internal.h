@@ -79,6 +79,12 @@ extern const LayoutSpec layout_romulan_stardate;       ///< Romulan Stardate
 extern const LayoutSpec layout_klingon_tactical;       ///< Klingon Tactical
 extern const LayoutSpec layout_romulan_tactical;       ///< Romulan Tactical
 
+// the round watch's own, which stand in for the Starfleet four above
+extern const LayoutSpec layout_round_stardate;     ///< the Stardate layout in a ring
+extern const LayoutSpec layout_round_tactical;     ///< Tactical in a ring
+extern const LayoutSpec layout_round_engineering;  ///< Engineering, with the core as part of the ring
+extern const LayoutSpec layout_round_transporter;  ///< Transporter, with a gauge up each side of the ring
+
 // --- Text Zones ---
 
 /**
@@ -145,6 +151,9 @@ void layout_place_column(OpsGrid *grid, int x, int right);
  * the left edge and the clock sits beside the rail, the same way round as its frame.
  */
 void layout_starfleet_place_grids(void);
+
+/** @brief Puts the round layouts' columns on the side the rail leaves them. */
+void layout_round_place_grids(void);
 
 /// Tactical's three grids, the most any layout has
 #define AREAS_MAX 3

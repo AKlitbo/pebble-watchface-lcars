@@ -162,6 +162,7 @@ typedef struct
     int16_t col_right[2];  ///< How far a reading in each column may run
     int16_t row_y[6];      ///< Each row's bar, from the top of the screen, up to six for a single column
     int16_t bottom;        ///< Where the last row ends, so it is as tall as the others
+    int8_t row_step[6];    ///< How far right each row's panels sit from their column, for a column that follows a round screen's edge
 } OpsGrid;
 
 /**
@@ -197,6 +198,30 @@ static inline int ops_cell_col(const OpsGrid *grid, int slot)
 static inline int ops_cell_row(const OpsGrid *grid, int slot)
 {
     return slot % grid->rows;
+}
+
+/**
+ * @brief Where a cell's bar starts across the screen.
+ *
+ * @param grid The grid.
+ * @param slot The cell, 0 to the grid's cell count.
+ * @return Its left edge.
+ */
+static inline int ops_cell_x(const OpsGrid *grid, int slot)
+{
+    return grid->col_x[ops_cell_col(grid, slot)] + grid->row_step[ops_cell_row(grid, slot)];
+}
+
+/**
+ * @brief How far right a cell's reading may run.
+ *
+ * @param grid The grid.
+ * @param slot The cell, 0 to the grid's cell count.
+ * @return Its right edge.
+ */
+static inline int ops_cell_right(const OpsGrid *grid, int slot)
+{
+    return grid->col_right[ops_cell_col(grid, slot)] + grid->row_step[ops_cell_row(grid, slot)];
 }
 
 /**

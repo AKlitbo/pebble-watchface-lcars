@@ -61,7 +61,16 @@
 #define PROGRESS_RADIUS 3 ///< The bar's rounded ends, for an end segment wide enough to take them
 
 #define WEEKDAY_SEG_H 4 ///< A day's segment under its letter on the weekday readout
-#define WEEKDAY_SEG_W 9 ///< A day's segment, seven of them with 1px between filling the 69px bar exactly
+#ifdef PBL_ROUND
+// narrower and nearer their letters on a round watch, so the bottom row's ends clear the ring
+#define WEEKDAY_SEG_W 8  ///< A day's segment, seven of them with 1px between
+#define WEEKDAY_LEFT 3   ///< Where the first segment starts, in from the bar's left end
+#define WEEKDAY_SEG_Y 11 ///< A segment's top, down from the top of its letter's box
+#else
+#define WEEKDAY_SEG_W 9  ///< A day's segment, seven of them with 1px between filling the 69px bar exactly
+#define WEEKDAY_LEFT 0   ///< Where the first segment starts, in from the bar's left end
+#define WEEKDAY_SEG_Y 13 ///< A segment's top, down from the top of its letter's box
+#endif
 
 #define FORECAST_HOURLY_COLS 6 ///< The hours the hourly forecast across all four shows
 #define FORECAST_DAILY_COLS 4  ///< The days the four day forecast across all four shows
@@ -69,16 +78,27 @@
 #define CHART_HOURS 24 ///< One bar an hour from midnight
 #define CHART_PITCH 3  ///< A bar and the gap after it
 #define CHART_BAR_W 2  ///< One bar's width
-#define CHART_LEFT 4   ///< A full panel's chart starts this far in from the panel's left edge
 #define WIDE_RIGHT 2   ///< A wide panel's right hand reading or chart stops this far in from the panel's right edge
+// on a round watch a full panel keeps further in on both sides, so its last line clears the ring
+#ifdef PBL_ROUND
+#define CHART_LEFT 7   ///< A full panel's chart starts this far in from the panel's left edge
+#define VALUE_RIGHT 5  ///< A full panel's numbers stop this far in from the panel's right edge
+#define STATS_X 80     ///< Where a full panel's numbers start, from the panel's left edge, clear of its chart
+#define QUOTES_CLEAR 2 ///< The rows a watchlist keeps between its last line and the next bar
+#define WIDE_CHART_RIGHT 5 ///< A wide panel's hourly chart stops this far in from the panel's right edge
+#else
+#define CHART_LEFT 4   ///< A full panel's chart starts this far in from the panel's left edge
 #define VALUE_RIGHT 3  ///< A full panel's numbers stop this far in from the panel's right edge
+#define STATS_X 78     ///< Where a full panel's numbers start, from the panel's left edge, clear of its chart
+#define QUOTES_CLEAR 0 ///< The rows a watchlist keeps between its last line and the next bar
+#define WIDE_CHART_RIGHT 2 ///< A wide panel's hourly chart stops this far in from the panel's right edge
+#endif
 
 #define MUSIC_ART 48     ///< The album art's square, the size the phone is asked to send it at
 #define WHEN_GAP 4       ///< Between when an event is and its title
 #define AGENDA_ROWS 3    ///< The events the agenda lists
 #define AGENDA_ROW_H 16  ///< One line of the agenda
 
-#define STATS_X 78     ///< Where a full panel's numbers start, from the panel's left edge
 #define STATS_ROW_H 12 ///< One line of numbers
 #define STATS_LABEL_DROP 2 ///< Antonio 10 sits higher in its box than Antonio 12, so its label drops to share the line
 
@@ -109,7 +129,7 @@ static GRect body_for(const OpsGrid *grid, int slot, uint8_t id)
 
     if (shape == OPS_SHAPE_TALL)
     {
-        return GRect(grid->col_x[ops_cell_col(grid, slot)], top, OPS_BAR(0, 0).size.w, bottom - top);
+        return GRect(ops_cell_x(grid, slot), top, OPS_BAR(0, 0).size.w, bottom - top);
     }
 
     return GRect(grid->col_x[0], top, PANEL_W, bottom - top);
@@ -774,8 +794,8 @@ static void draw_goal_for(GContext *ctx, GRect body, uint8_t theme, uint8_t id)
  */
 static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t theme)
 {
-    int col = ops_cell_col(grid, slot);
-    GRect box = OPS_VALUE_WIDE(grid->col_x[col], grid->row_y[ops_cell_row(grid, slot)], grid->col_right[col], 0);
+    int x = ops_cell_x(grid, slot);
+    GRect box = OPS_VALUE_WIDE(x, grid->row_y[ops_cell_row(grid, slot)], ops_cell_right(grid, slot), 0);
     int start = ops_week_start();
     int today = progress_week_day(time_store_tm()->tm_wday, start);
     GColor lit = segment_lit(theme);
@@ -787,7 +807,7 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
         // week start without this working the order out again
         int place = progress_week_day(wday, start);
         // the segments run from the bar's left end to its right end, each letter centred over its own
-        int left = grid->col_x[col] + (place - 1) * (WEEKDAY_SEG_W + 1);
+        int left = x + WEEKDAY_LEFT + (place - 1) * (WEEKDAY_SEG_W + 1);
         bool is_today = place == today;
 
         char letter[2] = {weekday_short(wday)[0], '\0'};
@@ -795,7 +815,7 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
                  is_today ? reading_colour() : label);
 
         graphics_context_set_fill_color(ctx, is_today ? lit : GColorDarkGray);
-        graphics_fill_rect(ctx, GRect(left, box.origin.y + 13, WEEKDAY_SEG_W, WEEKDAY_SEG_H), corner(1), GCornersAll);
+        graphics_fill_rect(ctx, GRect(left, box.origin.y + WEEKDAY_SEG_Y, WEEKDAY_SEG_W, WEEKDAY_SEG_H), corner(1), GCornersAll);
     }
 }
 
@@ -979,7 +999,7 @@ static void draw_steps_wide(GContext *ctx, GRect body, uint8_t theme)
 
     int text_x = body.origin.x + 20;
     int chart_w = CHART_HOURS * CHART_PITCH;
-    int text_w = body.size.w - chart_w - 22;
+    int text_w = body.size.w - chart_w - 20 - WIDE_CHART_RIGHT;
     put_text(ctx, steps, fit_font(steps, text_w), GRect(text_x, body.origin.y - TEXT_LIFT, text_w, 18),
              GTextAlignmentLeft, reading_colour());
 
@@ -988,7 +1008,7 @@ static void draw_steps_wide(GContext *ctx, GRect body, uint8_t theme)
     int peak;
     int hours = step_heights(heights, tall, &peak);
 
-    draw_hours(ctx, body.origin.x + body.size.w - WIDE_RIGHT - chart_w, body.origin.y + 1 + tall, tall, heights, hours - 1,
+    draw_hours(ctx, body.origin.x + body.size.w - WIDE_CHART_RIGHT - chart_w, body.origin.y + 1 + tall, tall, heights, hours - 1,
                bar_body_for_theme(theme));
 }
 
@@ -1064,7 +1084,7 @@ static void draw_heart_wide(GContext *ctx, GRect body, uint8_t theme)
     readout_hr(hr, sizeof(hr));
 
     int chart_w = CHART_HOURS * CHART_PITCH;
-    int text_w = body.size.w - chart_w - 22;
+    int text_w = body.size.w - chart_w - 20 - WIDE_CHART_RIGHT;
     put_text(ctx, hr, FONT_ANTONIO_16, GRect(body.origin.x + 20, body.origin.y - TEXT_LIFT + 1, text_w, 18),
              GTextAlignmentLeft, reading_colour());
 
@@ -1075,7 +1095,7 @@ static void draw_heart_wide(GContext *ctx, GRect body, uint8_t theme)
     int high;
     heart_heights(heights, tall, &low, &avg, &high);
 
-    draw_hours(ctx, body.origin.x + body.size.w - WIDE_RIGHT - chart_w, body.origin.y + 1 + tall, tall, heights, hour_now(),
+    draw_hours(ctx, body.origin.x + body.size.w - WIDE_CHART_RIGHT - chart_w, body.origin.y + 1 + tall, tall, heights, hour_now(),
                bar_body_for_theme(theme));
 }
 
@@ -1221,7 +1241,10 @@ static void draw_music_full(GContext *ctx, GRect body, uint8_t theme)
 {
     GColor label = label_color_for_theme(theme);
 
-    draw_art(ctx, GRect(body.origin.x + CHART_LEFT, body.origin.y + 1, MUSIC_ART, MUSIC_ART));
+    // a row clear of the bar, or right under it in a body only as tall as the art
+    int art_y = body.origin.y + (body.size.h > MUSIC_ART ? 1 : 0);
+
+    draw_art(ctx, GRect(body.origin.x + CHART_LEFT, art_y, MUSIC_ART, MUSIC_ART));
 
     int text_x = body.origin.x + CHART_LEFT + MUSIC_ART + 6;
     int text_w = body.origin.x + body.size.w - VALUE_RIGHT - text_x;
@@ -1231,7 +1254,7 @@ static void draw_music_full(GContext *ctx, GRect body, uint8_t theme)
     // sit about 8px down their box, so the box starts that far above the middle
     if (gap)
     {
-        int art_mid = body.origin.y + 1 + MUSIC_ART / 2;
+        int art_mid = art_y + MUSIC_ART / 2;
         put_text(ctx, gap, FONT_ANTONIO_14, GRect(text_x, art_mid - 8, text_w, 18), GTextAlignmentLeft, label);
         return;
     }
@@ -1575,12 +1598,24 @@ static void draw_sensors(GContext *ctx, GRect body)
 #define TALL_PAD 3        ///< A tall panel keeps its readings this far in from either end of its bar, the single readouts' gap
 #define TALL_BIG_FOOT 21  ///< Where the big reading's capitals end, down from the top of the body
 #define TALL_SUB_FOOT 33  ///< Where the line under the big reading ends
+#ifdef PBL_ROUND
+#define TALL_BAR_Y 35     ///< The bar's top, down from the top of the body, high enough that its ends clear the ring
+#else
 #define TALL_BAR_Y 38     ///< The bar's top, down from the top of the body
+#endif
 #define TALL_GLYPH 14     ///< The glyph beside a reading
 #define TALL_SEGMENTS 10  ///< The bar's segments when its reading has no units of its own
 #define TALL_TOP_FOOT 16  ///< Where a first line of Antonio 16 ends, for a panel that stacks smaller lines
+#ifdef PBL_ROUND
+// the chart is as wide as its bar, so on a round watch it stands higher to keep its ends off the ring
+#define TALL_CHART_BASE 38 ///< The line the hourly bars stand on, down from the top of the body
+#define TALL_CHART_H 19   ///< The tallest an hourly bar may be
+#define TALL_CHART_LEFT 0 ///< Where the first bar starts, from the panel's left edge
+#else
 #define TALL_CHART_BASE 47 ///< The line the hourly bars stand on, down from the top of the body
 #define TALL_CHART_H 27   ///< The tallest an hourly bar may be
+#define TALL_CHART_LEFT -1 ///< Where the first bar starts, from the panel's left edge
+#endif
 
 /**
  * @brief How far down its box a font's capitals end.
@@ -1609,6 +1644,23 @@ static int cap_foot(FontId font)
             return 11;
         default:
             return 9;
+    }
+}
+
+/**
+ * @brief Drops characters from the end of some text until it fits.
+ *
+ * @param text The text, cut in place.
+ * @param font The font it is drawn in.
+ * @param width The room it has.
+ */
+static void cut_to(char *text, FontId font, int width)
+{
+    size_t length = strlen(text);
+
+    while (length > 0 && text_width(text, font) > width)
+    {
+        text[--length] = '\0';
     }
 }
 
@@ -1830,7 +1882,7 @@ static void draw_tall_hours(GContext *ctx, GRect body, uint32_t glyph, const cha
                             int now, GColor bar)
 {
     tall_big(ctx, body, glyph, text, body.origin.y + TALL_TOP_FOOT, FONT_ANTONIO_16, reading_colour());
-    draw_hours(ctx, body.origin.x - 1, body.origin.y + TALL_CHART_BASE, TALL_CHART_H, heights, now, bar);
+    draw_hours(ctx, body.origin.x + TALL_CHART_LEFT, body.origin.y + TALL_CHART_BASE, TALL_CHART_H, heights, now, bar);
 }
 
 /** @brief Today's steps beside the step glyph, with a small bar for each hour under them. */
@@ -2092,6 +2144,7 @@ static void draw_tall_event(GContext *ctx, GRect body, uint8_t theme)
 #define QUOTE_TREND_LIFT 4 ///< From the foot of Antonio 12's capitals up to their middle, where the triangle centres
 #define QUOTE_GAP 3      ///< Between a ticker, its price, and its change
 #define QUOTE_ROW_H 13   ///< One line of the watchlist, its rule, and a blank row either side of the rule
+#define QUOTE_ROW_H_TIGHT 12 ///< The same without the blank row over the rule, for a body too short for four lines
 
 /**
  * @brief How wide a quote's change draws, its triangle and the gap after it included.
@@ -2166,14 +2219,19 @@ static void draw_quote_tall(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
     tall_big(ctx, body, 0, price, foot, FONT_ANTONIO_24, reading_colour());
     tall_note(ctx, body, theme, symbol, body.origin.y + TALL_SUB_FOOT);
 
-    // the triangle and the percent are centred as one, with their foot on the foot of the other blocks' bar
+    // the triangle and the percent are centred as one, with their foot on the foot of the other blocks' bar,
+    // or a row clear of the next bar in a short body
+    int change_foot = TALL_BAR_Y + PROGRESS_BAR_H;
+
+    change_foot = change_foot > body.size.h - 2 ? body.size.h - 2 : change_foot;
+
     char change[OPS_QUOTE_TEXT_LEN];
     ops_quote_change(slot, change, sizeof(change));
 
     GRect span = tall_span(body);
     put_change(ctx, slot, change, span.origin.x + (span.size.w - change_width(change)) / 2,
                text_width(change, FONT_ANTONIO_12),
-               body.origin.y + TALL_BAR_Y + PROGRESS_BAR_H);
+               body.origin.y + change_foot);
 }
 
 /**
@@ -2327,9 +2385,12 @@ static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
     char changes[STOCK_SLOTS_MAX][OPS_QUOTE_TEXT_LEN];
     int symbol_w = 0;
     int change_w = 0;
+    int short_w = 0;
 
     for (int row = 0; row < count; row++)
     {
+        char price[OPS_QUOTE_TEXT_LEN];
+
         ops_quote_symbol(slots[row], symbols[row], sizeof(symbols[row]));
         ops_quote_change(slots[row], changes[row], sizeof(changes[row]));
 
@@ -2342,19 +2403,40 @@ static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
         symbol_w = width > symbol_w ? width : symbol_w;
         width = change_width(changes[row]);
         change_w = width > change_w ? width : change_w;
+        ops_quote_price_short(slots[row], price, sizeof(price));
+        width = text_width(price, FONT_ANTONIO_12);
+        short_w = width > short_w ? width : short_w;
     }
 
     int left = body.origin.x + CHART_LEFT;
     int right = body.origin.x + body.size.w - VALUE_RIGHT;
     int change_x = right - change_w;
+
+    // a long name gives way to the prices, since a name cut short still reads and a price cut short is wrong
+    int symbol_most = change_x - left - short_w - 2 * QUOTE_GAP;
+
+    if (symbol_w > symbol_most)
+    {
+        symbol_w = symbol_most > 0 ? symbol_most : 0;
+
+        for (int row = 0; row < count; row++)
+        {
+            if (slots[row]->ok)
+            {
+                cut_to(symbols[row], FONT_ANTONIO_12, symbol_w);
+            }
+        }
+    }
+
     int price_x = left + symbol_w + QUOTE_GAP;
     int price_w = change_x - QUOTE_GAP - price_x;
+    int row_h = count * QUOTE_ROW_H - 2 + QUOTES_CLEAR <= body.size.h ? QUOTE_ROW_H : QUOTE_ROW_H_TIGHT;
 
     for (int row = 0; row < count; row++)
     {
         const StockSlot *slot = slots[row];
         // four lines at 13 fill the body to its last row, so the first starts a row higher than other panels
-        int top = body.origin.y - TEXT_LIFT + row * QUOTE_ROW_H;
+        int top = body.origin.y - TEXT_LIFT + row * row_h;
         int foot = top + cap_foot(FONT_ANTONIO_12);
 
         // the rule sits in the gap between the capitals of the line above and this one's, a blank row

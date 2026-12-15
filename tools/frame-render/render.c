@@ -6,6 +6,8 @@
  * Build it with gcc, frame_raster.c, frame_runs.c, and every table under src/frames, with -Isrc/c/frame and -Isrc/frames,
  * and pass the folder to write the pictures to. Each picture is named the way the frame pages are, such
  * as starfleet-stardate-mirrored-classic.ppm.
+ *
+ * For the round frames, add -DFRAME_ROUND and the tables under src/frames/round in place of the others.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,8 +18,13 @@
 #include "../../src/c/frame/frame_runs.h"
 #include "../../src/c/frame/frame_looks.h"
 
+#ifdef FRAME_ROUND
+#define WIDTH 260
+#define HEIGHT 260
+#else
 #define WIDTH 200
 #define HEIGHT 228
+#endif
 
 static const char *const THEMES[FRAME_THEMES] = {
     "classic",         "lower-decks",           "lower-decks-padd", "nemesis-blue",    "mono",
@@ -27,10 +34,12 @@ static const char *const THEMES[FRAME_THEMES] = {
 
 static const char *const LAYOUTS[STARFLEET_LAYOUT_COUNT] = {"stardate", "tactical", "engineering", "transporter"};
 
+#ifndef FRAME_ROUND
 /// the Klingon and Romulan layouts, in the same order
 static const char *const CULTURE_LAYOUTS[KLINGON_LAYOUT_COUNT] = {
     "transporter", "engineering", "engineering-mirrored", "stardate", "stardate-mirrored", "tactical", "tactical-mirrored",
 };
+#endif
 
 /** @brief Draws one frame and writes it out. */
 static int write_frame(const char *path, const FrameLook *look, bool mirror)
@@ -98,6 +107,7 @@ int main(int argc, char **argv)
         }
     }
 
+#ifndef FRAME_ROUND
     for (int layout = 0; layout < KLINGON_LAYOUT_COUNT; layout++)
     {
         for (int theme = 0; theme < FRAME_THEMES; theme++)
@@ -112,6 +122,8 @@ int main(int argc, char **argv)
             failed |= write_frame(path, &frame_romulan_looks[layout][theme], false);
         }
     }
+
+#endif
 
     return failed;
 }

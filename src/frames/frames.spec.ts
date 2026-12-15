@@ -1,20 +1,21 @@
 /**
  * Specs for the packed frame tables.
  *
- * The watch draws every frame from resources/data/frames.g.bin, which npm run gen:frames packs from
+ * The watch draws every frame from resources/data/frames.g.bin, or frames-round.g.bin on a round
+ * one, which npm run gen:frames packs from
  * the C tables beside this file. Both are committed, so nothing but this check notices a table edited
  * without packing it again. It builds the packer with the computer's C compiler, as gen:frames does.
  */
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { FRAMES_RESOURCE, packFrames } from '../../tools/frame-render/pack-frames.ts';
+import { FRAME_PACKS, packFrames } from '../../tools/frame-render/pack-frames.ts';
 
-describe('frames.g.bin', () => {
+describe('packed frames', () => {
   /** A table edited without gen:frames would ship a watch still drawing the frame from before the edit. */
-  test('matches a fresh pack of the tables', () => {
-    const committed = fs.readFileSync(FRAMES_RESOURCE);
+  test.each(FRAME_PACKS)('a fresh pack of the tables matches $resource', ({ resource, round }) => {
+    const committed = fs.readFileSync(resource);
 
-    const result = packFrames();
+    const result = packFrames(round);
 
     expect(result.equals(committed)).toBe(true);
   });

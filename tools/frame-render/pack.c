@@ -6,6 +6,9 @@
  * frame_pack.h has the layout. A set of shapes that several themes share is written once, and so is
  * a colour list that several looks share. npm run gen:frames builds and runs this, and a spec checks
  * the committed resource still matches what it writes.
+ *
+ * Built with FRAME_ROUND, it packs the round tables in src/frames/round instead, which only hold the
+ * Starfleet layouts.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +16,14 @@
 
 #include "../../src/c/frame/frame_looks.h"
 #include "../../src/c/frame/frame_pack.h"
+
+#ifdef FRAME_ROUND
+/// how many looks go in, the Starfleet ones alone
+#define PACK_LOOK_COUNT FRAME_LOOKS_KLINGON
+#else
+/// how many looks go in
+#define PACK_LOOK_COUNT FRAME_LOOK_COUNT
+#endif
 
 /// as many bytes as the resource can need, well over what the tables come to
 #define OUT_MAX (256 * 1024)
@@ -90,10 +101,10 @@ static int points_needed(const FrameArt *art)
 
 int main(void)
 {
-    static const FrameLook *looks[FRAME_LOOK_COUNT];
-    static const FrameArt *arts[FRAME_LOOK_COUNT];
-    static int look_art[FRAME_LOOK_COUNT];
-    static size_t look_colours[FRAME_LOOK_COUNT];
+    static const FrameLook *looks[PACK_LOOK_COUNT];
+    static const FrameArt *arts[PACK_LOOK_COUNT];
+    static int look_art[PACK_LOOK_COUNT];
+    static size_t look_colours[PACK_LOOK_COUNT];
     int art_count = 0;
 
     for (int layout = 0; layout < STARFLEET_LAYOUT_COUNT; layout++)
@@ -104,6 +115,7 @@ int main(void)
         }
     }
 
+#ifndef FRAME_ROUND
     for (int layout = 0; layout < KLINGON_LAYOUT_COUNT; layout++)
     {
         for (int theme = 0; theme < FRAME_THEMES; theme++)
@@ -119,9 +131,10 @@ int main(void)
             looks[FRAME_LOOKS_ROMULAN + layout * FRAME_THEMES + theme] = &frame_romulan_looks[layout][theme];
         }
     }
+#endif
 
     // each set of shapes once, however many themes share it
-    for (int look = 0; look < FRAME_LOOK_COUNT; look++)
+    for (int look = 0; look < PACK_LOOK_COUNT; look++)
     {
         int found = -1;
 
@@ -147,7 +160,7 @@ int main(void)
 
     size_t looks_at = s_length;
 
-    for (int look = 0; look < FRAME_LOOK_COUNT; look++)
+    for (int look = 0; look < PACK_LOOK_COUNT; look++)
     {
         put(zero, FRAME_PACK_LOOK_BYTES);
     }
@@ -185,7 +198,7 @@ int main(void)
     // each colour list once, however many looks share it, with its length in front
     size_t colours_at = s_length;
 
-    for (int look = 0; look < FRAME_LOOK_COUNT; look++)
+    for (int look = 0; look < PACK_LOOK_COUNT; look++)
     {
         uint8_t count = (uint8_t)colours_needed(looks[look]->art);
         size_t found = 0;
@@ -210,11 +223,11 @@ int main(void)
         look_colours[look] = found - colours_at;
     }
 
-    set_u16(4, FRAME_LOOK_COUNT);
+    set_u16(4, PACK_LOOK_COUNT);
     set_u16(6, (uint32_t)art_count);
     set_u32(8, (uint32_t)colours_at);
 
-    for (int look = 0; look < FRAME_LOOK_COUNT; look++)
+    for (int look = 0; look < PACK_LOOK_COUNT; look++)
     {
         size_t entry = looks_at + (size_t)look * FRAME_PACK_LOOK_BYTES;
 
@@ -223,6 +236,6 @@ int main(void)
     }
 
     fwrite(s_out, 1, s_length, stdout);
-    fprintf(stderr, "%d looks, %d shape sets, %zu bytes\n", FRAME_LOOK_COUNT, art_count, s_length);
+    fprintf(stderr, "%d looks, %d shape sets, %zu bytes\n", PACK_LOOK_COUNT, art_count, s_length);
     return 0;
 }

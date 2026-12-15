@@ -229,7 +229,7 @@ static GPoint slot_origin(const OpsChrome *chrome, int slot)
 {
     const OpsGrid *grid = chrome->grid;
 
-    return GPoint(grid->col_x[ops_cell_col(grid, slot)], grid->row_y[ops_cell_row(grid, slot)]);
+    return GPoint(ops_cell_x(grid, slot), grid->row_y[ops_cell_row(grid, slot)]);
 }
 
 /** @brief How wide a bar runs from the left column to the end of the right one, for a wide or full panel. */

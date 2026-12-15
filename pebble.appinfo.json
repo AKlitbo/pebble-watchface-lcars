@@ -5,7 +5,8 @@
   "watchface": true,
   "uuid": "68b0e2fe-b970-4cb2-8b4c-45ea9c13d968",
   "targetPlatforms": [
-    "emery"
+    "emery",
+    "gabbro"
   ],
   "defines": {
     "PLUGIN_WEATHER": 1,
@@ -105,7 +106,26 @@
       {
         "type": "raw",
         "name": "FRAME_TABLES",
-        "file": "data/frames.g.bin"
+        "file": "data/frames.g.bin",
+        "targetPlatforms": [
+          "emery"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "FRAME_TABLES",
+        "file": "data/frames-round.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_LETTERS",
+        "file": "data/ring-letters.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
       },
       { "type": "bitmap", "name": "IMAGE_KLINGON_MARK", "file": "images/klingon-mark.png" },
       { "type": "bitmap", "name": "ICON_BLUETOOTH", "file": "icons/bluetooth.png" },

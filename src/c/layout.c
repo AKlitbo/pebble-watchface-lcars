@@ -17,6 +17,7 @@
 #include "ui/zone.h"
 #include "dev/dev.h"
 #include "draw/fonts.h"
+#include "draw/ring_words.h"
 #include "ops/ops.h"
 #include "ops/ops_text.h"
 #include "settings_schema.h"
@@ -130,9 +131,13 @@ void layout_place_column(OpsGrid *grid, int x, int right)
 /** @brief Puts every grid's columns where the rail of the layout on show leaves them. */
 static void place_grids(void)
 {
+#ifdef PBL_ROUND
+    layout_round_place_grids();
+#else
     layout_starfleet_place_grids();
     layout_klingon_place_grids();
     layout_romulan_place_grids();
+#endif
 }
 
 static const LayoutSpec *layout(void);
@@ -470,9 +475,9 @@ static const Zone *cell_zone(int cell)
 {
     const OpsGrid *grid = cell_grid(cell);
     int slot = cell % per_area();
-    int x = grid->col_x[ops_cell_col(grid, slot)];
+    int x = ops_cell_x(grid, slot);
     int y = layout_cell_bar_y(cell);
-    int right = grid->col_right[ops_cell_col(grid, slot)];
+    int right = ops_cell_right(grid, slot);
     bool has_icon = ops_has_glyph(ops_entry(layout_pick(cell)));
 
     s_cell_zones[cell] = has_icon ? (Zone)OPS_ZONE(x, y, right) : (Zone)OPS_ZONE_WIDE(x, y, right);
@@ -761,6 +766,13 @@ uint8_t layout_build_stacked(EngineSlot *out, uint8_t i, bool clock, bool date)
 
 // every layout's spec, in LcarsLayout order
 static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
+#ifdef PBL_ROUND
+    // TODO: the round Klingon and Romulan layouts. lcars_layout reads each as its Starfleet one
+    [LCARS_LAYOUT_STARDATE] = &layout_round_stardate,
+    [LCARS_LAYOUT_TACTICAL] = &layout_round_tactical,
+    [LCARS_LAYOUT_ENGINEERING] = &layout_round_engineering,
+    [LCARS_LAYOUT_TRANSPORTER] = &layout_round_transporter,
+#else
     [LCARS_LAYOUT_STARDATE] = &layout_starfleet_stardate,
     [LCARS_LAYOUT_TACTICAL] = &layout_starfleet_tactical,
     [LCARS_LAYOUT_ENGINEERING] = &layout_starfleet_engineering,
@@ -773,6 +785,7 @@ static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
     [LCARS_LAYOUT_ROMULAN_STARDATE] = &layout_romulan_stardate,
     [LCARS_LAYOUT_KLINGON_TACTICAL] = &layout_klingon_tactical,
     [LCARS_LAYOUT_ROMULAN_TACTICAL] = &layout_romulan_tactical,
+#endif
 };
 
 /**
@@ -979,6 +992,18 @@ uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
 
     s_was_culture = spec->culture;
 
+#ifdef PBL_ROUND
+    // each layout has its own words on the ring, and Stardate and Tactical have none, so another layout
+    // lets go of the last one's
+    static const LayoutSpec *s_was_spec;
+
+    if (s_was_spec != spec)
+    {
+        ring_words_clear();
+        s_was_spec = spec;
+    }
+#endif
+
     // the stacked clock's font is several KB of heap, so it is only loaded for a layout that draws with
     // it. the registry has no way to empty one slot, so any other layout parks the small Antonio 10 there
     // instead, which frees the big one. the engine has already pulled down the old layers
@@ -1018,6 +1043,9 @@ void stardate_teardown(void)
     frame_runs_destroy(s_frame);
     s_frame = NULL;
 
+#ifdef PBL_ROUND
+    ring_words_clear();
+#endif
     fonts_unload_all();
     s_loaded_frame = FRAME_NONE;  // force a reload if the window is recreated
 }
