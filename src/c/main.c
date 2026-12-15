@@ -655,7 +655,7 @@ static void init(void)
         .repaint = engine_mark_dirty,
         .clock_boxes = stardate_clock_boxes,
         .accent = stardate_accent,
-        .frame = stardate_frame,
+        .frame_colour = stardate_frame_colour,
     });
     anim_enable(lcars_anim(), true);
 

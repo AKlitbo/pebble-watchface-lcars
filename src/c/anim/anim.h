@@ -183,8 +183,9 @@ typedef struct
     /// the theme's accent, which Minute Blink and Digit Scan draw in
     GColor (*accent)(void);
 
-    /// the frame on show, so a pixel of the frame in the digits' colour is not taken for a digit
-    GBitmap *(*frame)(void);
+    /// the frame's own colour at a spot as an argb value, or 0 for none, so a pixel of the frame in the
+    /// digits' colour is not taken for a digit
+    uint8_t (*frame_colour)(int x, int y);
 } AnimHooks;
 
 /**

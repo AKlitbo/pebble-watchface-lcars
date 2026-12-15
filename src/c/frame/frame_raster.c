@@ -1,10 +1,10 @@
 /**
  * @file frame_raster.c
- * @brief Draws a frame from a list of shapes into a 16 colour bitmap, with smooth edges.
+ * @brief Draws a frame from a list of shapes in 16 colours, with smooth edges.
  *
  * The frame is drawn a row of pixels at a time. Each row starts by gathering the shapes that reach
  * it, and for each polygon the edges that cross it, since a pixel can only be touched by those. The
- * only memory it takes beyond the bitmap is those lists, a few bytes for each shape.
+ * only memory it takes is those lists, a few bytes for each shape, and the row itself.
  */
 #include "frame_raster.h"
 
@@ -67,8 +67,8 @@ typedef enum
 typedef struct
 {
     const uint8_t *list;  ///< each edge by the index of its first point, or NULL for every edge
-    const uint8_t *left;  ///< the first column each edge touches in the row
-    const uint8_t *right; ///< the last column each edge touches in the row
+    const int16_t *left;  ///< the first column each edge touches in the row
+    const int16_t *right; ///< the last column each edge touches in the row
     const int16_t *cross; ///< where each crosses the row's middle in 1/16ths of a pixel, or NO_CROSS
     int count;
 } Edges;
@@ -83,8 +83,8 @@ typedef struct
     uint8_t *edge_count;   ///< for each of those, how many edges it has in active, or ACTIVE_ALL
     uint8_t *edges;        ///< scratch for the places in row that only part cover a pixel, top first
     uint8_t *active;       ///< the polygon edges that cross the row, by first point, ACTIVE_MAX long
-    uint8_t *active_left;  ///< the first column each of those touches in the row
-    uint8_t *active_right; ///< the last column each of those touches in the row
+    int16_t *active_left;  ///< the first column each of those touches in the row
+    int16_t *active_right; ///< the last column each of those touches in the row
     int16_t *active_cross; ///< where each crosses the row's middle, or NO_CROSS
     int row_count;
     uint8_t shades[KEY_COUNT][2]; ///< each colour a third and two thirds of the way up from black
@@ -708,8 +708,8 @@ static void note_edge(Raster *raster, int at, const int32_t *end, int32_t top, i
     int right = (most - 1) >> FRAME_Q;
     int32_t middle = top + FRAME_ONE / 2;
 
-    raster->active_left[at] = (uint8_t)(left < 0 ? 0 : left > 255 ? 255 : left);
-    raster->active_right[at] = (uint8_t)(right < left ? (left < 0 ? 0 : left > 255 ? 255 : left) : right > 255 ? 255 : right);
+    raster->active_left[at] = (int16_t)left;
+    raster->active_right[at] = (int16_t)(right < left ? left : right);
     raster->active_cross[at] =
         (end[1] > middle) != (end[3] > middle) ? (int16_t)(x_at(end, middle) >> (FRAME_Q - 4)) : NO_CROSS;
 }
@@ -872,11 +872,11 @@ void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror,
 
     target->palette_count = 0;
 
-    // the row's edge cache, then four small lists with a byte for each shape, in one block so there
-    // is only the one thing to free. it lives on the heap rather than the stack, since a watch can give
-    // an app as little as 2 KB of stack and the draw runs a few calls deep
-    size_t cache_bytes = ACTIVE_MAX * (sizeof(int16_t) + 3);
-    uint8_t *block = malloc(cache_bytes + 4 * (size_t)count);
+    // the row's edge cache, four small lists with a byte for each shape, then the row itself, in one
+    // block so there is only the one thing to free. it lives on the heap rather than the stack, since a
+    // watch can give an app as little as 2 KB of stack and the draw runs a few calls deep
+    size_t cache_bytes = ACTIVE_MAX * (3 * sizeof(int16_t) + 1);
+    uint8_t *block = malloc(cache_bytes + 4 * (size_t)count + (size_t)target->width);
 
     if (!block)
     {
@@ -884,13 +884,14 @@ void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror,
     }
 
     uint8_t *lists = block + cache_bytes;
+    uint8_t *line = lists + 4 * count;
     Raster raster = {
         .art = art,
         .colours = colours,
         .active_cross = (int16_t *)block,
-        .active = block + ACTIVE_MAX * sizeof(int16_t),
-        .active_left = block + ACTIVE_MAX * sizeof(int16_t) + ACTIVE_MAX,
-        .active_right = block + ACTIVE_MAX * sizeof(int16_t) + 2 * ACTIVE_MAX,
+        .active_left = (int16_t *)block + ACTIVE_MAX,
+        .active_right = (int16_t *)block + 2 * ACTIVE_MAX,
+        .active = block + 3 * ACTIVE_MAX * sizeof(int16_t),
         .row = lists,
         .edge_from = lists + count,
         .edge_count = lists + 2 * count,
@@ -912,10 +913,7 @@ void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror,
 
     for (int row = 0; row < target->height; row++)
     {
-        uint8_t *line = target->data + row * target->stride;
-
         gather_row(&raster, row);
-        memset(line, 0, target->stride);
 
         for (int column = 0; column < target->width; column++)
         {
@@ -928,10 +926,13 @@ void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror,
                 slot[key] = (uint8_t)used++;
             }
 
-            if (used <= 16)
-            {
-                line[column >> 1] |= (uint8_t)(slot[key] << (column & 1 ? 0 : 4));
-            }
+            line[column] = slot[key];
+        }
+
+        // past 16 colours the rows so far are no use, so the rest of this pass only counts
+        if (used <= 16)
+        {
+            target->row(target->out, row, line);
         }
     }
 
@@ -966,18 +967,16 @@ void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror,
 
     for (int row = 0; row < target->height; row++)
     {
-        uint8_t *line = target->data + row * target->stride;
-
         gather_row(&raster, row);
-        memset(line, 0, target->stride);
 
         for (int column = 0; column < target->width; column++)
         {
             int from = mirror ? target->width - 1 - column : column;
-            uint8_t index = slot[remap[pixel_key(&raster, from, row)]];
 
-            line[column >> 1] |= (uint8_t)(index << (column & 1 ? 0 : 4));
+            line[column] = slot[remap[pixel_key(&raster, from, row)]];
         }
+
+        target->row(target->out, row, line);
     }
 
     free(block);

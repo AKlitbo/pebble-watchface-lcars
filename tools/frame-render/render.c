@@ -3,15 +3,17 @@
  * @brief Draws every C frame on the computer and writes each out as a PPM picture, to look at a
  * design without the emulator.
  *
- * Build it with gcc, the rasterizer, and every table under src/frames, with -Isrc/c/frame and -Isrc/frames,
+ * Build it with gcc, frame_raster.c, frame_runs.c, and every table under src/frames, with -Isrc/c/frame and -Isrc/frames,
  * and pass the folder to write the pictures to. Each picture is named the way the frame pages are, such
  * as starfleet-stardate-mirrored-classic.ppm.
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include "../../src/c/frame/frame_raster.h"
+#include "../../src/c/frame/frame_runs.h"
 #include "../../src/c/frame/frame_looks.h"
 
 #define WIDTH 200
@@ -33,12 +35,14 @@ static const char *const CULTURE_LAYOUTS[KLINGON_LAYOUT_COUNT] = {
 /** @brief Draws one frame and writes it out. */
 static int write_frame(const char *path, const FrameLook *look, bool mirror)
 {
-    static uint8_t pixels[HEIGHT * (WIDTH / 2)];
-    FrameTarget target = {.data = pixels, .stride = WIDTH / 2, .width = WIDTH, .height = HEIGHT};
+    FrameRuns *runs = frame_runs_create(WIDTH, HEIGHT);
+    FrameTarget target = {.row = frame_runs_add_row, .out = runs, .width = WIDTH, .height = HEIGHT};
 
     clock_t started = clock();
 
     frame_raster_draw(look->art, look->colours, mirror, &target);
+
+    memcpy(runs->palette, target.palette, sizeof(runs->palette));
 
     double took_ms = 1000.0 * (double)(clock() - started) / CLOCKS_PER_SEC;
 
@@ -56,9 +60,7 @@ static int write_frame(const char *path, const FrameLook *look, bool mirror)
     {
         for (int column = 0; column < WIDTH; column++)
         {
-            uint8_t byte = pixels[row * target.stride + column / 2];
-            uint8_t index = column & 1 ? byte & 0xF : byte >> 4;
-            uint8_t argb = target.palette[index];
+            uint8_t argb = frame_runs_colour(runs, column, row);
             uint8_t rgb[3] = {(uint8_t)(((argb >> 4) & 3) * 85), (uint8_t)(((argb >> 2) & 3) * 85),
                               (uint8_t)((argb & 3) * 85)};
 
@@ -67,7 +69,8 @@ static int write_frame(const char *path, const FrameLook *look, bool mirror)
     }
 
     fclose(file);
-    printf("%s: %d shapes, %d colours, %.2f ms here\n", path, look->art->count, target.palette_count, took_ms);
+    printf("%s: %d shapes, %d colours, %.2f ms here, %d blocks, %d failed\n", path, look->art->count, target.palette_count, took_ms, runs->block_count, runs->failed);
+    frame_runs_destroy(runs);
     return 0;
 }
 

@@ -25,7 +25,7 @@
 #include "ui/icon_cache.h"
 #include "theme/theme.h"
 #include "io/frame_log.h"
-#include "frame/frame_bitmap.h"
+#include "frame/frame.h"
 #include "widgets/widgets.h"
 #include "widgets/panels.h"
 #include "io/stores/system_store.h"
@@ -526,8 +526,8 @@ static void load_fonts(void)
 }
 
 // --- LCARS frame ---
-static BitmapLayer *s_frame_layer;
-static GBitmap *s_frame_bitmap;
+static Layer *s_frame_layer;
+static FrameRuns *s_frame;
 
 /// no frame loaded yet, which forces the first load
 #define FRAME_NONE 0xFFFF
@@ -550,32 +550,29 @@ static void load_frame(void)
     bool rail_right = lcars_rail_right();
     uint16_t frame = (uint16_t)((layout << 9) | (rail_right << 8) | theme);
 
-    if (frame == s_loaded_frame && s_frame_bitmap)
+    if (frame == s_loaded_frame && s_frame)
     {
         return;
     }
 
     s_loaded_frame = frame;
 
-    if (s_frame_bitmap)
-    {
-        gbitmap_destroy(s_frame_bitmap);
-        s_frame_bitmap = NULL;
-    }
+    frame_runs_destroy(s_frame);
+    s_frame = NULL;
 
 #if FRAME_LOG_ON
     int heap_before = (int)heap_bytes_free();
 #endif
 
-    s_frame_bitmap = frame_bitmap_create(theme, layout, rail_right);
+    s_frame = frame_create(theme, layout, rail_right);
 
     if (s_frame_layer)
     {
-        bitmap_layer_set_bitmap(s_frame_layer, s_frame_bitmap);
+        layer_mark_dirty(s_frame_layer);
     }
 
     FRAME_LOG("frames: theme %d layout %d rail %d %s, heap %d before and %d after", (int)theme, (int)layout,
-              (int)rail_right, s_frame_bitmap ? "drawn" : "NOT DRAWN", heap_before, (int)heap_bytes_free());
+              (int)rail_right, s_frame ? "drawn" : "NOT DRAWN", heap_before, (int)heap_bytes_free());
 }
 
 uint8_t stardate_active_theme(void)
@@ -655,6 +652,17 @@ static void draw_overlays(GContext *ctx, GRect bounds, const void *data)
     layout()->chrome(ctx);
 }
 
+/** @brief The frame layer's update proc. */
+static void draw_frame(Layer *layer, GContext *ctx)
+{
+    (void)layer;
+
+    if (s_frame)
+    {
+        frame_paint(ctx, s_frame);
+    }
+}
+
 void stardate_setup(Window *window)
 {
     load_fonts();
@@ -662,9 +670,10 @@ void stardate_setup(Window *window)
     Layer *root = window_get_root_layer(window);
     window_set_background_color(window, GColorBlack);
 
-    // the frame bitmap sits at the bottom under the engine's slot layers
-    s_frame_layer = bitmap_layer_create(layer_get_bounds(root));
-    layer_add_child(root, bitmap_layer_get_layer(s_frame_layer));
+    // the frame sits at the bottom under the engine's slot layers
+    s_frame_layer = layer_create(layer_get_bounds(root));
+    layer_set_update_proc(s_frame_layer, draw_frame);
+    layer_add_child(root, s_frame_layer);
     load_frame();
 
     widgets_load();
@@ -894,9 +903,9 @@ static void note_clock(const EngineSlot *slots, uint8_t count)
     s_clock_count = found;
 }
 
-GBitmap *stardate_frame(void)
+uint8_t stardate_frame_colour(int x, int y)
 {
-    return s_frame_bitmap;
+    return s_frame ? frame_runs_colour(s_frame, x, y) : 0;
 }
 
 uint8_t stardate_clock_boxes(AnimClockBox boxes[ANIM_CLOCK_BOXES])
@@ -1003,14 +1012,11 @@ void stardate_teardown(void)
 {
     widgets_unload();
     icons_cleanup();
-    bitmap_layer_destroy(s_frame_layer);
+    layer_destroy(s_frame_layer);
     s_frame_layer = NULL;
 
-    if (s_frame_bitmap)
-    {
-        gbitmap_destroy(s_frame_bitmap);
-        s_frame_bitmap = NULL;
-    }
+    frame_runs_destroy(s_frame);
+    s_frame = NULL;
 
     fonts_unload_all();
     s_loaded_frame = FRAME_NONE;  // force a reload if the window is recreated

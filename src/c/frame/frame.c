@@ -1,11 +1,11 @@
 /**
- * @file frame_bitmap.c
- * @brief The frames the watch draws, as bitmaps ready for the frame layer.
+ * @file frame.c
+ * @brief The frames the watch draws, kept as runs of colour and painted from them.
  *
  * Every frame's shapes sit in the packed tables resource rather than in the app, so only the one look
  * being drawn takes any heap, and only while it draws.
  */
-#include "frame_bitmap.h"
+#include "frame.h"
 
 #include <string.h>
 
@@ -170,42 +170,25 @@ static uint8_t *load_look(int look, FrameArt *art_out, const uint8_t **colours_o
     return block;
 }
 
-GBitmap *frame_bitmap_create(uint8_t theme, uint8_t layout, bool rail_right)
+FrameRuns *frame_create(uint8_t theme, uint8_t layout, bool rail_right)
 {
     bool mirror;
     int look = look_for(theme, layout, rail_right, &mirror);
     FrameArt art;
     const uint8_t *colours;
-
-    // the picture is taken before the look's tables. on a theme change the old frame has just been
-    // let go, and the new picture is the same size, so it drops back into the gap the old one left.
-    // the tables are a few KB and fit in the smaller spaces elsewhere. taken the other way round, the
-    // tables land in that gap and leave no single space big enough for the picture, though the heap
-    // holds plenty in all. the bitmap frees the palette along with itself
-    GColor *palette = malloc(sizeof(GColor) * 16);
-    GBitmap *bitmap = palette ? gbitmap_create_blank_with_palette(GSize(PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT),
-                                                                  GBitmapFormat4BitPalette, palette, true)
-                              : NULL;
-
-    if (!bitmap)
-    {
-        free(palette);
-        FRAME_LOG("frames: no room for the picture, heap %d", (int)heap_bytes_free());
-        return NULL;
-    }
-
-    uint8_t *block = load_look(look, &art, &colours);
+    FrameRuns *runs = frame_runs_create(PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT);
+    uint8_t *block = runs ? load_look(look, &art, &colours) : NULL;
 
     if (!block)
     {
-        gbitmap_destroy(bitmap);
-        FRAME_LOG("frames: look %d tables not loaded, heap %d", look, (int)heap_bytes_free());
+        frame_runs_destroy(runs);
+        FRAME_LOG("frames: look %d not loaded, heap %d", look, (int)heap_bytes_free());
         return NULL;
     }
 
     FrameTarget target = {
-        .data = gbitmap_get_data(bitmap),
-        .stride = gbitmap_get_bytes_per_row(bitmap),
+        .row = frame_runs_add_row,
+        .out = runs,
         .width = PBL_DISPLAY_WIDTH,
         .height = PBL_DISPLAY_HEIGHT,
     };
@@ -217,20 +200,45 @@ GBitmap *frame_bitmap_create(uint8_t theme, uint8_t layout, bool rail_right)
     frame_raster_draw(&art, colours, mirror, &target);
     free(block);
 
-#if FRAME_LOG_ON
-    FRAME_LOG("frames: drew look %d in %d ms, %d colours", look, (int)(now_ms() - started), (int)target.palette_count);
-#endif
+    FRAME_LOG("frames: drew look %d in %d ms, %d colours, %d blocks", look, (int)(now_ms() - started),
+              (int)target.palette_count, (int)runs->block_count);
 
-    if (target.palette_count == 0)
+    if (target.palette_count == 0 || runs->failed)
     {
-        gbitmap_destroy(bitmap);
+        frame_runs_destroy(runs);
         return NULL;
     }
 
-    for (int index = 0; index < 16; index++)
+    memcpy(runs->palette, target.palette, sizeof(runs->palette));
+    return runs;
+}
+
+void frame_paint(GContext *ctx, const FrameRuns *runs)
+{
+    GBitmap *screen = graphics_capture_frame_buffer(ctx);
+
+    if (!screen)
     {
-        palette[index] = (GColor){.argb = index < target.palette_count ? target.palette[index] : GColorBlackARGB8};
+        return;
     }
 
-    return bitmap;
+    for (int row = 0; row < runs->height; row++)
+    {
+        // a round screen only has the middle of its first and last rows
+        GBitmapDataRowInfo info = gbitmap_get_data_row_info(screen, row);
+        FrameRun run = frame_runs_first(runs, row);
+
+        do
+        {
+            int left = run.left < info.min_x ? info.min_x : run.left;
+            int end = run.end > info.max_x + 1 ? info.max_x + 1 : run.end;
+
+            if (left < end)
+            {
+                memset(&info.data[left], run.argb, (size_t)(end - left));
+            }
+        } while (frame_runs_next(&run));
+    }
+
+    graphics_release_frame_buffer(ctx, screen);
 }

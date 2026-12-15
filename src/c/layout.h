@@ -198,11 +198,14 @@ uint8_t stardate_clock_boxes(AnimClockBox boxes[ANIM_CLOCK_BOXES]);
 uint8_t stardate_clock_changed(AnimClockBox boxes[ANIM_CLOCK_BOXES], bool measure);
 
 /**
- * @brief The frame on show, for the clock effects to tell the frame's pixels from the digits'.
+ * @brief The frame's own colour at a spot, for the clock effects to tell the frame's pixels from the
+ * digits'.
  *
- * @return The frame, or NULL when none is drawn.
+ * @param x The column.
+ * @param y The row.
+ * @return The colour as an argb value, or 0 when no frame is drawn there.
  */
-GBitmap *stardate_frame(void);
+uint8_t stardate_frame_colour(int x, int y);
 
 /**
  * @brief The theme's accent: the bars' end cap colour on a Starfleet layout, or the mark colour on a

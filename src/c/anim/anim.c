@@ -705,32 +705,12 @@ static void rows_on_screen(GBitmap *screen, GRect box, int *top, int *bottom)
     }
 }
 
-/**
- * @brief The colour bits of the frame's own pixel at a spot, for a 16 colour frame.
- *
- * @param frame The frame.
- * @param x The column.
- * @param y The row.
- * @return The low six colour bits, or 0xFF where the frame has no pixel to read.
- */
-static uint8_t frame_colour(GBitmap *frame, int x, int y)
+/** @brief Whether the frame itself has this colour at a spot, going by the low six colour bits. */
+static bool frame_is(int x, int y, uint8_t colour)
 {
-    GRect bounds = gbitmap_get_bounds(frame);
+    uint8_t argb = s_hooks.frame_colour ? s_hooks.frame_colour(x, y) : 0;
 
-    if (x < bounds.origin.x || y < bounds.origin.y || x >= bounds.origin.x + bounds.size.w ||
-        y >= bounds.origin.y + bounds.size.h)
-    {
-        return 0xFF;
-    }
-
-    const uint8_t *data = gbitmap_get_data(frame);
-    const GColor *palette = gbitmap_get_palette(frame);
-
-    // two pixels a byte, the left one in the high half
-    uint8_t byte = data[y * gbitmap_get_bytes_per_row(frame) + x / 2];
-    uint8_t index = x % 2 == 0 ? byte >> 4 : byte & 0x0F;
-
-    return palette[index].argb & 0x3F;
+    return argb != 0 && (argb & 0x3F) == colour;
 }
 
 /**
@@ -752,14 +732,8 @@ static void each_lit(GBitmap *screen, AnimClockBox digits, void (*visit)(int x, 
     GRect box = digits.box;
     // the low six bits hold the colour. the top two are the alpha, which the screen keeps opaque
     uint8_t colour = digits.colour.argb & 0x3F;
-    GBitmap *frame = s_hooks.frame ? s_hooks.frame() : NULL;
     int top;
     int bottom;
-
-    if (frame && (gbitmap_get_format(frame) != GBitmapFormat4BitPalette || !gbitmap_get_palette(frame)))
-    {
-        frame = NULL;
-    }
 
     rows_on_screen(screen, box, &top, &bottom);
 
@@ -776,7 +750,7 @@ static void each_lit(GBitmap *screen, AnimClockBox digits, void (*visit)(int x, 
 
         for (int x = left; x <= right; x++)
         {
-            if ((row.data[x] & 0x3F) == colour && !(frame && frame_colour(frame, x, y) == colour))
+            if ((row.data[x] & 0x3F) == colour && !frame_is(x, y, colour))
             {
                 visit(x, y, &row.data[x], data);
             }
