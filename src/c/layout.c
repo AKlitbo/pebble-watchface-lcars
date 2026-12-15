@@ -136,6 +136,7 @@ static void place_grids(void)
     layout_round_place_grids();
     layout_round_culture_place_grids();
     layout_round_klingon_place_grids();
+    layout_round_romulan_place_grids();
 #else
     layout_starfleet_place_grids();
     layout_klingon_place_grids();
@@ -770,7 +771,6 @@ uint8_t layout_build_stacked(EngineSlot *out, uint8_t i, bool clock, bool date)
 // every layout's spec, in LcarsLayout order
 static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
 #ifdef PBL_ROUND
-    // TODO: the round Romulan layouts. lcars_layout reads each as its Starfleet one
     [LCARS_LAYOUT_STARDATE] = &layout_round_stardate,
     [LCARS_LAYOUT_TACTICAL] = &layout_round_tactical,
     [LCARS_LAYOUT_ENGINEERING] = &layout_round_engineering,
@@ -779,6 +779,10 @@ static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
     [LCARS_LAYOUT_KLINGON_TACTICAL] = &layout_round_klingon_tactical,
     [LCARS_LAYOUT_KLINGON_ENGINEERING] = &layout_round_klingon_engineering,
     [LCARS_LAYOUT_KLINGON_TRANSPORTER] = &layout_round_klingon_transporter,
+    [LCARS_LAYOUT_ROMULAN_STARDATE] = &layout_round_romulan_stardate,
+    [LCARS_LAYOUT_ROMULAN_TACTICAL] = &layout_round_romulan_tactical,
+    [LCARS_LAYOUT_ROMULAN_ENGINEERING] = &layout_round_romulan_engineering,
+    [LCARS_LAYOUT_ROMULAN_TRANSPORTER] = &layout_round_romulan_transporter,
 #else
     [LCARS_LAYOUT_STARDATE] = &layout_starfleet_stardate,
     [LCARS_LAYOUT_TACTICAL] = &layout_starfleet_tactical,

@@ -516,26 +516,7 @@ const char *lcars_quiet_setup(void)
 
 uint8_t lcars_layout(void)
 {
-    uint8_t layout = (s_look ? s_look->pick : s_settings.layout) / 2;
-
-#ifdef PBL_ROUND
-    // TODO: the round Romulan layouts. each reads as its Starfleet one here
-    switch (layout)
-    {
-        case LCARS_LAYOUT_ROMULAN_STARDATE:
-            return LCARS_LAYOUT_STARDATE;
-        case LCARS_LAYOUT_ROMULAN_TACTICAL:
-            return LCARS_LAYOUT_TACTICAL;
-        case LCARS_LAYOUT_ROMULAN_ENGINEERING:
-            return LCARS_LAYOUT_ENGINEERING;
-        case LCARS_LAYOUT_ROMULAN_TRANSPORTER:
-            return LCARS_LAYOUT_TRANSPORTER;
-        default:
-            break;
-    }
-#endif
-
-    return layout;
+    return (s_look ? s_look->pick : s_settings.layout) / 2;
 }
 
 bool lcars_rail_right(void)

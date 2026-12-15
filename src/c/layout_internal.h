@@ -79,7 +79,7 @@ extern const LayoutSpec layout_romulan_stardate;       ///< Romulan Stardate
 extern const LayoutSpec layout_klingon_tactical;       ///< Klingon Tactical
 extern const LayoutSpec layout_romulan_tactical;       ///< Romulan Tactical
 
-// the round watch's own, which stand in for the Starfleet four above
+// the round watch's own, which stand in for the twelve above
 extern const LayoutSpec layout_round_stardate;     ///< the Stardate layout in a ring
 extern const LayoutSpec layout_round_tactical;     ///< Tactical in a ring
 extern const LayoutSpec layout_round_engineering;  ///< Engineering, with the core as part of the ring
@@ -88,6 +88,10 @@ extern const LayoutSpec layout_round_klingon_stardate;     ///< Klingon Stardate
 extern const LayoutSpec layout_round_klingon_tactical;     ///< Klingon Tactical
 extern const LayoutSpec layout_round_klingon_engineering;  ///< Klingon Engineering
 extern const LayoutSpec layout_round_klingon_transporter;  ///< Klingon Transporter
+extern const LayoutSpec layout_round_romulan_stardate;     ///< Romulan Stardate
+extern const LayoutSpec layout_round_romulan_tactical;     ///< Romulan Tactical
+extern const LayoutSpec layout_round_romulan_engineering;  ///< Romulan Engineering
+extern const LayoutSpec layout_round_romulan_transporter;  ///< Romulan Transporter
 
 // --- Text Zones ---
 
@@ -161,6 +165,9 @@ void layout_round_place_grids(void);
 
 /** @brief Puts round Klingon Stardate's columns on the side the rail leaves them. */
 void layout_round_klingon_place_grids(void);
+
+/** @brief Puts round Romulan Stardate's columns on the side the rail leaves them. */
+void layout_round_romulan_place_grids(void);
 
 /**
  * @brief Puts a round grid of two columns on the side the rail leaves it. Its columns keep their order.

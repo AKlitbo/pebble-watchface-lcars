@@ -40,7 +40,7 @@ static const char *const CULTURE_LAYOUTS[KLINGON_LAYOUT_COUNT] = {
     "transporter", "engineering", "engineering-mirrored", "stardate", "stardate-mirrored", "tactical", "tactical-mirrored",
 };
 
-/** @brief Whether a culture's layout is its plain one flipped, as the round mirrored ones are. */
+/** @brief Whether a Klingon or Romulan layout is its plain one flipped, as the round mirrored ones are. */
 static bool flips(int layout)
 {
 #ifdef FRAME_ROUND
@@ -126,12 +126,10 @@ int main(int argc, char **argv)
 
             snprintf(path, sizeof(path), "%s/klingon-%s-%s.ppm", out, CULTURE_LAYOUTS[layout], klingon);
             failed |= write_frame(path, &frame_klingon_looks[layout][theme], flips(layout));
-#ifndef FRAME_ROUND
             const char *romulan = theme == 14 ? "romulan" : THEMES[theme];
 
             snprintf(path, sizeof(path), "%s/romulan-%s-%s.ppm", out, CULTURE_LAYOUTS[layout], romulan);
-            failed |= write_frame(path, &frame_romulan_looks[layout][theme], false);
-#endif
+            failed |= write_frame(path, &frame_romulan_looks[layout][theme], flips(layout));
         }
     }
 
