@@ -37,7 +37,7 @@ export interface Setup {
 const LAYOUT_NAMES = [
   'Stardate', 'Tactical', 'Engineering', 'Transporter', 'Klingon Transporter', 'Klingon Engineering',
   'Klingon Stardate', 'Romulan Transporter', 'Romulan Engineering', 'Romulan Stardate', 'Klingon Tactical',
-  'Romulan Tactical',
+  'Romulan Tactical', 'Orbit', 'Klingon Orbit', 'Romulan Orbit',
 ];
 
 // the Frame Themes by number, as the theme picker names them
@@ -48,7 +48,7 @@ const THEME_NAMES = [
 ];
 
 /**
- * How many panels a pick's layout family keeps: four for Stardate, twelve for Tactical, six for
+ * How many panels a pick's layout family keeps: four for Stardate and Orbit, twelve for Tactical, six for
  * Engineering and Klingon Transporter, and eight for Transporter. The Klingon and Romulan layouts
  * count their Starfleet family's.
  *

@@ -133,5 +133,18 @@ int main(int argc, char **argv)
         }
     }
 
+#ifdef FRAME_ROUND
+    static const char *const ORBITS[ORBIT_LAYOUT_COUNT] = {"starfleet", "klingon", "romulan"};
+
+    for (int layout = 0; layout < ORBIT_LAYOUT_COUNT; layout++)
+    {
+        for (int theme = 0; theme < FRAME_THEMES; theme++)
+        {
+            snprintf(path, sizeof(path), "%s/%s-orbit-%s.ppm", out, ORBITS[layout], THEMES[theme]);
+            failed |= write_frame(path, &frame_orbit_looks[layout][theme], false);
+        }
+    }
+#endif
+
     return failed;
 }

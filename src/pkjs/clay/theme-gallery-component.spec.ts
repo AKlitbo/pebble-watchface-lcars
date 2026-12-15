@@ -69,6 +69,18 @@ function open(saved: number, layout: number) {
 }
 
 describe('themeGallery', () => {
+  /**
+   * The phone keeps one set of settings for both watches, so an Orbit pick can be open on a watch that is not
+   * round. That watch shows Stardate, and pictures of rings there would promise a face it cannot draw.
+   */
+  test("shows Stardate's pictures for an Orbit pick on a watch that is not round", () => {
+    const gallery = open(0, 24);
+
+    const result = gallery.tiles()[0].querySelector('img')?.src;
+
+    expect(result).toBe(SHOT_A);
+  });
+
   /** The tiles are the only way to pick a theme, so a tap has to save it like the dropdown did. */
   test('saves the theme of a tapped tile', () => {
     const gallery = open(0, 0);

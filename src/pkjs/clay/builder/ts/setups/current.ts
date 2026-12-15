@@ -7,7 +7,8 @@
  */
 
 import { readList, readSlots, writeList, writeStores } from '../slots/codec';
-import { LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_TRANSPORTER, layoutOfPick, panelsOf, railRightOfPick } from '../slots/geometry';
+import { LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_ORBIT, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_ORBIT, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_ORBIT, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_TRANSPORTER, layoutOfPick, panelsOf, railRightOfPick } from '../slots/geometry';
+import { isRound } from '../slots/watch';
 import type { Setup } from './codec';
 
 /** The bits of a Clay row this reaches. */
@@ -29,7 +30,7 @@ export interface Page {
 export const SLOT_BUILDER_KEY = 'APPEARANCE_SLOT_LEFT_TOP';
 
 /**
- * The Mirrored switch a layout shares, or null for the Transporters, which have none. Each Klingon and
+ * The Mirrored switch a layout shares, or null for the Transporters and Orbits, which have none. Each Klingon and
  * Romulan layout shares its Starfleet family's.
  *
  * @param layout One of the LAYOUT_ numbers.
@@ -172,7 +173,12 @@ export function applyCurrent(page: Page, root: HTMLElement, setup: Setup): void 
 export function pictureFor(page: Page, setup: Setup): string {
   const themeRow = page.getItemByMessageKey('APPEARANCE_THEME');
   const previews = (themeRow && themeRow.config ? themeRow.config.previews : null) as Record<string, Record<string, unknown>> | null;
-  const even = setup.pick - (setup.pick % 2);
+  const plain = setup.pick - (setup.pick % 2);
+  const watch = page.meta ? page.meta.activeWatchInfo : null;
+  // a watch that is not round shows its style's Stardate for an Orbit, so that is the picture
+  const stands: Record<number, number> = { [LAYOUT_ORBIT]: LAYOUT_STARDATE, [LAYOUT_KLINGON_ORBIT]: LAYOUT_KLINGON_STARDATE, [LAYOUT_ROMULAN_ORBIT]: LAYOUT_ROMULAN_STARDATE };
+  const stand = isRound(watch && watch.platform ? watch.platform : '') ? undefined : stands[layoutOfPick(setup.pick)];
+  const even = stand === undefined ? plain : stand * 2;
   const byTheme = previews ? previews[String(even)] : null;
   const entry = byTheme ? byTheme[String(setup.theme)] : null;
   let pictures: unknown = [];

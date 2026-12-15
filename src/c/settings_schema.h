@@ -97,6 +97,9 @@ typedef enum
     LCARS_LAYOUT_ROMULAN_STARDATE,    ///< Romulan Stardate: Romulan shapes, the date over the clock in a funnel and the Stardate layout's four panels
     LCARS_LAYOUT_KLINGON_TACTICAL,    ///< Klingon Tactical: Klingon shapes round Tactical's three grids, with Chang's lamps and readout in the strip
     LCARS_LAYOUT_ROMULAN_TACTICAL,    ///< Romulan Tactical: Romulan shapes round Tactical's three grids, with a chip cluster, a radar, and a readout box in the strip
+    LCARS_LAYOUT_ORBIT,               ///< Orbit: the time on two rings round the Stardate layout's four panels, only on a round watch
+    LCARS_LAYOUT_KLINGON_ORBIT,       ///< Klingon Orbit: Orbit with straight sided rings, only on a round watch
+    LCARS_LAYOUT_ROMULAN_ORBIT,       ///< Romulan Orbit: Orbit in a notched border, only on a round watch
     LCARS_LAYOUT_COUNT
 } LcarsLayout;
 

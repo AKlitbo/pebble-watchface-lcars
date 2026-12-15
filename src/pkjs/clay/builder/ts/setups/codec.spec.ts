@@ -58,7 +58,7 @@ describe('decodeSetup', () => {
 
   /** A pick past the twenty four would read as some other layout. */
   test('refuses a code with a pick past the last one', () => {
-    const result = decodeSetup('24,0,0,72,64,72|23,20,0,1');
+    const result = decodeSetup('30,0,0,72,64,72|23,20,0,1');
 
     expect(result).toBeNull();
   });
@@ -102,7 +102,7 @@ describe('decodeSetup', () => {
 describe('panelCountFor', () => {
   /** Each family's panel count, which the watch has to agree with to read a code. */
   test.each([
-    [0, 4], [2, 12], [4, 6], [6, 8], [8, 6], [14, 6], [20, 12],
+    [0, 4], [2, 12], [4, 6], [6, 8], [8, 6], [14, 6], [20, 12], [24, 4], [26, 4], [28, 4],
   ])('pick %i carries %i panels', (pick, count) => {
     const result = panelCountFor(pick);
 

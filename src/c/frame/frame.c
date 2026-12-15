@@ -58,6 +58,14 @@ static int look_for(uint8_t theme, uint8_t layout, bool rail_right, bool *mirror
 
     switch (layout)
     {
+#ifdef PBL_ROUND
+        case LCARS_LAYOUT_ORBIT:
+            return FRAME_LOOKS_ORBIT + ORBIT_STARFLEET * FRAME_THEMES + starfleet_theme;
+        case LCARS_LAYOUT_KLINGON_ORBIT:
+            return FRAME_LOOKS_ORBIT + ORBIT_KLINGON * FRAME_THEMES + klingon_theme;
+        case LCARS_LAYOUT_ROMULAN_ORBIT:
+            return FRAME_LOOKS_ORBIT + ORBIT_ROMULAN * FRAME_THEMES + romulan_theme;
+#endif
         case LCARS_LAYOUT_KLINGON_TRANSPORTER:
             return FRAME_LOOKS_KLINGON + KLINGON_TRANSPORTER * FRAME_THEMES + klingon_theme;
         case LCARS_LAYOUT_KLINGON_ENGINEERING:

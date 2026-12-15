@@ -79,7 +79,7 @@ extern const LayoutSpec layout_romulan_stardate;       ///< Romulan Stardate
 extern const LayoutSpec layout_klingon_tactical;       ///< Klingon Tactical
 extern const LayoutSpec layout_romulan_tactical;       ///< Romulan Tactical
 
-// the round watch's own, which stand in for the twelve above
+// the round watch's own, which stand in for the twelve above, and then Orbit, which emery has no version of
 extern const LayoutSpec layout_round_stardate;     ///< the Stardate layout in a ring
 extern const LayoutSpec layout_round_tactical;     ///< Tactical in a ring
 extern const LayoutSpec layout_round_engineering;  ///< Engineering, with the core as part of the ring
@@ -92,6 +92,9 @@ extern const LayoutSpec layout_round_romulan_stardate;     ///< Romulan Stardate
 extern const LayoutSpec layout_round_romulan_tactical;     ///< Romulan Tactical
 extern const LayoutSpec layout_round_romulan_engineering;  ///< Romulan Engineering
 extern const LayoutSpec layout_round_romulan_transporter;  ///< Romulan Transporter
+extern const LayoutSpec layout_round_orbit;                ///< Orbit
+extern const LayoutSpec layout_round_klingon_orbit;        ///< Klingon Orbit
+extern const LayoutSpec layout_round_romulan_orbit;        ///< Romulan Orbit
 
 // --- Text Zones ---
 

@@ -27,6 +27,8 @@ typedef enum
     RING_WORD_RIGHT_PCT, ///< the right gauge's reading
     RING_WORD_LINK,
     RING_WORD_QUIET,
+    RING_WORD_HOUR,      ///< the number on Orbit's hour block
+    RING_WORD_MINUTE,    ///< the number on its minute block
     RING_WORD_COUNT,
 } RingWord;
 

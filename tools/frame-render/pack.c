@@ -8,7 +8,7 @@
  * the committed resource still matches what it writes.
  *
  * Built with FRAME_ROUND, it packs the round tables in src/frames/round instead. They name the same
- * looks, so the two resources are read the same way.
+ * looks and then Orbit's, so the two resources are read the same way.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -125,6 +125,16 @@ int main(void)
             looks[FRAME_LOOKS_ROMULAN + layout * FRAME_THEMES + theme] = &frame_romulan_looks[layout][theme];
         }
     }
+
+#ifdef FRAME_ROUND
+    for (int layout = 0; layout < ORBIT_LAYOUT_COUNT; layout++)
+    {
+        for (int theme = 0; theme < FRAME_THEMES; theme++)
+        {
+            looks[FRAME_LOOKS_ORBIT + layout * FRAME_THEMES + theme] = &frame_orbit_looks[layout][theme];
+        }
+    }
+#endif
 
     // each set of shapes once, however many themes share it
     for (int look = 0; look < PACK_LOOK_COUNT; look++)

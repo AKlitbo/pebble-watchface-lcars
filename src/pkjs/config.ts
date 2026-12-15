@@ -17,6 +17,7 @@ import moduleThumbnails from './clay/module-thumbnails.g';
 import moduleThumbnailSets from './clay/module-thumbnail-sets.g';
 import moduleMeta from './clay/module-meta';
 import themePreviews from './clay/theme-previews-layout-theme.g';
+import orbitPreviews from './clay/theme-previews-orbit-theme.g';
 
 // what one panel can show. the value is the C OpsId, so these numbers are the
 // contract with src/c/ops/ops.h and are only ever appended to, never reordered
@@ -350,6 +351,7 @@ const CONSOLES: ConsoleFamily[] = [
       { label: 'Tactical', value: 2, hint: 'Up to twelve panels in three frames. The clock and date are panels too, so you can move them or swap them out.' },
       { label: 'Engineering', value: 4, hint: 'The hours over the minutes beside six panels, with a power core gauge down the rail.' },
       { label: 'Transporter', value: 6, hint: 'The clock in its own frame over eight panels, with a gauge down each side.' },
+      { label: 'Orbit', value: 24, round: true, hint: 'The minutes and hours fill two rings around four panels, and a block carries each number.' },
     ],
   },
   {
@@ -360,6 +362,7 @@ const CONSOLES: ConsoleFamily[] = [
       { label: 'Tactical', value: 20, hint: "Up to twelve panels in three bays, with Chang's lamps and your coordinates beside them." },
       { label: 'Engineering', value: 10, hint: 'The hours over the minutes in a tall hexagon, beside six panels.' },
       { label: 'Transporter', value: 8, hint: 'The clock in a hexagon over six panels, with a slat gauge down each side.' },
+      { label: 'Orbit', value: 26, round: true, hint: 'The minutes and hours fill two straight sided rings around four panels, and a block carries each number.' },
     ],
   },
   {
@@ -370,6 +373,7 @@ const CONSOLES: ConsoleFamily[] = [
       { label: 'Tactical', value: 22, hint: 'Up to twelve panels in three bays, between thin double lines, with your coordinates beside them.' },
       { label: 'Engineering', value: 16, hint: 'The hours over the minutes, beside six panels.' },
       { label: 'Transporter', value: 14, hint: 'The clock over six panels, with a gauge down each side.' },
+      { label: 'Orbit', value: 28, round: true, hint: 'The minutes and hours fill two rings around four panels, in a notched border, and a block carries each number.' },
     ],
   },
 ];
@@ -419,6 +423,9 @@ const config = buildConfig({
         { 'label': 'Klingon Tactical Mirrored', 'value': 21 },
         { 'label': 'Romulan Tactical', 'value': 22 },
         { 'label': 'Romulan Tactical Mirrored', 'value': 23 },
+        { 'label': 'Orbit', 'value': 24 },
+        { 'label': 'Klingon Orbit', 'value': 26 },
+        { 'label': 'Romulan Orbit', 'value': 28 },
       ],
     },
     {
@@ -429,7 +436,8 @@ const config = buildConfig({
       'defaultValue': 0,
       'options': THEME_OPTIONS,
       // each layout has its own shot of every theme, so the picture follows the Layout picked above
-      'previews': themePreviews,
+      // Orbit is only on a round watch, so its shots sit in a map of their own, with a blank for any other
+      'previews': Object.assign({}, themePreviews, orbitPreviews),
       'previewsByKey': 'APPEARANCE_LAYOUT',
     },
     {

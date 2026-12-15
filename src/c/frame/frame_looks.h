@@ -58,13 +58,28 @@ typedef enum
     ROMULAN_LAYOUT_COUNT,
 } RomulanLayout;
 
+/** @brief The Orbit layouts, one a culture, which only a round watch has. */
+typedef enum
+{
+    ORBIT_STARFLEET,
+    ORBIT_KLINGON,
+    ORBIT_ROMULAN,
+    ORBIT_LAYOUT_COUNT,
+} OrbitLayout;
+
 /// where each family's looks start in the packed tables, each layout's themes in a row in theme order
 #define FRAME_LOOKS_STARFLEET 0
 #define FRAME_LOOKS_KLINGON (FRAME_LOOKS_STARFLEET + STARFLEET_LAYOUT_COUNT * FRAME_THEMES)
 #define FRAME_LOOKS_ROMULAN (FRAME_LOOKS_KLINGON + KLINGON_LAYOUT_COUNT * FRAME_THEMES)
 
-/// how many looks the packed tables hold
-#define FRAME_LOOK_COUNT (FRAME_LOOKS_ROMULAN + ROMULAN_LAYOUT_COUNT * FRAME_THEMES)
+#define FRAME_LOOKS_ORBIT (FRAME_LOOKS_ROMULAN + ROMULAN_LAYOUT_COUNT * FRAME_THEMES)
+
+/// how many looks the packed tables hold. the round ones have Orbit's after the rest
+#if defined(PBL_ROUND) || defined(FRAME_ROUND)
+#define FRAME_LOOK_COUNT (FRAME_LOOKS_ORBIT + ORBIT_LAYOUT_COUNT * FRAME_THEMES)
+#else
+#define FRAME_LOOK_COUNT FRAME_LOOKS_ORBIT
+#endif
 
 // the tables themselves, which src/frames holds and only the host tools compile. each layout keeps its
 // looks in a file of its own, so each of these points at a list per layout
@@ -77,3 +92,6 @@ extern const FrameLook *const frame_klingon_looks[KLINGON_LAYOUT_COUNT];
 
 /// each Romulan layout's look in each theme
 extern const FrameLook *const frame_romulan_looks[ROMULAN_LAYOUT_COUNT];
+
+/// each Orbit layout's look in each theme, only in the round tables
+extern const FrameLook *const frame_orbit_looks[ORBIT_LAYOUT_COUNT];

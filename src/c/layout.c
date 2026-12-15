@@ -784,6 +784,9 @@ static const LayoutSpec *const s_layouts[LCARS_LAYOUT_COUNT] = {
     [LCARS_LAYOUT_ROMULAN_TACTICAL] = &layout_round_romulan_tactical,
     [LCARS_LAYOUT_ROMULAN_ENGINEERING] = &layout_round_romulan_engineering,
     [LCARS_LAYOUT_ROMULAN_TRANSPORTER] = &layout_round_romulan_transporter,
+    [LCARS_LAYOUT_ORBIT] = &layout_round_orbit,
+    [LCARS_LAYOUT_KLINGON_ORBIT] = &layout_round_klingon_orbit,
+    [LCARS_LAYOUT_ROMULAN_ORBIT] = &layout_round_romulan_orbit,
 #else
     [LCARS_LAYOUT_STARDATE] = &layout_starfleet_stardate,
     [LCARS_LAYOUT_TACTICAL] = &layout_starfleet_tactical,
@@ -811,7 +814,7 @@ static const LayoutSpec *layout(void)
     // past the table, as the frame lookup does
     uint8_t index = lcars_layout();
 
-    return s_layouts[index < LCARS_LAYOUT_COUNT ? index : LCARS_LAYOUT_STARDATE];
+    return s_layouts[index < LCARS_LAYOUT_COUNT && s_layouts[index] ? index : LCARS_LAYOUT_STARDATE];
 }
 
 Culture layout_culture(void)

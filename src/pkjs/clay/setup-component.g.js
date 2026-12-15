@@ -74,14 +74,14 @@ module.exports = {
       }
       function railRightOfPick(pick) {
         const layout = layoutOfPick(pick);
-        const mirrors = layout !== LAYOUT_TRANSPORTER && layout !== LAYOUT_KLINGON_TRANSPORTER && layout !== LAYOUT_ROMULAN_TRANSPORTER;
+        const mirrors = layout !== LAYOUT_TRANSPORTER && layout !== LAYOUT_KLINGON_TRANSPORTER && layout !== LAYOUT_ROMULAN_TRANSPORTER && layout < LAYOUT_ORBIT;
         return pick >= 0 && pick < LAYOUT_COUNT * 2 && pick % 2 === 1 && mirrors;
       }
       function panelsOf(layout) {
         if (layout === LAYOUT_KLINGON_ENGINEERING || layout === LAYOUT_ROMULAN_ENGINEERING) {
           return LAYOUT_ENGINEERING;
         }
-        if (layout === LAYOUT_KLINGON_STARDATE || layout === LAYOUT_ROMULAN_STARDATE) {
+        if (layout === LAYOUT_KLINGON_STARDATE || layout === LAYOUT_ROMULAN_STARDATE || layout === LAYOUT_ORBIT || layout === LAYOUT_KLINGON_ORBIT || layout === LAYOUT_ROMULAN_ORBIT) {
           return LAYOUT_STARDATE;
         }
         if (layout === LAYOUT_KLINGON_TACTICAL || layout === LAYOUT_ROMULAN_TACTICAL) {
@@ -90,10 +90,10 @@ module.exports = {
         return layout === LAYOUT_ROMULAN_TRANSPORTER ? LAYOUT_KLINGON_TRANSPORTER : layout;
       }
       function cultureOf(layout) {
-        if (layout === LAYOUT_KLINGON_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING || layout === LAYOUT_KLINGON_STARDATE || layout === LAYOUT_KLINGON_TACTICAL) {
+        if (layout === LAYOUT_KLINGON_TRANSPORTER || layout === LAYOUT_KLINGON_ENGINEERING || layout === LAYOUT_KLINGON_STARDATE || layout === LAYOUT_KLINGON_TACTICAL || layout === LAYOUT_KLINGON_ORBIT) {
           return "klingon";
         }
-        if (layout === LAYOUT_ROMULAN_TRANSPORTER || layout === LAYOUT_ROMULAN_ENGINEERING || layout === LAYOUT_ROMULAN_STARDATE || layout === LAYOUT_ROMULAN_TACTICAL) {
+        if (layout === LAYOUT_ROMULAN_TRANSPORTER || layout === LAYOUT_ROMULAN_ENGINEERING || layout === LAYOUT_ROMULAN_STARDATE || layout === LAYOUT_ROMULAN_TACTICAL || layout === LAYOUT_ROMULAN_ORBIT) {
           return "romulan";
         }
         return null;
@@ -111,7 +111,10 @@ module.exports = {
           ENGINEERING_GRID,
           STARDATE_GRID,
           TACTICAL_GRID,
-          TACTICAL_GRID
+          TACTICAL_GRID,
+          STARDATE_GRID,
+          STARDATE_GRID,
+          STARDATE_GRID
         ];
         return grids[layout] || STARDATE_GRID;
       }
@@ -194,7 +197,7 @@ module.exports = {
         }
         return owner;
       }
-      var LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_COUNT, STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, SLOT_COUNT, ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_WIDE_STEPS, ID_FULL_HEART, ID_FULL_STEPS, ID_WIDE_HEART, ID_WIDE_MUSIC, ID_FULL_MUSIC, ID_FULL_AGENDA, ID_WIDE_EVENT, ID_WIDE_HOUR_PROGRESS, ID_WIDE_DAY_PROGRESS, ID_WIDE_WEEK_PROGRESS, ID_WIDE_YEAR_PROGRESS, ID_FULL_FORECAST_HOURLY, ID_FULL_FORECAST_DAILY, ID_WIDE_UV, ID_WIDE_MOON, ID_WIDE_ALARM, ID_WIDE_BEATS, ID_WIDE_STEP_GOAL, ID_WIDE_DISTANCE_GOAL, ID_WIDE_CALORIE_GOAL, ID_WIDE_ACTIVE_GOAL, ID_WIDE_SLEEP_GOAL, ID_WIDE_SUN_NEXT, ID_TALL_STEP_GOAL, ID_TALL_DISTANCE_GOAL, ID_TALL_CALORIE_GOAL, ID_TALL_ACTIVE_GOAL, ID_TALL_SLEEP_GOAL, ID_TALL_HEART, ID_TALL_STEPS_HOURS, ID_TALL_HEART_HOURS, ID_TALL_BATTERY, ID_TALL_ALARM, ID_TALL_BEATS, ID_TALL_SUN_NEXT, ID_TALL_DAYLIGHT, ID_TALL_MOON, ID_TALL_UV, ID_TALL_HOUR_PROGRESS, ID_TALL_DAY_PROGRESS, ID_TALL_WEEK_PROGRESS, ID_TALL_YEAR_PROGRESS, ID_TALL_EVENT, ID_CLOCK, ID_STARDATE, ID_CLOCK_COMPACT, ID_STARDATE_COMPACT, ID_TALL_STOCK, ID_WIDE_STOCK, ID_FULL_STOCK, ID_TALL_CRYPTO, ID_WIDE_CRYPTO, ID_FULL_CRYPTO, ID_COUNT, ONCE_GROUPS, UNIQUE_IDS, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, SHAPE_FULL, SHAPES, SLOT_STORE_CLASS, TACTICAL_STORE_CLASS, ENGINEERING_STORE_CLASS, TRANSPORTER_STORE_CLASS, KLINGON_TRANSPORTER_STORE_CLASS, LIST_STORES;
+      var LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ORBIT, LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_ORBIT, LAYOUT_COUNT, STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, SLOT_COUNT, ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_WIDE_STEPS, ID_FULL_HEART, ID_FULL_STEPS, ID_WIDE_HEART, ID_WIDE_MUSIC, ID_FULL_MUSIC, ID_FULL_AGENDA, ID_WIDE_EVENT, ID_WIDE_HOUR_PROGRESS, ID_WIDE_DAY_PROGRESS, ID_WIDE_WEEK_PROGRESS, ID_WIDE_YEAR_PROGRESS, ID_FULL_FORECAST_HOURLY, ID_FULL_FORECAST_DAILY, ID_WIDE_UV, ID_WIDE_MOON, ID_WIDE_ALARM, ID_WIDE_BEATS, ID_WIDE_STEP_GOAL, ID_WIDE_DISTANCE_GOAL, ID_WIDE_CALORIE_GOAL, ID_WIDE_ACTIVE_GOAL, ID_WIDE_SLEEP_GOAL, ID_WIDE_SUN_NEXT, ID_TALL_STEP_GOAL, ID_TALL_DISTANCE_GOAL, ID_TALL_CALORIE_GOAL, ID_TALL_ACTIVE_GOAL, ID_TALL_SLEEP_GOAL, ID_TALL_HEART, ID_TALL_STEPS_HOURS, ID_TALL_HEART_HOURS, ID_TALL_BATTERY, ID_TALL_ALARM, ID_TALL_BEATS, ID_TALL_SUN_NEXT, ID_TALL_DAYLIGHT, ID_TALL_MOON, ID_TALL_UV, ID_TALL_HOUR_PROGRESS, ID_TALL_DAY_PROGRESS, ID_TALL_WEEK_PROGRESS, ID_TALL_YEAR_PROGRESS, ID_TALL_EVENT, ID_CLOCK, ID_STARDATE, ID_CLOCK_COMPACT, ID_STARDATE_COMPACT, ID_TALL_STOCK, ID_WIDE_STOCK, ID_FULL_STOCK, ID_TALL_CRYPTO, ID_WIDE_CRYPTO, ID_FULL_CRYPTO, ID_COUNT, ONCE_GROUPS, UNIQUE_IDS, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, SHAPE_FULL, SHAPES, SLOT_STORE_CLASS, TACTICAL_STORE_CLASS, ENGINEERING_STORE_CLASS, TRANSPORTER_STORE_CLASS, KLINGON_TRANSPORTER_STORE_CLASS, LIST_STORES;
       var init_geometry = __esm({
         "src/pkjs/clay/builder/ts/slots/geometry.ts"() {
           LAYOUT_STARDATE = 0;
@@ -209,7 +212,10 @@ module.exports = {
           LAYOUT_ROMULAN_STARDATE = 9;
           LAYOUT_KLINGON_TACTICAL = 10;
           LAYOUT_ROMULAN_TACTICAL = 11;
-          LAYOUT_COUNT = 12;
+          LAYOUT_ORBIT = 12;
+          LAYOUT_KLINGON_ORBIT = 13;
+          LAYOUT_ROMULAN_ORBIT = 14;
+          LAYOUT_COUNT = 15;
           STARDATE_GRID = { cols: 2, rows: 2, areas: 1, placesClock: false };
           TACTICAL_GRID = { cols: 2, rows: 2, areas: 3, placesClock: true };
           ENGINEERING_GRID = { cols: 1, rows: 6, areas: 1, placesClock: false };
@@ -442,7 +448,10 @@ module.exports = {
             "Romulan Engineering",
             "Romulan Stardate",
             "Klingon Tactical",
-            "Romulan Tactical"
+            "Romulan Tactical",
+            "Orbit",
+            "Klingon Orbit",
+            "Romulan Orbit"
           ];
           THEME_NAMES = [
             "Classic",
@@ -646,6 +655,16 @@ module.exports = {
         }
       });
 
+      // src/pkjs/clay/builder/ts/slots/watch.ts
+      function isRound(platform) {
+        return platform === "gabbro";
+      }
+      var init_watch = __esm({
+        "src/pkjs/clay/builder/ts/slots/watch.ts"() {
+          init_geometry();
+        }
+      });
+
       // src/pkjs/clay/builder/ts/setups/current.ts
       var current_exports = {};
       __export(current_exports, {
@@ -735,7 +754,11 @@ module.exports = {
       function pictureFor(page, setup) {
         const themeRow = page.getItemByMessageKey("APPEARANCE_THEME");
         const previews = themeRow && themeRow.config ? themeRow.config.previews : null;
-        const even = setup.pick - setup.pick % 2;
+        const plain = setup.pick - setup.pick % 2;
+        const watch = page.meta ? page.meta.activeWatchInfo : null;
+        const stands = { [LAYOUT_ORBIT]: LAYOUT_STARDATE, [LAYOUT_KLINGON_ORBIT]: LAYOUT_KLINGON_STARDATE, [LAYOUT_ROMULAN_ORBIT]: LAYOUT_ROMULAN_STARDATE };
+        const stand = isRound(watch && watch.platform ? watch.platform : "") ? void 0 : stands[layoutOfPick(setup.pick)];
+        const even = stand === void 0 ? plain : stand * 2;
         const byTheme = previews ? previews[String(even)] : null;
         const entry = byTheme ? byTheme[String(setup.theme)] : null;
         let pictures = [];
@@ -753,17 +776,8 @@ module.exports = {
         "src/pkjs/clay/builder/ts/setups/current.ts"() {
           init_codec2();
           init_geometry();
+          init_watch();
           SLOT_BUILDER_KEY = "APPEARANCE_SLOT_LEFT_TOP";
-        }
-      });
-
-      // src/pkjs/clay/builder/ts/slots/watch.ts
-      function isRound(platform) {
-        return platform === "gabbro";
-      }
-      var init_watch = __esm({
-        "src/pkjs/clay/builder/ts/slots/watch.ts"() {
-          init_geometry();
         }
       });
 

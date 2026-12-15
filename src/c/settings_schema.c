@@ -516,7 +516,25 @@ const char *lcars_quiet_setup(void)
 
 uint8_t lcars_layout(void)
 {
-    return (s_look ? s_look->pick : s_settings.layout) / 2;
+    uint8_t layout = (s_look ? s_look->pick : s_settings.layout) / 2;
+
+#ifndef PBL_ROUND
+    // the phone keeps one set of settings for every watch, so a pick made for a round one can land here. Orbit
+    // has Stardate's panels, so each shows as its style's Stardate
+    switch (layout)
+    {
+        case LCARS_LAYOUT_ORBIT:
+            return LCARS_LAYOUT_STARDATE;
+        case LCARS_LAYOUT_KLINGON_ORBIT:
+            return LCARS_LAYOUT_KLINGON_STARDATE;
+        case LCARS_LAYOUT_ROMULAN_ORBIT:
+            return LCARS_LAYOUT_ROMULAN_STARDATE;
+        default:
+            break;
+    }
+#endif
+
+    return layout;
 }
 
 bool lcars_rail_right(void)
@@ -545,7 +563,8 @@ bool lcars_rail_right(void)
             // Klingon and Romulan Engineering share Engineering's settings, its Mirrored switch among them
             return odd || (day && s_settings.mirror_engineering);
         default:
-            // the Transporters have a gauge down each side, so neither has a mirrored frame to turn to
+            // the Transporters have a gauge down each side and Orbit a ring all the way round, so none has a
+            // mirrored frame to turn to
             return false;
     }
 }

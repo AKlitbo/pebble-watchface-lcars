@@ -48,6 +48,9 @@ static uint8_t panels_for(uint8_t layout)
         [LCARS_LAYOUT_ROMULAN_STARDATE] = 4,
         [LCARS_LAYOUT_KLINGON_TACTICAL] = 12,
         [LCARS_LAYOUT_ROMULAN_TACTICAL] = 12,
+        [LCARS_LAYOUT_ORBIT] = 4,
+        [LCARS_LAYOUT_KLINGON_ORBIT] = 4,
+        [LCARS_LAYOUT_ROMULAN_ORBIT] = 4,
     };
 
     return layout < LCARS_LAYOUT_COUNT ? counts[layout] : 0;

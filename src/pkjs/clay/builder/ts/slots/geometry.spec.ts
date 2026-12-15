@@ -15,7 +15,7 @@ import {
   canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT,
   LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
   LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER,
-  LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL,
+  LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ORBIT, LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_ORBIT,
   cultureOf, layoutOfPick, panelsOf, railRightOfPick,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
   SLOT_KEYS, SLOT_STORE_CLASS,
@@ -280,7 +280,10 @@ describe('the Layout pick', () => {
     [21, LAYOUT_KLINGON_TACTICAL, true],
     [22, LAYOUT_ROMULAN_TACTICAL, false],
     [23, LAYOUT_ROMULAN_TACTICAL, true],
-    [24, LAYOUT_STARDATE, false],
+    [24, LAYOUT_ORBIT, false],
+    [26, LAYOUT_KLINGON_ORBIT, false],
+    [28, LAYOUT_ROMULAN_ORBIT, false],
+    [30, LAYOUT_STARDATE, false],
   ])('reads pick %i as its layout and rail side', (pick, layout, railRight) => {
     const result = { layout: layoutOfPick(pick), railRight: railRightOfPick(pick) };
 
@@ -325,6 +328,30 @@ describe('the Layout pick', () => {
     const result = panelsOf(LAYOUT_KLINGON_STARDATE);
 
     expect(result).toBe(LAYOUT_STARDATE);
+  });
+
+  /**
+   * The Orbits draw the Stardate layout's four picks on the watch, so the builder has to edit those, or a
+   * change made on one would never reach the face.
+   */
+  test.each([
+    [LAYOUT_ORBIT],
+    [LAYOUT_KLINGON_ORBIT],
+    [LAYOUT_ROMULAN_ORBIT],
+  ])('edits the Stardate picks on layout %i', (layout) => {
+    const result = panelsOf(layout);
+
+    expect(result).toBe(LAYOUT_STARDATE);
+  });
+
+  /**
+   * Orbit's rings run all the way round, so a 25 saved by hand has no mirrored frame to turn to. It has to
+   * read as plain Orbit, as on the watch.
+   */
+  test('reads a mirrored Orbit pick as plain Orbit', () => {
+    const result = { layout: layoutOfPick(25), railRight: railRightOfPick(25) };
+
+    expect(result).toEqual({ layout: LAYOUT_ORBIT, railRight: false });
   });
 
   /**
@@ -384,6 +411,9 @@ describe('cultureOf', () => {
     [LAYOUT_ROMULAN_ENGINEERING, 'romulan'],
     [LAYOUT_ROMULAN_STARDATE, 'romulan'],
     [LAYOUT_ROMULAN_TACTICAL, 'romulan'],
+    [LAYOUT_ORBIT, null],
+    [LAYOUT_KLINGON_ORBIT, 'klingon'],
+    [LAYOUT_ROMULAN_ORBIT, 'romulan'],
   ])('reads layout %i as culture %s', (layout, culture) => {
     const result = cultureOf(layout);
 

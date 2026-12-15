@@ -56,7 +56,7 @@ export default function slotLayout(this: ClayPage): void {
     }
 
     // each layout's Mirrored switch, by the layout's number. the Transporters have a gauge down each
-    // side and no switch, and the Klingon and Romulan Stardate, Engineering, and Tactical layouts share
+    // side and Orbit a ring all the way round, so they have no switch, and the Klingon and Romulan Stardate, Engineering, and Tactical layouts share
     // the switches of Stardate, Engineering, and Tactical
     const stardate = this.getItemByMessageKey('APPEARANCE_MIRROR_STARDATE');
     const engineering = this.getItemByMessageKey('APPEARANCE_MIRROR_ENGINEERING');
@@ -73,6 +73,9 @@ export default function slotLayout(this: ClayPage): void {
       stardate,
       this.getItemByMessageKey('APPEARANCE_MIRROR_TACTICAL'),
       this.getItemByMessageKey('APPEARANCE_MIRROR_TACTICAL'),
+      undefined,
+      undefined,
+      undefined,
     ];
 
     const saved = parseInt(String(picker.get()), 10) || 0;
@@ -98,20 +101,21 @@ export default function slotLayout(this: ClayPage): void {
     });
 
     // the theme picker relabels a console's own theme by its name and leads with it while one of its
-    // layouts is picked, then puts it back. the Klingon layouts are 8, 10, 12, and 20, and the watch keeps
-    // the Klingon theme at 12. the Romulan layouts are 14, 16, 18, and 22, and it keeps the Romulan theme
-    // at 14
+    // layouts is picked, then puts it back. the Klingon layouts are 8, 10, 12, 20, and 26, and the watch
+    // keeps the Klingon theme at 12. the Romulan layouts are 14, 16, 18, 22, and 28, and it keeps the Romulan
+    // theme at 14
     const themePickers = ['APPEARANCE_THEME']
       .map((key) => this.getItemByMessageKey(key));
     const ownTheme = (): number | null => {
       const layout = Math.floor((parseInt(String(picker.get()), 10) || 0) / 2);
 
-      // Klingon and Romulan Tactical are layouts 10 and 11, after the other culture layouts
-      if ((layout >= 4 && layout <= 6) || layout === 10) {
+      // Klingon and Romulan Tactical are layouts 10 and 11, after the other culture layouts, and their
+      // Orbits are 13 and 14
+      if ((layout >= 4 && layout <= 6) || layout === 10 || layout === 13) {
         return 12;
       }
 
-      return (layout >= 7 && layout <= 9) || layout === 11 ? 14 : null;
+      return (layout >= 7 && layout <= 9) || layout === 11 || layout === 14 ? 14 : null;
     };
 
     const relabel = (): void => {

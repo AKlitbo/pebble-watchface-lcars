@@ -15,6 +15,10 @@
  * Switching console keeps the layout's name where the new console has one, so Engineering stays on
  * Engineering when going from Starfleet to Klingon. Otherwise it takes the console's first layout.
  *
+ * A round watch's own layouts show no button on any other. The phone keeps one set of settings for every
+ * watch, so one can still be the saved pick there, and the line under the buttons then says what this watch
+ * shows for it.
+ *
  * The line under the buttons says what the picked layout is, one short sentence each, rather than one
  * paragraph describing every layout at once.
  *
@@ -25,8 +29,11 @@
 
 import type { ClayOption } from '../../../paf/ts/clay/types';
 
-/** One layout a console offers, by the pick the watch reads, with the line shown while it is picked. */
-export type ConsoleLayout = ClayOption & { hint?: string };
+/**
+ * One layout a console offers, by the pick the watch reads, with the line shown while it is picked. A round
+ * one is only offered on a round watch.
+ */
+export type ConsoleLayout = ClayOption & { hint?: string; round?: boolean };
 
 /** One console and the layouts it offers, with the colour its bar takes while it is picked. */
 export interface ConsoleFamily {
@@ -56,6 +63,7 @@ export interface ConsolePickerContext {
 
 /** The Clay config instance initialize is handed as its second argument. */
 export interface ConsolePickerClay {
+  meta?: { activeWatchInfo?: { platform?: string } | null };
   EVENTS?: { AFTER_BUILD: string };
   on?(event: string, handler: () => void): void;
   getItemByMessageKey?(messageKey: string): ConsoleTarget | undefined;
@@ -120,6 +128,8 @@ export default {
 
     const config = self.config || {};
     const families = config.families || [];
+    const watch = clay && clay.meta ? clay.meta.activeWatchInfo : null;
+    const onRound = Boolean(watch) && (watch || {}).platform === 'gabbro';
     const family = root.querySelector('.lcars-console-family') as HTMLSelectElement;
     const valueSpan = root.querySelector('.value') as HTMLElement;
     const bar = root.querySelector('.lcars-console-bar') as HTMLElement;
@@ -177,7 +187,8 @@ export default {
 
       // the picked layout's own line, or the row's description for a layout without one
       const picked = entry ? entry.layouts.filter((layout) => Number(layout.value) === value)[0] : undefined;
-      const line = (picked && picked.hint) || config.description || '';
+      const away = picked && picked.round && !onRound;
+      const line = (picked && (away ? picked.label + ' is only on the Pebble Round 2. This watch shows Stardate in its place.' : picked.hint)) || config.description || '';
 
       desc.textContent = line;
       desc.style.display = line ? 'block' : 'none';
@@ -208,7 +219,7 @@ export default {
         return;
       }
 
-      entry.layouts.forEach(function (layout) {
+      entry.layouts.filter((layout) => onRound || !layout.round).forEach(function (layout) {
         const button = document.createElement('button');
 
         button.type = 'button';
@@ -234,7 +245,7 @@ export default {
       // keep the layout's name where the new console has it, such as Engineering to Klingon Engineering
       const current = families[familyOf(plainPick())];
       const was = current ? current.layouts.filter((layout) => Number(layout.value) === plainPick())[0] : undefined;
-      const same = was ? entry.layouts.filter((layout) => layout.label === was.label)[0] : undefined;
+      const same = was ? entry.layouts.filter((layout) => layout.label === was.label && (onRound || !layout.round))[0] : undefined;
 
       choose(Number((same || entry.layouts[0]).value));
     });

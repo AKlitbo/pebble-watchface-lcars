@@ -134,7 +134,10 @@ export default {
         return {};
       }
 
-      const value = parseInt(String(sibling.get()), 10) || 0;
+      const picked = parseInt(String(sibling.get()), 10) || 0;
+      // a watch that is not round shows its style's Stardate for an Orbit pick, so its shots are Stardate's
+      const stands: Record<number, number> = { 24: 0, 26: 12, 28: 18 };
+      const value = platform === 'gabbro' || !(picked in stands) ? picked : stands[picked];
       const nested = previews[String(value)] || previews[String(value - (value % 2))];
 
       return nested && typeof nested === 'object' ? nested : {};

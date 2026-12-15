@@ -20,6 +20,7 @@ const FAMILIES: ConsoleFamily[] = [
       { label: 'Tactical', value: 2, hint: 'Panels you can move.' },
       { label: 'Engineering', value: 4 },
       { label: 'Transporter', value: 6 },
+      { label: 'Orbit', value: 24, round: true, hint: 'Two rings.' },
     ],
   },
   { label: 'Klingon', layouts: [{ label: 'Engineering', value: 10 }, { label: 'Transporter', value: 8 }] },
@@ -28,7 +29,7 @@ const FAMILIES: ConsoleFamily[] = [
 ];
 
 /** Builds the picker the way Clay does, then the page around it, with a Layout dropdown holding a saved pick. */
-function open(saved: number) {
+function open(saved: number, platform = 'emery') {
   const holder = document.createElement('div');
 
   holder.innerHTML = consolePicker.template;
@@ -53,6 +54,7 @@ function open(saved: number) {
   let afterBuild = (): void => {};
   const page = {
     EVENTS: { AFTER_BUILD: 'AFTER_BUILD' },
+    meta: { activeWatchInfo: { platform: platform } },
     on: (event: string, handler: () => void) => { afterBuild = handler; },
     getItemByMessageKey: (key: string) => (key === 'APPEARANCE_LAYOUT' ? layout : undefined),
   };
@@ -73,6 +75,30 @@ function open(saved: number) {
 }
 
 describe('consolePicker', () => {
+  /**
+   * Orbit is only drawn on a round watch. Offering it on a Pebble Time 2 would save a pick that watch shows as
+   * Stardate, which reads as a broken button.
+   */
+  test.each([['gabbro', true], ['emery', false]])('offers a round layout on %s: %s', (platform, offered) => {
+    const picker = open(0, platform);
+
+    const result = picker.buttons().map((button) => button.textContent);
+
+    expect(result.includes('Orbit')).toBe(offered);
+  });
+
+  /**
+   * The phone keeps one set of settings for both watches, so a pick made for a Round 2 can be open on a
+   * Pebble Time 2. The page has to say why no button is lit rather than describe rings that are not there.
+   */
+  test('says what this watch shows for a round pick it has no layout for', () => {
+    const picker = open(24);
+
+    const result = [picker.shown(), picker.line()];
+
+    expect(result).toEqual(['Starfleet', 'Orbit is only on the Pebble Round 2. This watch shows Stardate in its place.']);
+  });
+
   /** A Klingon wearer opening the page must see Klingon and Transporter, or the next save puts them back on Starfleet. */
   test('opens on the console and layout of the saved pick', () => {
     const picker = open(8);
