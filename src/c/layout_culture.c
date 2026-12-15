@@ -73,14 +73,27 @@ static void two_decimals(char *text)
     }
 }
 
+void layout_culture_coordinate(char *out, size_t size, bool latitude)
+{
+    if (latitude)
+    {
+        readout_lat(out, size);
+    }
+    else
+    {
+        readout_lon(out, size);
+    }
+
+    two_decimals(out);
+}
+
 void layout_culture_draw_lat(GContext *ctx, bool centred)
 {
     char text[24];
     GTextAlignment align = lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight;
 
     graphics_context_set_text_color(ctx, layout_colours().reading);
-    readout_lat(text, sizeof(text));
-    two_decimals(text);
+    layout_culture_coordinate(text, sizeof(text), true);
     graphics_draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), layout_on_rail(CULTURE_LAT), GTextOverflowModeFill,
                        centred ? GTextAlignmentCenter : align, NULL);
 }
@@ -185,7 +198,7 @@ void layout_culture_draw_meridiem_tab(GContext *ctx, GRect time)
                        GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 }
 
-void layout_culture_draw_meridiem_box(GContext *ctx)
+void layout_culture_draw_meridiem_box(GContext *ctx, GRect word, int top, int bottom)
 {
     char marker[4];
     readout_meridiem(marker, sizeof(marker));
@@ -195,7 +208,7 @@ void layout_culture_draw_meridiem_box(GContext *ctx)
         return;
     }
 
-    GRect zone = layout_on_rail(CULTURE_ENGINEERING_MERIDIEM);
+    GRect zone = layout_on_rail(word);
     int word_w = graphics_text_layout_get_content_size(marker, fonts_get(FONT_ANTONIO_10), GRect(0, 0, 200, 20),
                                                        GTextOverflowModeFill, GTextAlignmentLeft).w;
 
@@ -203,9 +216,8 @@ void layout_culture_draw_meridiem_box(GContext *ctx)
     // the letters themselves, from where the zone starts the word to that last lit column
     int first = zone.origin.x + (zone.size.w - word_w) / 2;
     int last = first + word_w - 2;
-    GRect box = GRect(first - CULTURE_ENGINEERING_BOX_PAD, CULTURE_ENGINEERING_BOX_TOP,
-                      last - first + 2 * CULTURE_ENGINEERING_BOX_PAD + 1,
-                      CULTURE_ENGINEERING_BOX_BOTTOM - CULTURE_ENGINEERING_BOX_TOP + 1);
+    GRect box = GRect(first - CULTURE_ENGINEERING_BOX_PAD, top, last - first + 2 * CULTURE_ENGINEERING_BOX_PAD + 1,
+                      bottom - top + 1);
 
     graphics_context_set_fill_color(ctx, GColorBlack);
     graphics_fill_rect(ctx, box, 0, GCornerNone);
@@ -298,10 +310,8 @@ void layout_culture_draw_coords(GContext *ctx, GRect lat, GRect lon, GTextAlignm
     }
 
     graphics_context_set_text_color(ctx, layout_colours().reading);
-    readout_lat(text, sizeof(text));
-    two_decimals(text);
+    layout_culture_coordinate(text, sizeof(text), true);
     graphics_draw_text(ctx, text, font, layout_on_rail(lat), GTextOverflowModeFill, align, NULL);
-    readout_lon(text, sizeof(text));
-    two_decimals(text);
+    layout_culture_coordinate(text, sizeof(text), false);
     graphics_draw_text(ctx, text, font, layout_on_rail(lon), GTextOverflowModeFill, align, NULL);
 }

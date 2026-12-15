@@ -30,7 +30,8 @@
 
 static OpsGrid s_stardate_grid = ROUND_GRID(ROUND_STARDATE_X, ROUND_STARDATE_GRID_Y, ROUND_STARDATE_ROW_H);
 
-static OpsGrid s_tactical_grids[AREAS_MAX] = {
+// Klingon and Romulan Tactical share these
+OpsGrid layout_round_tactical_grids[AREAS_MAX] = {
     ROUND_GRID(ROUND_TACTICAL_X, ROUND_TACTICAL_TOP, ROUND_ROW_H),
     ROUND_GRID(ROUND_TACTICAL_X, ROUND_TACTICAL_MID, ROUND_ROW_H),
     ROUND_GRID(ROUND_TACTICAL_X, ROUND_TACTICAL_BOTTOM, ROUND_ROW_H),
@@ -78,8 +79,7 @@ static GRect with_grid(GRect box, int x)
     return box;
 }
 
-/** @brief Puts a two column grid's columns on the side the rail leaves them. */
-static void place_grid(OpsGrid *grid, int x)
+void layout_round_place_grid(OpsGrid *grid, int x)
 {
     int left = grid_x(x);
 
@@ -91,11 +91,11 @@ static void place_grid(OpsGrid *grid, int x)
 
 void layout_round_place_grids(void)
 {
-    place_grid(&s_stardate_grid, ROUND_STARDATE_X);
+    layout_round_place_grid(&s_stardate_grid, ROUND_STARDATE_X);
 
     for (int area = 0; area < AREAS_MAX; area++)
     {
-        place_grid(&s_tactical_grids[area], ROUND_TACTICAL_X);
+        layout_round_place_grid(&layout_round_tactical_grids[area], ROUND_TACTICAL_X);
     }
 
     layout_place_column(&s_engineering_grid, ROUND_ENGINEERING_COL, ROUND_ENGINEERING_COL + ROUND_BAR_W);
@@ -390,13 +390,7 @@ static void place_stardate(int clock_cell, int date_cell)
     place_coordinates(ROUND_STARDATE_LAT, ROUND_STARDATE_LON);
 }
 
-/**
- * @brief Tactical's places: the clock and the date follow the cell each sits in, at the size picked.
- *
- * @param clock_cell The cell the clock fills, or -1.
- * @param date_cell The cell the date fills, or -1.
- */
-static void place_tactical(int clock_cell, int date_cell)
+void layout_round_place_clock_and_date(int clock_cell, int date_cell)
 {
     int x = ROUND_TACTICAL_X;
 
@@ -439,7 +433,18 @@ static void place_tactical(int clock_cell, int date_cell)
             place_full_date(x, y);
         }
     }
+}
 
+/**
+ * @brief Tactical's places: the clock and the date follow the cell each sits in, and the coordinates sit on
+ * the far rail.
+ *
+ * @param clock_cell The cell the clock fills, or -1.
+ * @param date_cell The cell the date fills, or -1.
+ */
+static void place_tactical(int clock_cell, int date_cell)
+{
+    layout_round_place_clock_and_date(clock_cell, date_cell);
     place_coordinates(ROUND_TACTICAL_LAT, ROUND_TACTICAL_LON);
 }
 
@@ -497,7 +502,7 @@ const LayoutSpec layout_round_stardate = {
 };
 
 const LayoutSpec layout_round_tactical = {
-    .grids = s_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
+    .grids = layout_round_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
     .chrome = tactical_chrome, .place = place_tactical, .build = build_framed,
 };
 

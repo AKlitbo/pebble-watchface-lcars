@@ -36,7 +36,7 @@ static int32_t now_ms(void)
  * as Klingon on the Klingon ones, and as Romulan on the Romulan ones, as everywhere else.
  * @param layout The LcarsLayout.
  * @param rail_right Whether the rail runs down the right. A Starfleet frame flips for it, and a Klingon
- * or Romulan one has a mirrored frame of its own. Transporter has a rail down each side, so it never
+ * or Romulan one has a mirrored frame of its own, which on a round watch is the plain one flipped. Transporter has a rail down each side, so it never
  * flips.
  * @param mirror_out Where whether to flip it goes.
  * @return The look's number in the packed tables.
@@ -48,7 +48,13 @@ static int look_for(uint8_t theme, uint8_t layout, bool rail_right, bool *mirror
     int romulan_theme = theme < FRAME_THEMES ? theme : ROMULAN_THEME;
     int frame;
 
+#ifdef PBL_ROUND
+    bool transporter = layout == LCARS_LAYOUT_KLINGON_TRANSPORTER || layout == LCARS_LAYOUT_ROMULAN_TRANSPORTER;
+
+    *mirror_out = rail_right && !transporter;
+#else
     *mirror_out = false;
+#endif
 
     switch (layout)
     {

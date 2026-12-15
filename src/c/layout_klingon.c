@@ -112,7 +112,8 @@ static void klingon_engineering_chrome(GContext *ctx)
     layout_culture_draw_gauge(ctx, lcars_engineering_core(), layout_on_rail(KLINGON_ENGINEERING_WORD),
                               layout_on_rail(KLINGON_ENGINEERING_READING), KLINGON_ENGINEERING_SLAT_TOP,
                               KLINGON_ENGINEERING_SLAT_BOTTOM, lcars_rail_right(), KLINGON_SLAT_LEAN);
-    layout_culture_draw_meridiem_box(ctx);
+    layout_culture_draw_meridiem_box(ctx, CULTURE_ENGINEERING_MERIDIEM, CULTURE_ENGINEERING_BOX_TOP,
+                                     CULTURE_ENGINEERING_BOX_BOTTOM);
     draw_klingon_foot(ctx, KLINGON_ENGINEERING_FOOT_DROP);
 }
 

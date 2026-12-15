@@ -10,6 +10,7 @@
  * For the round frames, add -DFRAME_ROUND and the tables under src/frames/round in place of the others.
  */
 #include <stdio.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -34,12 +35,21 @@ static const char *const THEMES[FRAME_THEMES] = {
 
 static const char *const LAYOUTS[STARFLEET_LAYOUT_COUNT] = {"stardate", "tactical", "engineering", "transporter"};
 
-#ifndef FRAME_ROUND
 /// the Klingon and Romulan layouts, in the same order
 static const char *const CULTURE_LAYOUTS[KLINGON_LAYOUT_COUNT] = {
     "transporter", "engineering", "engineering-mirrored", "stardate", "stardate-mirrored", "tactical", "tactical-mirrored",
 };
+
+/** @brief Whether a culture's layout is its plain one flipped, as the round mirrored ones are. */
+static bool flips(int layout)
+{
+#ifdef FRAME_ROUND
+    return layout == KLINGON_ENGINEERING_MIRRORED || layout == KLINGON_STARDATE_MIRRORED || layout == KLINGON_TACTICAL_MIRRORED;
+#else
+    (void)layout;
+    return false;
 #endif
+}
 
 /** @brief Draws one frame and writes it out. */
 static int write_frame(const char *path, const FrameLook *look, bool mirror)
@@ -107,23 +117,23 @@ int main(int argc, char **argv)
         }
     }
 
-#ifndef FRAME_ROUND
     for (int layout = 0; layout < KLINGON_LAYOUT_COUNT; layout++)
     {
         for (int theme = 0; theme < FRAME_THEMES; theme++)
         {
             // each culture's layouts draw its own look where the others draw its replica
             const char *klingon = theme == 12 ? "klingon" : THEMES[theme];
-            const char *romulan = theme == 14 ? "romulan" : THEMES[theme];
 
             snprintf(path, sizeof(path), "%s/klingon-%s-%s.ppm", out, CULTURE_LAYOUTS[layout], klingon);
-            failed |= write_frame(path, &frame_klingon_looks[layout][theme], false);
+            failed |= write_frame(path, &frame_klingon_looks[layout][theme], flips(layout));
+#ifndef FRAME_ROUND
+            const char *romulan = theme == 14 ? "romulan" : THEMES[theme];
+
             snprintf(path, sizeof(path), "%s/romulan-%s-%s.ppm", out, CULTURE_LAYOUTS[layout], romulan);
             failed |= write_frame(path, &frame_romulan_looks[layout][theme], false);
+#endif
         }
     }
-
-#endif
 
     return failed;
 }

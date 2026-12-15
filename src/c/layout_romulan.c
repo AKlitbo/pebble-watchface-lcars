@@ -112,7 +112,8 @@ static void romulan_engineering_chrome(GContext *ctx)
     layout_culture_draw_gauge(ctx, lcars_engineering_core(), layout_on_rail(ROMULAN_ENGINEERING_WORD),
                               layout_on_rail(ROMULAN_ENGINEERING_READING), ROMULAN_ENGINEERING_SLAT_TOP,
                               ROMULAN_ENGINEERING_SLAT_BOTTOM, lcars_rail_right(), 0);
-    layout_culture_draw_meridiem_box(ctx);
+    layout_culture_draw_meridiem_box(ctx, CULTURE_ENGINEERING_MERIDIEM, CULTURE_ENGINEERING_BOX_TOP,
+                                     CULTURE_ENGINEERING_BOX_BOTTOM);
     draw_romulan_foot(ctx, ROMULAN_ENGINEERING_FOOT_DROP);
 }
 

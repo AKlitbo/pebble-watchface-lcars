@@ -7,8 +7,8 @@
  * a colour list that several looks share. npm run gen:frames builds and runs this, and a spec checks
  * the committed resource still matches what it writes.
  *
- * Built with FRAME_ROUND, it packs the round tables in src/frames/round instead, which only hold the
- * Starfleet layouts.
+ * Built with FRAME_ROUND, it packs the round tables in src/frames/round instead, which hold the Starfleet
+ * and Klingon layouts.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,8 +18,8 @@
 #include "../../src/c/frame/frame_pack.h"
 
 #ifdef FRAME_ROUND
-/// how many looks go in, the Starfleet ones alone
-#define PACK_LOOK_COUNT FRAME_LOOKS_KLINGON
+/// how many looks go in, every one before the Romulan ones
+#define PACK_LOOK_COUNT FRAME_LOOKS_ROMULAN
 #else
 /// how many looks go in
 #define PACK_LOOK_COUNT FRAME_LOOK_COUNT
@@ -115,7 +115,6 @@ int main(void)
         }
     }
 
-#ifndef FRAME_ROUND
     for (int layout = 0; layout < KLINGON_LAYOUT_COUNT; layout++)
     {
         for (int theme = 0; theme < FRAME_THEMES; theme++)
@@ -124,6 +123,7 @@ int main(void)
         }
     }
 
+#ifndef FRAME_ROUND
     for (int layout = 0; layout < ROMULAN_LAYOUT_COUNT; layout++)
     {
         for (int theme = 0; theme < FRAME_THEMES; theme++)

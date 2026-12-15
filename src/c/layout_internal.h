@@ -84,6 +84,10 @@ extern const LayoutSpec layout_round_stardate;     ///< the Stardate layout in a
 extern const LayoutSpec layout_round_tactical;     ///< Tactical in a ring
 extern const LayoutSpec layout_round_engineering;  ///< Engineering, with the core as part of the ring
 extern const LayoutSpec layout_round_transporter;  ///< Transporter, with a gauge up each side of the ring
+extern const LayoutSpec layout_round_klingon_stardate;     ///< Klingon Stardate
+extern const LayoutSpec layout_round_klingon_tactical;     ///< Klingon Tactical
+extern const LayoutSpec layout_round_klingon_engineering;  ///< Klingon Engineering
+extern const LayoutSpec layout_round_klingon_transporter;  ///< Klingon Transporter
 
 // --- Text Zones ---
 
@@ -152,14 +156,37 @@ void layout_place_column(OpsGrid *grid, int x, int right);
  */
 void layout_starfleet_place_grids(void);
 
-/** @brief Puts the round layouts' columns on the side the rail leaves them. */
+/** @brief Puts the round Starfleet layouts' columns on the side the rail leaves them. */
 void layout_round_place_grids(void);
+
+/** @brief Puts round Klingon Stardate's columns on the side the rail leaves them. */
+void layout_round_klingon_place_grids(void);
+
+/**
+ * @brief Puts a round grid of two columns on the side the rail leaves it. Its columns keep their order.
+ *
+ * @param grid The grid.
+ * @param x Its left edge with the rail on the left.
+ */
+void layout_round_place_grid(OpsGrid *grid, int x);
 
 /// Tactical's three grids, the most any layout has
 #define AREAS_MAX 3
 
 /// Tactical's three grids, which Klingon and Romulan Tactical share, placed by layout_starfleet_place_grids
 extern OpsGrid layout_tactical_grids[AREAS_MAX];
+
+/// the same three on a round watch, placed by layout_round_place_grids
+extern OpsGrid layout_round_tactical_grids[AREAS_MAX];
+
+/**
+ * @brief Puts round Tactical's clock and date in the cells that hold them, at the size each pick asks for.
+ * Klingon and Romulan Tactical start from this and then recolour both.
+ *
+ * @param clock_cell The cell the clock fills, or -1.
+ * @param date_cell The cell the date fills, or -1.
+ */
+void layout_round_place_clock_and_date(int clock_cell, int date_cell);
 
 /**
  * @brief Puts Tactical's clock and date in the cells that hold them, at the size each pick asks for, and
@@ -381,8 +408,20 @@ void layout_culture_draw_meridiem_tab(GContext *ctx, GRect time);
  * behind it never runs through the word. The word itself is its text zone, drawn over the box.
  *
  * @param ctx The graphics context.
+ * @param word The word's zone with the rail on the left, which centres it.
+ * @param top The box's first row.
+ * @param bottom Its last row.
  */
-void layout_culture_draw_meridiem_box(GContext *ctx);
+void layout_culture_draw_meridiem_box(GContext *ctx, GRect word, int top, int bottom);
+
+/**
+ * @brief A coordinate as the culture layouts write it, cut to two decimals.
+ *
+ * @param out The buffer.
+ * @param size Its size.
+ * @param latitude True for the latitude, false for the longitude.
+ */
+void layout_culture_coordinate(char *out, size_t size, bool latitude);
 
 /** @brief A gauge of bars in a column, each row of a bar set against a line beside it. */
 typedef struct
