@@ -22,6 +22,8 @@ export interface DragEnv {
   getThumbs: () => Thumbs;
   /** The panel boxes, in cell order. A hidden one reports an empty rect and is skipped. */
   slotEls: HTMLElement[];
+  /** The readout this watch shows for a pick, which is a stand-in where it has no sensor for one. */
+  shownFor: (id: number) => number;
   /** The grid of the layout on show. */
   getGrid: () => Grid;
   getSlots: () => number[];
@@ -150,7 +152,7 @@ export function installDrag(env: DragEnv) {
       const shape = shapeOf(dragged.id);
 
       ghost.className = 'sb-ghost' + (shape === SHAPE_SINGLE ? '' : ' ' + shape);
-      fillVisual(ghost, readoutById(env.readouts, dragged.id), env.getThumbs());
+      fillVisual(ghost, readoutById(env.readouts, env.shownFor(dragged.id)), env.getThumbs());
       return ghost;
     },
 

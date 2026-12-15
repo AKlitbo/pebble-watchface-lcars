@@ -25,6 +25,7 @@ export default {
     'ts/slots/geometry',
     'ts/slots/codec',
     'ts/slots/presets',
+    'ts/slots/watch',
     'ts/slots/panels',
     'ts/slots/visuals',
     'ts/slots/drag',

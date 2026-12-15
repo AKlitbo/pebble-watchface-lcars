@@ -85,6 +85,7 @@ module.exports = {
         ID_FULL_STEPS: () => ID_FULL_STEPS,
         ID_FULL_STOCK: () => ID_FULL_STOCK,
         ID_HEART: () => ID_HEART,
+        ID_HUMIDITY: () => ID_HUMIDITY,
         ID_MOON_PCT: () => ID_MOON_PCT,
         ID_SENSORS: () => ID_SENSORS,
         ID_STARDATE: () => ID_STARDATE,
@@ -321,7 +322,7 @@ module.exports = {
         }
         return owner;
       }
-      var LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_COUNT, STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT, ID_HEART, ID_STEPS, ID_BATTERY, ID_MOON_PCT, ID_SUNRISE, ID_SUNSET, ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_WIDE_STEPS, ID_FULL_HEART, ID_FULL_STEPS, ID_WIDE_HEART, ID_WIDE_MUSIC, ID_FULL_MUSIC, ID_FULL_AGENDA, ID_WIDE_EVENT, ID_WIDE_HOUR_PROGRESS, ID_WIDE_DAY_PROGRESS, ID_WIDE_WEEK_PROGRESS, ID_WIDE_YEAR_PROGRESS, ID_FULL_FORECAST_HOURLY, ID_FULL_FORECAST_DAILY, ID_WIDE_UV, ID_WIDE_MOON, ID_WIDE_ALARM, ID_WIDE_BEATS, ID_WIDE_STEP_GOAL, ID_WIDE_DISTANCE_GOAL, ID_WIDE_CALORIE_GOAL, ID_WIDE_ACTIVE_GOAL, ID_WIDE_SLEEP_GOAL, ID_WIDE_SUN_NEXT, ID_TALL_STEP_GOAL, ID_TALL_DISTANCE_GOAL, ID_TALL_CALORIE_GOAL, ID_TALL_ACTIVE_GOAL, ID_TALL_SLEEP_GOAL, ID_TALL_HEART, ID_TALL_STEPS_HOURS, ID_TALL_HEART_HOURS, ID_TALL_BATTERY, ID_TALL_ALARM, ID_TALL_BEATS, ID_TALL_SUN_NEXT, ID_TALL_DAYLIGHT, ID_TALL_MOON, ID_TALL_UV, ID_TALL_HOUR_PROGRESS, ID_TALL_DAY_PROGRESS, ID_TALL_WEEK_PROGRESS, ID_TALL_YEAR_PROGRESS, ID_TALL_EVENT, ID_CLOCK, ID_STARDATE, ID_CLOCK_COMPACT, ID_STARDATE_COMPACT, ID_TALL_STOCK, ID_WIDE_STOCK, ID_FULL_STOCK, ID_TALL_CRYPTO, ID_WIDE_CRYPTO, ID_FULL_CRYPTO, ID_COUNT, ONCE_GROUPS, UNIQUE_IDS, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, SHAPE_FULL, SHAPES, SLOT_KEYS, SLOT_STORE_CLASS, TACTICAL_STORE_CLASS, ENGINEERING_STORE_CLASS, TRANSPORTER_STORE_CLASS, KLINGON_TRANSPORTER_STORE_CLASS, LIST_STORES, LIST_LAYOUTS;
+      var LAYOUT_STARDATE, LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_COUNT, STARDATE_GRID, TACTICAL_GRID, ENGINEERING_GRID, TRANSPORTER_GRID, KLINGON_TRANSPORTER_GRID, SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT, ID_HEART, ID_STEPS, ID_BATTERY, ID_MOON_PCT, ID_SUNRISE, ID_SUNSET, ID_HUMIDITY, ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_WIDE_STEPS, ID_FULL_HEART, ID_FULL_STEPS, ID_WIDE_HEART, ID_WIDE_MUSIC, ID_FULL_MUSIC, ID_FULL_AGENDA, ID_WIDE_EVENT, ID_WIDE_HOUR_PROGRESS, ID_WIDE_DAY_PROGRESS, ID_WIDE_WEEK_PROGRESS, ID_WIDE_YEAR_PROGRESS, ID_FULL_FORECAST_HOURLY, ID_FULL_FORECAST_DAILY, ID_WIDE_UV, ID_WIDE_MOON, ID_WIDE_ALARM, ID_WIDE_BEATS, ID_WIDE_STEP_GOAL, ID_WIDE_DISTANCE_GOAL, ID_WIDE_CALORIE_GOAL, ID_WIDE_ACTIVE_GOAL, ID_WIDE_SLEEP_GOAL, ID_WIDE_SUN_NEXT, ID_TALL_STEP_GOAL, ID_TALL_DISTANCE_GOAL, ID_TALL_CALORIE_GOAL, ID_TALL_ACTIVE_GOAL, ID_TALL_SLEEP_GOAL, ID_TALL_HEART, ID_TALL_STEPS_HOURS, ID_TALL_HEART_HOURS, ID_TALL_BATTERY, ID_TALL_ALARM, ID_TALL_BEATS, ID_TALL_SUN_NEXT, ID_TALL_DAYLIGHT, ID_TALL_MOON, ID_TALL_UV, ID_TALL_HOUR_PROGRESS, ID_TALL_DAY_PROGRESS, ID_TALL_WEEK_PROGRESS, ID_TALL_YEAR_PROGRESS, ID_TALL_EVENT, ID_CLOCK, ID_STARDATE, ID_CLOCK_COMPACT, ID_STARDATE_COMPACT, ID_TALL_STOCK, ID_WIDE_STOCK, ID_FULL_STOCK, ID_TALL_CRYPTO, ID_WIDE_CRYPTO, ID_FULL_CRYPTO, ID_COUNT, ONCE_GROUPS, UNIQUE_IDS, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, SHAPE_FULL, SHAPES, SLOT_KEYS, SLOT_STORE_CLASS, TACTICAL_STORE_CLASS, ENGINEERING_STORE_CLASS, TRANSPORTER_STORE_CLASS, KLINGON_TRANSPORTER_STORE_CLASS, LIST_STORES, LIST_LAYOUTS;
       var init_geometry = __esm({
         "src/pkjs/clay/builder/ts/slots/geometry.ts"() {
           LAYOUT_STARDATE = 0;
@@ -353,6 +354,7 @@ module.exports = {
           ID_MOON_PCT = 6;
           ID_SUNRISE = 9;
           ID_SUNSET = 10;
+          ID_HUMIDITY = 13;
           ID_EMPTY = 20;
           ID_SENSORS = 23;
           ID_WIDE_DAYLIGHT = 28;
@@ -741,6 +743,41 @@ module.exports = {
         }
       });
 
+      // src/pkjs/clay/builder/ts/slots/watch.ts
+      var watch_exports = {};
+      __export(watch_exports, {
+        hasHeartSensor: () => hasHeartSensor,
+        needsHeartSensor: () => needsHeartSensor,
+        standInFor: () => standInFor
+      });
+      function hasHeartSensor(platform) {
+        return platform !== "gabbro";
+      }
+      function needsHeartSensor(id) {
+        return STAND_INS.some(function(pair) {
+          return pair[0] === id;
+        });
+      }
+      function standInFor(id) {
+        const pair = STAND_INS.filter(function(candidate) {
+          return candidate[0] === id;
+        })[0];
+        return pair ? pair[1] : id;
+      }
+      var STAND_INS;
+      var init_watch = __esm({
+        "src/pkjs/clay/builder/ts/slots/watch.ts"() {
+          init_geometry();
+          STAND_INS = [
+            [ID_HEART, ID_HUMIDITY],
+            [ID_FULL_HEART, ID_FULL_STEPS],
+            [ID_WIDE_HEART, ID_WIDE_STEPS],
+            [ID_TALL_HEART, ID_TALL_STEP_GOAL],
+            [ID_TALL_HEART_HOURS, ID_TALL_STEPS_HOURS]
+          ];
+        }
+      });
+
       // src/pkjs/clay/builder/ts/slots/panels.ts
       var panels_exports = {};
       __export(panels_exports, {
@@ -1117,7 +1154,7 @@ module.exports = {
             const ghost = doc.createElement("div");
             const shape = shapeOf(dragged.id);
             ghost.className = "sb-ghost" + (shape === SHAPE_SINGLE ? "" : " " + shape);
-            fillVisual(ghost, readoutById(env.readouts, dragged.id), env.getThumbs());
+            fillVisual(ghost, readoutById(env.readouts, env.shownFor(dragged.id)), env.getThumbs());
             return ghost;
           },
           hitTest: slotUnder,
@@ -1762,6 +1799,7 @@ module.exports = {
         const faceEl = root.querySelector(".sb-face");
         const slotsEl = root.querySelector(".sb-slots");
         const slotEls = [];
+        let heartSensor = true;
         let layout = LAYOUT_STARDATE;
         const picks = {};
         picks[LAYOUT_STARDATE] = readSlots(root, hidden.value);
@@ -1776,6 +1814,9 @@ module.exports = {
         }
         function sketchRow(slot) {
           return areaOf(slot, grid()) * (grid().rows + 1) + rowOf(slot, grid()) + 1;
+        }
+        function shownFor(id) {
+          return heartSensor ? id : standInFor(id);
         }
         function buildSlots() {
           const rows = [];
@@ -1807,7 +1848,7 @@ module.exports = {
           }
         }
         function render() {
-          const slots = current();
+          const slots = current().map(shownFor);
           const owner = owners(slots, grid());
           const placed = [];
           for (let slot = 0; slot < slotEls.length; slot++) {
@@ -1857,6 +1898,7 @@ module.exports = {
             return thumbs;
           },
           slotEls,
+          shownFor,
           getGrid: grid,
           getSlots: current,
           setSlots
@@ -1927,6 +1969,19 @@ module.exports = {
         hooked._sbGet = function() {
           return formatId(picks[LAYOUT_STARDATE][0]);
         };
+        hooked._sbPlatform = function(platform) {
+          heartSensor = hasHeartSensor(platform);
+          if (heartSensor) {
+            return;
+          }
+          for (let index = MODULES.length - 1; index >= 0; index--) {
+            if (needsHeartSensor(MODULES[index].value)) {
+              MODULES.splice(index, 1);
+            }
+          }
+          palette.redraw();
+          render();
+        };
         hooked._sbLayout = function(value) {
           const pick = parseInt(value, 10) || 0;
           const next = panelsOf(layoutOfPick(pick));
@@ -1981,6 +2036,7 @@ module.exports = {
           init_geometry();
           init_codec();
           init_presets();
+          init_watch();
           init_panels();
           init_visuals();
           init_thumbs();
@@ -1997,6 +2053,7 @@ module.exports = {
           init_geometry();
           init_codec();
           init_presets();
+          init_watch();
           init_panels();
           init_visuals();
           init_drag2();

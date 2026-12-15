@@ -187,6 +187,7 @@ export const ID_BATTERY = 2;
 export const ID_MOON_PCT = 6;
 export const ID_SUNRISE = 9;
 export const ID_SUNSET = 10;
+export const ID_HUMIDITY = 13;
 export const ID_EMPTY = 20;
 export const ID_SENSORS = 23;
 export const ID_WIDE_DAYLIGHT = 28;

@@ -40,10 +40,14 @@ function fakeRow(value: unknown) {
 function fakePage(layout: string, hooked: boolean, mirrors = [false, false, false], themeValue: unknown = 0) {
   const handlers: Record<string, () => void> = {};
   const told: string[] = [];
+  const watch: Array<{ platform: string; toldBefore: number }> = [];
   const picker = fakeRow(layout);
   const theme = fakeRow(themeValue);
   const switches = mirrors.map((on) => fakeRow(on));
-  const host = hooked ? { _sbLayout: (value: string) => { told.push(value); } } : {};
+  const host = hooked ? {
+    _sbLayout: (value: string) => { told.push(value); },
+    _sbPlatform: (platform: string) => { watch.push({ platform: platform, toldBefore: told.length }); },
+  } : {};
   const builder = { $element: [host], get: () => '23', on: () => {} };
   const rows: Record<string, unknown> = {
     APPEARANCE_LAYOUT: picker,
@@ -62,6 +66,7 @@ function fakePage(layout: string, hooked: boolean, mirrors = [false, false, fals
   return {
     page: page,
     told: told,
+    watch: watch,
     picker: picker,
     switches: switches,
     theme: theme,
@@ -77,6 +82,20 @@ describe('slotLayout', () => {
     slotLayout.call(fake.page as never);
 
     expect(fake.told).toEqual([]);
+  });
+
+  /**
+   * The Round 2 has no heart rate sensor, and the builder only learns which watch it is drawing for
+   * here. It has to hear before the layout, or the first draw offers panels that would only show dashes.
+   */
+  test('tells the builder which watch it is before the layout', () => {
+    const fake = fakePage('2', true);
+    const page = Object.assign(fake.page, { meta: { activeWatchInfo: { platform: 'gabbro' } } });
+
+    slotLayout.call(page as never);
+    fake.build();
+
+    expect(fake.watch).toEqual([{ platform: 'gabbro', toldBefore: 0 }]);
   });
 
   /** A returning wearer on Tactical has to see its three grids as the page opens, not Stardate's one grid with eight of their twelve picks hidden. */

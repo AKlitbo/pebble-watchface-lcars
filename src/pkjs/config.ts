@@ -252,7 +252,7 @@ function animationSection(): ClayConfigItem {
       'type': 'toggle',
       'messageKey': 'ANIMATION_CHARTS',
       'label': 'Charts Grow',
-      'description': 'The steps and heart rate charts rise in a wave.',
+      'description': 'The charts of your day rise in a wave.',
       'defaultValue': true,
     },
     {
@@ -436,7 +436,7 @@ const config = buildConfig({
       'type': 'select',
       'messageKey': 'APPEARANCE_BAR_LABELS',
       'label': 'Bar Labels',
-      'description': 'Which end of each panel\'s bar shows its name, such as VITALS or STARDATE.',
+      'description': 'Which end of each panel\'s bar shows its name, such as ATMOS or STARDATE.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Left (Default)', 'value': 0 },

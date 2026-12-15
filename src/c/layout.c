@@ -200,14 +200,15 @@ int layout_cell_bar_y(int cell)
 }
 
 /**
- * @brief What a cell is saved as showing, before the shape rules.
+ * @brief What a cell is saved as showing, before the shape rules, with a stand-in for a panel this
+ * watch has no sensor for.
  *
  * @param cell The cell, across all the layout's grids.
  * @return An OpsId.
  */
 static uint8_t stored_pick(int cell)
 {
-    return layout()->pick(cell);
+    return ops_on_this_watch(layout()->pick(cell));
 }
 
 uint8_t layout_stardate_pick(int cell)

@@ -10,6 +10,7 @@
 
 #include "ops/ops_quotes.h"
 #include "ops/ops_text.h"
+#include "pebble/io/stores/health_store.h"
 #include "ui/readouts.h"
 
 // a word wider than the holder box gets clipped rather than wrapped, so these stay inside the
@@ -174,6 +175,23 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_WIDE_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_WIDE},
     [OPS_FULL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_FULL},
 };
+
+uint8_t ops_on_this_watch(uint8_t id)
+{
+#if HEALTH_HR_SENSOR
+    return id;
+#else
+    switch (id)
+    {
+        case OPS_HEART: return OPS_HUMIDITY;
+        case OPS_FULL_HEART: return OPS_FULL_STEPS;
+        case OPS_WIDE_HEART: return OPS_WIDE_STEPS;
+        case OPS_TALL_HEART: return OPS_TALL_STEP_GOAL;
+        case OPS_TALL_HEART_HOURS: return OPS_TALL_STEPS_HOURS;
+        default: return id;
+    }
+#endif
+}
 
 const OpsReadout *ops_entry(uint8_t id)
 {

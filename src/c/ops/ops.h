@@ -145,6 +145,18 @@ typedef enum
     OPS_COUNT
 } OpsId;
 
+/**
+ * @brief The readout this watch shows for a pick.
+ *
+ * A watch with no heart rate sensor shows another panel of the same shape for each heart rate one,
+ * since those would only ever read dashes. The saved pick is left alone. The settings page makes the
+ * same swaps in watch.ts, and watch.spec.ts checks the two lists agree.
+ *
+ * @param id The saved OpsId.
+ * @return The OpsId to show.
+ */
+uint8_t ops_on_this_watch(uint8_t id);
+
 #define OPS_CELLS_MAX 6 ///< The most cells one ops grid holds, as Engineering's single column of six
 
 /**

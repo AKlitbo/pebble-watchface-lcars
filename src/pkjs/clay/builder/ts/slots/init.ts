@@ -16,6 +16,7 @@ import { ID_EMPTY, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL, LAYOUT_STARDATE,
 import type { Culture, Grid } from './geometry';
 import { formatId, moveUnique, readList, readSlots, sanitize, writeList, writeStores } from './codec';
 import { presetFor } from './presets';
+import { hasHeartSensor, needsHeartSensor, standInFor } from './watch';
 import { PALETTE_GROUPS, PALETTE_SIZES, sizeKeyOf, warningName } from './panels';
 import { buildReadoutList, fillVisual, readoutById, thumbFor } from './visuals';
 import type { Readout } from './visuals';
@@ -60,6 +61,9 @@ export function init(this: ClayContext): void {
   // refills it in place rather than handing out a new one
   const slotEls: HTMLElement[] = [];
 
+  // whether the watch has a heart rate sensor, taken to be there until the page says which watch it is
+  let heartSensor = true;
+
   let layout = LAYOUT_STARDATE;
   // each layout's picks, kept apart so editing one never touches the other
   const picks: Record<number, number[]> = {};
@@ -83,6 +87,11 @@ export function init(this: ClayContext): void {
    */
   function sketchRow(slot: number): number {
     return areaOf(slot, grid()) * (grid().rows + 1) + rowOf(slot, grid()) + 1;
+  }
+
+  /** A pick as this watch shows it. The picks themselves are never changed for it. */
+  function shownFor(id: number): number {
+    return heartSensor ? id : standInFor(id);
   }
 
   /** Builds one box a cell for the layout on show, in cell order. */
@@ -129,9 +138,10 @@ export function init(this: ClayContext): void {
    *
    * A big readout's box grows over the cells it fills, and the boxes it covers go away, so the
    * sketch has one box per readout the way the watch draws it.
+   *
    */
   function render(): void {
-    const slots = current();
+    const slots = current().map(shownFor);
     const owner = owners(slots, grid());
     const placed: number[] = [];
 
@@ -201,6 +211,7 @@ export function init(this: ClayContext): void {
       return thumbs;
     },
     slotEls: slotEls,
+    shownFor: shownFor,
     getGrid: grid,
     getSlots: current,
     setSlots: setSlots,
@@ -298,6 +309,7 @@ export function init(this: ClayContext): void {
     _sbSet?: (value: string) => void;
     _sbGet?: () => string;
     _sbLayout?: (value: string) => void;
+    _sbPlatform?: (platform: string) => void;
     _sbReload?: () => void;
   }
   const hooked = root as Hooked;
@@ -309,6 +321,25 @@ export function init(this: ClayContext): void {
 
   hooked._sbGet = function (): string {
     return formatId(picks[LAYOUT_STARDATE][0]);
+  };
+
+  // the face's page code calls this with the watch the page was opened from. one with no heart rate
+  // sensor loses those panels from the palette, which draws from this same list
+  hooked._sbPlatform = function (platform: string): void {
+    heartSensor = hasHeartSensor(platform);
+
+    if (heartSensor) {
+      return;
+    }
+
+    for (let index = MODULES.length - 1; index >= 0; index--) {
+      if (needsHeartSensor(MODULES[index].value)) {
+        MODULES.splice(index, 1);
+      }
+    }
+
+    palette.redraw();
+    render();
   };
 
   // the face's page code calls this with the Layout picker's value, which Clay hands over as text. a

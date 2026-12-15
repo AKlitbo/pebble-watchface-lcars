@@ -11,6 +11,9 @@
  * found as the page opens is turned into its plain layout with that layout's Mirrored switch on, and
  * the picker's odd options come off the list.
  *
+ * The builder is also told which watch the page was opened from, so it can leave out the panels that
+ * watch has no sensor for.
+ *
  * The Klingon layouts' first theme is Klingon, which the watch keeps at Klingon Replica's number, and
  * the Romulan layouts' is Romulan, kept at Romulan Replica's. So while one is picked, the theme picker
  * calls that option by the console's name and lists it first, and switching to one picks it. Neither
@@ -22,7 +25,7 @@
  */
 
 /** The builder's element, with the hook it takes the layout through. */
-type HookedElement = HTMLElement & { _sbLayout?: (layout: string) => void; _suPage?: (page: ClayPage) => void };
+type HookedElement = HTMLElement & { _sbLayout?: (layout: string) => void; _sbPlatform?: (platform: string) => void; _suPage?: (page: ClayPage) => void };
 
 /** The bits of a Clay row this reaches. */
 interface ClayRow {
@@ -35,6 +38,7 @@ interface ClayRow {
 /** The bits of the Clay config page this reaches. */
 interface ClayPage {
   EVENTS: { AFTER_BUILD: string };
+  meta?: { activeWatchInfo?: { platform?: string } | null };
   on(event: string, handler: () => void): void;
   getItemByMessageKey(messageKey: string): ClayRow | undefined;
 }
@@ -191,6 +195,14 @@ export default function slotLayout(this: ClayPage): void {
 
     if (!host || typeof host._sbLayout !== 'function') {
       return;
+    }
+
+    // the builder leaves the heart rate panels out on a watch with no sensor, so it is told which watch
+    // this is before the layout draws
+    const watch = this.meta ? this.meta.activeWatchInfo : null;
+
+    if (typeof host._sbPlatform === 'function') {
+      host._sbPlatform(watch && watch.platform ? watch.platform : '');
     }
 
     const push = (): void => {
