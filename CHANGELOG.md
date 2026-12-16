@@ -9,9 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Fixed the daylight bar, gauges, battery, and hourly charts looking empty or too dim in the Mono themes.
-- Fixed the daylight bar turning pink after sunset on the Romulan layouts in the Romulan theme.
-- Fixed today not standing out in Weekday Dots on the Klingon and Romulan layouts.
+- Fixed the bars on the Romulan layouts not matching the gauges beside them. They are now slanted tiles, and the daylight bar no longer turns pink after sunset.
+- Fixed the bars on the Klingon layouts looking full just before a goal was met.
+- Fixed today not standing out in Weekday Dots on the Klingon and Romulan layouts. The marks are now triangles on Klingon and slanted tiles on Romulan.
 - Fixed LINK and QUIET being too dim while off in the Klingon theme.
+- Fixed LINK and QUIET being square on the Klingon and Romulan Orbit layouts. They now slant as on the other layouts.
 - Fixed Minute Change flashing orange in the Mono themes.
 
 ## [2.1.0] - 2026-12-15

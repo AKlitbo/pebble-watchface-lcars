@@ -60,6 +60,10 @@
 #define PROGRESS_BAR_H 9  ///< The progress bar's height, the same as the daylight bar's
 #define PROGRESS_RADIUS 3 ///< The bar's rounded ends, for an end segment wide enough to take them
 
+#define TILE_W 5     ///< A Romulan bar's tile, across one row
+#define TILE_PITCH 7 ///< From one tile to the next
+#define TILE_LEAN 2  ///< How far a tile's top sits right of its foot
+
 #define WEEKDAY_SEG_H 4 ///< A day's segment under its letter on the weekday readout
 #ifdef PBL_ROUND
 // narrower and nearer their letters on a round watch, so the bottom row's ends clear the ring
@@ -159,6 +163,36 @@ static uint16_t corner(uint16_t radius)
 }
 
 /**
+ * @brief How many of a bar's triangles or tiles are lit, to the nearest whole one.
+ *
+ * They are a fixed size, so a bar holds its own number of them rather than one for each segment. The
+ * last one waits for a full bar, so a goal never looks met early, and any reading at all lights the first.
+ *
+ * @param count How many the bar holds.
+ * @param segments How many segments the bar's reading counts in.
+ * @param lit How far the bar is lit, in hundredths of a segment.
+ * @return How many to light.
+ */
+static int whole_lit(int count, int segments, int lit)
+{
+    int total = segments * 100;
+
+    if (lit <= 0 || total <= 0)
+    {
+        return 0;
+    }
+
+    if (lit >= total)
+    {
+        return count;
+    }
+
+    int nearest = (count * lit + total / 2) / total;
+
+    return nearest < 1 ? 1 : (nearest >= count ? count - 1 : nearest);
+}
+
+/**
  * @brief The Klingon layouts' bar: a strip of triangles pointing up and down in turn, lit from the left
  * as far as the bar is told and dark after that, the same strip as the foot's.
  *
@@ -179,8 +213,7 @@ static void draw_triangles_in(GContext *ctx, int x0, int y, int span, int segmen
     // share a slanted edge with a pixel of black between them
     const int base = 10, step = 6, height = PROGRESS_BAR_H;
     int count = span < base ? 0 : (span - base) / step + 1;
-    int total = segments * 100;
-    int lit_count = total > 0 ? (count * lit + total / 2) / total : 0;
+    int lit_count = whole_lit(count, segments, lit);
     int left = x0 + (span - (count - 1) * step - base) / 2;
 
     GPoint up_points[] = {{0, height - 1}, {base / 2, 0}, {base - 1, height - 1}};
@@ -203,6 +236,42 @@ static void draw_triangles_in(GContext *ctx, int x0, int y, int span, int segmen
     gpath_destroy(down);
 }
 
+/**
+ * @brief The Romulan layouts' bar: a row of slanted tiles, lit from the left as far as the bar is told
+ * and dark after that, the way the foot's tiles lean.
+ *
+ * They light to the nearest whole one, the same as Klingon's triangles.
+ *
+ * @param ctx The graphics context.
+ * @param x0 The bar's left edge.
+ * @param y The bar's top.
+ * @param span Room the tiles share.
+ * @param segments How many segments the bar's reading counts in.
+ * @param lit How far the bar is lit, in hundredths of a segment.
+ * @param lit_color The lit part's colour.
+ */
+static void draw_tiles_in(GContext *ctx, int x0, int y, int span, int segments, int lit, GColor lit_color)
+{
+    const int wide = TILE_W + TILE_LEAN;
+    int count = span < wide ? 0 : (span - wide) / TILE_PITCH + 1;
+    int lit_count = whole_lit(count, segments, lit);
+    int left = x0 + (span - (count - 1) * TILE_PITCH - wide) / 2;
+    GColor unlit = layout_colours().unlit;
+
+    for (int i = 0; i < count; i++)
+    {
+        graphics_context_set_fill_color(ctx, i < lit_count ? lit_color : unlit);
+
+        for (int row = 0; row < PROGRESS_BAR_H; row++)
+        {
+            // the top rows sit furthest right, and each third of the height steps back a pixel
+            int shift = (PROGRESS_BAR_H - 1 - row) * (TILE_LEAN + 1) / PROGRESS_BAR_H;
+
+            graphics_fill_rect(ctx, GRect(left + i * TILE_PITCH + shift, y + row, TILE_W, 1), 0, GCornerNone);
+        }
+    }
+}
+
 /** @brief Draw text in a box in one colour. */
 static void put_text(GContext *ctx, const char *text, FontId font, GRect box, GTextAlignment align, GColor color)
 {
@@ -210,17 +279,29 @@ static void put_text(GContext *ctx, const char *text, FontId font, GRect box, GT
     graphics_draw_text(ctx, text, fonts_get(font), box, GTextOverflowModeFill, align, NULL);
 }
 
+/** @brief Whether a Romulan layout is in the Romulan theme, which has bar colours of its own there. */
+static bool romulan_own(uint8_t theme)
+{
+    return theme == ROMULAN_THEME && layout_culture() == CULTURE_ROMULAN;
+}
+
 /**
  * @brief The colour a lit segment takes, the bar's own body colour.
  *
- * Lower Decks Mono and PADD Mono paint the bar's body the same dark grey as an unlit segment, so on
- * those a lit one takes the panel accent rather than vanishing into the unlit ones.
+ * The Romulan theme on its own layouts takes the green its battery and gauges light in. Lower Decks Mono and PADD Mono
+ * paint the bar's body the same dark grey as an unlit segment, so on those a lit one takes the panel
+ * accent rather than vanishing into the unlit ones.
  *
  * @param theme The active theme.
  * @return The lit colour.
  */
 static GColor segment_lit(uint8_t theme)
 {
+    if (romulan_own(theme))
+    {
+        return layout_colours().lit;
+    }
+
     GColor body = bar_body_for_theme(theme);
 
     return gcolor_equal(body, GColorDarkGray) ? panel_accent_for_theme(theme) : body;
@@ -238,7 +319,7 @@ static GColor segment_lit(uint8_t theme)
  */
 static GColor night_lit(uint8_t theme)
 {
-    if (theme == ROMULAN_THEME && layout_culture() == CULTURE_ROMULAN)
+    if (romulan_own(theme))
     {
         return layout_colours().rule;
     }
@@ -460,6 +541,12 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
         return;
     }
 
+    if (layout_culture() == CULTURE_ROMULAN)
+    {
+        draw_tiles_in(ctx, x0, y, bar_w, SUN_SEGMENTS, lit * 100, lit_color);
+        return;
+    }
+
     for (int i = 0; i < SUN_SEGMENTS; i++)
     {
         GCornerMask corners = i == 0 ? GCornersLeft : (i == SUN_SEGMENTS - 1 ? GCornersRight : GCornerNone);
@@ -493,6 +580,12 @@ static void draw_segments_in(GContext *ctx, int x0, int y, int span, int segment
     if (layout_culture() == CULTURE_KLINGON)
     {
         draw_triangles_in(ctx, x0, y, span, segments, lit, lit_color);
+        return;
+    }
+
+    if (layout_culture() == CULTURE_ROMULAN)
+    {
+        draw_tiles_in(ctx, x0, y, span, segments, lit, lit_color);
         return;
     }
 
@@ -821,7 +914,42 @@ static void draw_goal_for(GContext *ctx, GRect body, uint8_t theme, uint8_t id)
 // --- the days of the week ---
 
 /**
- * @brief The week's seven days in one slot, each a letter over a segment, with today lit.
+ * @brief Draw the mark under a day's letter: a short bar, a triangle on the Klingon layouts, every other
+ * one pointing down, or a slanted tile on the Romulan ones.
+ *
+ * @param ctx The graphics context.
+ * @param left The mark's left edge.
+ * @param y Its top.
+ * @param place The day's place in the week, from 1.
+ * @param color Its colour.
+ */
+static void draw_weekday_mark(GContext *ctx, int left, int y, int place, GColor color)
+{
+    Culture culture = layout_culture();
+
+    graphics_context_set_fill_color(ctx, color);
+
+    if (culture == CULTURE_STARFLEET)
+    {
+        graphics_fill_rect(ctx, GRect(left, y, WEEKDAY_SEG_W, WEEKDAY_SEG_H), 1, GCornersAll);
+        return;
+    }
+
+    // drawn a row at a time, since a path this small loses its shape
+    static const int8_t shift[WEEKDAY_SEG_H] = {2, 1, 1, 0};
+
+    for (int row = 0; row < WEEKDAY_SEG_H; row++)
+    {
+        int reach = place % 2 == 1 ? row : WEEKDAY_SEG_H - 1 - row;
+        GRect run = culture == CULTURE_KLINGON ? GRect(left + WEEKDAY_SEG_W / 2 - reach, y + row, 2 * reach + 1, 1)
+                                               : GRect(left + shift[row], y + row, WEEKDAY_SEG_W - 2, 1);
+
+        graphics_fill_rect(ctx, run, 0, GCornerNone);
+    }
+}
+
+/**
+ * @brief The week's seven days in one slot, each a letter over a mark, with today lit.
  *
  * The days run from the same Monday the week's progress counts from.
  *
@@ -836,12 +964,15 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
     GRect box = OPS_VALUE_WIDE(x, grid->row_y[ops_cell_row(grid, slot)], ops_cell_right(grid, slot), 0);
     int start = ops_week_start();
     int today = progress_week_day(time_store_tm()->tm_wday, start);
-    GColor lit = segment_lit(theme);
+    Culture culture = layout_culture();
+    CultureColours colours = layout_colours();
+    // Klingon's today matches the triangle at the end of the panel's header
+    GColor lit = culture == CULTURE_KLINGON ? colours.mark : segment_lit(theme);
+    GColor unlit = culture == CULTURE_STARFLEET ? GColorDarkGray : colours.unlit;
     // most themes read in their label colour on a Klingon or Romulan layout, so today's letter takes the
     // clock's colour there to stand out from the rest
-    bool starfleet = layout_culture() == CULTURE_STARFLEET;
-    GColor label = starfleet ? label_color_for_theme(theme) : layout_colours().word;
-    GColor today_letter = starfleet ? GColorWhite : layout_colours().clock;
+    GColor label = culture == CULTURE_STARFLEET ? label_color_for_theme(theme) : colours.word;
+    GColor today_letter = culture == CULTURE_STARFLEET ? GColorWhite : colours.clock;
 
     for (int wday = 0; wday < 7; wday++)
     {
@@ -856,8 +987,7 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
         put_text(ctx, letter, FONT_ANTONIO_10, GRect(left, box.origin.y, WEEKDAY_SEG_W, 12), GTextAlignmentCenter,
                  is_today ? today_letter : label);
 
-        graphics_context_set_fill_color(ctx, is_today ? lit : GColorDarkGray);
-        graphics_fill_rect(ctx, GRect(left, box.origin.y + WEEKDAY_SEG_Y, WEEKDAY_SEG_W, WEEKDAY_SEG_H), corner(1), GCornersAll);
+        draw_weekday_mark(ctx, left, box.origin.y + WEEKDAY_SEG_Y, place, is_today ? lit : unlit);
     }
 }
 

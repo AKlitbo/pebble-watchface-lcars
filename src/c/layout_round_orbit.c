@@ -342,8 +342,9 @@ static void culture_chrome(GContext *ctx, int outer, int cover, bool klingon)
     int lit = widgets_lit_cells(system_store_battery(), ORBIT_BATTERY_CELLS);
 
     draw_dial(ctx, outer, cover, colours.unlit, colours.word, colours.clock, klingon);
-    layout_culture_draw_state(ctx, ORBIT_LINK, false, false, ORBIT_STATE_DROP, "LINK", system_store_bluetooth());
-    layout_culture_draw_state(ctx, ORBIT_QUIET, false, false, ORBIT_STATE_DROP, "QUIET", quiet_time_is_active());
+    // Klingon slants the ends that face each other, and Romulan all four, as on their other layouts' feet
+    layout_culture_draw_state(ctx, ORBIT_LINK, !klingon, true, ORBIT_STATE_DROP, "LINK", system_store_bluetooth());
+    layout_culture_draw_state(ctx, ORBIT_QUIET, true, !klingon, ORBIT_STATE_DROP, "QUIET", quiet_time_is_active());
 
     for (int cell = 0; cell < ORBIT_BATTERY_CELLS; cell++)
     {
