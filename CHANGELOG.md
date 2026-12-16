@@ -9,12 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Fixed the daylight bar, gauges, battery, and hourly charts looking empty or too dim in the Mono themes.
-- Fixed the bars on the Romulan layouts not matching the gauges beside them. They are now slanted tiles, and the daylight bar no longer turns pink after sunset.
+- Fixed black text being hard to read on the darkest frame blocks, such as the coordinates in Classic Mono. It is now white there.
+- Fixed the bars and hourly charts on the Klingon and Romulan layouts not matching the gauges beside them. Romulan bars are now slanted tiles, and the daylight bar no longer turns pink after sunset.
 - Fixed the bars on the Klingon layouts looking full just before a goal was met.
 - Fixed today not standing out in Weekday Dots on the Klingon and Romulan layouts. The marks are now triangles on Klingon and slanted tiles on Romulan.
-- Fixed LINK and QUIET being too dim while off in the Klingon theme.
-- Fixed LINK and QUIET being square on the Klingon and Romulan Orbit layouts. They now slant as on the other layouts.
-- Fixed Minute Change flashing orange in the Mono themes.
+- Fixed the small words in the Klingon theme, which were the same yellow as the readings, and LINK and QUIET, which were too dim while off.
+- Fixed the hour block matching its ring in some themes on the Klingon and Romulan Orbit layouts, and gave their LINK and QUIET blocks slanted ends.
+- Fixed the gauges on the round Romulan layouts being straight. They now slant as on the Pebble Time 2.
+- Fixed Panel Blink barely showing in Classic Mono, and stock and crypto panels blinking for each other's prices.
+- Fixed Minute Change flashing orange in the Mono themes, and the Daylight Bar skipping Bars Fill In.
 
 ## [2.1.0] - 2026-12-15
 

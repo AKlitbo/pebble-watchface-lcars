@@ -61,6 +61,15 @@ GColor bar_body_for_theme(uint8_t theme);
  */
 GColor battery_fill_for_theme(uint8_t theme, int level);
 
+/**
+ * @brief The colour text takes on a block: black, or white on one too dark for black to read on, such as
+ * dark grey.
+ *
+ * @param block The block's colour.
+ * @return The text's colour.
+ */
+GColor ink_on(GColor block);
+
 /// The Klingon theme, the first Klingon offers. It shares Klingon Replica's number, which Klingon has no
 /// separate frame for
 #define KLINGON_THEME 12

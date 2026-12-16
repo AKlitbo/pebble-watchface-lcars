@@ -10,6 +10,8 @@
 
 #ifdef PBL_ROUND
 
+#include "theme/theme.h"
+
 /**
  * @addtogroup watchface-lcars
  * @{
@@ -425,14 +427,14 @@ static bool make_word(Word *word)
     return whole;
 }
 
-/** @brief A lit block's colour with black over a third, two thirds, or all of a pixel. */
-static uint8_t inked(uint8_t argb, int level)
+/** @brief A lit block's colour with black or white over a third, two thirds, or all of a pixel. */
+static uint8_t inked(uint8_t argb, int level, bool white)
 {
     uint8_t out = 0xC0;
 
     for (int shift = 0; shift < 6; shift += 2)
     {
-        out |= (uint8_t)((((argb >> shift) & 3) * (3 - level) + 1) / 3 << shift);
+        out |= (uint8_t)((((argb >> shift) & 3) * (3 - level) + (white ? 3 * level : 0) + 1) / 3 << shift);
     }
 
     return out;
@@ -467,6 +469,13 @@ void ring_words_draw(GContext *ctx, RingWord which, const char *text, RingPlace 
 
     int stride = (word->box.size.w + 3) / 4;
 
+    // the block's colour, read from the screen before the word goes on it
+    int32_t angle = DEG_TO_TRIGANGLE(place.degrees);
+    int middle_x = PBL_DISPLAY_WIDTH / 2 + cos_lookup(angle) * place.radius / 10 / TRIG_MAX_RATIO;
+    int middle_y = PBL_DISPLAY_HEIGHT / 2 + sin_lookup(angle) * place.radius / 10 / TRIG_MAX_RATIO;
+    GColor block = {.argb = gbitmap_get_data_row_info(screen, middle_y).data[middle_x]};
+    bool white = gcolor_equal(ink_on(block), GColorWhite);
+
     for (int row = 0; row < word->box.size.h; row++)
     {
         GBitmapDataRowInfo info = gbitmap_get_data_row_info(screen, word->box.origin.y + row);
@@ -484,7 +493,7 @@ void ring_words_draw(GContext *ctx, RingWord which, const char *text, RingPlace 
 
             if (lit)
             {
-                info.data[x] = inked(info.data[x], level);
+                info.data[x] = inked(info.data[x], level, white);
             }
             else if (level > 1)
             {

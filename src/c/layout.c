@@ -46,11 +46,11 @@ Zone layout_zones[ZONE_COUNT] = {
     [ZONE_TIME]     = {.align = GTextAlignmentCenter, .color = GColorWhite},
     [ZONE_MERIDIEM] = {.color = GColorWhite},
     [ZONE_DATE]     = {.align = GTextAlignmentCenter, .color = GColorWhite},
-    [ZONE_LAT]      = {.font_id = FONT_ANTONIO_12, .color = COORD_TEXT_COLOR},
-    [ZONE_LON]      = {.font_id = FONT_ANTONIO_12, .color = COORD_TEXT_COLOR},
+    [ZONE_LAT]      = {.font_id = FONT_ANTONIO_12},
+    [ZONE_LON]      = {.font_id = FONT_ANTONIO_12},
     [ZONE_MINUTES]  = {.font_id = FONT_ANTONIO_100, .align = GTextAlignmentCenter},
-    [ZONE_POWER]    = {.font_id = FONT_ANTONIO_12, .color = COORD_TEXT_COLOR},
-    [ZONE_CORE_WORD] = {.font_id = FONT_ANTONIO_12, .color = COORD_TEXT_COLOR},
+    [ZONE_POWER]    = {.font_id = FONT_ANTONIO_12},
+    [ZONE_CORE_WORD] = {.font_id = FONT_ANTONIO_12},
 };
 
 void layout_hours_text(char *out, size_t size)
@@ -552,8 +552,9 @@ static uint16_t s_loaded_frame = FRAME_NONE;
  * can't be drawn, such as when the heap is short, leaves black under the panels and is tried again on
  * the next load.
  *
+ * @return Whether a new frame was drawn.
  */
-static void load_frame(void)
+static bool load_frame(void)
 {
     uint8_t theme = stardate_active_theme();
     uint8_t layout = lcars_layout();
@@ -562,7 +563,7 @@ static void load_frame(void)
 
     if (frame == s_loaded_frame && s_frame)
     {
-        return;
+        return false;
     }
 
     s_loaded_frame = frame;
@@ -583,6 +584,8 @@ static void load_frame(void)
 
     FRAME_LOG("frames: theme %d layout %d rail %d %s, heap %d before and %d after", (int)theme, (int)layout,
               (int)rail_right, s_frame ? "drawn" : "NOT DRAWN", heap_before, (int)heap_bytes_free());
+
+    return s_frame != NULL;
 }
 
 uint8_t stardate_active_theme(void)
@@ -737,6 +740,16 @@ static void place_zones(int clock_cell, int date_cell)
     layout_zones[ZONE_MERIDIEM].color = GColorWhite;
 
     layout()->place(clock_cell, date_cell);
+
+    // the words on the rail's blocks are black like LCARS numerals, or white where a theme's block is dark
+    static const uint8_t on_blocks[] = {ZONE_LAT, ZONE_LON, ZONE_POWER, ZONE_CORE_WORD};
+
+    for (size_t index = 0; index < ARRAY_LENGTH(on_blocks); index++)
+    {
+        Zone *zone = &layout_zones[on_blocks[index]];
+
+        zone->color = stardate_ink_over(zone->rect);
+    }
 }
 
 // the build below writes at most the overlays, the clock and its AM/PM, the date, twelve cells, and
@@ -936,6 +949,13 @@ uint8_t stardate_frame_colour(int x, int y)
     return s_frame ? frame_runs_colour(s_frame, x, y) : 0;
 }
 
+GColor stardate_ink_over(GRect box)
+{
+    GPoint middle = grect_center_point(&box);
+
+    return ink_on((GColor){.argb = stardate_frame_colour(middle.x, middle.y)});
+}
+
 uint8_t stardate_clock_boxes(AnimClockBox boxes[ANIM_CLOCK_BOXES])
 {
     uint8_t count = 0;
@@ -1043,9 +1063,9 @@ uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
     return count;
 }
 
-void stardate_apply_theme(void)
+bool stardate_apply_theme(void)
 {
-    load_frame();
+    return load_frame();
 }
 
 void stardate_teardown(void)

@@ -356,8 +356,8 @@ static void place_engineering(int clock_cell, int date_cell)
  */
 static void place_transporter(int clock_cell, int date_cell)
 {
-    // the AM/PM sits on the nub on the frame's side, so it is black and centred like the rails' words
-    layout_zones[ZONE_MERIDIEM].color = GColorBlack;
+    // the AM/PM sits on the nub on the frame's side, so it is coloured and centred like the rails' words
+    layout_zones[ZONE_MERIDIEM].color = stardate_ink_over(TRANSPORTER_MERIDIEM);
     layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
     layout_set_clock(TRANSPORTER_TIME, FONT_ANTONIO_62, TRANSPORTER_MERIDIEM);
 }

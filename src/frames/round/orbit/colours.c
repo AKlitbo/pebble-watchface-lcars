@@ -193,7 +193,7 @@ const uint8_t orbit_romulan_colours[FRAME_THEMES][ORBIT_ROMULAN_COLOUR_COUNT] = 
     {
         GColorBlackARGB8,
         GColorLightGrayARGB8, // the border, the hours, and every other ten minutes
-        GColorLightGrayARGB8, // the ten minutes between those
+        GColorWhiteARGB8, // the ten minutes between those
     },
     // Lower Decks Mono
     {

@@ -175,9 +175,14 @@ bool stardate_ops_shows_beats(void);
 uint8_t stardate_active_theme(void);
 
 /**
- * @brief Re-apply the theme by swapping the frame bitmap.
+ * @brief Re-apply the theme by swapping the frame.
+ *
+ * The words on the frame's blocks take their colour from the frame when the face is built, so a face
+ * built before this draws a new one has to be built again.
+ *
+ * @return Whether a new frame was drawn.
  */
-void stardate_apply_theme(void);
+bool stardate_apply_theme(void);
 
 /**
  * @brief The boxes the clock's digits sit in on screen, for Transporter Beam.
@@ -206,6 +211,15 @@ uint8_t stardate_clock_changed(AnimClockBox boxes[ANIM_CLOCK_BOXES], bool measur
  * @return The colour as an argb value, or 0 when no frame is drawn there.
  */
 uint8_t stardate_frame_colour(int x, int y);
+
+/**
+ * @brief The colour a word takes on one of the frame's blocks, going by the frame's colour under the
+ * middle of its box.
+ *
+ * @param box The word's box on the screen.
+ * @return Black, or white on a dark block.
+ */
+GColor stardate_ink_over(GRect box);
 
 /**
  * @brief The theme's accent: the bars' end cap colour on a Starfleet layout, or the mark colour on a

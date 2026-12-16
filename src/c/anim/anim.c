@@ -1087,11 +1087,12 @@ static uint8_t source_of(uint8_t id)
         case OPS_TALL_STOCK:
         case OPS_WIDE_STOCK:
         case OPS_FULL_STOCK:
+            return ANIM_SOURCE_STOCKS;
         case OPS_CRYPTO:
         case OPS_TALL_CRYPTO:
         case OPS_WIDE_CRYPTO:
         case OPS_FULL_CRYPTO:
-            return ANIM_SOURCE_STOCKS;
+            return ANIM_SOURCE_CRYPTO;
         default:
             return ANIM_SOURCE_NONE;
     }

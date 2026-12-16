@@ -151,6 +151,18 @@ static GColor reading_colour(void)
 }
 
 /**
+ * @brief The colour a panel's small words take: the theme's label colour, or the colour of the panels'
+ * names on the Klingon and Romulan layouts, so they stand apart from the readings.
+ *
+ * @param theme The active theme.
+ * @return The colour.
+ */
+static GColor label_colour(uint8_t theme)
+{
+    return layout_culture() == CULTURE_STARFLEET ? label_color_for_theme(theme) : layout_colours().word;
+}
+
+/**
  * @brief The corner a bar or a block takes. The Klingon and Romulan layouts draw every corner square,
  * since a round end is an LCARS shape.
  *
@@ -215,6 +227,7 @@ static void draw_triangles_in(GContext *ctx, int x0, int y, int span, int segmen
     int count = span < base ? 0 : (span - base) / step + 1;
     int lit_count = whole_lit(count, segments, lit);
     int left = x0 + (span - (count - 1) * step - base) / 2;
+    GColor unlit = layout_colours().unlit;
 
     GPoint up_points[] = {{0, height - 1}, {base / 2, 0}, {base - 1, height - 1}};
     GPoint down_points[] = {{0, 0}, {base - 1, 0}, {base / 2, height - 1}};
@@ -228,7 +241,7 @@ static void draw_triangles_in(GContext *ctx, int x0, int y, int span, int segmen
         GPath *path = i % 2 == 0 ? up : down;
 
         gpath_move_to(path, GPoint(left + i * step, y));
-        graphics_context_set_fill_color(ctx, i < lit_count ? lit_color : GColorDarkGray);
+        graphics_context_set_fill_color(ctx, i < lit_count ? lit_color : unlit);
         gpath_draw_filled(ctx, path);
     }
 
@@ -279,25 +292,31 @@ static void put_text(GContext *ctx, const char *text, FontId font, GRect box, GT
     graphics_draw_text(ctx, text, fonts_get(font), box, GTextOverflowModeFill, align, NULL);
 }
 
-/** @brief Whether a Romulan layout is in the Romulan theme, which has bar colours of its own there. */
-static bool romulan_own(uint8_t theme)
+/**
+ * @brief Whether the layout draws in colours made for a culture's own theme, rather than ones the theme
+ * brings from the LCARS layouts. The Klingon theme has them on the Romulan layouts too.
+ */
+static bool own_colours(uint8_t theme)
 {
-    return theme == ROMULAN_THEME && layout_culture() == CULTURE_ROMULAN;
+    Culture culture = layout_culture();
+
+    return culture != CULTURE_STARFLEET &&
+           (theme == KLINGON_THEME || (theme == ROMULAN_THEME && culture == CULTURE_ROMULAN));
 }
 
 /**
  * @brief The colour a lit segment takes, the bar's own body colour.
  *
- * The Romulan theme on its own layouts takes the green its battery and gauges light in. Lower Decks Mono and PADD Mono
- * paint the bar's body the same dark grey as an unlit segment, so on those a lit one takes the panel
- * accent rather than vanishing into the unlit ones.
+ * The Klingon and Romulan themes on their own layouts take the colour the battery and gauges light in.
+ * Lower Decks Mono and PADD Mono paint the bar's body the same dark grey as an unlit segment, so on those
+ * a lit one takes the panel accent rather than vanishing into the unlit ones.
  *
  * @param theme The active theme.
  * @return The lit colour.
  */
 static GColor segment_lit(uint8_t theme)
 {
-    if (romulan_own(theme))
+    if (own_colours(theme))
     {
         return layout_colours().lit;
     }
@@ -311,15 +330,15 @@ static GColor segment_lit(uint8_t theme)
  * @brief The colour a lit daylight segment takes after dark, the bar's end colour.
  *
  * Most Mono themes paint the bar's end the same dark grey as an unlit segment, so on those a lit one
- * takes light grey. The Romulan theme's end colour is a pink its own layouts have nowhere else, so there
- * it takes the teal of the panels' rules.
+ * takes light grey. The Klingon and Romulan themes on their own layouts take the colour of the panels'
+ * rules, which tells the night bar from the day one.
  *
  * @param theme The active theme.
  * @return The lit colour.
  */
 static GColor night_lit(uint8_t theme)
 {
-    if (romulan_own(theme))
+    if (own_colours(theme))
     {
         return layout_colours().rule;
     }
@@ -330,7 +349,8 @@ static GColor night_lit(uint8_t theme)
 }
 
 /**
- * @brief The colour a chart's past hours take, the bar's own body colour.
+ * @brief The colour a chart's past hours take, the bar's own body colour, or the gauges' colour for the
+ * Klingon and Romulan themes on their own layouts.
  *
  * The hour now is white and an hour with no reading is dark grey, so a theme whose bar is either of
  * those takes light grey for its past hours.
@@ -340,6 +360,11 @@ static GColor night_lit(uint8_t theme)
  */
 static GColor past_hours(uint8_t theme)
 {
+    if (own_colours(theme))
+    {
+        return layout_colours().lit;
+    }
+
     GColor body = bar_body_for_theme(theme);
 
     return gcolor_equal(body, GColorDarkGray) || gcolor_equal(body, GColorWhite) ? GColorLightGray : body;
@@ -394,7 +419,7 @@ static FontId fit_font(const char *text, int width)
  * @brief Draw a row of hourly bars growing up from a line.
  *
  * Hours from now on get a one pixel stub on the line, so the chart still reads as the whole day. An
- * hour with no reading gets the same stub, and the hour now is drawn in white.
+ * hour with no reading gets the same stub, and the hour now is drawn in the clock's colour.
  *
  * @param ctx The graphics context.
  * @param left The first bar's left edge.
@@ -407,6 +432,8 @@ static FontId fit_font(const char *text, int width)
 static void draw_hours(GContext *ctx, int left, int base, int tall, const int heights[CHART_HOURS], int now,
                        GColor bar)
 {
+    GColor now_color = layout_culture() == CULTURE_STARFLEET ? GColorWhite : layout_colours().clock;
+
     for (int hour = 0; hour < CHART_HOURS; hour++)
     {
         int x = left + hour * CHART_PITCH;
@@ -433,7 +460,7 @@ static void draw_hours(GContext *ctx, int left, int base, int tall, const int he
             h = 1;
         }
 
-        graphics_context_set_fill_color(ctx, hour == now ? GColorWhite : bar);
+        graphics_context_set_fill_color(ctx, hour == now ? now_color : bar);
         graphics_fill_rect(ctx, GRect(x, base - h, CHART_BAR_W, h), 0, GCornerNone);
     }
 }
@@ -518,7 +545,8 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
              GTextAlignmentRight, reading_colour());
 
     GColor lit_color;
-    int lit = daylight_lit(theme, SUN_SEGMENTS, &lit_color);
+    // a wake burst fills the bar from empty out to its reading
+    int lit = daylight_lit(theme, SUN_SEGMENTS, &lit_color) * anim_bars_fill() / 1000;
 
     // the bar is centred in the room between the two times as drawn, not in the body, so it keeps an
     // even gap either side whichever of the two is the wider
@@ -773,7 +801,7 @@ static void draw_noted_bar(GContext *ctx, GRect body, uint8_t theme, const char 
         int drawn_w = text_width(text, font);
         int note_x = text_x + (drawn_w < text_w ? drawn_w : text_w) + NOTE_GAP;
         put_text(ctx, note, FONT_ANTONIO_12, GRect(note_x, text_y + NOTE_DROP, note_w + 2, 16), GTextAlignmentLeft,
-                 label_color_for_theme(theme));
+                 label_colour(theme));
     }
 
     draw_segments(ctx, x0, body.origin.y + 4, NOTE_SPAN, theme, segments, lit);
@@ -971,7 +999,7 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
     GColor unlit = culture == CULTURE_STARFLEET ? GColorDarkGray : colours.unlit;
     // most themes read in their label colour on a Klingon or Romulan layout, so today's letter takes the
     // clock's colour there to stand out from the rest
-    GColor label = culture == CULTURE_STARFLEET ? label_color_for_theme(theme) : colours.word;
+    GColor label = label_colour(theme);
     GColor today_letter = culture == CULTURE_STARFLEET ? GColorWhite : colours.clock;
 
     for (int wday = 0; wday < 7; wday++)
@@ -1100,7 +1128,7 @@ static void no_forecast(GContext *ctx, GRect body, FontId font, GColor label)
 static void draw_forecast_full(GContext *ctx, GRect body, uint8_t theme, const ForecastCol *cols, int count, int slots,
                                FontId temp_font)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
 
     if (count == 0)
     {
@@ -1196,7 +1224,7 @@ static void draw_steps_full(GContext *ctx, GRect body, uint8_t theme)
     draw_hours(ctx, body.origin.x + CHART_LEFT, base, tall, heights, hours - 1, past_hours(theme));
 
     const uint16_t *hourly = health_store_step_hourly();
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     char text[12];
 
     write_number(text, sizeof(text), health_store_steps());
@@ -1284,7 +1312,7 @@ static void draw_heart_full(GContext *ctx, GRect body, uint8_t theme)
 
     draw_hours(ctx, body.origin.x + CHART_LEFT, base, tall, heights, hour_now(), past_hours(theme));
 
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     char text[8];
 
     write_number(text, sizeof(text), high);
@@ -1359,7 +1387,7 @@ static const char *music_gap(void)
 /** @brief A play or pause mark and the song's title, across a row. */
 static void draw_music_wide(GContext *ctx, GRect body, uint8_t theme)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     int text_y = body.origin.y - TEXT_LIFT + 3;
     const char *gap = music_gap();
 
@@ -1411,7 +1439,7 @@ static void draw_art(GContext *ctx, GRect square)
 /** @brief The album art, the title over two lines, and the artist beside a play or pause mark. */
 static void draw_music_full(GContext *ctx, GRect body, uint8_t theme)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
 
     // a row clear of the bar, or right under it in a body only as tall as the art
     int art_y = body.origin.y + (body.size.h > MUSIC_ART ? 1 : 0);
@@ -1527,7 +1555,7 @@ static int upcoming(const CalendarEvent **events, int max, time_t now)
 /** @brief The next event across a row: when it is, then its title. */
 static void draw_event_wide(GContext *ctx, GRect body, uint8_t theme)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     int text_y = body.origin.y - TEXT_LIFT;
     time_t now = time(NULL);
     const CalendarEvent *next[1];
@@ -1555,7 +1583,7 @@ static void draw_event_wide(GContext *ctx, GRect body, uint8_t theme)
 /** @brief The next few events, a line each: when it is, then its title. */
 static void draw_agenda_full(GContext *ctx, GRect body, uint8_t theme)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     time_t now = time(NULL);
     const CalendarEvent *events[AGENDA_ROWS];
     int count = upcoming(events, AGENDA_ROWS, now);
@@ -1623,7 +1651,7 @@ static void draw_pair(GContext *ctx, GRect body, uint8_t theme, uint32_t glyph, 
     put_text(ctx, left, fit_font(left, left_w), GRect(text_x, body.origin.y - TEXT_LIFT, left_w, 18),
              GTextAlignmentLeft, reading_colour());
     put_text(ctx, right, FONT_ANTONIO_16, GRect(right_x, body.origin.y - TEXT_LIFT, right_w + 2, 18),
-             GTextAlignmentLeft, label_color_for_theme(theme));
+             GTextAlignmentLeft, label_colour(theme));
 }
 
 #define ALARM_SEGMENTS 12 ///< The alarm bar's segments, two hours each across the day before it rings
@@ -1921,7 +1949,7 @@ static void tall_note(GContext *ctx, GRect body, uint8_t theme, const char *text
     GRect span = tall_span(body);
 
     put_on_line(ctx, text, fit_from(text, span.size.w, sizes, ARRAY_LENGTH(sizes)), span, foot, GTextAlignmentCenter,
-                label_color_for_theme(theme));
+                label_colour(theme));
 }
 
 /**
@@ -2268,7 +2296,7 @@ static void draw_tall_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeri
  */
 static void draw_tall_event(GContext *ctx, GRect body, uint8_t theme)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     int foot = body.origin.y + TALL_BIG_FOOT;
     time_t now = time(NULL);
     const CalendarEvent *next[1];
@@ -2487,7 +2515,7 @@ static void draw_quote_line(GContext *ctx, const StockSlot *slot, int left, int 
  */
 static void draw_quote_wide(GContext *ctx, GRect body, uint8_t theme, OpsQuotes quotes)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     int text_y = body.origin.y - TEXT_LIFT;
     int foot = text_y + cap_foot(FONT_ANTONIO_16);
     int half = body.size.w / 2;
@@ -2529,7 +2557,7 @@ static void draw_quote_wide(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
  */
 static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes quotes)
 {
-    GColor label = label_color_for_theme(theme);
+    GColor label = label_colour(theme);
     const StockSlot *slots[STOCK_SLOTS_MAX];
     int count = 0;
 

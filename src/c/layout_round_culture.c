@@ -82,7 +82,7 @@ void layout_round_draw_coordinate(GContext *ctx, bool latitude, GRect box, GText
         font = fonts_get(FONT_ANTONIO_10);
     }
 
-    draw_text(ctx, text, font, box, align, GColorBlack);
+    draw_text(ctx, text, font, box, align, stardate_ink_over(box));
 }
 
 // --- Tactical ---
@@ -104,7 +104,7 @@ static void draw_plate_date(GContext *ctx, const RoundCulture *culture)
 {
     char date[24];
     GFont font = fonts_get(FONT_ANTONIO_12);
-    GColor colour = culture->plate_filled ? GColorBlack : layout_colours().reading;
+    GColor colour = culture->plate_filled ? stardate_ink_over(culture->plate) : layout_colours().reading;
 
     readout_date(date, sizeof(date));
 
@@ -165,7 +165,7 @@ static void draw_slats(GContext *ctx, const RoundCulture *culture, int count, in
 
         for (int row = 0; row < ROUND_CULTURE_SLAT_H; row++)
         {
-            GRect run = GRect(culture->slats_lean ? left + 2 - row : left + 1, y + row, ROUND_CULTURE_SLAT_W, 1);
+            GRect run = GRect(left + 2 - row, y + row, ROUND_CULTURE_SLAT_W, 1);
 
             graphics_fill_rect(ctx, right ? layout_mirrored(run) : run, 0, GCornerNone);
         }
@@ -173,7 +173,7 @@ static void draw_slats(GContext *ctx, const RoundCulture *culture, int count, in
 }
 
 /**
- * @brief Draws a word in the middle of a gauge's block, in black, in the biggest of three sizes that fits.
+ * @brief Draws a word in the middle of a gauge's block, in the biggest of three sizes that fits.
  *
  * @param ctx The graphics context.
  * @param text The word.
@@ -204,7 +204,12 @@ static void draw_block_word(GContext *ctx, const char *text, int middle, int y, 
 
     GRect box = GRect(middle - 20, y + drops[size], 40, 18);
 
-    draw_text(ctx, text, fonts_get(fonts[size]), right ? layout_mirrored(box) : box, GTextAlignmentCenter, GColorBlack);
+    if (right)
+    {
+        box = layout_mirrored(box);
+    }
+
+    draw_text(ctx, text, fonts_get(fonts[size]), box, GTextAlignmentCenter, stardate_ink_over(box));
 }
 
 /** @brief Draws LINK and QUIET at the foot, filled while their states are on. */

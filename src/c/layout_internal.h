@@ -38,9 +38,6 @@ enum
     ZONE_COUNT
 };
 
-// the coordinates and the other words on the rail are black, like its numerals
-#define COORD_TEXT_COLOR GColorBlack
-
 // the font step-down nudges in the order the Zone tiers try them
 // Antonio 16 then 14 then 12
 #define OPS_DY_FB 1

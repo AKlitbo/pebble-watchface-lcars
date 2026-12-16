@@ -91,7 +91,6 @@ typedef struct
     GRect plate_small;      ///< its place in Antonio 10, for a long date
     bool plate_filled;      ///< whether the plate is a solid colour, so the date on it is black
     int16_t slat_radius;    ///< how far from the middle of the screen the gauges' slats reach
-    bool slats_lean;        ///< whether each slat leans a pixel a row
     bool foot_slants;       ///< whether LINK's and QUIET's outer ends slant as well as their inner ones
     GRect engineering_lat;  ///< Engineering's latitude, against its left edge
     GRect engineering_lon;  ///< its longitude, against its right edge

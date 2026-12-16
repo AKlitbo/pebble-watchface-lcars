@@ -289,7 +289,7 @@ static void draw_lamp(GContext *ctx, int top, int bottom, bool up, const char *w
         }
     }
 
-    graphics_context_set_text_color(ctx, GColorBlack);
+    graphics_context_set_text_color(ctx, stardate_ink_over(layout_on_rail(word_box)));
     graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_10), layout_on_rail(word_box), GTextOverflowModeFill,
                        GTextAlignmentCenter, NULL);
 }

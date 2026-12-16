@@ -168,6 +168,17 @@ GColor battery_fill_for_theme(uint8_t theme, int level)
     return healthy;
 }
 
+GColor ink_on(GColor block)
+{
+    // how bright each of a channel's four levels is to the eye, out of 100
+    static const uint8_t bright[4] = {0, 9, 40, 100};
+
+    // green counts the most and blue the least. under 15 of 100 black has less than 4 to 1 contrast
+    int light = 21 * bright[block.r] + 72 * bright[block.g] + 7 * bright[block.b];
+
+    return light < 1500 ? GColorWhite : GColorBlack;
+}
+
 /**
  * @brief The colour a Klingon layout's lit LINK or QUIET block takes in a theme, the colour its frames give their blocks.
  *

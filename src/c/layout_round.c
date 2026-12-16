@@ -135,7 +135,7 @@ static void draw_state_block(GContext *ctx, GRect block, const char *word, bool 
     GRect room = GRect(block.origin.x, block.origin.y + ROUND_BLOCK_WORD_DROP, block.size.w - ROUND_BLOCK_WORD_GAP,
                        block.size.h);
 
-    graphics_context_set_text_color(ctx, on ? GColorBlack : GColorDarkGray);
+    graphics_context_set_text_color(ctx, on ? stardate_ink_over(layout_on_rail(room)) : GColorDarkGray);
     graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_12), layout_on_rail(room), GTextOverflowModeFill,
                        lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
 }
@@ -484,14 +484,14 @@ static void place_engineering(int clock_cell, int date_cell)
 }
 
 /**
- * @brief Transporter's places: the clock inside its frame, with any AM/PM in black on the nub on its side.
+ * @brief Transporter's places: the clock inside its frame, with any AM/PM on the nub on its side.
  *
  * @param clock_cell Unused, since its clock has its own place.
  * @param date_cell Unused, since its date is drawn on its frame.
  */
 static void place_transporter(int clock_cell, int date_cell)
 {
-    layout_zones[ZONE_MERIDIEM].color = GColorBlack;
+    layout_zones[ZONE_MERIDIEM].color = stardate_ink_over(ROUND_TRANSPORTER_MERIDIEM);
     layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
     layout_set_clock(ROUND_TRANSPORTER_TIME, FONT_ANTONIO_62, ROUND_TRANSPORTER_MERIDIEM);
 }

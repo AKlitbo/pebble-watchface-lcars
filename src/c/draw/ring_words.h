@@ -50,7 +50,7 @@ typedef struct
  * @param word Which word it is.
  * @param text What it says, in capitals. A character past Z is left out.
  * @param place Where it goes.
- * @param lit True for black on the lit block under it, or false for grey on black.
+ * @param lit True for black or white on the lit block under it, whichever reads, or false for grey on black.
  */
 void ring_words_draw(GContext *ctx, RingWord word, const char *text, RingPlace place, bool lit);
 

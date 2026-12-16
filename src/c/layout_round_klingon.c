@@ -60,6 +60,8 @@ static void light_lamp(GContext *ctx, int top, bool up)
 static void draw_sides(GContext *ctx, int y, int coords_x)
 {
     GTextAlignment far = lcars_rail_right() ? GTextAlignmentRight : GTextAlignmentLeft;
+    GRect link = layout_on_rail(ROUND_KLINGON_LINK_WORD(y));
+    GRect quiet = layout_on_rail(ROUND_KLINGON_QUIET_WORD(y));
 
     if (system_store_bluetooth())
     {
@@ -71,8 +73,8 @@ static void draw_sides(GContext *ctx, int y, int coords_x)
         light_lamp(ctx, y + ROUND_KLINGON_QUIET_LAMP_DROP, false);
     }
 
-    layout_round_draw_small(ctx, "LINK", layout_on_rail(ROUND_KLINGON_LINK_WORD(y)), GTextAlignmentCenter, GColorBlack);
-    layout_round_draw_small(ctx, "QUIET", layout_on_rail(ROUND_KLINGON_QUIET_WORD(y)), GTextAlignmentCenter, GColorBlack);
+    layout_round_draw_small(ctx, "LINK", link, GTextAlignmentCenter, stardate_ink_over(link));
+    layout_round_draw_small(ctx, "QUIET", quiet, GTextAlignmentCenter, stardate_ink_over(quiet));
     layout_round_draw_coordinate(ctx, true, layout_on_rail(ROUND_KLINGON_LAT(coords_x, y)), far);
     layout_round_draw_coordinate(ctx, false, layout_on_rail(ROUND_KLINGON_LON(coords_x, y)), far);
 }
@@ -151,7 +153,7 @@ static void tactical_chrome(GContext *ctx)
 // --- Engineering and Transporter ---
 
 static const RoundCulture s_klingon = {
-    .plate = {{95, 9}, {70, 16}}, .plate_small = {{92, 12}, {76, 12}}, .slat_radius = 122, .slats_lean = true,
+    .plate = {{95, 9}, {70, 16}}, .plate_small = {{92, 12}, {76, 12}}, .slat_radius = 122,
     .engineering_lat = {{66, 23}, {33, 16}}, .engineering_lon = {{160, 23}, {36, 16}},
     .engineering_link = {{72, 223}, {32, 13}}, .engineering_quiet = {{156, 223}, {34, 13}},
     .transporter_lat = {{78, 27}, {39, 16}}, .transporter_lon = {{143, 27}, {40, 16}},

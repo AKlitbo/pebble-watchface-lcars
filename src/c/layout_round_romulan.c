@@ -80,9 +80,10 @@ static void draw_tile(GContext *ctx, int y, const char *word, bool on)
         }
     }
 
-    graphics_context_set_text_color(ctx, on ? GColorBlack : colours.off_word);
-    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_12),
-                       layout_on_rail(GRect(0, y + 3, ROUND_ROMULAN_TILE_W - ROUND_ROMULAN_TILE_WORD_GAP, 16)),
+    GRect box = layout_on_rail(GRect(0, y + 3, ROUND_ROMULAN_TILE_W - ROUND_ROMULAN_TILE_WORD_GAP, 16));
+
+    graphics_context_set_text_color(ctx, on ? stardate_ink_over(box) : colours.off_word);
+    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_12), box,
                        GTextOverflowModeFill, lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
 }
 

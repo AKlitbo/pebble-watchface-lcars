@@ -61,7 +61,9 @@ void layout_romulan_place_grids(void)
  */
 static void draw_romulan_top(GContext *ctx)
 {
-    layout_culture_draw_date(ctx, layout_on_rail(ROMULAN_DATE), GTextAlignmentCenter, GColorBlack);
+    GRect date = layout_on_rail(ROMULAN_DATE);
+
+    layout_culture_draw_date(ctx, date, GTextAlignmentCenter, stardate_ink_over(date));
     layout_culture_draw_lat(ctx, true);
 }
 

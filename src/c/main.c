@@ -284,8 +284,13 @@ static void on_time_tick(void)
     }
 
     // a frame that could not be drawn, such as on a heap too short at a swap, is tried again every
-    // tick. with the frame already drawn this does nothing
-    stardate_apply_theme();
+    // tick. with the frame already drawn this does nothing. a new frame can turn a block under a word
+    // from light to dark, so it builds the face again for the words to read its colours
+    if (stardate_apply_theme())
+    {
+        engine_rebuild();
+    }
+
     anim_rebuilt();
 
     engine_mark_dirty();
@@ -466,7 +471,7 @@ static void on_calendar_changed(void)
 }
 
 /**
- * @brief Stock store callback: repaint the slots, and blink the quote panels when a quote turned.
+ * @brief Stock store callback: repaint the slots, and blink the stock panels when a quote turned.
  *
  * The plugin sends each change of price, so a blink on every reply would blink all day. Only a quote
  * that starts rising or falling, or whose status changes, blinks.
@@ -481,14 +486,14 @@ static void on_stocks_changed(void)
     }
 }
 
-/** @brief Crypto store callback: repaint the slots, and blink the quote panels when a pair turned. */
+/** @brief Crypto store callback: repaint the slots, and blink the crypto panels when a pair turned. */
 static void on_crypto_changed(void)
 {
     engine_mark_dirty();
 
     if (ops_quotes_turned(OPS_QUOTES_CRYPTO))
     {
-        anim_blink(ANIM_SOURCE_STOCKS);
+        anim_blink(ANIM_SOURCE_CRYPTO);
     }
 }
 

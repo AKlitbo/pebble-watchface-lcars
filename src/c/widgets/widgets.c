@@ -68,6 +68,18 @@ static void lcars_label(GContext *ctx, GRect area, const char *text, GFont font,
 }
 
 /**
+ * @brief What a panel's header turns while it blinks: white, or dark grey for Classic Mono, whose headers
+ * are white already.
+ *
+ * @param usual The colour of the header's longest piece.
+ * @return The colour to blink it in.
+ */
+static GColor blink_colour(GColor usual)
+{
+    return gcolor_equal(usual, GColorWhite) ? GColorDarkGray : GColorWhite;
+}
+
+/**
  * @brief Draw one LCARS header bar: a rounded cap at each end with a square body between.
  *
  * The two notches that separate the caps from the body are not drawn. They are the black field
@@ -309,7 +321,7 @@ static int mark_width(Culture culture)
  * @param bar The slot's bar, stretched across both columns for a wide or full panel.
  * @param word The panel's word, so the rule starts clear of it.
  * @param culture The layout's look.
- * @param blink True to draw the rule and the mark white, for the panel blink.
+ * @param blink True to draw the rule and the mark in one colour, for the panel blink.
  */
 static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture, bool blink)
 {
@@ -325,8 +337,8 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
 
     if (blink)
     {
-        colours.rule = GColorWhite;
-        colours.mark = GColorWhite;
+        colours.rule = blink_colour(colours.rule);
+        colours.mark = colours.rule;
     }
 
     if (rule_x < mark_x - 3)
@@ -384,6 +396,7 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
     uint8_t theme = stardate_active_theme();
     GColor cap = bar_cap_for_theme(theme);
     GColor body = bar_body_for_theme(theme);
+    GColor flash = blink_colour(body);
 
     for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
     {
@@ -391,7 +404,7 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
         {
             bool lit = chrome->blink[slot];
 
-            lcars_bar(ctx, slot_bar(chrome, slot), lit ? GColorWhite : cap, lit ? GColorWhite : body);
+            lcars_bar(ctx, slot_bar(chrome, slot), lit ? flash : cap, lit ? flash : body);
         }
     }
 }
@@ -465,7 +478,7 @@ void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, GFont fo
         graphics_draw_round_rect(ctx, box, radius);
     }
 
-    graphics_context_set_text_color(ctx, lit ? GColorBlack : GColorDarkGray);
+    graphics_context_set_text_color(ctx, lit ? stardate_ink_over(box) : GColorDarkGray);
     graphics_draw_text(ctx, text, font, GRect(box.origin.x, box.origin.y + drop, box.size.w, box.size.h),
                        GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 }
@@ -560,7 +573,7 @@ void widgets_draw_status(GContext *ctx, GRect bt_box, GRect qt_box, bool bt_show
     if (bt_show)
     {
         GBitmap *bt = icon_get(bt_connected ? RESOURCE_ID_ICON_BLUETOOTH : RESOURCE_ID_ICON_BLUETOOTH_SLASH);
-        icon_tint(bt, GColorBlack);  // the master glyph is white so paint it black to match the panel text
+        icon_tint(bt, stardate_ink_over(bt_box));  // the same colour as a word on that block
         draw_icon(ctx, bt, bt_box);
     }
 
@@ -568,7 +581,7 @@ void widgets_draw_status(GContext *ctx, GRect bt_box, GRect qt_box, bool bt_show
     {
         // a muted speaker while Quiet Time holds, and nothing when sound is on
         GBitmap *qt = icon_get(RESOURCE_ID_ICON_VOLUME_MUTED);
-        icon_tint(qt, GColorBlack);  // white master glyph, tinted black to match the panel like BT
+        icon_tint(qt, stardate_ink_over(qt_box));
         draw_icon(ctx, qt, qt_box);
     }
 }

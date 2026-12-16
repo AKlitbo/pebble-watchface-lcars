@@ -168,7 +168,8 @@ typedef enum
     ANIM_SOURCE_DISTANCE_GOAL = 1 << 3,  ///< the distance goal was met
     ANIM_SOURCE_CALORIE_GOAL = 1 << 4,   ///< the calorie goal was met
     ANIM_SOURCE_ACTIVE_GOAL = 1 << 5,    ///< the active minutes goal was met
-    ANIM_SOURCE_STOCKS = 1 << 6,         ///< a stock or crypto quote turned up or down, or its status changed
+    ANIM_SOURCE_STOCKS = 1 << 6,         ///< a stock quote turned up or down, or its status changed
+    ANIM_SOURCE_CRYPTO = 1 << 7,         ///< a crypto pair turned up or down, or its status changed
 } AnimSource;
 
 /** @brief What the switchboard asks the face for. */

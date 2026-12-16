@@ -341,7 +341,12 @@ static void culture_chrome(GContext *ctx, int outer, int cover, bool klingon)
     CultureColours colours = layout_colours();
     int lit = widgets_lit_cells(system_store_battery(), ORBIT_BATTERY_CELLS);
 
-    draw_dial(ctx, outer, cover, colours.unlit, colours.word, colours.clock, klingon);
+    // some themes paint the hour ring in the word colour, so there the hour block takes the minute block's
+    // colour to stand out from it. the frame has the ring lit all the way round
+    GPoint ring = ring_point((ORBIT_HOUR_INNER + ORBIT_HOUR_OUTER) / 2, ORBIT_HOUR_CELL / 2, klingon);
+    bool clash = stardate_frame_colour(ring.x, ring.y) == colours.word.argb;
+
+    draw_dial(ctx, outer, cover, colours.unlit, clash ? colours.clock : colours.word, colours.clock, klingon);
     // Klingon slants the ends that face each other, and Romulan all four, as on their other layouts' feet
     layout_culture_draw_state(ctx, ORBIT_LINK, !klingon, true, ORBIT_STATE_DROP, "LINK", system_store_bluetooth());
     layout_culture_draw_state(ctx, ORBIT_QUIET, true, !klingon, ORBIT_STATE_DROP, "QUIET", quiet_time_is_active());
