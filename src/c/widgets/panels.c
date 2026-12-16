@@ -226,6 +226,44 @@ static GColor segment_lit(uint8_t theme)
     return gcolor_equal(body, GColorDarkGray) ? panel_accent_for_theme(theme) : body;
 }
 
+/**
+ * @brief The colour a lit daylight segment takes after dark, the bar's end colour.
+ *
+ * Most Mono themes paint the bar's end the same dark grey as an unlit segment, so on those a lit one
+ * takes light grey. The Romulan theme's end colour is a pink its own layouts have nowhere else, so there
+ * it takes the teal of the panels' rules.
+ *
+ * @param theme The active theme.
+ * @return The lit colour.
+ */
+static GColor night_lit(uint8_t theme)
+{
+    if (theme == ROMULAN_THEME && layout_culture() == CULTURE_ROMULAN)
+    {
+        return layout_colours().rule;
+    }
+
+    GColor cap = bar_cap_for_theme(theme);
+
+    return gcolor_equal(cap, GColorDarkGray) ? GColorLightGray : cap;
+}
+
+/**
+ * @brief The colour a chart's past hours take, the bar's own body colour.
+ *
+ * The hour now is white and an hour with no reading is dark grey, so a theme whose bar is either of
+ * those takes light grey for its past hours.
+ *
+ * @param theme The active theme.
+ * @return The past hours' colour.
+ */
+static GColor past_hours(uint8_t theme)
+{
+    GColor body = bar_body_for_theme(theme);
+
+    return gcolor_equal(body, GColorDarkGray) || gcolor_equal(body, GColorWhite) ? GColorLightGray : body;
+}
+
 /** @brief How wide a line of text draws in a font. */
 static int text_width(const char *text, FontId font)
 {
@@ -379,7 +417,7 @@ static int daylight_lit(uint8_t theme, int segments, GColor *lit_color)
     int night = solar_night_progress(weather_store_sunrise(), weather_store_sunset(), now);
     int pct = day >= 0 ? day : night;
 
-    *lit_color = day >= 0 ? bar_body_for_theme(theme) : bar_cap_for_theme(theme);
+    *lit_color = day >= 0 ? segment_lit(theme) : night_lit(theme);
     return pct < 0 ? 0 : widgets_lit_cells(pct, segments);
 }
 
@@ -799,7 +837,11 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
     int start = ops_week_start();
     int today = progress_week_day(time_store_tm()->tm_wday, start);
     GColor lit = segment_lit(theme);
-    GColor label = label_color_for_theme(theme);
+    // most themes read in their label colour on a Klingon or Romulan layout, so today's letter takes the
+    // clock's colour there to stand out from the rest
+    bool starfleet = layout_culture() == CULTURE_STARFLEET;
+    GColor label = starfleet ? label_color_for_theme(theme) : layout_colours().word;
+    GColor today_letter = starfleet ? GColorWhite : layout_colours().clock;
 
     for (int wday = 0; wday < 7; wday++)
     {
@@ -812,7 +854,7 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
 
         char letter[2] = {weekday_short(wday)[0], '\0'};
         put_text(ctx, letter, FONT_ANTONIO_10, GRect(left, box.origin.y, WEEKDAY_SEG_W, 12), GTextAlignmentCenter,
-                 is_today ? reading_colour() : label);
+                 is_today ? today_letter : label);
 
         graphics_context_set_fill_color(ctx, is_today ? lit : GColorDarkGray);
         graphics_fill_rect(ctx, GRect(left, box.origin.y + WEEKDAY_SEG_Y, WEEKDAY_SEG_W, WEEKDAY_SEG_H), corner(1), GCornersAll);
@@ -1009,7 +1051,7 @@ static void draw_steps_wide(GContext *ctx, GRect body, uint8_t theme)
     int hours = step_heights(heights, tall, &peak);
 
     draw_hours(ctx, body.origin.x + body.size.w - WIDE_CHART_RIGHT - chart_w, body.origin.y + 1 + tall, tall, heights, hours - 1,
-               bar_body_for_theme(theme));
+               past_hours(theme));
 }
 
 /** @brief Today's steps by the hour, with the total, the busiest hour, this hour, and the active minutes. */
@@ -1021,7 +1063,7 @@ static void draw_steps_full(GContext *ctx, GRect body, uint8_t theme)
     int peak;
     int hours = step_heights(heights, tall, &peak);
 
-    draw_hours(ctx, body.origin.x + CHART_LEFT, base, tall, heights, hours - 1, bar_body_for_theme(theme));
+    draw_hours(ctx, body.origin.x + CHART_LEFT, base, tall, heights, hours - 1, past_hours(theme));
 
     const uint16_t *hourly = health_store_step_hourly();
     GColor label = label_color_for_theme(theme);
@@ -1096,7 +1138,7 @@ static void draw_heart_wide(GContext *ctx, GRect body, uint8_t theme)
     heart_heights(heights, tall, &low, &avg, &high);
 
     draw_hours(ctx, body.origin.x + body.size.w - WIDE_CHART_RIGHT - chart_w, body.origin.y + 1 + tall, tall, heights, hour_now(),
-               bar_body_for_theme(theme));
+               past_hours(theme));
 }
 
 /** @brief Today's heart rate by the hour, with the day's high, average, and low, and the reading now. */
@@ -1110,7 +1152,7 @@ static void draw_heart_full(GContext *ctx, GRect body, uint8_t theme)
     int high;
     heart_heights(heights, tall, &low, &avg, &high);
 
-    draw_hours(ctx, body.origin.x + CHART_LEFT, base, tall, heights, hour_now(), bar_body_for_theme(theme));
+    draw_hours(ctx, body.origin.x + CHART_LEFT, base, tall, heights, hour_now(), past_hours(theme));
 
     GColor label = label_color_for_theme(theme);
     char text[8];
@@ -1895,7 +1937,7 @@ static void draw_tall_steps_hours(GContext *ctx, GRect body, uint8_t theme)
     int peak;
     int hours = step_heights(heights, TALL_CHART_H, &peak);
 
-    draw_tall_hours(ctx, body, RESOURCE_ID_ICON_FEET, steps, heights, hours - 1, bar_body_for_theme(theme));
+    draw_tall_hours(ctx, body, RESOURCE_ID_ICON_FEET, steps, heights, hours - 1, past_hours(theme));
 }
 
 /** @brief The heart rate now beside the heart glyph, with a small bar for each hour under it. */
@@ -1910,7 +1952,7 @@ static void draw_tall_heart_hours(GContext *ctx, GRect body, uint8_t theme)
     int high;
     heart_heights(heights, TALL_CHART_H, &low, &avg, &high);
 
-    draw_tall_hours(ctx, body, RESOURCE_ID_ICON_HEART, hr, heights, hour_now(), bar_body_for_theme(theme));
+    draw_tall_hours(ctx, body, RESOURCE_ID_ICON_HEART, hr, heights, hour_now(), past_hours(theme));
 }
 
 /**

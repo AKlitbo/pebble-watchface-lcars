@@ -1161,14 +1161,14 @@ void anim_minute(const AnimClockBox *boxes, uint8_t count)
     GColor accent = s_hooks.accent ? s_hooks.accent() : GColorOrange;
 
     // a box whose digits are already the accent would blink and scan to no effect, so it takes white,
-    // or orange on white digits. each box checks its own, since a stacked clock colours its hours and
-    // minutes apart
+    // or light grey on white digits. only a Mono theme has a white accent, so the grey keeps it in greys.
+    // each box checks its own, since a stacked clock colours its hours and minutes apart
     for (int i = 0; i < s_minute_count; i++)
     {
         GColor own = boxes[i].colour;
 
         s_minute_colours[i] = !gcolor_equal(accent, own)        ? accent
-                            : gcolor_equal(own, GColorWhite)    ? GColorOrange
+                            : gcolor_equal(own, GColorWhite)    ? GColorLightGray
                             : GColorWhite;
     }
     s_minute_phase = 0;

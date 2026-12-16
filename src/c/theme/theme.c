@@ -269,17 +269,20 @@ static CultureColours klingon_colours_for_theme(uint8_t theme)
         return (CultureColours){
             .word = GColorRed, .rule = GColorRed, .mark = GColorChromeYellow, .clock = GColorChromeYellow,
             .reading = GColorChromeYellow, .lit = GColorOrange, .top = GColorChromeYellow, .unlit = GColorBulgarianRose,
-            .block = GColorRed, .off = GColorBulgarianRose, .off_word = GColorBulgarianRose, .frame = GColorRed,
+            .block = GColorRed, .off = GColorBulgarianRose, .off_word = GColorDarkCandyAppleRed, .frame = GColorRed,
         };
     }
 
     // every other theme brings the colours it uses on the other layouts, with the clock in white as there
     GColor body = bar_body_for_theme(theme);
     GColor accent = panel_accent_for_theme(theme);
+    // Lower Decks Mono and PADD Mono have a dark grey bar, the same as a dark slat, so theirs light in light
+    // grey, which still leaves the white top slat standing out
+    GColor lit = gcolor_equal(body, GColorDarkGray) ? GColorLightGray : body;
 
     return (CultureColours){
         .word = label_color_for_theme(theme), .rule = body, .mark = accent, .clock = GColorWhite,
-        .reading = label_color_for_theme(theme), .lit = body, .top = accent, .unlit = GColorDarkGray,
+        .reading = label_color_for_theme(theme), .lit = lit, .top = accent, .unlit = GColorDarkGray,
         .block = klingon_block_for_theme(theme), .off = GColorDarkGray, .off_word = GColorDarkGray,
         .frame = klingon_frame_for_theme(theme),
     };
