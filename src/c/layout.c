@@ -26,7 +26,7 @@
 #include "ui/readouts.h"
 #include "ui/icon_cache.h"
 #include "theme/theme.h"
-#include "io/frame_log.h"
+#include "frame/draw_log.h"
 #include "frame/frame.h"
 #include "widgets/widgets.h"
 #include "widgets/panels.h"

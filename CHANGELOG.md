@@ -4,6 +4,18 @@ All notable changes to the LCARS Stardate watchface are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added 120 minutes to the Activity Goal choices.
+
+### Fixed
+
+- Fixed the Steps by the Hour panels no longer updating once the watchface had been running a while.
+- Fixed the settings page pointing to a plugins switch the Pebble app no longer has. A Preferred Source with no plugin to serve it now reads Not Offered.
+- Fixed dashes, minus signs, superscripts, and ligatures showing as question marks in calendar events, Now Playing tracks, and the Alternate Time Zone city.
+
 ## [2.1.1] - 2026-12-16
 
 ### Fixed

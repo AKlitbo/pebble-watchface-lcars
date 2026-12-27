@@ -9,10 +9,10 @@
 
 #include <string.h>
 
+#include "draw_log.h"
 #include "frame_looks.h"
 #include "frame_pack.h"
 #include "frame_raster.h"
-#include "io/frame_log.h"
 #include "settings_schema.h"
 #include "theme/theme.h"
 

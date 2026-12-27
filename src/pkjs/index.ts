@@ -14,7 +14,7 @@ import stocks from '../../paf/ts/stock/feature';
 import crypto from '../../paf/ts/crypto/feature';
 import type { WeatherResult } from '../../paf/ts/weather/util';
 import hiddenStoreComponent from '../../paf/ts/clay/hidden-store-component';
-import clayConfig from './config';
+import settingsConfig from './config';
 import slotComponent from './clay/slot-component.g';
 import setupComponent from './clay/setup-component.g';
 import slotLayout from './clay/slot-layout-fn';
@@ -37,7 +37,7 @@ function fmtCoord(v: number | undefined): string {
 }
 
 app.startPebbleApp({
-  clayConfig,
+  settingsConfig,
   // the slot builder, the saved setups, the hidden stores holding the panels and setup codes neither
   // owns, and the Layout and Frame Theme pickers
   components: [slotComponent, setupComponent, hiddenStoreComponent, consolePicker, themeGallery],

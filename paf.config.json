@@ -14,6 +14,6 @@
       "prettier": true
     }
   },
-  "framework": "v7.4.0",
-  "commit": "c10ec6cb1486b28d6cf08ecf71e421ebaadee9f7"
+  "framework": "v8.0.0",
+  "commit": "5581a164343efc17b32e3d050fa3cb04107e68f7"
 }

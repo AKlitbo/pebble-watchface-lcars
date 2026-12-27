@@ -22,7 +22,7 @@
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
 #include "dev/dev.h"
-#include "io/frame_log.h"
+#include "frame/draw_log.h"
 #include "layout.h"
 #include "look.h"
 #include "ops/ops.h"
