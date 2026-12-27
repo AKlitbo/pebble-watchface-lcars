@@ -1,31 +1,37 @@
 # LCARS Stardate
 
-<img src=".github/images/lcars-stardate/previews/stardate/classic.png" width="100" title="Stardate, Classic"> <img src=".github/images/lcars-stardate/previews/tactical/nemesis-blue.png" width="100" title="Tactical, Nemesis Blue"> <img src=".github/images/lcars-stardate/previews/engineering/lower-decks.png" width="100" title="Engineering, Lower Decks"> <img src=".github/images/lcars-stardate/previews/transporter/voyager.png" width="100" title="Transporter, Voyager"> <img src=".github/images/lcars-stardate/previews/klingon-stardate/klingon-replica.png" width="100" title="Klingon Stardate, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-tactical/klingon-replica.png" width="100" title="Klingon Tactical, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-engineering/klingon-replica.png" width="100" title="Klingon Engineering, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-transporter/klingon-replica.png" width="100" title="Klingon Transporter, Klingon"> <img src=".github/images/lcars-stardate/previews/romulan-stardate/romulan-replica.png" width="100" title="Romulan Stardate, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-tactical/romulan-replica.png" width="100" title="Romulan Tactical, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-engineering/romulan-replica.png" width="100" title="Romulan Engineering, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-transporter/romulan-replica.png" width="100" title="Romulan Transporter, Romulan">
+**Pebble Time 2**
 
-<img src=".github/images/lcars-stardate/previews-round/stardate/classic.png" width="100" title="Stardate, Classic"> <img src=".github/images/lcars-stardate/previews-round/tactical/nemesis-blue.png" width="100" title="Tactical, Nemesis Blue"> <img src=".github/images/lcars-stardate/previews-round/engineering/lower-decks.png" width="100" title="Engineering, Lower Decks"> <img src=".github/images/lcars-stardate/previews-round/transporter/voyager.png" width="100" title="Transporter, Voyager"> <img src=".github/images/lcars-stardate/previews-round/orbit/deep-space-nine.png" width="100" title="Orbit, Deep Space Nine"> <img src=".github/images/lcars-stardate/previews-round/klingon-stardate/klingon-replica.png" width="100" title="Klingon Stardate, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-tactical/klingon-replica.png" width="100" title="Klingon Tactical, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-engineering/klingon-replica.png" width="100" title="Klingon Engineering, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-transporter/klingon-replica.png" width="100" title="Klingon Transporter, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-orbit/klingon-replica.png" width="100" title="Klingon Orbit, Klingon"> <img src=".github/images/lcars-stardate/previews-round/romulan-stardate/romulan-replica.png" width="100" title="Romulan Stardate, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-tactical/romulan-replica.png" width="100" title="Romulan Tactical, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-engineering/romulan-replica.png" width="100" title="Romulan Engineering, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-transporter/romulan-replica.png" width="100" title="Romulan Transporter, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-orbit/romulan-replica.png" width="100" title="Romulan Orbit, Romulan">
+<img src=".github/images/lcars-stardate/previews/stardate/classic.png" width="100" alt="Stardate, Classic" title="Stardate, Classic"> <img src=".github/images/lcars-stardate/previews/tactical/nemesis-blue.png" width="100" alt="Tactical, Nemesis Blue" title="Tactical, Nemesis Blue"> <img src=".github/images/lcars-stardate/previews/engineering/lower-decks.png" width="100" alt="Engineering, Lower Decks" title="Engineering, Lower Decks"> <img src=".github/images/lcars-stardate/previews/transporter/voyager.png" width="100" alt="Transporter, Voyager" title="Transporter, Voyager"> <img src=".github/images/lcars-stardate/previews/klingon-stardate/klingon-replica.png" width="100" alt="Klingon Stardate, Klingon" title="Klingon Stardate, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-tactical/klingon-replica.png" width="100" alt="Klingon Tactical, Klingon" title="Klingon Tactical, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-engineering/klingon-replica.png" width="100" alt="Klingon Engineering, Klingon" title="Klingon Engineering, Klingon"> <img src=".github/images/lcars-stardate/previews/klingon-transporter/klingon-replica.png" width="100" alt="Klingon Transporter, Klingon" title="Klingon Transporter, Klingon"> <img src=".github/images/lcars-stardate/previews/romulan-stardate/romulan-replica.png" width="100" alt="Romulan Stardate, Romulan" title="Romulan Stardate, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-tactical/romulan-replica.png" width="100" alt="Romulan Tactical, Romulan" title="Romulan Tactical, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-engineering/romulan-replica.png" width="100" alt="Romulan Engineering, Romulan" title="Romulan Engineering, Romulan"> <img src=".github/images/lcars-stardate/previews/romulan-transporter/romulan-replica.png" width="100" alt="Romulan Transporter, Romulan" title="Romulan Transporter, Romulan">
 
-An LCARS watchface for the Pebble Time 2 and the Pebble Round 2. The time sits inside a *Star Trek* computer frame, beside ops panels that show the readouts you pick.
+**Pebble Round 2**
+
+<img src=".github/images/lcars-stardate/previews-round/stardate/classic.png" width="100" alt="Stardate, Classic" title="Stardate, Classic"> <img src=".github/images/lcars-stardate/previews-round/tactical/nemesis-blue.png" width="100" alt="Tactical, Nemesis Blue" title="Tactical, Nemesis Blue"> <img src=".github/images/lcars-stardate/previews-round/engineering/lower-decks.png" width="100" alt="Engineering, Lower Decks" title="Engineering, Lower Decks"> <img src=".github/images/lcars-stardate/previews-round/transporter/voyager.png" width="100" alt="Transporter, Voyager" title="Transporter, Voyager"> <img src=".github/images/lcars-stardate/previews-round/orbit/deep-space-nine.png" width="100" alt="Orbit, Deep Space Nine" title="Orbit, Deep Space Nine"> <img src=".github/images/lcars-stardate/previews-round/klingon-stardate/klingon-replica.png" width="100" alt="Klingon Stardate, Klingon" title="Klingon Stardate, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-tactical/klingon-replica.png" width="100" alt="Klingon Tactical, Klingon" title="Klingon Tactical, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-engineering/klingon-replica.png" width="100" alt="Klingon Engineering, Klingon" title="Klingon Engineering, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-transporter/klingon-replica.png" width="100" alt="Klingon Transporter, Klingon" title="Klingon Transporter, Klingon"> <img src=".github/images/lcars-stardate/previews-round/klingon-orbit/klingon-replica.png" width="100" alt="Klingon Orbit, Klingon" title="Klingon Orbit, Klingon"> <img src=".github/images/lcars-stardate/previews-round/romulan-stardate/romulan-replica.png" width="100" alt="Romulan Stardate, Romulan" title="Romulan Stardate, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-tactical/romulan-replica.png" width="100" alt="Romulan Tactical, Romulan" title="Romulan Tactical, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-engineering/romulan-replica.png" width="100" alt="Romulan Engineering, Romulan" title="Romulan Engineering, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-transporter/romulan-replica.png" width="100" alt="Romulan Transporter, Romulan" title="Romulan Transporter, Romulan"> <img src=".github/images/lcars-stardate/previews-round/romulan-orbit/romulan-replica.png" width="100" alt="Romulan Orbit, Romulan" title="Romulan Orbit, Romulan">
+
+An LCARS watchface for the Pebble Time 2 and Pebble Round 2, putting the time inside a *Star Trek* computer frame beside customizable ops panels.
 
 ## Features
 
-- The time in 12-hour, 24-hour, or Swatch Internet Time (.beats), and a stardate-style date on the STARDATE banner.
-- Stardate, Tactical, Engineering, and Transporter layouts, plus Klingon and Romulan takes on all four.
-- Orbit, an analog layout for the Pebble Round 2 in all three styles. The minutes and hours fill two rings, and a block carries each number.
-- Ops panels, filled by dragging readouts onto a picture of the face.
-- Readouts for your health, the watch and phone batteries, the sun, the moon, the weather, day counts, .beats, the Unix time, a second time zone, your next alarm, and stock and crypto quotes.
-- Your coordinates, a battery gauge, and lights for the phone link and Quiet Time.
-- Fifteen frame themes and the rail on either side.
-- Five saved setups, one of which can take over at night and one during Quiet Time.
-- An optional buzz when the phone reconnects. For a buzz on the hour or when the phone drops, turn on Hourly Notice or On Disconnect in the watch's Settings, under Sounds & Haptics or Vibrations.
-- Animations you switch on one by one, such as a red alert when the phone drops and bars that fill in as you look at the watch.
+- **Time and Stardate:** 12-hour, 24-hour, or Swatch Internet Time (.beats), paired with a stardate-style date banner.
+- **Layouts and Factions:** Stardate, Tactical, Engineering, and Transporter layouts, each in Starfleet, Klingon, and Romulan styles.
+- **Orbit Analog Layout (Pebble Round 2):** Ring-based analog time in Starfleet, Klingon, and Romulan styles, with hours and minutes filling two rings around 4 ops panels.
+- **Drag-and-Drop Ops Panels:** Arrange single, tall, wide, and full panels on a preview of the watch in settings.
+- **Readouts:** Health, daily goals, watch battery, phone battery, sun, moon, weather, forecasts, day count, week count, .beats, Unix epoch, second time zone, next alarm, calendar, Now Playing, stock quotes, and crypto quotes.
+- **Status and Telemetry:** GPS coordinates, battery gauge, and indicator lights for phone connection and Quiet Time.
+- **Themes and Mirroring:** 15 colour schemes, from Starfleet ships to Borg, Klingon, Cardassian, and Romulan replicas, with the rail on the left or right.
+- **Saved Setups:** Store up to 5 complete setups and switch automatically for Night and Quiet Time.
+- **Animations:** Red Alert when your phone disconnects, Transporter Beam, growing charts, and filling gauges, each with its own switch.
+- **Connection Alert:** Optional vibration when your phone reconnects. For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings → Sounds & Haptics** (or **Vibrations**).
 
 ## Installation
 
-1. **Install LCARS Stardate.** Download `lcars-stardate-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchface-lcars/releases) and open it with the Pebble app on your phone. It runs on the Pebble Time 2 (Emery) and the Pebble Round 2 (Gabbro), with watch firmware 4.44.3 or later.
-2. **Allow Its Permissions** when the Pebble app asks, as [Permissions](#permissions) covers.
-3. **Set Up the Weather.** Enable Phone GPS is off on a new install, so pick a Manual Location or turn GPS on.
-4. **Turn Plugins On** to use a weather plugin, the calendar panels, the Phone Battery readout, or the stock and crypto panels. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview. For a weather plugin, pick Pebble App: Preferred Source as the Data Source. Everything else works with plugins off.
-5. **Pick Your Readouts** under Ops Panels on the settings page.
+Runs on **Pebble Time 2 (Emery)** and **Pebble Round 2 (Gabbro)** with watch firmware **4.44.3** or later.
+
+1. **Install LCARS Stardate.** Download `lcars-stardate-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchface-lcars/releases) and open it with the Pebble app on your phone.
+2. **Allow Permissions** when the Pebble app asks (see [Permissions](#permissions)).
+3. **Set Up Weather.** Phone GPS is off by default on a fresh install, so enter a **Manual Location** or turn **Enable Phone GPS** on.
+4. **Check Plugins (If Needed).** Plugin-based weather, Calendar, Now Playing, Phone Battery, and Stock or Crypto panels use Pebble app plugins (Pebble app 2.0.0 or later). Built-in plugins cover everything except stocks and crypto, and the built-in music plugin is Android-only. If a panel stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that LCARS Stardate has permission to use it. For plugin weather, pick **Pebble App: Preferred Source** under Data Source. Everything else works without plugins.
+5. **Choose Your Readouts** under **Ops Panels** on the settings page, then save.
 
 ## Configuration
 
@@ -35,114 +41,114 @@ Open LCARS Stardate's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Layout | Stardate, the default, puts the big clock over four panels. Tactical splits the clock, the panels, and the date into frames you can rearrange, for up to twelve panels. Engineering stacks the hours over the minutes beside six panels. Transporter puts the clock over eight panels between two gauges. Orbit, only on the Pebble Round 2, puts the time on two rings around four panels. The Klingon and Romulan layouts are my takes on each of them, with six panels on their Transporters. Each comes with its own Klingon or Romulan theme and works with every other theme. |
-| Bar Labels | Which end of each bar its word sits at. Left by default. |
-| Frame Theme | The frame's colour scheme, from fifteen. Classic by default. |
+| Layout | Choose your frame layout: **Stardate** (default, large clock over 4 panels), **Tactical** (rearrangeable frames for up to 12 panels), **Engineering** (stacked hours and minutes beside 6 panels), **Transporter** (clock over 8 panels between two gauges), or **Orbit** (*Pebble Round 2 only*, two time rings around 4 panels). Klingon and Romulan versions are available for every layout (6 panels on Klingon and Romulan Transporter) and work with all 15 themes. |
+| Bar Labels | Aligns each panel bar's label to the left or right end (default: Left). |
+| Frame Theme | Choose from 15 colour schemes shown in [Themes](#themes) (default: Classic). |
 
 ### Layout Settings
 
-Each layout's section shows while that layout is picked.
+The settings page shows only the settings for the layout you pick.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Mirrored | Runs the rail down the right, with your panels in the same places. Stardate, Tactical, and Engineering each have one, and their Klingon and Romulan versions share it. Off by default. |
-| Show Connection Icon | Stardate on the Pebble Time 2 only. The bluetooth glyph on the rail, slashed when the phone drops. On by default. |
-| Show Quiet Time Icon | Stardate on the Pebble Time 2 only. A muted speaker on the rail during Quiet Time. Off by default. |
-| Power Core | What Engineering's rail fills with, such as the phone's battery, a daily goal, or the moon. The battery by default. |
-| Left Gauge and Right Gauge | What each gauge on Transporter, Klingon Transporter, and Romulan Transporter fills with. The battery and the step goal by default. |
+| Mirrored | Moves the rail to the right side while keeping panels in place. Available on Stardate, Tactical, and Engineering, and shared with their Klingon and Romulan versions (default: Off). |
+| Show Connection Icon | Shows a Bluetooth icon on the rail, crossed out when your phone disconnects. *Stardate on Pebble Time 2 only* (default: On). |
+| Show Quiet Time Icon | Shows a muted speaker icon on the rail during Quiet Time. *Stardate on Pebble Time 2 only* (default: Off). |
+| Power Core | Chooses what Engineering's rail gauge tracks, such as watch or phone battery, a daily goal, or moon phase (default: Battery). |
+| Left Gauge and Right Gauge | Chooses what each vertical gauge tracks on Transporter, Klingon Transporter, and Romulan Transporter (defaults: Battery and Step Goal). |
 
 ### Ops Panels
 
 | Setting | What It Does |
 | :-- | :-- |
-| The Panel Builder | Drag a readout onto a panel, or one panel onto another to swap them. Each layout keeps its own panels, though Romulan Transporter shares Klingon Transporter's and Orbit shares Stardate's. Default puts back the starting panels, Clear empties them, and on Tactical, Engineering, Transporter, and Klingon Transporter the preset buttons fill in a ready-made set. A panel that needs a plugin your phone cannot use says so under the face. |
+| Panel Builder | Drag readouts onto panels, or drag one panel onto another to swap them. Stardate, Tactical, and Engineering each keep one set of panels, shared with their Klingon and Romulan versions, and Orbit shares Stardate's. Transporter keeps its own, and Klingon and Romulan Transporter share theirs. Use **Default** to restore starter panels, **Clear** to empty them, or starter presets on Tactical, Engineering, Transporter, and Klingon Transporter. Panels needing an inactive plugin show a notice below the preview. |
 
 ### Saved Setups
 
-A setup is a whole look: the layout and its mirror, its panels, its gauges or power core, Bar Labels, and the theme.
+A setup saves a full look: layout, mirror state, panels, gauges, power core, Bar Labels, and Frame Theme.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Save, Load, and Clear | Save keeps the look above in one of five rows, Load puts a row's look back on the page, and Clear empties the row. A row shows its look and is named from its layout and theme, or from a name you type over it. |
-| Night Setup | The setup the watch wears at night. None by default. |
-| Quiet Time Setup | The setup the watch wears during Quiet Time, even at night. None by default. |
-| Night Comes | At Sunset & Sunrise, the default, from your weather source, or At Custom Times. Shown once a Night Setup is picked. |
-| Night Starts and Night Ends | The custom times, 18:00 and 06:00 by default. At Sunset & Sunrise uses them too until the weather brings the sun's times. |
+| Save, Load, and Clear | Store up to 5 setups, load any saved row back into the editor, or clear a slot. Rows preview their look and auto-name from their layout and theme (tap to rename). |
+| Night Setup | Saved setup activated automatically at night (default: None). |
+| Quiet Time Setup | Saved setup activated during Quiet Time, overriding Night Setup (default: None). |
+| Night Comes | When Night Setup activates: **At Sunset & Sunrise** (default, using weather data) or **At Custom Times**. Shown once a Night Setup is assigned. |
+| Night Starts and Night Ends | Custom switch times (defaults: 18:00 and 06:00). At Sunset & Sunrise also uses them as a fallback until weather data provides sun times. |
 
 ### Animations
 
 | Setting | What It Does |
 | :-- | :-- |
-| Animations | Turns every animation below on or off at once. They all hold still during Quiet Time. On by default. |
-| Red Alert | The screen flashes red when the phone drops. On by default. |
-| Panel Blink | A panel's bar blinks when new weather lands, the next event changes, a quote turns up or down, or you meet a goal. On by default. |
-| Play On | What plays the bars and charts. Opening the Face by default, or also a Flick of the Wrist or Raise to Look. |
-| Raise Delay | How long the watch has to stay raised before they play under Raise to Look: Short, Medium, or Long. Medium by default. |
-| How Often | How often they play. Every Time by default. |
-| Bars Fill In | Goal bars, progress bars, and the rail gauges sweep out from empty. On by default. |
-| Charts Grow | The steps and heart rate charts grow up in a wave. On by default. |
-| Transporter Beam | The clock beams in out of a sparkle. On by default. |
-| Minute Change | Blinks or scans in the digits that change each minute. Off by default. |
-| Rest on Low Battery | Skips every animation at 20% or under while off the charger. On by default. |
+| Animations | Master switch for all animations below. All animations pause during Quiet Time (default: On). |
+| Red Alert | Flashes the screen red when your phone disconnects (default: On). |
+| Panel Blink | Briefly blinks a panel's bar when new weather arrives, the next event changes, a quote moves, or a goal is reached (default: On). |
+| Play On | What plays Bars Fill In, Charts Grow, and Transporter Beam: **Opening the Face** (default), or also a **Flick of the Wrist** or **Raise to Look**. |
+| Raise Delay | How long to hold your wrist raised before the animations play under Raise to Look: Short, Medium (default), or Long. |
+| How Often | How frequently animations replay (default: Every Time). |
+| Bars Fill In | Sweeps goal bars, progress bars, and rail gauges from empty to their current value (default: On). |
+| Charts Grow | Animates the steps and heart rate charts upward in a wave (default: On). |
+| Transporter Beam | Beams the clock digits in with a sparkle effect (default: On). |
+| Minute Change | Blinks or scans in changing clock digits each minute (default: Off). |
+| Rest on Low Battery | Skips animations at 20% battery or below while off the charger (default: On). |
 
 ### Bluetooth
 
 | Setting | What It Does |
 | :-- | :-- |
-| Vibrate on Connect | A Short, Long, or Double buzz when the phone reconnects. None by default. |
+| Vibrate on Connect | Short, Long, or Double vibration when your phone reconnects (default: None). |
 
 ### Clock
 
 | Setting | What It Does |
 | :-- | :-- |
-| Date Format | How the banner writes the date. 2026.0618 by default. |
-| Time Format | 12-hour, 24-hour, or .beats. Follows the watch by default. |
-| Alternate Time Zone | The time on the Alternate Time Zone panel. Search a city, or type UTC or an offset like UTC+05:30. |
+| Date Format | Format for the STARDATE banner (default: `2026.0618`). |
+| Time Format | System Default (default), 12-hour, 24-hour, or .beats. |
+| Alternate Time Zone | Time shown on the **Alternate Time Zone** panel. Search a city or IANA zone (such as `Europe/London`), or enter `UTC` or an offset like `UTC+05:30`. |
 
 ### Health
 
 | Setting | What It Does |
 | :-- | :-- |
-| Steps Readout | Steps, the default, or the distance walked in miles or kilometres. |
-| Step, Distance, Calorie, Activity, and Sleep Goals | The daily goals the goal bars measure against. 10,000 steps, 5 km, 2000 kcal, 30 active minutes, and 8 hours by default. |
-| Distance Unit | Kilometres or miles, for the Distance Goal Bar. It starts on your Steps Readout's unit. |
-| Goal Met Vibration | A buzz the first time each day you reach your step, distance, calorie, or activity goal, except during Quiet Time. Custom plays the Custom Vibration Pattern you type. None by default. |
+| Steps Readout | Steps (default), or walking distance in miles or kilometres. |
+| Step, Distance, Calorie, Activity, and Sleep Goals | Daily targets for goal bars (defaults: 10,000 steps, 5 km, 2,000 kcal, 30 active minutes, and 8 hours). |
+| Distance Unit | Kilometres or Miles for the Distance Goal Bar (defaults to match your Steps Readout unit). |
+| Goal Met Vibration | Vibrates once per day for each step, distance, calorie, and activity goal you reach (default: None). Muted during Quiet Time. **Custom** plays the **Custom Vibration Pattern** you type. |
 
 ### Weather
 
 | Setting | What It Does |
 | :-- | :-- |
-| Temperature Unit | Celsius, the default, or Fahrenheit. |
-| Wind Speed Unit | km/h, the default, mph, knots, or m/s. |
-| Data Source | Where the weather comes from, as [Weather Sources](#weather-sources) covers. Open-Meteo by default, or the plugin on a new install when one serves the weather. |
+| Temperature Unit | Celsius (default) or Fahrenheit. |
+| Wind Speed Unit | km/h (default), mph, knots, or m/s. |
+| Data Source | Open-Meteo (default) or Pebble App: Preferred Source (see [Weather Sources](#weather-sources)). Defaults to the plugin on fresh installs when one is active. |
 
 ### Location Settings
 
 | Setting | What It Does |
 | :-- | :-- |
-| Enable Phone GPS | The phone looks up where you are for the weather. Off by default. |
-| Fallback to Manual Location | Uses the Manual Location when GPS cannot find you. On by default. |
-| Manual Location | The city the weather is for when GPS is off or cannot find you. |
+| Enable Phone GPS | Uses your phone's GPS for local weather (default: Off). |
+| Fallback to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
+| Manual Location | City used for weather when GPS is off or unavailable. |
 
-**Plugins This Face Supports.** A panel at the foot of the settings page lists the plugins tested with the face and marks the ones on your phone.
+**Plugins This Face Supports:** An expandable section at the bottom of the settings page lists all tested plugins and marks which ones are installed on your phone.
 
 ## Permissions
 
-The Pebble app asks for these while Plugins / permissions preview is on. None is required, so allow only what you use.
+The Pebble app asks for each permission when needed. All of them are optional, so allow only what you use:
 
-- **Location:** for Enable Phone GPS and for a weather plugin. Without it, a plugin's weather reads NO PERMISSION.
-- **Internet for `open-meteo.com`:** for Open-Meteo and the searches on the settings page.
-- **Health:** for the heart rate, steps, calorie, sleep, and goal panels.
-- **Calendar:** for the Agenda and Next Event panels.
-- **Read Music:** for the Now Playing panels. The Pebble app shows it as "See what music is playing".
+- **Location:** Needed for Enable Phone GPS and weather plugins. Without it, plugin weather displays `NO PERMISSION`.
+- **Internet (`open-meteo.com`):** Needed for Open-Meteo weather and location or time zone search on the settings page.
+- **Health:** Needed for heart rate, steps, calories, sleep, and daily goal panels.
+- **Calendar:** Needed for Agenda and Next Event panels.
+- **Read Music:** Needed for Now Playing panels (shown in the Pebble app as *"See what music is playing"*).
 
 ## Panels
 
-Each panel's bar carries an LCARS word, such as VITALS for the heart rate. Each panel shows its Starfleet look, then its Klingon and Romulan ones. The Pebble Round 2 has no heart rate sensor, so it shows another panel of the same size in place of each heart rate one.
+Each panel's bar displays an LCARS label, such as `VITALS` for heart rate. Previews below show Starfleet, Klingon, and Romulan styles in order. The Pebble Round 2 has no heart rate sensor, so it shows another panel of the same size in place of each heart rate panel.
 
 ### Readouts
 
-Any of these can go in any panel.
+Fit in any single panel.
 
 | | | | | | | |
 |:--:|:--:|:--:|:--:|:--:|:--:|:--:|
@@ -153,11 +159,11 @@ Any of these can go in any panel.
 | **Week Progress**<br>![](resources/thumbnails/week-progress-slot.png)<br>![](resources/thumbnails/klingon/week-progress-slot.png)<br>![](resources/thumbnails/romulan/week-progress-slot.png) | **Year Progress**<br>![](resources/thumbnails/year-progress-slot.png)<br>![](resources/thumbnails/klingon/year-progress-slot.png)<br>![](resources/thumbnails/romulan/year-progress-slot.png) | **Precipitation**<br>![](resources/thumbnails/precip-slot.png)<br>![](resources/thumbnails/klingon/precip-slot.png)<br>![](resources/thumbnails/romulan/precip-slot.png) | **Feels Like**<br>![](resources/thumbnails/feels-like-slot.png)<br>![](resources/thumbnails/klingon/feels-like-slot.png)<br>![](resources/thumbnails/romulan/feels-like-slot.png) | **Pressure**<br>![](resources/thumbnails/pressure-slot.png)<br>![](resources/thumbnails/klingon/pressure-slot.png)<br>![](resources/thumbnails/romulan/pressure-slot.png) | **Dew Point**<br>![](resources/thumbnails/dew-point-slot.png)<br>![](resources/thumbnails/klingon/dew-point-slot.png)<br>![](resources/thumbnails/romulan/dew-point-slot.png) | **Days Left**<br>![](resources/thumbnails/days-left-slot.png)<br>![](resources/thumbnails/klingon/days-left-slot.png)<br>![](resources/thumbnails/romulan/days-left-slot.png) |
 | **Weeks Left**<br>![](resources/thumbnails/weeks-left-slot.png)<br>![](resources/thumbnails/klingon/weeks-left-slot.png)<br>![](resources/thumbnails/romulan/weeks-left-slot.png) | **Weekday Dots**<br>![](resources/thumbnails/weekday-dots-slot.png)<br>![](resources/thumbnails/klingon/weekday-dots-slot.png)<br>![](resources/thumbnails/romulan/weekday-dots-slot.png) | **Phone Battery**<br>![](resources/thumbnails/phone-battery-slot.png)<br>![](resources/thumbnails/klingon/phone-battery-slot.png)<br>![](resources/thumbnails/romulan/phone-battery-slot.png) | **Stock**<br>![](resources/thumbnails/stock-slot.png)<br>![](resources/thumbnails/klingon/stock-slot.png)<br>![](resources/thumbnails/romulan/stock-slot.png) | **Crypto**<br>![](resources/thumbnails/crypto-slot.png)<br>![](resources/thumbnails/klingon/crypto-slot.png)<br>![](resources/thumbnails/romulan/crypto-slot.png) | | |
 
-Alternate Time Zone labels its bar with the city you pick, and reads ZONE 1 until you pick one. The week readouts start the week on Monday. Weekday Dots lights today among the seven days.
+**Alternate Time Zone** labels its bar with your chosen city, or `ZONE 1` until you pick one. Week readouts start on Monday, and **Weekday Dots** lights today across the seven days.
 
 ### Tall Panels
 
-These fill the top and bottom panels of a column, in either column. Their names end in Block.
+Span both rows of a column (left or right). Names end in **Block**.
 
 | | | | | |
 |:--:|:--:|:--:|:--:|:--:|
@@ -167,11 +173,11 @@ These fill the top and bottom panels of a column, in either column. Their names 
 | **UV Index Block**<br>![](resources/thumbnails/uv-block-tall.png)<br>![](resources/thumbnails/klingon/uv-block-tall.png)<br>![](resources/thumbnails/romulan/uv-block-tall.png) | **Hour Progress Block**<br>![](resources/thumbnails/hour-progress-block-tall.png)<br>![](resources/thumbnails/klingon/hour-progress-block-tall.png)<br>![](resources/thumbnails/romulan/hour-progress-block-tall.png) | **Day Progress Block**<br>![](resources/thumbnails/day-progress-block-tall.png)<br>![](resources/thumbnails/klingon/day-progress-block-tall.png)<br>![](resources/thumbnails/romulan/day-progress-block-tall.png) | **Week Progress Block**<br>![](resources/thumbnails/week-progress-block-tall.png)<br>![](resources/thumbnails/klingon/week-progress-block-tall.png)<br>![](resources/thumbnails/romulan/week-progress-block-tall.png) | **Year Progress Block**<br>![](resources/thumbnails/year-progress-block-tall.png)<br>![](resources/thumbnails/klingon/year-progress-block-tall.png)<br>![](resources/thumbnails/romulan/year-progress-block-tall.png) |
 | **Next Event Block**<br>![](resources/thumbnails/event-block-tall.png)<br>![](resources/thumbnails/klingon/event-block-tall.png)<br>![](resources/thumbnails/romulan/event-block-tall.png) | **Stock Block**<br>![](resources/thumbnails/stock-block-tall.png)<br>![](resources/thumbnails/klingon/stock-block-tall.png)<br>![](resources/thumbnails/romulan/stock-block-tall.png) | **Crypto Block**<br>![](resources/thumbnails/crypto-block-tall.png)<br>![](resources/thumbnails/klingon/crypto-block-tall.png)<br>![](resources/thumbnails/romulan/crypto-block-tall.png) | | |
 
-The Sensors Block shows the weather glyph, the conditions, and a bigger temperature. The Heart Rate Block's bar shows where the reading sits in today's range, and the Next Alarm Block's fills over the day before it rings.
+**Sensors Block** shows the weather icon, conditions, and a larger temperature. **Heart Rate Block** plots your current reading within today's range, and **Next Alarm Block** fills up as your alarm approaches.
 
 ### Wide Panels
 
-These fill a row, the top or the bottom.
+Span an entire row (top or bottom).
 
 | | | |
 |:--:|:--:|:--:|
@@ -184,11 +190,11 @@ These fill a row, the top or the bottom.
 | **Next Sunrise / Sunset and Countdown**<br>![](resources/thumbnails/sun-next-wide-wide.png)<br>![](resources/thumbnails/klingon/sun-next-wide-wide.png)<br>![](resources/thumbnails/romulan/sun-next-wide-wide.png) | **Compact Clock**<br>![](resources/thumbnails/clock-compact-wide.png) | **Compact Date (STARDATE)**<br>![](resources/thumbnails/stardate-compact-wide.png) |
 | **Stock Bar (STOCKS)**<br>![](resources/thumbnails/stock-bar-wide.png)<br>![](resources/thumbnails/klingon/stock-bar-wide.png)<br>![](resources/thumbnails/romulan/stock-bar-wide.png) | **Crypto Bar**<br>![](resources/thumbnails/crypto-bar-wide.png)<br>![](resources/thumbnails/klingon/crypto-bar-wide.png)<br>![](resources/thumbnails/romulan/crypto-bar-wide.png) | |
 
-After dark the Daylight Bar fills towards the next sunrise. Now Playing needs a Pebble app music plugin.
+After sunset, **Daylight Bar** fills toward the next sunrise. **Now Playing** requires a Pebble app music plugin.
 
 ### Full Panels
 
-These fill all four panels of a grid. Clock and Date go on Tactical only, once each, and their compact versions under Wide Panels count as the same clock and date.
+Fill an entire 4-panel grid. **Clock** and **Date** go on **Tactical** only, once each, and their Compact versions under Wide Panels share that limit.
 
 | | | |
 |:--:|:--:|:--:|
@@ -197,71 +203,66 @@ These fill all four panels of a grid. Clock and Date go on Tactical only, once e
 | **Watchlist**<br>![](resources/thumbnails/watchlist-full.png)<br>![](resources/thumbnails/klingon/watchlist-full.png)<br>![](resources/thumbnails/romulan/watchlist-full.png) | **Crypto Watchlist (CRYPTO)**<br>![](resources/thumbnails/crypto-watchlist-full.png)<br>![](resources/thumbnails/klingon/crypto-watchlist-full.png)<br>![](resources/thumbnails/romulan/crypto-watchlist-full.png) | |
 | **Clock**<br>![](resources/thumbnails/clock-full.png) | **Date (STARDATE)**<br>![](resources/thumbnails/stardate-full.png) | |
 
-Heart Rate Today shows the day's high, average, and low beside your heart rate now. Steps Today shows the total, your busiest hour, this hour, and your active minutes. The Agenda shows your next few calendar events.
+**Heart Rate Today** shows your current BPM alongside the day's high, average, and low. **Steps Today** shows your total, busiest hour, current hour, and active minutes. **Agenda** lists your upcoming calendar events.
 
 ## Themes
 
+Each theme is shown on Pebble Time 2 (top) and Pebble Round 2 (bottom):
+
 | | | | | |
 |:--:|:--:|:--:|:--:|:--:|
-| **Classic**<br><img src=".github/images/lcars-stardate/theme_classic.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_classic_gabbro.gif" width="75"> | **Nemesis Blue**<br><img src=".github/images/lcars-stardate/theme_nemesis-blue.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_nemesis-blue_gabbro.gif" width="75"> | **Classic Mono**<br><img src=".github/images/lcars-stardate/theme_mono.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_mono_gabbro.gif" width="75"> | **Voyager**<br><img src=".github/images/lcars-stardate/theme_voyager.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_voyager_gabbro.gif" width="75"> | **Voyager Mono**<br><img src=".github/images/lcars-stardate/theme_voyager-mono.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_voyager-mono_gabbro.gif" width="75"> |
-| **Lower Decks**<br><img src=".github/images/lcars-stardate/theme_lower-decks.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_lower-decks_gabbro.gif" width="75"> | **Lower Decks Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-mono.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_lower-decks-mono_gabbro.gif" width="75"> | **Lower Decks PADD**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_lower-decks-padd_gabbro.gif" width="75"> | **Lower Decks PADD Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd-mono.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_lower-decks-padd-mono_gabbro.gif" width="75"> | **Deep Space Nine**<br><img src=".github/images/lcars-stardate/theme_deep-space-nine.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_deep-space-nine_gabbro.gif" width="75"> |
-| **Defiant**<br><img src=".github/images/lcars-stardate/theme_defiant.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_defiant_gabbro.gif" width="75"> | **Borg Replica**<br><img src=".github/images/lcars-stardate/theme_borg-replica.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_borg-replica_gabbro.gif" width="75"> | **Klingon Replica**<br><img src=".github/images/lcars-stardate/theme_klingon-replica.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_klingon-replica_gabbro.gif" width="75"> | **Cardassian Replica**<br><img src=".github/images/lcars-stardate/theme_cardassian-replica.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_cardassian-replica_gabbro.gif" width="75"> | **Romulan Replica**<br><img src=".github/images/lcars-stardate/theme_romulan-replica.gif" width="75"><br><img src=".github/images/lcars-stardate/theme_romulan-replica_gabbro.gif" width="75"> |
+| **Classic**<br><img src=".github/images/lcars-stardate/theme_classic.gif" width="75" alt="Classic on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_classic_gabbro.gif" width="75" alt="Classic on Pebble Round 2"> | **Nemesis Blue**<br><img src=".github/images/lcars-stardate/theme_nemesis-blue.gif" width="75" alt="Nemesis Blue on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_nemesis-blue_gabbro.gif" width="75" alt="Nemesis Blue on Pebble Round 2"> | **Classic Mono**<br><img src=".github/images/lcars-stardate/theme_mono.gif" width="75" alt="Classic Mono on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_mono_gabbro.gif" width="75" alt="Classic Mono on Pebble Round 2"> | **Voyager**<br><img src=".github/images/lcars-stardate/theme_voyager.gif" width="75" alt="Voyager on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_voyager_gabbro.gif" width="75" alt="Voyager on Pebble Round 2"> | **Voyager Mono**<br><img src=".github/images/lcars-stardate/theme_voyager-mono.gif" width="75" alt="Voyager Mono on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_voyager-mono_gabbro.gif" width="75" alt="Voyager Mono on Pebble Round 2"> |
+| **Lower Decks**<br><img src=".github/images/lcars-stardate/theme_lower-decks.gif" width="75" alt="Lower Decks on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_lower-decks_gabbro.gif" width="75" alt="Lower Decks on Pebble Round 2"> | **Lower Decks Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-mono.gif" width="75" alt="Lower Decks Mono on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_lower-decks-mono_gabbro.gif" width="75" alt="Lower Decks Mono on Pebble Round 2"> | **Lower Decks PADD**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd.gif" width="75" alt="Lower Decks PADD on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_lower-decks-padd_gabbro.gif" width="75" alt="Lower Decks PADD on Pebble Round 2"> | **Lower Decks PADD Mono**<br><img src=".github/images/lcars-stardate/theme_lower-decks-padd-mono.gif" width="75" alt="Lower Decks PADD Mono on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_lower-decks-padd-mono_gabbro.gif" width="75" alt="Lower Decks PADD Mono on Pebble Round 2"> | **Deep Space Nine**<br><img src=".github/images/lcars-stardate/theme_deep-space-nine.gif" width="75" alt="Deep Space Nine on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_deep-space-nine_gabbro.gif" width="75" alt="Deep Space Nine on Pebble Round 2"> |
+| **Defiant**<br><img src=".github/images/lcars-stardate/theme_defiant.gif" width="75" alt="Defiant on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_defiant_gabbro.gif" width="75" alt="Defiant on Pebble Round 2"> | **Borg Replica**<br><img src=".github/images/lcars-stardate/theme_borg-replica.gif" width="75" alt="Borg Replica on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_borg-replica_gabbro.gif" width="75" alt="Borg Replica on Pebble Round 2"> | **Klingon Replica**<br><img src=".github/images/lcars-stardate/theme_klingon-replica.gif" width="75" alt="Klingon Replica on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_klingon-replica_gabbro.gif" width="75" alt="Klingon Replica on Pebble Round 2"> | **Cardassian Replica**<br><img src=".github/images/lcars-stardate/theme_cardassian-replica.gif" width="75" alt="Cardassian Replica on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_cardassian-replica_gabbro.gif" width="75" alt="Cardassian Replica on Pebble Round 2"> | **Romulan Replica**<br><img src=".github/images/lcars-stardate/theme_romulan-replica.gif" width="75" alt="Romulan Replica on Pebble Time 2"><br><img src=".github/images/lcars-stardate/theme_romulan-replica_gabbro.gif" width="75" alt="Romulan Replica on Pebble Round 2"> |
 
 ## Weather Sources
 
-- **Pebble App: Preferred Source:** the weather plugin you prefer in the Pebble app, such as its own Weather or Weather Enhanced. It needs plugins turned on.
-- **Open-Meteo:** free, with no account or key.
+- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or **Weather Enhanced**, and needs Location permission. It follows the Pebble app's first weather location and units, so LCARS Stardate hides its own unit and location rows. The coordinates readout needs a plugin that sends them, such as Weather Enhanced.
+- **Open-Meteo:** Free, with no account or API key. Uses your phone's GPS when **Enable Phone GPS** is on, or your **Manual Location** otherwise.
 
-For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source. The Plugins This Face Supports panel on the settings page links it.
+Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (linked under *Plugins This Face Supports* on the settings page), add your API key in its settings, and select **Pebble App: Preferred Source**.
 
-> [!WARNING]
-> LCARS Stardate does not need plugins today. If the Pebble app ever makes them the default, the face's own sources may go and the weather would need a plugin.
-
-**From a Plugin.** The weather follows the Pebble app's first weather location and its units, so the face hides its own unit and location settings. The coordinates need a plugin that sends them, such as Weather Enhanced.
-
-**From Open-Meteo.** With Enable Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
-
-**When It Refreshes.** Every 30 minutes, and straight away after you save a weather setting. The watch keeps the last good reading while a fetch fails.
+The watch updates the weather every 30 minutes, and right away when you save a weather setting. If a fetch fails, it keeps the last good reading.
 
 ## Stocks and Crypto
 
-The stock and crypto panels read from a stock plugin in the Pebble app, so they need plugins turned on. Your tickers live in the plugin's own settings, and the face keeps no list of its own.
+Stock and crypto panels read from a stock plugin from the Pebble app store, such as **Stocks + Crypto**. Your tickers live in the plugin's own settings:
 
-- **Stocks + Crypto** serves both, and can use your own Finnhub, Twelve Data, or Alpha Vantage key. The Plugins This Face Supports panel on the settings page links it.
-- **Pebble's Stocks** fills the stock panels only.
+- **Stocks + Crypto:** Serves both stocks and crypto, and can use your own Finnhub, Twelve Data, or Alpha Vantage API key (linked under *Plugins This Face Supports*).
+- **Pebble's Stocks:** Fills the stock panels only, with no API key needed.
 
-Each panel shows the first four of its kind, so put the ones you care about most at the top of the plugin's list. Stocks + Crypto mixes its crypto into the stock list, so a coin among your first four shows on the stock panels too, where one worth under a cent reads 0.00. The crypto panels keep its first digits past the zeros. A triangle points up while a quote rises and down while it falls, and a quote the plugin cannot fetch shows why, such as RATE LIMIT.
+Each panel displays the first 4 symbols of its type, so put your priorities at the top of the plugin's list. Because **Stocks + Crypto** mixes crypto into the stock list, coins among your first 4 also appear on stock panels, where sub-cent coins round to `0.00`. Dedicated crypto panels keep the first significant digits past the zeros. An up or down triangle shows price direction, and failed quotes show the reason, such as `RATE LIMIT`.
 
 ## Calendar
 
-The Agenda and Next Event panels read from a calendar plugin in the Pebble app, so they need plugins turned on.
+The **Agenda** and **Next Event** panels read from a Pebble app calendar plugin and require Calendar permission for LCARS Stardate:
 
-- **Pebble's Calendar** reads the calendars on your phone, the ones switched on in the Pebble app's calendar settings.
-- **Calendar Enhanced + iCal** adds up to two iCal links to them. The Plugins This Face Supports panel on the settings page links it.
+- **Pebble's Calendar:** Reads the calendars enabled in your Pebble app's calendar settings.
+- **Calendar Enhanced + iCal:** Adds up to 2 iCal feeds alongside your phone calendars (linked under *Plugins This Face Supports*).
 
 ## Known Limitations
 
-- With the plugin picked and plugins turned off in the Pebble app, the weather reads NO PLUGIN until they are back on.
-- With plugins turned off, the calendar panels keep the events they last had, and those drop off as they pass.
-- The round layouts have only run in an emulator so far, since my own Pebble Round 2 has not arrived. Please [tell me](#bugs-and-requests) if anything looks off on yours.
-- Sunrise, Sunset, Next Alarm, and Alternate Time Zone always read in 24-hour time, since an AM or PM has no room beside the glyph.
-- A panel's bar holds nine characters, so Alternate Time Zone shows the first nine letters of a longer city name.
+- With no weather plugin enabled, **Pebble App: Preferred Source** weather shows `NO PLUGIN` until one is back.
+- With the calendar plugin disabled or missing, the calendar panels keep the events they last had, and each drops off as it passes.
+- Round layouts have only run in an emulator so far, since my Pebble Round 2 has not arrived yet. Please [let me know](#bugs-and-requests) if anything looks off on yours.
+- Sunrise, Sunset, Next Alarm, and Alternate Time Zone always use 24-hour time so the icon fits cleanly beside the value.
+- Panel bars fit up to 9 characters, so **Alternate Time Zone** shows the first 9 letters of a longer city name.
 
 ## Credits
 
-- **LCARS Design:** The Starfleet frames are traced from the LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com), with modifications. The Klingon and Romulan frames are my own.
+- **LCARS Design:** Starfleet frames are traced from the LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com), with modifications. The Klingon and Romulan frames are my own.
 - **Typography:** [Antonio](https://fonts.google.com/specimen/Antonio).
-- **Glyphs:** Heart, step, thermometer, UV, spark, fire, snooze, late, calendar, globe, alarm, and volume icons from [UXWing](https://uxwing.com).
-- **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons), for the weather, the sun, humidity, wind, and the moon phases.
-- **Bluetooth Icons:** Bluetooth on and slash icons from [SVG Repo](https://www.svgrepo.com).
-- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Icons:** Heart, step, thermometer, UV, spark, fire, snooze, late, calendar, globe, alarm, and volume icons from [UXWing](https://uxwing.com).
+- **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons) for weather, sun, humidity, wind, and moon phases.
+- **Bluetooth Icons:** Bluetooth connected and disconnected icons from [SVG Repo](https://www.svgrepo.com).
+- **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 
-The licences these come under are in [NOTICES](NOTICES.md).
+Full licence details are in [NOTICES](NOTICES.md).
 
 ## Changelog
 
-Each release is in [CHANGELOG.md](CHANGELOG.md), and its notes on [Releases](https://github.com/AKlitbo/pebble-watchface-lcars/releases) are that version's entry. Releases up to 1.11.0 first came out from my [pebble-watchfaces](https://github.com/AKlitbo/pebble-watchfaces) repository, so they show the date I copied them here, and each note opens with its real date.
+See [CHANGELOG.md](CHANGELOG.md) for release history (also published on [Releases](https://github.com/AKlitbo/pebble-watchface-lcars/releases)). Releases up to `1.11.0` first came out from my [pebble-watchfaces](https://github.com/AKlitbo/pebble-watchfaces) repository, so their GitHub release dates reflect when I copied them here. Each release note opens with its real date.
 
 ## Bugs and Requests
 
@@ -269,68 +270,69 @@ Please open bugs and requests in [pebble-watchfaces](https://github.com/AKlitbo/
 
 ## Building It Yourself
 
-You need [`paf`](https://github.com/AKlitbo/pebble-app-framework-cli#install) and the Pebble SDK. I run everything from WSL, since the build needs the SDK and `paf sync` installs `node_modules` for whichever system runs it. `paf doctor` tells you if anything is missing.
+You need [`paf`](https://github.com/AKlitbo/pebble-app-framework-cli#install) and the Pebble SDK. I run everything from WSL since the build needs the SDK and `paf sync` installs platform-specific `node_modules`. Run `paf doctor` to check for anything missing.
 
 ```sh
-paf sync                                     # fills paf/ from the framework tag in paf.config.json and installs node_modules
-paf build lcars-stardate [--clean]           # the .pbw, into targets/lcars-stardate/build/, from WSL with the Pebble SDK installed
-paf gen lcars-stardate all                   # every generator: the Clay components, icons, thumbnails, and theme previews
-paf gen lcars-stardate <kind>                # one of clay, icons, thumbnails, or theme-previews
-npm run gen:frames                           # packs the frame tables in src/frames into resources/data, from WSL
-npm run gen:ring-letters                     # packs the letters the round frames' words are drawn from
-paf tool lcars-stardate clay-preview         # the settings page in a browser, from the dev plugin
-paf tool lcars-stardate tap-walk             # screenshot every state of the dev walk, from WSL
+paf sync                                     # populate paf/ from the tag in paf.config.json and install node_modules
+paf build lcars-stardate [--clean]           # build the .pbw into targets/lcars-stardate/build/ (run in WSL with Pebble SDK)
+paf gen lcars-stardate all                   # run all generators: Clay components, icons, thumbnails, and theme previews
+paf gen lcars-stardate <kind>                # run one generator: clay, icons, thumbnails, or theme-previews
+npm run gen:frames                           # pack frame tables from src/frames into resources/data (WSL)
+npm run gen:ring-letters                     # pack curved ring-letter glyphs for round frames
+paf tool lcars-stardate clay-preview         # open the Clay settings page in a browser (dev plugin)
+paf tool lcars-stardate tap-walk             # capture screenshots for every state of the dev walk (WSL)
 ```
 
 CI runs these checks, and so do I before I push:
 
 ```sh
 paf test
-paf lint [--fix]                             # the house style, from the code-style plugin
-paf format --check                           # the CSS, JSON, and YAML formatting
+paf lint [--fix]                             # code style checks (code-style plugin)
+paf format --check                           # CSS, JSON, and YAML formatting
 paf typecheck
-paf check                                    # the Clay components, icons, thumbnails, and theme previews are still current
+paf check                                    # verify generated Clay components, icons, thumbnails, and theme previews are current
 ```
 
-`paf pin lcars-stardate <tag>` moves the face to another framework release and prints the breaking changes between the two tags.
+Use `paf pin lcars-stardate <tag>` to move the face to another framework release. It prints breaking changes between the two tags first.
 
-Never edit a file with `.g.` in its name by hand. Rerun the matching `paf gen lcars-stardate <kind>`, and `paf check` says which one is out of date. The files in `resources/data/` come from `npm run gen:frames` and `npm run gen:ring-letters` instead, and `paf test` fails when one is out of date.
+> [!NOTE]
+> Never edit `*.g.*` files by hand. Rerun the matching `paf gen lcars-stardate <kind>` command, and `paf check` reports any that are out of date. Files in `resources/data/` come from `npm run gen:frames` and `npm run gen:ring-letters`, and are verified by `paf test`.
 
 ### Project Structure
 
-* **`pebble.appinfo.json`**: the face's identity (uuid, version, message keys, resources).
-* **`src/`**: `src/c/` is the watch code, `src/pkjs/` the settings page and the phone side, `src/data/` the starting layout the settings page offers, and `src/frames/` every frame as tables of shapes in C, in a folder for each of Starfleet, Klingon, and Romulan. `src/frames/round/` holds the ones for a round watch, with Orbit's in a folder of their own.
-* **`resources/`**: the fonts, icons, Clay thumbnails, and `data/`, the packed frame tables and ring letters.
-* **`tools/frame-render/`**: the packer `npm run gen:frames` runs, and a tool that draws every frame on the computer.
-* **`tools/ring-letters/`**: the packer `npm run gen:ring-letters` runs, which reads the letters' outlines from the font.
-* **`config/`**: the face's test and typecheck setup. The lint comes from the framework's `code-style` plugin.
-* **`paf/`**: the shared [framework](https://github.com/AKlitbo/pebble-app-framework), filled by `paf sync` from the tag in `paf.config.json` and gitignored. `paf.config.json` also lists the plugins the face uses.
-* **`targets/<target>/`**: the build sandbox waf runs in, generated and gitignored.
-* **`vendor/`**: the third-party source SVGs the icons render from (gitignored, see [Third-Party Assets](#third-party-assets)).
+* **`pebble.appinfo.json`:** Watchface identity (UUID, version, message keys, resources).
+* **`src/`:** `src/c/` (watch code), `src/pkjs/` (Clay settings page and phone-side JS), `src/data/` (starter layouts), and `src/frames/` (C shape tables organized into Starfleet, Klingon, and Romulan folders). Round frames live in `src/frames/round/`, with Orbit in its own folder.
+* **`resources/`:** Fonts, icons, Clay thumbnails, and `data/` (packed frame tables and ring letters).
+* **`tools/frame-render/`:** Packer invoked by `npm run gen:frames`, plus a desktop preview renderer.
+* **`tools/ring-letters/`:** Packer invoked by `npm run gen:ring-letters` that reads curved letter outlines from the font.
+* **`config/`:** Test and TypeScript configs. Linting comes from the framework's `code-style` plugin.
+* **`paf/`:** Shared [framework](https://github.com/AKlitbo/pebble-app-framework), populated by `paf sync` from `paf.config.json` and gitignored. `paf.config.json` also lists enabled plugins.
+* **`targets/<target>/`:** Generated waf build sandbox, gitignored.
+* **`vendor/`:** Third-party source SVGs read by the icons generator (gitignored, see [Third-Party Assets](#third-party-assets)).
 
 ## How I Release It
 
-I push a `lcars-stardate-v<version>` tag, and [release.yml](.github/workflows/release.yml) builds the face, takes the notes from the matching [changelog](CHANGELOG.md) section, and publishes the `.pbw`.
+I push an `lcars-stardate-v<version>` tag, and [release.yml](.github/workflows/release.yml) builds the face, pulls the notes from the matching [CHANGELOG.md](CHANGELOG.md) section, and publishes the `.pbw`.
 
 ```sh
-# date the [1.16.0] heading in CHANGELOG.md first, then
-git tag lcars-stardate-v1.16.0
-git push origin lcars-stardate-v1.16.0
+# date the [2.2.0] heading in CHANGELOG.md first, then:
+git tag lcars-stardate-v2.2.0
+git push origin lcars-stardate-v2.2.0
 ```
 
-The workflow first checks that the tag matches `version` in `pebble.appinfo.json`, the changelog entry is dated, the tag isn't already released, and `paf/` holds a released framework.
+Before building, the workflow checks that the tag matches `version` in `pebble.appinfo.json`, the changelog entry is dated, the tag has not already been released, and `paf/` uses a released framework tag.
 
 ---
 
 ## Third-Party Assets
 
-The repo holds the fonts and the icon PNGs, each under its own licence, listed in [NOTICES](NOTICES.md). The SVGs behind the icons aren't mine to share, so they aren't in the repo. To regenerate the icons, download them into `vendor/weather-icons/`, `vendor/uxwing/`, and `vendor/svgrepo/`. The Starfleet frames were designed on the LCARS template from [TheLCARS.com](https://www.thelcars.com). Please visit the site and support its creator.
+The repo holds the fonts and icon PNGs under their own licences, listed in [NOTICES](NOTICES.md). The source SVGs behind the icons are not mine to share, so they are not in the repo. To regenerate icons, download them into `vendor/weather-icons/`, `vendor/uxwing/`, and `vendor/svgrepo/`. The Starfleet frames were designed on the LCARS template from [TheLCARS.com](https://www.thelcars.com). Please visit the site and support its creator.
 
 ## Licence
 
 **Source Code:** © 2026 Andrew Klitbo (Null Syntax). I release it under the [PolyForm Noncommercial License 1.0.0](LICENSE), which keeps it in line with the noncommercial LCARS assets and the *Star Trek* fan project guidelines. The shared framework in `paf/` is dual-licensed, and I use it under the PolyForm option.
 
-You can use, change, fork, and share it for anything **noncommercial**, such as personal use, hobby projects, or study. See [LICENSE](LICENSE) for the full terms.
+You can use, modify, fork, and share it for anything **noncommercial**, such as personal use, hobby projects, or study. See [LICENSE](LICENSE) for the full terms.
 
 ## Disclaimer
 

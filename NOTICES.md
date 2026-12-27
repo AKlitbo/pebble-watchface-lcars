@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-LCARS Stardate is under the PolyForm Noncommercial License, see [LICENSE](LICENSE). The shared framework it builds on (`paf/`) is used under the PolyForm option of its dual licence. The face bundles the third-party work below, each of which keeps its own licence. This file is how those licences are passed on to anyone the watchface or this repository is given to.
+LCARS Stardate is under the PolyForm Noncommercial License, see [LICENSE](LICENSE). The shared framework it builds on (`paf/`) is used under the PolyForm option of its dual licence. The face bundles the third-party work below, each of which keeps its own licence. This file passes those licences on to anyone who receives the watchface or this repository.
 
 For who made these and what they are used for, see the Credits section of the [README](README.md).
 
@@ -16,11 +16,11 @@ The SVG sources for the weather and glyph icons are not in this repository. They
 
 - **[Weather Icons by Erik Flowers](https://github.com/erikflowers/weather-icons)**: SIL Open Font License 1.1 for the font, MIT for the code. Rendered PNGs bundled
 - **[UXWing](https://uxwing.com)** (the health, weather, time and system glyphs): the [UXWing licence](https://uxwing.com/license/), which allows use without attribution but does not allow redistributing the icons themselves. SVG sources fetched separately, rendered PNGs bundled
-- **[SVG Repo](https://www.svgrepo.com)** (the bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). Rendered PNGs bundled
+- **[SVG Repo](https://www.svgrepo.com)** (the Bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). Rendered PNGs bundled
 
 ## Template
 
-- **LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com)**: the HTML/CSS the Starfleet frames were designed in. The frames the face draws for them are traced from those pages, with modifications, and the template itself isn't bundled. The Klingon and Romulan frames don't use it. Please visit the site to download it and support the creator.
+- **LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com)**: the HTML/CSS the Starfleet frames were designed in. The Starfleet frames are traced from those pages, with modifications. The template itself is not bundled, and the Klingon and Romulan frames do not use it. Please visit the site to download it and support the creator.
 
 ## Trademarks
 
