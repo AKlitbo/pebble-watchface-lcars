@@ -11,7 +11,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { readSettingsPage } from '../../../paf/tools/manifest/build-manifests';
 import { pageAssetFiles } from '../../../paf/tools/pkjs/own-page';
-import { MASK_PICTURES } from '../build/pictures';
+import { framePicture, panelPicture } from '../build/pictures';
 import type { WatchPicture } from '../build/pictures';
 import { READOUTS } from '../build/catalogue';
 import { LAYOUT_COUNT, LAYOUT_KLINGON_TACTICAL, LAYOUT_ORBIT, LAYOUT_ROMULAN_TACTICAL, LAYOUT_TACTICAL } from '../model/geometry';
@@ -58,8 +58,8 @@ function asked(platform: string): string[] {
           for (const labels of [0, 1]) {
             const look = lookOn(layout, mirrored, theme, labels);
 
-            names.push(...namesOf(MASK_PICTURES.frame(look, platform, mesh)));
-            names.push(...READOUTS.flatMap((readout) => namesOf(MASK_PICTURES.panel(readout.id, look, platform, { box, mesh }))));
+            names.push(...namesOf(framePicture(look, platform, mesh)));
+            names.push(...READOUTS.flatMap((readout) => namesOf(panelPicture(readout.id, look, platform, { box, mesh }))));
           }
         }
       }
@@ -69,7 +69,7 @@ function asked(platform: string): string[] {
   for (const layout of [LAYOUT_TACTICAL, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL]) {
     for (let theme = 0; theme < THEME_COUNT; theme++) {
       for (const labels of [0, 1]) {
-        names.push(...READOUTS.flatMap((readout) => namesOf(MASK_PICTURES.panel(readout.id, lookOn(layout, false, theme, labels), platform))));
+        names.push(...READOUTS.flatMap((readout) => namesOf(panelPicture(readout.id, lookOn(layout, false, theme, labels), platform))));
       }
     }
   }

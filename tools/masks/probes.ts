@@ -15,7 +15,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { hexFromRgb, rgbFromHex } from '../../paf/plugins/thumbnails/masks/colours.ts';
+import { argbByte, readPalettes as readProbeFile, savePalettes as saveProbeFile } from '../../paf/plugins/thumbnails/masks/probe-file.ts';
+import type { ProbeFileLayout } from '../../paf/plugins/thumbnails/masks/probe-file.ts';
 import type { ProbePalettes, ProbeScheme, ProbeShape } from '../../paf/plugins/thumbnails/masks/scheme.ts';
 import { CULTURE_ROLES, THEME_ROLES } from '../../src/settings-app/data/theme-colours.g.ts';
 import type { CultureRole, ThemeRole } from '../../src/settings-app/data/theme-colours.g.ts';
@@ -47,12 +48,6 @@ export const DECODE_NAMES = ['classic', 'nemesis-blue', 'mono', 'klingon', 'voya
  */
 const DRAWN_FIXED = [0x00, 0x3f, 0x15, 0x2a];
 
-/** One probe in mask-probes.json, each role's colour as css hex. */
-type ProbeEntry = { theme: Record<ThemeRole, string>; culture: Record<CultureRole, string> };
-
-/** mask-probes.json: each probe by name. */
-export type ProbeFile = Record<(typeof PROBE_NAMES)[number], ProbeEntry>;
-
 /** One probe's roles, split out of its palette. */
 export type ProbeRoles = { theme: Record<ThemeRole, number>; culture: Record<CultureRole, number> };
 
@@ -73,40 +68,21 @@ export function rolesOf(palette: number[]): ProbeRoles {
   return { theme, culture };
 }
 
+/** mask-probes.json as the framework reads and writes it: each probe's theme roles, then its culture roles, a role a line. */
+export const PROBE_FILE: ProbeFileLayout = {
+  file: PROBES_JSON,
+  probes: PROBE_NAMES,
+  groups: [THEME_ROLES, CULTURE_ROLES],
+  groupNames: ['theme', 'culture'],
+};
+
 /**
- * Reads mask-probes.json into palettes, checking each probe names every role.
+ * The committed palettes.
  *
- * @param data The parsed file.
  * @return The palettes in probe order A, B, C.
  */
-export function palettesFromFile(data: ProbeFile): ProbePalettes {
-  return PROBE_NAMES.map((name) => {
-    const entry = data[name];
-
-    if (!entry || !entry.theme || !entry.culture) {
-      throw new Error(`mask-probes.json has no probe ${name}`);
-    }
-
-    return [...THEME_ROLES.map((role) => rgbFromHex(entry.theme[role])), ...CULTURE_ROLES.map((role) => rgbFromHex(entry.culture[role]))];
-  });
-}
-
-/**
- * mask-probes.json's text, laid out the way Prettier writes it, one role a line.
- *
- * @param palettes The palettes.
- * @return The file's text.
- */
-export function probeFileText(palettes: ProbePalettes): string {
-  const block = (names: readonly string[], colours: number[]) => names.map((role, at) => `      "${role}": "${hexFromRgb(colours[at])}"`).join(',\n');
-  const probes = palettes.map((palette, probe) => {
-    const theme = block(THEME_ROLES, palette.slice(0, THEME_ROLES.length));
-    const culture = block(CULTURE_ROLES, palette.slice(THEME_ROLES.length));
-
-    return `  "${PROBE_NAMES[probe]}": {\n    "theme": {\n${theme}\n    },\n    "culture": {\n${culture}\n    }\n  }`;
-  });
-
-  return '{\n' + probes.join(',\n') + '\n}\n';
+export function readPalettes(): ProbePalettes {
+  return readProbeFile(PROBE_FILE);
 }
 
 /**
@@ -115,16 +91,7 @@ export function probeFileText(palettes: ProbePalettes): string {
  * @param palettes The palettes.
  */
 export function savePalettes(palettes: ProbePalettes): void {
-  fs.writeFileSync(PROBES_JSON, probeFileText(palettes));
-}
-
-/**
- * The committed palettes.
- *
- * @return The palettes in probe order A, B, C.
- */
-export function readPalettes(): ProbePalettes {
-  return palettesFromFile(JSON.parse(fs.readFileSync(PROBES_JSON, 'utf8')));
+  saveProbeFile(PROBE_FILE, palettes);
 }
 
 /**
@@ -248,11 +215,6 @@ export const LCARS_PROBES: ProbeScheme<Formula, Look> = {
   decodeLooks: (palettes) => decodeLooksOf(palettes, 'klingon'),
   probes: PROBE_SHAPE,
 };
-
-/** A 6 bit colour as the watch's argb byte, with both alpha bits set. */
-function argbByte(rgb: number): string {
-  return '0x' + (0xc0 | rgb).toString(16).toUpperCase();
-}
 
 /**
  * The dev build's header, mask_probes.g.h: each probe's theme row and culture colours. theme.c includes it

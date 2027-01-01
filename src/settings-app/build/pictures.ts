@@ -74,51 +74,6 @@ export interface PanelPlace {
   cell?: number;
 }
 
-/** Where the Build page's pictures come from. */
-export interface BuildPictures {
-  /**
-   * The frame layer: the whole face for a look on a watch, with the clock, the bars, and the rail, under the
-   * panels.
-   *
-   * @param look The look.
-   * @param platform The watch.
-   * @param mesh Whether the clock mesh shows, which a Klingon or Romulan frame draws behind its clock.
-   * @return The picture.
-   */
-  frame(look: Look, platform: string, mesh: boolean): WatchPicture;
-  /**
-   * One panel's layer, in its shape and the look's frame style and theme. Placed, it is laid over the box it
-   * covers on the watch, on the frame there. Unplaced, it is the panel's own box, for a palette tile, its sheet,
-   * and the drag ghost.
-   *
-   * @param id The readout the watch draws there, a stand-in already swapped in on a watch with no sensor.
-   * @param look The look.
-   * @param platform The watch.
-   * @param place Where it sits on the watch, or left out for the panel on its own.
-   * @return The picture, or null for a readout with none, which the page draws as its tint and emoji.
-   */
-  panel(id: number, look: Look, platform: string, place?: PanelPlace): WatchPicture | null;
-  /**
-   * The frame alone under a placed panel the page draws itself, a Plugin panel, which the watch paints straight
-   * over the frame.
-   *
-   * @param look The look.
-   * @param platform The watch.
-   * @param place Where it sits on the watch.
-   * @return The picture, or null for a frame the layers do not hold.
-   */
-  under(look: Look, platform: string, place: PanelPlace): WatchPicture | null;
-  /**
-   * A layout card's picture.
-   *
-   * @param layout One of the LAYOUT_ numbers.
-   * @param look The look the card would change.
-   * @param platform The watch.
-   * @return The picture.
-   */
-  card(layout: number, look: Look, platform: string): WatchPicture;
-}
-
 /** The size a panel's pictures are filed under: slot for one cell, else its shape. */
 const SIZES: Record<Shape, string> = { single: 'slot', tall: 'tall', wide: 'wide', full: 'full' };
 
@@ -190,70 +145,102 @@ function layerKey(layer: { name: string; colours: number[] }): string {
 }
 
 /**
- * The pictures painted from the masks: each look's frame layer and watch mask for the watch, each panel's mask
- * over the frame under it, and the theme previews for the layout cards.
+ * The frame layer: the whole face for a look on a watch, with the clock, the bars, and the rail, under the panels.
+ * It is painted from the look's watch mask over its frame layer.
  *
- * Each watch has its own panel masks, shot on each style's Tactical on that watch, with F read from the
- * frame where the panel sits.
+ * @param look The look.
+ * @param platform The watch.
+ * @param mesh Whether the clock mesh shows, which a Klingon or Romulan frame draws behind its clock.
+ * @return The picture.
  */
-export const MASK_PICTURES: BuildPictures = {
-  frame(look, platform, mesh) {
-    const name = watchName(look, platform);
-    const mask = lookMask(look, platform, 'watch', name);
-    const layer = frameLayerOf(platform, frameName(look, platform, mesh), look.theme);
+export function framePicture(look: Look, platform: string, mesh: boolean): WatchPicture {
+  const name = watchName(look, platform);
+  const mask = lookMask(look, platform, 'watch', name);
+  const layer = frameLayerOf(platform, frameName(look, platform, mesh), look.theme);
 
-    if (!mask || !layer) {
-      return { name: previewOf(look.layout, look.theme, platform), flip: drawsMirrored(look) };
+  if (!mask || !layer) {
+    return { name: previewOf(look.layout, look.theme, platform), flip: drawsMirrored(look) };
+  }
+
+  const paint = themeLook(look.theme, styleOf(look.layout));
+  const formulas = mask.formulas;
+
+  return {
+    name: mask.name,
+    // the theme preview is the same face with its default panels, so a watch mask the phone could not hand
+    // over still shows the frame in the right theme
+    fallback: { name: previewOf(look.layout, look.theme, platform), flip: drawsMirrored(look) },
+    paint: {
+      frame: layer.name,
+      key: layerKey(layer) + ' ' + look.theme,
+      paint: (pixels, frame) => paintWatch(pixels, formulas, frame, layer.colours, paint),
+    },
+  };
+}
+
+/**
+ * One panel's layer, in its shape and the look's frame style and theme. Placed, it is laid over the box it covers
+ * on the watch, on the frame there. Unplaced, it is the panel's own box, for a palette tile, its sheet, and the drag
+ * ghost. Each watch has its own panel masks, shot on each style's Tactical on that watch, with F read from the
+ * frame where the panel sits.
+ *
+ * @param id The readout the watch draws there, a stand-in already swapped in on a watch with no sensor.
+ * @param look The look.
+ * @param platform The watch.
+ * @param place Where it sits on the watch, or left out for the panel on its own.
+ * @return The picture, or null for a readout with none, which the page draws as its tint and emoji.
+ */
+export function panelPicture(id: number, look: Look, platform: string, place?: PanelPlace): WatchPicture | null {
+  const readout = id === ID_EMPTY ? null : readoutOf(id);
+
+  if (!readout || !readout.slug) {
+    return null;
+  }
+
+  const style = styleOf(look.layout);
+  const shape = shapeOf(id);
+  const mask = lookMask(look, platform, 'panel', `${style}-${readout.slug}-${SIZES[shape]}`);
+
+  if (!mask) {
+    return null;
+  }
+
+  return place ? placedMask(mask, look, platform, place, shape) : tileMask(mask, look, style, shape, platform);
+}
+
+/**
+ * The frame alone under a placed panel the page draws itself, a Plugin panel, which the watch paints straight over
+ * the frame.
+ *
+ * @param look The look.
+ * @param platform The watch.
+ * @param place Where it sits on the watch.
+ * @return The picture, or null for a frame the layers do not hold.
+ */
+export function underPicture(look: Look, platform: string, place: PanelPlace): WatchPicture | null {
+  const layer = frameLayerOf(platform, frameName(look, platform, place.mesh), look.theme);
+  const { box } = place;
+
+  // the frame layer is both pictures the painter reads, since there is no mask over it
+  return layer
+    ? {
+      name: layer.name,
+      paint: { frame: layer.name, key: [layerKey(layer), 'under', box.x, box.y, box.w, box.h].join(' '), paint: (_pixels, frame) => paintUnder(frame, layer.colours, box) },
     }
+    : null;
+}
 
-    const paint = themeLook(look.theme, styleOf(look.layout));
-    const formulas = mask.formulas;
-
-    return {
-      name: mask.name,
-      // the theme preview is the same face with its default panels, so a watch mask the phone could not hand
-      // over still shows the frame in the right theme
-      fallback: { name: previewOf(look.layout, look.theme, platform), flip: drawsMirrored(look) },
-      paint: {
-        frame: layer.name,
-        key: layerKey(layer) + ' ' + look.theme,
-        paint: (pixels, frame) => paintWatch(pixels, formulas, frame, layer.colours, paint),
-      },
-    };
-  },
-  panel(id, look, platform, place) {
-    const readout = id === ID_EMPTY ? null : readoutOf(id);
-
-    if (!readout || !readout.slug) {
-      return null;
-    }
-
-    const style = styleOf(look.layout);
-    const shape = shapeOf(id);
-    const mask = lookMask(look, platform, 'panel', `${style}-${readout.slug}-${SIZES[shape]}`);
-
-    if (!mask) {
-      return null;
-    }
-
-    return place ? placedMask(mask, look, platform, place, shape) : tileMask(mask, look, style, shape, platform);
-  },
-  under(look, platform, place) {
-    const layer = frameLayerOf(platform, frameName(look, platform, place.mesh), look.theme);
-    const { box } = place;
-
-    // the frame layer is both pictures the painter reads, since there is no mask over it
-    return layer
-      ? {
-        name: layer.name,
-        paint: { frame: layer.name, key: [layerKey(layer), 'under', box.x, box.y, box.w, box.h].join(' '), paint: (_pixels, frame) => paintUnder(frame, layer.colours, box) },
-      }
-      : null;
-  },
-  card(layout, look, platform) {
-    return { name: previewOf(layout, look.theme, platform) };
-  },
-};
+/**
+ * A layout card's picture, the theme preview.
+ *
+ * @param layout One of the LAYOUT_ numbers.
+ * @param look The look the card would change.
+ * @param platform The watch.
+ * @return The picture.
+ */
+export function cardPicture(layout: number, look: Look, platform: string): WatchPicture {
+  return { name: previewOf(layout, look.theme, platform) };
+}
 
 /** A panel's mask over the cells it covers, on the frame there, a pixel wider each side than its box or as wide as the mask. */
 function placedMask(mask: MaskFile, look: Look, platform: string, place: PanelPlace, shape: Shape): WatchPicture | null {

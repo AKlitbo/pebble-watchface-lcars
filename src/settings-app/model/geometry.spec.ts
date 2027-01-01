@@ -12,7 +12,7 @@
 import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT, ID_PLUGIN_FIRST, isPluginId, pluginId, pluginNumber,
+  cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT, ID_PLUGIN_FIRST, isPluginId, pluginId, pluginNumber,
   LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
   LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER,
   LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ORBIT, LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_ORBIT,
@@ -152,7 +152,7 @@ describe('cellsFor', () => {
 
   /** A full panel anywhere but the upper left runs off the 2x2, so it fits one place only. */
   test('fits a full panel in the upper left only', () => {
-    const result = [SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB].map((slot) => canPlace(ID_FULL_HEART, slot, STARDATE_GRID));
+    const result = [SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB].map((slot) => cellsFor(ID_FULL_HEART, slot, STARDATE_GRID) !== null);
 
     expect(result).toEqual([true, false, false, false]);
   });

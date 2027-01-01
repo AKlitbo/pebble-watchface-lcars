@@ -33,7 +33,7 @@ import { Layer } from './layer.tsx';
 import { SETUPS_SHEET } from '../../../paf/plugins/settings/app/library/setups';
 import { pinnedNow, watchWidth, withPin } from './pin';
 import { tilePicturePanel } from './plugin-tiles';
-import { MASK_PICTURES } from './pictures';
+import { framePicture, panelPicture, underPicture } from './pictures';
 import type { PanelPlace } from './pictures';
 import './build.scss';
 
@@ -141,8 +141,8 @@ function ReadAhead({ name }: { name: string }) {
  */
 function FrameLayer({ look, mesh }: { look: Look; mesh: boolean }) {
   const build = useBuild();
-  const picture = MASK_PICTURES.frame(look, build.platform, mesh);
-  const other = MASK_PICTURES.frame(look, build.platform, !mesh).paint;
+  const picture = framePicture(look, build.platform, mesh);
+  const other = framePicture(look, build.platform, !mesh).paint;
   const ahead = other && (!picture.paint || other.frame !== picture.paint.frame) ? other.frame : null;
 
   return (
@@ -163,7 +163,7 @@ export function PanelPicture({ id, look, place }: { id: number; look: Look; plac
   const plugin = PANELS.panelOf(build.face.library, id);
 
   if (plugin) {
-    const under = place ? MASK_PICTURES.under(look, build.platform, place) : null;
+    const under = place ? underPicture(look, build.platform, place) : null;
 
     return (
       <>
@@ -185,7 +185,7 @@ export function PanelPicture({ id, look, place }: { id: number; look: Look; plac
       {readout.icon}
     </span>
   );
-  const picture = MASK_PICTURES.panel(readout.id, look, build.platform, place);
+  const picture = panelPicture(readout.id, look, build.platform, place);
 
   return picture ? <Layer picture={picture} fallback={fallback} /> : fallback;
 }

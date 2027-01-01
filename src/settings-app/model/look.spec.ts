@@ -9,7 +9,7 @@
 
 import { describe, test, expect } from 'vitest';
 import { decodeSetup, encodeSetup } from './codec';
-import { familyOf, lookOf, mirrorKeyFor, sameLook, setupOf } from './look';
+import { familyOf, lookOf, mirrorFamilyOf, sameLook, setupOf } from './look';
 import type { Look } from './look';
 import { LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER } from './geometry';
 
@@ -97,7 +97,7 @@ describe('the families', () => {
 
   /** Transporter's gauges run down both sides, so it has no Mirrored switch to write. */
   test('gives Transporter no Mirrored switch', () => {
-    const result = mirrorKeyFor(LAYOUT_TRANSPORTER);
+    const result = mirrorFamilyOf(LAYOUT_TRANSPORTER);
 
     expect(result).toBeNull();
   });

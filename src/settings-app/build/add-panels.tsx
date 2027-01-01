@@ -33,7 +33,7 @@ import { readoutOf } from './catalogue';
 import { Layer } from './layer.tsx';
 import { ALL, ASPECTS, COMPLICATIONS, PLUGINS, PRESETS, SIZES, chipFor, chipsAt, isBlank, noRoomLine, offeredAt, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
 import type { Preset, Tile } from './palette';
-import { MASK_PICTURES } from './pictures';
+import { panelPicture } from './pictures';
 import { LookPicture } from './watch.tsx';
 
 /** One tile of the palette: one of the face's own readouts, or a complication or plugin panel from the library. */
@@ -64,7 +64,7 @@ function firstOpen(look: Look, shape: Shape): boolean {
 function TilePicture({ id, look }: { id: number; look: Look }) {
   const build = useBuild();
   const readout = readoutOf(id);
-  const picture = MASK_PICTURES.panel(id, look, build.platform);
+  const picture = panelPicture(id, look, build.platform);
   const fallback = readout ? (
     <span class="lb-stand-in" style={{ background: readout.tint }}>
       {readout.icon}

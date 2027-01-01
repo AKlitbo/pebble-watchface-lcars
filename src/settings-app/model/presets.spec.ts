@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, test, expect } from 'vitest';
 import { ENGINEERING_PRESETS, SLOT_PRESETS, TACTICAL_PRESETS, TRANSPORTER_PRESETS } from './presets';
 import { sanitize } from './panels';
-import { ENGINEERING_GRID, STARDATE_GRID, SLOT_COUNT, TACTICAL_GRID, TRANSPORTER_GRID, canPlace, cellCount } from './geometry';
+import { ENGINEERING_GRID, STARDATE_GRID, SLOT_COUNT, TACTICAL_GRID, TRANSPORTER_GRID, cellCount, cellsFor } from './geometry';
 
 describe('SLOT_PRESETS', () => {
   /** esbuild inlines the JSON at bundle time, so a table that arrived empty leaves the preset buttons doing nothing. */
@@ -32,7 +32,7 @@ describe('SLOT_PRESETS', () => {
 
     /** A preset the rules reject would blank a panel the moment it loads, so the button would not do what it says. */
     test(`preset "${presetId}" places every readout where the watch can draw it`, () => {
-      const result = SLOT_PRESETS[presetId].map((id, slot) => canPlace(id, slot, STARDATE_GRID));
+      const result = SLOT_PRESETS[presetId].map((id, slot) => cellsFor(id, slot, STARDATE_GRID) !== null);
 
       expect(result).toEqual(new Array(SLOT_COUNT).fill(true));
     });

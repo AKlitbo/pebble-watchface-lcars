@@ -1,65 +1,17 @@
 /**
  * Specs for the panel values as the text the watch reads.
  *
- * The ids are catalogue numbers off the wire, and one of them is 0, so a read that treats 0 as missing
- * loses the heart rate panel. The corrections have to match the watch's, or the page shows a panel the
- * watch does not draw.
+ * The corrections have to match the watch's, or the page shows a panel the watch does not draw.
  */
 
 import { describe, test, expect } from 'vitest';
-import { formatId, parseId, sanitize } from './panels';
+import { sanitize } from './panels';
 import {
   STARDATE_GRID,
   ID_HEART, ID_STEPS,
   ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_FULL_HEART,
   ID_TALL_HEART, ID_TALL_BATTERY,
 } from './geometry';
-
-describe('parseId', () => {
-  /**
-   * Heart rate is catalogue id 0, so a falsy check would swap it for Empty.
-   *
-   * Every other id is truthy, which is what makes this the one that slips through review and
-   * turns a configured heart rate panel blank on the next settings open.
-   */
-  test('keeps id 0 rather than reading it as nothing', () => {
-    const result = parseId('0');
-
-    expect(result).toBe(ID_HEART);
-  });
-
-  /** An ordinary id must survive the trip through the input's text. */
-  test('reads a plain id', () => {
-    const result = parseId('23');
-
-    expect(result).toBe(ID_SENSORS);
-  });
-
-  /** A store the page never filled reads as empty text, and NaN would index the catalogue off its end. */
-  test('falls back to empty for text that is not a number', () => {
-    const result = [parseId(''), parseId('banana'), parseId(null), parseId(undefined)];
-
-    expect(result).toEqual([ID_EMPTY, ID_EMPTY, ID_EMPTY, ID_EMPTY]);
-  });
-
-  /** A negative id is not in the catalogue, so passing it through would draw a panel from nowhere. */
-  test('falls back to empty for a negative id', () => {
-    const result = parseId('-1');
-
-    expect(result).toBe(ID_EMPTY);
-  });
-});
-
-describe('formatId', () => {
-  /** The store text is what the next read parses, so a format the parser cannot read back loses the panel. */
-  test('round trips every id back through parseId', () => {
-    const ids = [ID_HEART, ID_STEPS, ID_EMPTY, ID_SENSORS];
-
-    const result = ids.map((id) => parseId(formatId(id)));
-
-    expect(result).toEqual(ids);
-  });
-});
 
 describe('sanitize', () => {
   /** A valid arrangement must come back untouched, or every read would quietly rewrite the user's face. */

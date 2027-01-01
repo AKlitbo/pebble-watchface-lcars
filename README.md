@@ -313,7 +313,7 @@ Use `paf pin lcars-stardate <tag>` to move the face to another framework release
 * **`pebble.appinfo.json`:** Watchface identity (UUID, version, message keys, resources).
 * **`src/`:** `src/c/` (watch code), `src/pkjs/` (phone-side JS and the list of settings), `src/settings-app/` (the settings page app), `src/data/` (starter layouts), and `src/frames/` (C shape tables organized into Starfleet, Klingon, and Romulan folders). Round frames live in `src/frames/round/`, with Orbit in its own folder.
 * **`resources/`:** Fonts, icons, Clay thumbnails, and `data/` (packed frame tables and ring letters).
-* **`tools/frame-render/`:** Packer invoked by `npm run gen:frames`, plus a desktop preview renderer.
+* **`tools/frame-render/`:** Packer invoked by `npm run gen:frames`, and the specs that check the packed runs.
 * **`tools/ring-letters/`:** Packer invoked by `npm run gen:ring-letters` that reads curved letter outlines from the font.
 * **`config/`:** Test and TypeScript configs. Linting comes from the framework's `code-style` plugin.
 * **`paf/`:** Shared [framework](https://github.com/AKlitbo/pebble-app-framework), populated by `paf sync` from `paf.config.json` and gitignored. `paf.config.json` also lists enabled plugins.

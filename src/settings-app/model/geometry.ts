@@ -529,11 +529,6 @@ export function cellsFor(id: number, slot: number, grid: Grid): number[] | null 
   return cells.sort((a, b) => a - b);
 }
 
-/** Whether a readout may start from a cell. */
-export function canPlace(id: number, slot: number, grid: Grid): boolean {
-  return cellsFor(id, slot, grid) !== null;
-}
-
 /**
  * Which cell fills each cell: the cell a readout starts from, or -1 for a cell nothing fills.
  *

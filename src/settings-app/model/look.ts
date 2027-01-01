@@ -109,18 +109,6 @@ export function mirrorFamilyOf(layout: number): MirrorFamily | null {
 }
 
 /**
- * The Mirrored switch a layout shares, by its message key.
- *
- * @param layout One of the LAYOUT_ numbers.
- * @return The switch's message key, or null for a layout with none.
- */
-export function mirrorKeyFor(layout: number): string | null {
-  const family = mirrorFamilyOf(layout);
-
-  return family ? MIRROR_KEYS[family] : null;
-}
-
-/**
  * Whether a layout draws the two rail gauges.
  *
  * @param layout One of the LAYOUT_ numbers.

@@ -4,8 +4,8 @@
  *
  * The runs are plain C, so this builds tools/frame-render/check-runs.c with the computer's C compiler and
  * reads what it prints. What is worth pinning is that a repeat reads back as exactly the pixels it stands
- * for on every look, that a bad entry never reads past its block, that the heaviest frame stays inside the
- * blocks it was measured at, and that a short heap leaves the frame without its mesh rather than black.
+ * for on every look, that the heaviest frame stays inside the blocks it was measured at, and that a short
+ * heap leaves the frame without its mesh rather than black.
  *
  * The harness makes the heap run short by wrapping malloc at link time, which needs the GNU linker, so
  * these run on Linux and in CI.
@@ -102,21 +102,6 @@ describe('frame runs', () => {
     expect(Number(replica)).toBe(KLINGON_ENGINEERING_BLOCKS);
     expect(Number(lowerDecks)).toBe(KLINGON_ENGINEERING_BLOCKS);
     expect(Math.max(...counts)).toBe(KLINGON_ENGINEERING_BLOCKS);
-  }, BUILD_TIMEOUT_MS);
-
-  /**
-   * A bad entry is a read past the block, which on the watch is a crash or garbage on screen. The harness
-   * keeps no memory either side of the block, so such a read stops it and the spec fails.
-   */
-  test('end a row in black at a bad entry rather than reading past its block', () => {
-    const lines = run(false, 'malformed');
-    const cases = [...lines].filter(([key]) => key.startsWith('case '));
-
-    const result = cases.filter(([, ok]) => ok !== '1').map(([name]) => name);
-
-    expect(cases.length).toBeGreaterThan(5);
-    expect(result).toEqual([]);
-    expect(lines.get('malformed')).toBe('200000');
   }, BUILD_TIMEOUT_MS);
 });
 

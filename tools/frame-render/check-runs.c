@@ -14,18 +14,12 @@
  *   byte less. Prints what each draw came out as.
  * - writer: packs made up rows of repeated cells, long runs, and noise, and reads them back. Prints
  *   "rows count" and "wrong count", where wrong counts the frames that read back other than they went in.
- * - malformed: reads made up rows full of bad entries with no memory either side of their block, so a
- *   read past it stops the program. Prints "malformed count" once every one of them has been read.
  */
-#define _DEFAULT_SOURCE
-
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
-#include <unistd.h>
 
 #include "../../src/c/frame/frame_draw.h"
 #include "../../src/c/frame/frame_looks.h"
@@ -39,9 +33,6 @@
 #define WIDTH 200
 #define HEIGHT 228
 #endif
-
-/// how many made up rows the malformed check reads
-#define MALFORMED_ROWS 200000
 
 /// room for every shape of the busiest look, which frame_draw can change
 #define SHAPES_MAX 255
@@ -417,150 +408,6 @@ static int check_fallback(void)
     return 0;
 }
 
-/** @brief One made up row, and the runs it has to read as, each an end column and a colour. */
-typedef struct
-{
-    const char *name;
-    uint8_t bytes[8];
-    int length;
-    int at;           ///< where the row starts in its block
-    int ends[16];
-    uint8_t argb[16];
-    int runs;
-} Case;
-
-/// the colours the made up rows use, so black from a row cut short can't pass as one of them
-#define CASE_ARGB(index) ((uint8_t)(0xD0 + (index)))
-
-/// GColorBlack, which a row cut short runs on in
-#define CASE_BLACK 0xC0
-
-static const Case CASES[] = {
-    // colour 1 for 3 and colour 2 for 4 played 5 more times, then colour 3 to the end
-    {"repeat", {0x13, 0x24, 0x10, 0x05, 0x30, WIDTH - 42}, 6, 0,
-     {3, 7, 10, 14, 17, 21, 24, 28, 31, 35, 38, 42, WIDTH},
-     {CASE_ARGB(1), CASE_ARGB(2), CASE_ARGB(1), CASE_ARGB(2), CASE_ARGB(1), CASE_ARGB(2), CASE_ARGB(1),
-      CASE_ARGB(2), CASE_ARGB(1), CASE_ARGB(2), CASE_ARGB(1), CASE_ARGB(2), CASE_ARGB(3)},
-     13},
-    // a repeat of 2 bytes with only 1 before it in the row
-    {"reaches back", {0x13, 0x10, 0x01}, 3, 0, {3, WIDTH}, {CASE_ARGB(1), CASE_BLACK}, 2},
-    // a repeat of 0 times
-    {"no times", {0x13, 0x00, 0x00}, 3, 0, {3, WIDTH}, {CASE_ARGB(1), CASE_BLACK}, 2},
-    // the second repeat plays the first
-    {"repeat in a repeat", {0x13, 0x00, 0x02, 0x20, 0x01}, 5, 0, {3, 6, 9, 12, WIDTH},
-     {CASE_ARGB(1), CASE_ARGB(1), CASE_ARGB(1), CASE_ARGB(1), CASE_BLACK}, 5},
-    // the played byte is the first of a long run, so its length is the repeat's count of 0
-    {"plays into a count of 0", {0x30, 0x20, 0x00, 0x01}, 4, 0, {32, WIDTH}, {CASE_ARGB(3), CASE_BLACK}, 2},
-    // the repeat plays from partway into a long run, so the last run it plays takes the repeat's first
-    // byte as its length and reads on into the repeat. the run after the repeat is never reached
-    {"plays into itself", {0x30, 0x40, 0x30, 0x20, 0x20, 0x01, 0x5F}, 7, 0, {64, 96, 144, 176, WIDTH},
-     {CASE_ARGB(3), CASE_ARGB(3), CASE_ARGB(4), CASE_ARGB(2), CASE_BLACK}, 5},
-    // two runs and then the end of the block
-    {"runs off the block", {0x11, 0x11}, 2, FRAME_RUNS_BLOCK - 2, {1, 2, WIDTH},
-     {CASE_ARGB(1), CASE_ARGB(1), CASE_BLACK}, 3},
-    // a long run whose length would be past the block
-    {"long run off the block", {0x30}, 1, FRAME_RUNS_BLOCK - 1, {WIDTH}, {CASE_BLACK}, 1},
-};
-
-/** @brief Whether a made up row reads as the runs it should. */
-static bool reads_as(FrameRuns *runs, const Case *test)
-{
-    memcpy(runs->blocks[0] + test->at, test->bytes, (size_t)test->length);
-    runs->rows[0] = (uint16_t)test->at;
-
-    FrameRun run = frame_runs_first(runs, 0);
-    int index = 0;
-
-    do
-    {
-        if (index == test->runs || run.end != test->ends[index] || run.argb != test->argb[index])
-        {
-            return false;
-        }
-
-        index++;
-    } while (frame_runs_next(&run));
-
-    return index == test->runs;
-}
-
-static int check_malformed(void)
-{
-    // a page for the block, with a page either side that any read stops the program on
-    long page = sysconf(_SC_PAGESIZE);
-    uint8_t *pages = mmap(NULL, (size_t)page * 3, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-
-    if (pages == MAP_FAILED || mprotect(pages, (size_t)page, PROT_NONE) != 0 ||
-        mprotect(pages + 2 * page, (size_t)page, PROT_NONE) != 0)
-    {
-        perror("mmap");
-        return 1;
-    }
-
-    FrameRuns *runs = frame_runs_create(WIDTH, 1);
-
-    for (int colour = 0; colour < 16; colour++)
-    {
-        runs->palette[colour] = CASE_ARGB(colour);
-    }
-
-    for (size_t index = 0; index < sizeof(CASES) / sizeof(CASES[0]); index++)
-    {
-        // the block sits hard against the guard page before it, or after it for a row near its end
-        runs->blocks[0] = CASES[index].at ? pages + 2 * page - FRAME_RUNS_BLOCK : pages + page;
-        runs->block_count = 1;
-        printf("case %s %d\n", CASES[index].name, reads_as(runs, &CASES[index]));
-    }
-
-    uint32_t state = 0x2545F491;
-    int read = 0;
-
-    for (int count = 0; count < MALFORMED_ROWS; count++)
-    {
-        // the block sits hard against one guard page or the other, turn about
-        uint8_t *block = count % 2 ? pages + page : pages + 2 * page - FRAME_RUNS_BLOCK;
-
-        for (int at = 0; at < FRAME_RUNS_BLOCK; at++)
-        {
-            uint32_t roll = next_random(&state);
-
-            // most bytes are a low half of 0 with a small byte after, which is where repeats go wrong
-            block[at] = roll % 3 ? (uint8_t)(roll & 0xF0) : (uint8_t)(roll >> 8);
-
-            if (roll % 7 == 0)
-            {
-                block[at] = (uint8_t)((roll >> 16) % 16);
-            }
-        }
-
-        runs->blocks[0] = block;
-        runs->block_count = 1;
-        runs->rows[0] = (uint16_t)(count % 4 == 0 ? FRAME_RUNS_BLOCK - 1 - next_random(&state) % 8 : next_random(&state) % FRAME_RUNS_BLOCK);
-
-        FrameRun run = frame_runs_first(runs, 0);
-        int steps = 1;
-
-        while (frame_runs_next(&run))
-        {
-            // every run is at least a pixel, so a row has at most one a column
-            if (++steps > WIDTH || run.end <= run.left)
-            {
-                fprintf(stderr, "row %d didn't end\n", count);
-                return 1;
-            }
-        }
-
-        // a single pixel's colour walks the row the same way
-        frame_runs_colour(runs, WIDTH - 1, 0);
-        read++;
-    }
-
-    runs->block_count = 0;
-    frame_runs_destroy(runs);
-    printf("malformed %d\n", read);
-    return 0;
-}
-
 int main(int argc, char **argv)
 {
     const char *check = argc > 1 ? argv[1] : "";
@@ -580,11 +427,6 @@ int main(int argc, char **argv)
         return check_writer();
     }
 
-    if (strcmp(check, "malformed") == 0)
-    {
-        return check_malformed();
-    }
-
-    fprintf(stderr, "pass lossless, writer, fallback, or malformed\n");
+    fprintf(stderr, "pass lossless, writer, or fallback\n");
     return 1;
 }

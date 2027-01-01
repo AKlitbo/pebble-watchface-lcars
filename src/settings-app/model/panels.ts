@@ -12,18 +12,6 @@
 import { ID_COUNT, ID_EMPTY, ONCE_GROUPS, cellCount, onceGroup, owners } from './geometry';
 import type { Grid } from './geometry';
 
-/** Read a slot id out of a hidden input's text, falling back to empty. */
-export function parseId(text: string | null | undefined): number {
-  const n = parseInt(text || '', 10);
-
-  return isNaN(n) || n < 0 ? ID_EMPTY : n;
-}
-
-/** An id as text, ready for the input it lives in. */
-export function formatId(id: number): string {
-  return String(id);
-}
-
 /**
  * A layout's picks out of the text the watch reads, a list of ids with commas between.
  *
@@ -73,7 +61,7 @@ export function parseList(text: string | null | undefined, grid: Grid): number[]
  * @return The list, such as "84,20,20,20,23,20,0,1,85,20,20,20".
  */
 export function formatList(picks: number[]): string {
-  return picks.map(formatId).join(',');
+  return picks.join(',');
 }
 
 /**

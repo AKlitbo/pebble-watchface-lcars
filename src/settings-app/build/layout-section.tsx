@@ -10,7 +10,7 @@ import { useBuild } from './build.tsx';
 import { GAUGES, cardsFor, orbitLine, ownRows, rowChange } from './layouts';
 import { Layer } from './layer.tsx';
 import { isRound } from '../model/watch';
-import { MASK_PICTURES } from './pictures';
+import { cardPicture } from './pictures';
 
 interface Props {
   /** The badge naming the setup the section edits, the same one the Look page's other cards wear. */
@@ -50,7 +50,7 @@ export function LayoutSection({ badge }: Props) {
             onClick={() => !card.picked && build.change({ type: 'layout', setup: open, layout: card.layout })}
           >
             <span class={'lb-card-picture' + (round ? ' is-round' : '')} data-part="picture-card-shot">
-              <Layer picture={MASK_PICTURES.card(card.layout, look, platform)} />
+              <Layer picture={cardPicture(card.layout, look, platform)} />
             </span>
             <span class="lb-card-name" data-part="picture-card-name">
               {card.name}

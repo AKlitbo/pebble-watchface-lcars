@@ -43,7 +43,7 @@ import { cellBoxes, pieceBox } from './cells';
 import type { Box } from './cells';
 import { frameLayerOf, paintPlaced, paintTile, paintUnder } from './masks';
 import { themeLook } from '../../../tools/masks/formulas.ts';
-import { MASK_PICTURES, frameName } from './pictures';
+import { frameName, framePicture, panelPicture } from './pictures';
 
 /** A look on a layout in a theme. */
 function lookOn(layout: number, mirrored = false, theme = 0): Look {
@@ -75,87 +75,87 @@ function colourAt(rgba: Uint8ClampedArray, pixel: number): number {
 const SHOT_WHITE = 0xffffff;
 const SHOT_BLACK = 0x000000;
 
-describe('MASK_PICTURES', () => {
+describe('the mask pictures', () => {
   /** A mirrored frame turned over would read its words backwards, so it has its own mask and layer. */
   test('paints a mirrored frame from its own mask and layer, not turned over', () => {
-    const result = MASK_PICTURES.frame(lookOn(LAYOUT_KLINGON_STARDATE, true), 'emery', true);
+    const result = framePicture(lookOn(LAYOUT_KLINGON_STARDATE, true), 'emery', true);
 
     expect([result.name, result.paint && result.paint.frame.startsWith('masks-emery-frames/klingon-stardate-mirrored-'), result.flip]).toEqual(['masks-emery-watch/klingon-stardate-mirrored.png', true, undefined]);
   });
 
   /** With Clock Mesh off the watch leaves the lines behind the clock out, so the page has to as well. */
   test('takes the layer without the mesh when Clock Mesh is off', () => {
-    const result = MASK_PICTURES.frame(lookOn(LAYOUT_KLINGON_STARDATE), 'emery', false);
+    const result = framePicture(lookOn(LAYOUT_KLINGON_STARDATE), 'emery', false);
 
     expect(result.paint && result.paint.frame).toMatch(/^masks-emery-frames\/klingon-stardate-no-mesh-\d+\.png$/);
   });
 
   /** A watch mask the phone fails to hand over would leave the watch black, so the theme preview stands in. */
   test('falls back to the theme preview while the watch mask is missing', () => {
-    const result = MASK_PICTURES.frame(lookOn(LAYOUT_STARDATE, false, 1), 'emery', true);
+    const result = framePicture(lookOn(LAYOUT_STARDATE, false, 1), 'emery', true);
 
     expect(result.fallback).toEqual({ name: 'previews-emery-stardate/lower-decks.png', flip: false });
   });
 
   /** A square watch draws a setup on Orbit as Stardate, so its watch is Stardate's. */
   test('paints an Orbit setup as Stardate on a square watch', () => {
-    const result = MASK_PICTURES.frame(lookOn(LAYOUT_ORBIT), 'emery', true);
+    const result = framePicture(lookOn(LAYOUT_ORBIT), 'emery', true);
 
     expect(result.name).toBe('masks-emery-watch/starfleet-stardate.png');
   });
 
   /** The round watch draws some panels its own way, so emery's mask there would show the square watch's panel. */
   test('places a gabbro panel from gabbro\'s own mask over gabbro\'s frame', () => {
-    const result = MASK_PICTURES.panel(ID_HUMIDITY, lookOn(LAYOUT_STARDATE), 'gabbro', { box: { x: 60, y: 157, w: 69, h: 33 }, mesh: true });
+    const result = panelPicture(ID_HUMIDITY, lookOn(LAYOUT_STARDATE), 'gabbro', { box: { x: 60, y: 157, w: 69, h: 33 }, mesh: true });
 
     expect([result && result.name, result && result.paint && result.paint.frame.startsWith('masks-gabbro-frames/starfleet-stardate-')]).toEqual(['masks-gabbro-panel/starfleet-humidity-slot.png', true]);
   });
 
   /** A gabbro tile's F has to read gabbro's Tactical, where its mask was shot, or the colours round it come out wrong. */
   test('paints a gabbro tile over gabbro\'s Tactical', () => {
-    const result = MASK_PICTURES.panel(ID_HUMIDITY, lookOn(LAYOUT_KLINGON_TACTICAL), 'gabbro');
+    const result = panelPicture(ID_HUMIDITY, lookOn(LAYOUT_KLINGON_TACTICAL), 'gabbro');
 
     expect([result && result.name, result && result.paint && result.paint.frame.startsWith('masks-gabbro-frames/klingon-tactical-')]).toEqual(['masks-gabbro-panel/klingon-humidity-slot.png', true]);
   });
 
   /** The watch moves STARDATE to its bar's right end with the labels on the right, so the page's Stardate has to. */
   test('paints Starfleet\'s Stardate with the labels on the right from its own mask', () => {
-    const result = MASK_PICTURES.frame(rightOn(LAYOUT_STARDATE), 'emery', true);
+    const result = framePicture(rightOn(LAYOUT_STARDATE), 'emery', true);
 
     expect(result.name).toBe('masks-emery-watch/starfleet-stardate-labels-right.png');
   });
 
   /** A Klingon empty cell's header flips with the labels on the right, so the page's frame has to come from its own mask. */
   test('paints a Klingon frame with the labels on the right from its own mask', () => {
-    const result = MASK_PICTURES.frame(rightOn(LAYOUT_KLINGON_STARDATE), 'emery', true);
+    const result = framePicture(rightOn(LAYOUT_KLINGON_STARDATE), 'emery', true);
 
     expect(result.name).toBe('masks-emery-watch/klingon-stardate-labels-right.png');
   });
 
   /** Tactical's chrome has no bar word, so it has no picture of its own with the labels on the right and keeps its one. */
   test('keeps a frame with no bar word on its one mask with the labels on the right', () => {
-    const result = MASK_PICTURES.frame(rightOn(LAYOUT_TACTICAL), 'emery', true);
+    const result = framePicture(rightOn(LAYOUT_TACTICAL), 'emery', true);
 
     expect(result.name).toBe('masks-emery-watch/starfleet-tactical.png');
   });
 
   /** A built-in panel's word has to move right with a Plugin panel's beside it, or the page shows them at two ends. */
   test.each(['emery', 'gabbro'])('places a Starfleet panel on %s from its mask with the labels on the right', (platform) => {
-    const result = MASK_PICTURES.panel(ID_HUMIDITY, rightOn(LAYOUT_TACTICAL), platform, { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
+    const result = panelPicture(ID_HUMIDITY, rightOn(LAYOUT_TACTICAL), platform, { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
 
     expect(result && result.name).toBe(`masks-${platform}-panel/starfleet-humidity-slot-labels-right.png`);
   });
 
   /** The watch flips a Klingon header with the labels on the right, triangle and all, so the page's panel has to come from its own mask. */
   test.each(['emery', 'gabbro'])('places a Klingon panel on %s from its mask with the labels on the right', (platform) => {
-    const result = MASK_PICTURES.panel(ID_HUMIDITY, rightOn(LAYOUT_KLINGON_TACTICAL), platform, { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
+    const result = panelPicture(ID_HUMIDITY, rightOn(LAYOUT_KLINGON_TACTICAL), platform, { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
 
     expect(result && result.name).toBe(`masks-${platform}-panel/klingon-humidity-slot-labels-right.png`);
   });
 
   /** A cell's picture starts a pixel left of the cell and ends a pixel right of it, as the watch draws a panel. */
   test('lays a placed panel a pixel past each side of its cell', () => {
-    const result = MASK_PICTURES.panel(ID_HUMIDITY, lookOn(LAYOUT_TACTICAL), 'emery', { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
+    const result = panelPicture(ID_HUMIDITY, lookOn(LAYOUT_TACTICAL), 'emery', { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
 
     expect(result && result.place).toEqual({ left: -1 / 69, top: 0, width: 71 / 69, height: 1 });
   });
@@ -254,8 +254,8 @@ describe('the clock mesh', () => {
     const box = panelBoxes(look, platform)[0];
 
     const result = [true, false].map((mesh) => {
-      const panel = MASK_PICTURES.panel(ID_HUMIDITY, look, platform, { box, mesh });
-      const watch = MASK_PICTURES.frame(look, platform, mesh);
+      const panel = panelPicture(ID_HUMIDITY, look, platform, { box, mesh });
+      const watch = framePicture(look, platform, mesh);
 
       return Boolean(panel && panel.paint && watch.paint && panel.paint.frame === watch.paint.frame);
     });

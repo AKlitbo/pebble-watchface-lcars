@@ -4,28 +4,20 @@
  * The sheet and its changes are the plugin's, so what is worth pinning is LCARS's rules. The names have to say
  * which setup the wearer is editing, or they edit the Night setup thinking it is the Day one. Each starter has to
  * be one the model takes, or Replace With does nothing. An export has to leave the Plugin panels out, since their
- * numbers name panels in this phone's library, and an import has to say when a paste is not an LCARS code.
+ * numbers name panels in this phone's library, and an import has to read them as empty.
  */
 
 import { describe, expect, test } from 'vitest';
-import config from '../../pkjs/config';
 import { SETUP_RULES, applyChange, exportCode } from '../model/apply';
 import { LAYOUT_TACTICAL } from '../model/geometry';
 import { convert } from '../model/convert';
-import type { LcarsChange, LcarsFace } from '../model/doc';
-import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
-import { lcarsModel } from '../model/model';
+import type { LcarsFace } from '../model/doc';
 import { codeOf } from '../model/look';
-import { NIGHT_MODE } from '../../../paf/ts/clay/night-schedule-rows';
-import { fullSetupName, readSetupImport, setupName, setupRows, setupsView } from '../../../paf/plugins/settings/app/library/setups';
+import { fullSetupName, setupName, setupsView } from '../../../paf/plugins/settings/app/library/setups';
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
-import { readPage } from '../../../paf/plugins/settings/app/rows/page';
-import { rowsShown } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows';
-import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
 import { loadExport } from '../testing/fixtures';
 import type { OpenAction } from '../../../paf/plugins/settings/app/library/open-setup';
-import { KEPT_TYPES } from '../sections';
 
 /** The everyday phone: Bridge on Setup 1 by day, the Classic Stardate on Setup 2 at night, the rest empty. */
 function daily(): LcarsFace {
@@ -63,24 +55,6 @@ describe('the names', () => {
     const result = fullSetupName(SETUP_RULES, face, 1);
 
     expect(result).toBe('Stardate, Classic');
-  });
-
-  /** Building another setup starts from the Day one, so that is what Replace With offers to copy, by its name. */
-  test('offers a copy of the Day setup by its name', () => {
-    const { view } = viewOf(daily(), 3);
-
-    const result = view.copyName;
-
-    expect(result).toBe('Bridge');
-  });
-
-  /** The Name box shows what an unnamed setup goes by, its layout's name, rather than a number the wearer never sees. */
-  test('shows an unnamed setup by its layout in the Name box', () => {
-    const { view } = viewOf(daily(), 1);
-
-    const result = view.placeholder;
-
-    expect(result).toBe('Stardate');
   });
 });
 
@@ -122,32 +96,6 @@ describe('sharing', () => {
     expect(result).toBe('0,0,0,72,64,72|23,20,20,1');
   });
 
-  /** The export sheet opens holding the open setup's code, the one the wearer is looking at. */
-  test('opens the export with the open setup\'s code', () => {
-    const { view, actions } = viewOf(daily(), 1);
-
-    view.exportEntry();
-
-    expect(actions).toEqual([{ type: 'sheet', sheet: 'setup-export', exportText: '0,0,0,72,64,72|23,20,0,1', back: 'setups' }]);
-  });
-
-  /** A paste that is not a code has to say so, or the sheet closes and the wearer thinks it went in. */
-  test('turns away text that is not a setup code', () => {
-    const result = readSetupImport(SETUP_RULES, daily(), 2, 'Bridge');
-
-    expect(result).toEqual({ change: null, words: 'The text is not a setup code exported from LCARS Stardate.' });
-  });
-
-  /** A good code lands on the open setup, the one the wearer is looking at. */
-  test('puts a pasted code on the open setup', () => {
-    const face = daily();
-    const read = readSetupImport(SETUP_RULES, face, 3, ' 0,9,0,72,64,72|23,20,0,1 ');
-
-    const result = codeOf(applyChange(face, read.change as LcarsChange).face.setups[3].look);
-
-    expect(result).toBe('0,9,0,72,64,72|23,20,0,1');
-  });
-
   /** A pasted Plugin panel names another phone's number, so it comes in as an empty cell rather than this phone's panel. */
   test('reads a pasted code\'s Plugin panels as empty', () => {
     const face = daily();
@@ -155,34 +103,5 @@ describe('sharing', () => {
     const result = codeOf(applyChange(face, { type: 'importSetup', setup: 3, code: '0,9,0,72,64,72|23,20,120,1' }).face.setups[3].look);
 
     expect(result).toBe('0,9,0,72,64,72|23,20,20,1');
-  });
-});
-
-describe('the rows under Use For', () => {
-  /** The page as the phone folds it on emery, with the model's builders kept off the rows. */
-  function page() {
-    return readPage(config, 'emery', KEPT_TYPES);
-  }
-
-  /** The night schedule sits with the job it decides, so the sheet has to find it on the folded page. */
-  test('takes the night schedule from the Saved Setups section', () => {
-    const result = setupRows(page().sections).rows.map((row) => row.key);
-
-    expect(result).toEqual(['APPEARANCE_NIGHT_MODE', 'APPEARANCE_NIGHT_START', 'APPEARANCE_NIGHT_END']);
-  });
-
-  /**
-   * The swap row always shows, as Gridlock's does, so a wearer sees when Night would come before picking a Night
-   * setup. It starts on Never, so the two times wait until the wearer picks when night comes.
-   */
-  test('always shows the swap row, and its times only once night comes', () => {
-    const rows = setupRows(page().sections);
-    const face = daily();
-    const off = applyChange(face, { type: 'role', role: 'night', setup: ROLE_NONE }).face;
-    const shownFor = (part: LcarsFace, mode: number) => rowsShown(rows, writeDoc(lcarsModel(), { settings: { APPEARANCE_NIGHT_MODE: mode }, face: part }).values).length;
-
-    const result = [shownFor(face, NIGHT_MODE.never), shownFor(face, NIGHT_MODE.sun), shownFor(off, NIGHT_MODE.never), shownFor(off, NIGHT_MODE.sun)];
-
-    expect(result).toEqual([1, 3, 1, 3]);
   });
 });

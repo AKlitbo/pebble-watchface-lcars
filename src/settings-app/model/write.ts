@@ -18,7 +18,7 @@ import { LIST_KEYS } from './convert';
 import { SLOT_KEYS } from './geometry';
 import type { Family } from './look';
 import { MIRROR_FAMILIES, MIRROR_KEYS, SETUP_CODES, drawsMirrored, familyOf, hasCore, hasGauges, mirrorFamilyOf } from './look';
-import { formatId, formatList } from './panels';
+import { formatList } from './panels';
 import type { Settings } from './values';
 
 /**
@@ -56,7 +56,7 @@ export function writeFace(face: LcarsFace): Settings | null {
   });
 
   panels('stardate').forEach((id, slot) => {
-    values[SLOT_KEYS[slot]] = formatId(id);
+    values[SLOT_KEYS[slot]] = String(id);
   });
 
   (Object.keys(LIST_KEYS) as (keyof typeof LIST_KEYS)[]).forEach((family) => {
