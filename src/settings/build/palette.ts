@@ -43,7 +43,7 @@ export interface Group {
   iconColor: string;
 }
 
-/** The chip holding the five complications, which LCARS fills once it has plugin panels. */
+/** The chip holding the five complications. */
 export const COMPLICATIONS = 'Complications';
 
 /** The chip holding the wearer's own plugin panels. */
@@ -206,9 +206,8 @@ export function chipFor(picked: string | undefined, shape: Shape, platform: stri
 }
 
 /**
- * The tiles under a chip at a size.
- *
- * The Complications and Plugins chips hold none until LCARS draws plugin panels.
+ * The face's own readouts under a chip at a size. The Complications and Plugins chips hold the library's panels
+ * instead, which plugin-tiles.ts gives, so they hold none here.
  *
  * @param look The open setup's look.
  * @param shape The shape.
@@ -217,7 +216,6 @@ export function chipFor(picked: string | undefined, shape: Shape, platform: stri
  * @return The tiles, in catalogue order.
  */
 export function tilesFor(look: Look, shape: Shape, chip: string, platform: string): Tile[] {
-  // TODO: fill the Complications and Plugins chips from the panel library once LCARS has plugin panels
   if (chip === COMPLICATIONS || chip === PLUGINS) {
     return [];
   }

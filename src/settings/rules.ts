@@ -10,12 +10,23 @@ import { allItems, findRow } from '../../paf/ts/clay/rows';
 import type { Opened } from '../../paf/plugins/settings/app/host/host';
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
 import { openOn, unsavedDistanceUnit } from '../pkjs/distance-unit';
-import type { LcarsFace } from './model/doc';
 import { ID_FULL_HRV_TUNING, ID_HRV } from './model/geometry';
 import { hasHeartSensor } from './model/watch';
 
 /** The four HRV rows, which only matter while the watch samples for an HRV panel. */
 export const HRV_KEYS = ['HEALTH_HRV_COUNT', 'HEALTH_HRV_STILL', 'HEALTH_HRV_WALK', 'HEALTH_HRV_SETTLE'];
+
+/**
+ * The parts of LCARS's part the HRV rule reads. The phone's config bundle reaches this file, so it names the
+ * shape it reads rather than importing the Doc, whose plugin panel types would bring the settings app's files
+ * into the phone build.
+ */
+interface WornLooks {
+  setups: ({ look: { panels: number[] } } | null)[];
+  day: number;
+  night: number;
+  quiet: number;
+}
 
 /** Whether a readout is one of the HRV panels, 97 to 107. */
 function isHrv(id: number): boolean {
@@ -29,7 +40,7 @@ function isHrv(id: number): boolean {
  * @param face LCARS's part.
  * @return True when one of the three holds an HRV panel.
  */
-export function wearsHrv(face: LcarsFace): boolean {
+export function wearsHrv(face: WornLooks): boolean {
   return [face.day, face.night, face.quiet].some((index) => {
     const setup = index >= 0 ? face.setups[index] : null;
 
@@ -47,7 +58,7 @@ export function wearsHrv(face: LcarsFace): boolean {
  * @param platform The watch the page opened from.
  * @return The sections, the same ones while the rows show.
  */
-export function withHrvRule(sections: Section[], face: LcarsFace, platform: string): Section[] {
+export function withHrvRule(sections: Section[], face: WornLooks, platform: string): Section[] {
   if (hasHeartSensor(platform) && wearsHrv(face)) {
     return sections;
   }

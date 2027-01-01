@@ -9,7 +9,10 @@ import { Section } from '../../../paf/plugins/settings/app/components/section/se
 import { warningPieces } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import { followLink, linkName } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
+import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LcarsChange, LcarsFace } from '../model/doc';
+import { panelOfId } from '../model/plugins';
+import { PluginPicture } from '../plugins/plugin-picture';
 import { ID_EMPTY, cellsFor, gridFor, panelsOf } from '../model/geometry';
 import type { Look } from '../model/look';
 import { hasHeartSensor, standInFor } from '../model/watch';
@@ -21,6 +24,7 @@ import type { Box, Screen } from './cells';
 import { ownerOf, sourceId } from './drop';
 import type { DragSource } from './drop';
 import { Layer } from './layer.tsx';
+import { tilePicturePanel } from './plugin-tiles';
 import { BuildPicturesContext } from './pictures';
 import './build.scss';
 
@@ -52,10 +56,19 @@ function coverOf(look: Look, boxes: Box[], id: number, cell: number): Box {
   return (cells && pieceBox(boxes, cells)) || boxes[cell];
 }
 
-/** A panel's picture, with its tint and emoji standing in while the picture is missing. */
+/**
+ * A panel's picture, with its tint and emoji standing in while the picture is missing. A Plugin panel is drawn
+ * from its library panel in the look's theme.
+ */
 export function PanelPicture({ id, look }: { id: number; look: Look }) {
   const build = useBuild();
   const pictures = useContext(BuildPicturesContext);
+  const plugin = panelOfId(build.face.library, id);
+
+  if (plugin) {
+    return <PluginPicture panel={plugin} look={look} />;
+  }
+
   const readout = drawnReadout(id, build.platform);
 
   if (!readout) {
@@ -114,13 +127,13 @@ export function WatchSection() {
   );
 }
 
-/** What the watch says to a screen reader for each cell. */
-function cellName(readout: Readout | null, waiting: boolean): string {
-  if (!readout) {
-    return waiting ? 'Open slot. Tap to place it here' : 'Open slot';
+/** What the watch says to a screen reader for each cell, by the name of the panel there. */
+function cellName(name: string | null, waiting: boolean): string {
+  if (!name) {
+    return waiting ? 'Open slot. Tap to place it here' : 'Open slot. Tap to pick a panel for it';
   }
 
-  return readout.name + (waiting ? '. Tap to place it here' : '. Tap for its options, or hold and drag to move it');
+  return name + (waiting ? '. Tap to place it here' : '. Tap for its options, or hold and drag to move it');
 }
 
 /**
@@ -162,11 +175,13 @@ export function BuildWatch() {
           }
 
           const id = owner === cell ? look.panels[cell] : ID_EMPTY;
-          const readout = drawnReadout(id, build.platform);
+          const plugin = panelOfId(build.face.library, id);
+          const readout = plugin ? null : drawnReadout(id, build.platform);
+          const name = plugin ? plugin.name : readout ? readout.name : null;
           const source: DragSource = { kind: 'cell', cell };
           const swapping = armed && armed.kind === 'swap' && armed.cell === cell;
           const kind =
-            (readout ? ' is-panel' : ' is-open') +
+            (name ? ' is-panel' : ' is-open') +
             (swapping ? ' is-waiting' : '') +
             (lifted === cell ? ' is-lifted' : '');
 
@@ -175,12 +190,13 @@ export function BuildWatch() {
               key={cell}
               type="button"
               class={'lb-cell' + kind}
-              style={placed(readout ? coverOf(look, boxes, id, cell) : box, screen)}
-              aria-label={cellName(readout, waiting)}
-              onPointerDown={(event) => readout && build.start(source, event as unknown as PointerEvent)}
+              data-cell={cell}
+              style={placed(name ? coverOf(look, boxes, id, cell) : box, screen)}
+              aria-label={cellName(name, waiting)}
+              onPointerDown={(event) => name && build.start(source, event as unknown as PointerEvent)}
               onClick={(event) => build.activate(source, event as unknown as MouseEvent)}
             >
-              {readout ? (
+              {name ? (
                 <PanelPicture id={id} look={look} />
               ) : (
                 <span class="lb-plus" aria-hidden="true">
@@ -266,8 +282,16 @@ export function Ghost() {
       style={{ left: drag.x + 'px', top: drag.y + 'px', width: box.w * scale + 'px', height: box.h * scale + 'px' }}
       aria-hidden="true"
     >
-      <PanelPicture id={id} look={look} />
+      {drag.source.kind === 'tile' && drag.source.tile ? <TileGhost tile={drag.source.tile} look={look} /> : <PanelPicture id={id} look={look} />}
       {hint && <span class="lb-ghost-hint">{hint}</span>}
     </div>
   );
+}
+
+/** A complication or plugin panel tile's picture while it is dragged, which has no number of its own yet. */
+function TileGhost({ tile, look }: { tile: PanelTile; look: Look }) {
+  const { face } = useBuild();
+  const panel = tilePicturePanel(face.library, tile);
+
+  return panel ? <PluginPicture panel={panel} look={look} /> : null;
 }

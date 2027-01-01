@@ -6,9 +6,9 @@
 import { ShellProvider } from '../../paf/plugins/settings/app/context.tsx';
 import type { Host } from '../../paf/plugins/settings/app/host/host';
 import { startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
-import type { Toast } from '../../paf/plugins/settings/app/store/shell';
 import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
+import type { LcarsToast } from './face';
 import { App } from './lcars-app.tsx';
 import type { LcarsChange, LcarsFace } from './model/doc';
 import { withDistanceUnit } from './rules';
@@ -48,7 +48,7 @@ export function startLcars(host: Host, root: HTMLElement): Promise<void> {
         <ShellProvider
           model={MODEL}
           reduce={reduce}
-          start={() => startState(opened.doc, opened.toast as Toast<LcarsChange> | null)}
+          start={() => startState(opened.doc, opened.toast as LcarsToast | null)}
           host={ruled}
           platform={opened.platform}
           page={opened.page}

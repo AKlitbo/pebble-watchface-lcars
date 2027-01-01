@@ -9,6 +9,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LcarsFace } from '../model/doc';
 import { codeOf } from '../model/write';
 
@@ -62,5 +63,27 @@ export function shown(face: LcarsFace): Shown {
     day: face.day,
     night: face.night,
     quiet: face.quiet,
+  };
+}
+
+/**
+ * A plugin panel reading a made up home hub's living room, at a size, with no watch number yet.
+ *
+ * @param id The library id.
+ * @param size The panel's size.
+ * @param fields The fields it reads, the temperature alone unless given.
+ * @return The panel.
+ */
+export function hubPanel(id: string, size: LibraryPanel['size'] = '1x2', fields: string[] = ['temperature']): LibraryPanel {
+  return {
+    id,
+    name: 'Panel ' + id,
+    size,
+    style: 'big',
+    header: 'name',
+    ownText: '',
+    colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' },
+    border: true,
+    from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home Hub' }, source: 'home/sensors', instance: { id: 'living', label: 'Living Room' }, fields },
   };
 }

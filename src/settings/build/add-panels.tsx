@@ -10,7 +10,12 @@ import { TilePalette } from '../../../paf/plugins/settings/app/components/tile-p
 import type { PaletteTileView } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
 import { spanOf } from '../model/geometry';
 import type { Look } from '../model/look';
+import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
+import type { LcarsChange, LcarsFace } from '../model/doc';
+import { PluginPicture } from '../plugins/plugin-picture';
 import { useBuild } from './build.tsx';
+import { measureId, panelTilesFor } from './plugin-tiles';
+import type { PanelTileView } from './plugin-tiles';
 import { readoutOf } from './catalogue';
 import { Layer } from './layer.tsx';
 import { ALL, ASPECTS, COMPLICATIONS, PLUGINS, PRESETS, SIZES, chipFor, chipsAt, isBlank, offeredAt, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
@@ -24,10 +29,10 @@ export const START_TEXT = 'This layout is empty. Start from one of these, or tap
 /** What a chip with no tiles says. */
 function emptyText(chip: string): string {
   if (chip === COMPLICATIONS) {
-    return 'No complications yet.';
+    return 'No complications picked. Pick them in the Pebble app, under Watch Settings, Complications.';
   }
 
-  return chip === PLUGINS ? 'No plugin panels yet.' : 'Nothing here comes in this size.';
+  return chip === PLUGINS ? 'No plugin panels at this size. Make one on the Plugins tab.' : 'Nothing here comes in this size.';
 }
 
 /** What the Presets tab says along its foot. */
@@ -64,6 +69,7 @@ function TilePicture({ id, look, armed }: { id: number; look: Look; armed: boole
  */
 export function AddPanelsSection() {
   const build = useBuild();
+  const shell = useShell<LcarsFace, LcarsChange, unknown, never>();
   const { look, platform, size, armed } = build;
 
   if (!look) {
@@ -86,6 +92,8 @@ export function AddPanelsSection() {
     pickSize: (key: string) => build.pickSize(key as typeof size),
     noRoom: null,
   };
+  // the size tab's chip, which decides between the face's own readouts and the library's panels
+  const shownChip = size === PRESETS ? '' : chipFor(build.chips[size], size, platform);
   let palette;
 
   if (size === PRESETS) {
@@ -118,6 +126,54 @@ export function AddPanelsSection() {
         onPress={() => undefined}
         onActivate={(preset) => pickPreset(preset.id)}
         status={{ text: PRESETS_TEXT }}
+      />
+    );
+  } else if (shownChip === COMPLICATIONS || shownChip === PLUGINS) {
+    const shape = size;
+    const chip = chipFor(build.chips[shape], shape, platform);
+    const tiles = panelTilesFor({ face: build.face, look, catalogue: shell.catalogue, readings: shell.written.readings }, shape, chip);
+    const armedKey = armed && armed.kind === 'tile' && armed.tile ? JSON.stringify(armed.tile) : '';
+    // a tile held back starts no drag the model would turn away, and says why once it is tapped. the press
+    // comes first on every touch, a scroll too, so only the tap says it
+    const held = (tile: PanelTileView, tapped: boolean) => {
+      if (tile.reason && tapped) {
+        build.toast(tile.reason);
+      }
+
+      return Boolean(tile.reason);
+    };
+    const source = (tile: PanelTileView) => ({ kind: 'tile' as const, id: measureId(shape), tile: tile.tile });
+    const view = (tile: PanelTileView): PaletteTileView => ({
+      key: tile.key,
+      title: tile.title,
+      spoken: tile.title + (tile.line ? ', ' + tile.line : '') + (tile.placed ? ', on this setup' : '') + (tile.reason ? '. ' + tile.reason : ''),
+      picture: (
+        <span class={'lb-tile-picture' + (JSON.stringify(tile.tile) === armedKey ? ' is-armed' : '')}>
+          <PluginPicture panel={tile.panel} look={look} />
+        </span>
+      ),
+      placed: tile.placed,
+      reason: tile.reason,
+      noRoom: false,
+    });
+
+    palette = (
+      <TilePalette<PanelTileView>
+        {...common}
+        chips={chipsAt(shape, platform).map((group) => ({ name: group.name, label: group.name, iconSvg: group.iconSvg, iconColor: group.iconColor }))}
+        chip={chip}
+        pickChip={(name) => build.pickChip(shape, name)}
+        wide={spanOf(shape).cols === 2}
+        aspect={ASPECTS[shape]}
+        tiles={tiles}
+        empty={emptyText(chip)}
+        view={view}
+        onPress={(tile, event) => !held(tile, false) && build.start(source(tile), event)}
+        onActivate={(tile, event) => !held(tile, true) && build.activate(source(tile), event)}
+        status={{
+          text: panelCount(tiles.length) + ' in ' + chip,
+          all: { label: <>Show All {offeredAt(shape, platform).length} Panels</>, onClick: () => build.pickChip(shape, ALL) },
+        }}
       />
     );
   } else {

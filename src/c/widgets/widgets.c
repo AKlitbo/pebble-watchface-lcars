@@ -311,8 +311,9 @@ static int mark_width(Culture culture)
  * @param word The panel's word, so the rule starts clear of it.
  * @param culture The layout's look.
  * @param blink True to draw the rule and the mark in one colour, for the panel blink.
+ * @param accent The colour the rule and the mark take in place of the theme's, or GColorClear for the theme's.
  */
-static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture, bool blink)
+static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture, bool blink, GColor accent)
 {
     int right = bar.origin.x + bar.size.w;
     int word_w = word[0] ? graphics_text_layout_get_content_size(word, fonts_get(FONT_ANTONIO_10), GRect(0, 0, bar.size.w, 20),
@@ -326,6 +327,11 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
     {
         colours.rule = colours.flash;
         colours.mark = colours.flash;
+    }
+    else if (!gcolor_equal(accent, GColorClear))
+    {
+        colours.rule = accent;
+        colours.mark = accent;
     }
 
     graphics_context_set_fill_color(ctx, colours.rule);
@@ -389,7 +395,7 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
             if (slot_draws(chrome, slot))
             {
                 draw_angular_head(ctx, slot_bar(chrome, slot), chrome->label[slot], chrome->culture,
-                                  chrome->blink[slot]);
+                                  chrome->blink[slot], chrome->accent[slot]);
             }
         }
 
@@ -406,6 +412,14 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
         if (slot_draws(chrome, slot))
         {
             bool lit = chrome->blink[slot];
+            GColor accent = chrome->accent[slot];
+
+            // a Plugin panel the wearer gave its own colour has its bar in that colour, caps and all
+            if (!lit && !gcolor_equal(accent, GColorClear))
+            {
+                lcars_bar(ctx, slot_bar(chrome, slot), accent, accent);
+                continue;
+            }
 
             lcars_bar(ctx, slot_bar(chrome, slot), lit ? flash : cap, lit ? flash : body);
         }

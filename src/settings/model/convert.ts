@@ -187,7 +187,7 @@ export function convert(values: Record<string, unknown>): Converted {
   }
 
   return {
-    face: { setups, day, night: library.night, quiet: library.quiet, families: keys.families, mirrors: keys.mirrors, rails: keys.rails },
+    face: { setups, day, night: library.night, quiet: library.quiet, families: keys.families, mirrors: keys.mirrors, rails: keys.rails, library: [] },
     replaced,
   };
 }

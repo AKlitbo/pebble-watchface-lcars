@@ -13,6 +13,7 @@
  * @ingroup watchface-lcars
  */
 #pragma once
+#include "system/settings/settings.h"
 
 // --- settings blobs (low band, owned by settings_schema.c) ---
 #define LCARS_SETTINGS_KEY 5
@@ -22,8 +23,11 @@
 // --- the face's own small values ---
 #define LCARS_ANIM_LAST_KEY 7 // when the last wake burst played, for How Often
 
+// --- the framework's own keys ---
+// 240 to 244 hold the placed Plugin panels the framework keeps for a restore, up to 1 KB across the five,
+// and 249 holds its own settings: the weather source choice and where each reading sits
+
 // --- store snapshots (high band, handed to each store's init) ---
-// 249 holds the framework's own copy of the weather source choice
 #define CRYPTO_STORE_KEY   248
 #define HRV_STORE_KEY      250
 #define CALENDAR_STORE_KEY 251
@@ -40,6 +44,21 @@
 #define FRAME_CACHE_CHUNK_BASE  1024
 #define FRAME_CACHE_SLOTS       6
 #define FRAME_CACHE_SLOT_CHUNKS 32
+
+/// whether a key of this face's lands on one of the framework's own
+#define LCARS_KEY_IS_FRAMEWORKS(key)                                                                        \
+    ((key) == SETTINGS_PLUGIN_SOURCE_KEY ||                                                             \
+     ((key) >= SETTINGS_PANELS_FIRST_KEY && (key) < SETTINGS_PANELS_FIRST_KEY + SETTINGS_PANELS_KEY_COUNT))
+
+// a key shared with the framework would have the two write over each other on every save
+_Static_assert(!LCARS_KEY_IS_FRAMEWORKS(CRYPTO_STORE_KEY) && !LCARS_KEY_IS_FRAMEWORKS(HRV_STORE_KEY) &&
+                   !LCARS_KEY_IS_FRAMEWORKS(CALENDAR_STORE_KEY) && !LCARS_KEY_IS_FRAMEWORKS(HEALTH_STORE_KEY) &&
+                   !LCARS_KEY_IS_FRAMEWORKS(LOCATION_STORE_KEY) && !LCARS_KEY_IS_FRAMEWORKS(STOCK_STORE_KEY) &&
+                   !LCARS_KEY_IS_FRAMEWORKS(WEATHER_STORE_KEY),
+               "a store key sits on one the framework keeps");
+_Static_assert(!LCARS_KEY_IS_FRAMEWORKS(LCARS_SETTINGS_KEY) && !LCARS_KEY_IS_FRAMEWORKS(LCARS_GOALS_KEY) &&
+                   !LCARS_KEY_IS_FRAMEWORKS(LCARS_ROLES_KEY) && !LCARS_KEY_IS_FRAMEWORKS(LCARS_ANIM_LAST_KEY),
+               "a settings key sits on one the framework keeps");
 
 // a stray edit that lets the two bands meet breaks the build instead of a watch in the field
 _Static_assert(LCARS_SETTINGS_KEY < CRYPTO_STORE_KEY, "settings keys must stay below the store keys");

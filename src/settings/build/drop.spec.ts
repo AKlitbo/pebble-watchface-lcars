@@ -146,6 +146,26 @@ describe('a drop off the palette', () => {
   });
 });
 
+describe('a plugin panel tile', () => {
+  /** A plugin tile's id only measures its shape, so dropping it as a bare id would place whichever panel holds that number. */
+  test('drops as a place of its tile, not of its measuring id', () => {
+    const tile = { kind: 'plugin' as const, panel: 'p1' };
+
+    const result = dropChange(0, { kind: 'tile', id: 108, tile }, true, SLOT_RT);
+
+    expect(result).toEqual({ type: 'placePanel', setup: 0, tile, cell: SLOT_RT });
+  });
+
+  /** Two plugin panels of one shape share a measuring id, so a tap on the second must arm it, not put the first down. */
+  test('tells two plugin panels of one shape apart on a tap', () => {
+    const armed = tapTile(null, 108, { kind: 'plugin', panel: 'p1' });
+
+    const result = tapTile(armed, 108, { kind: 'plugin', panel: 'p2' });
+
+    expect(result).toEqual({ kind: 'tile', id: 108, tile: { kind: 'plugin', panel: 'p2' } });
+  });
+});
+
 describe('a drag from the watch', () => {
   /** Dragging one placed panel onto another trades their places, so neither panel is lost. */
   test('swaps a panel dragged onto another', () => {
@@ -229,13 +249,13 @@ describe('a tap', () => {
     expect(result.sheet).toBe(SLOT_LT);
   });
 
-  /** An open slot has no panel to show, so a tap there with nothing waiting does nothing. */
-  test('does nothing for an empty cell with nothing waiting', () => {
+  /** An open slot has no panel to show, so a tap there with nothing waiting opens the picker to fill it, as on Gridlock. */
+  test('opens the picker on an empty cell with nothing waiting', () => {
     const face = after(fresh(), { type: 'clear', setup: 0, cell: SLOT_RT });
 
     const result = tapCell(face, 0, null, SLOT_RT, boxes(LAYOUT_STARDATE));
 
-    expect(result).toEqual({ change: null, armed: null, sheet: -1 });
+    expect(result).toEqual({ change: null, armed: null, sheet: -1, pick: SLOT_RT });
   });
 
   /** Swap on a panel's sheet waits for a second panel, and tapping one trades the two. */
@@ -251,7 +271,7 @@ describe('a tap', () => {
   test('stops waiting when the waiting panel is tapped again', () => {
     const result = tapCell(fresh(), 0, { kind: 'swap', cell: SLOT_LT }, SLOT_LB, boxes(LAYOUT_STARDATE));
 
-    expect(result).toEqual({ change: null, armed: null, sheet: -1 });
+    expect(result).toEqual({ change: null, armed: null, sheet: -1, pick: -1 });
   });
 });
 

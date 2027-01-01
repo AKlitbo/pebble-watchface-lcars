@@ -2,5 +2,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a Bug or Request a Feature
-    url: https://github.com/AKlitbo/pebble-watchfaces/issues/new
+    url: https://github.com/AKlitbo/pebble-watchfaces/issues/new/choose
     about: Issues for every face, LCARS Stardate included, are tracked in the pebble-watchfaces repository.

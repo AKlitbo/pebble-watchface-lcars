@@ -290,31 +290,7 @@ void layout_minutes_text(char *out, size_t size);
  */
 bool layout_clock_is_beats(void);
 
-/**
- * @brief Engineering's word between the hours and the minutes, AM or PM, or .BEATS under a .beats reading.
- *
- * @param out The buffer.
- * @param size Its size.
- */
-void layout_engineering_meridiem_text(char *out, size_t size);
-
 // --- Cells and Picks ---
-
-/**
- * @brief The row of the screen a cell's bar starts on.
- *
- * @param cell The cell, across all the layout's grids.
- * @return The bar's top row.
- */
-int layout_cell_bar_y(int cell);
-
-/**
- * @brief What a cell is showing, as of the last build.
- *
- * @param cell The cell, across all the layout's grids.
- * @return An OpsId.
- */
-uint8_t layout_pick(int cell);
 
 /**
  * @brief Whether Engineering's core is set to a pick.

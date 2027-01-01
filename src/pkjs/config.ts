@@ -9,6 +9,7 @@
 import buildConfig from '../../paf/ts/pkjs/config-builder';
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
+import { pluginPanelRows } from '../../paf/ts/readings/plugin-panels';
 import { nightScheduleItems } from './night-schedule';
 import { hrvRows } from './hrv-rows';
 import { LOOK_DEFAULTS } from '../settings/model/defaults';
@@ -198,9 +199,6 @@ const THEME_OPTIONS = [
 ];
 
 const config = buildConfig({
-  heading: 'Watchface Configuration',
-  // the framework's default intro leaves weather out, and this face has it
-  intro: 'Personalize your layout, dial in your weather preferences, and make this watchface your own.',
   // the Day setup's look, which the settings app's model writes from the setup the watch wears by day.
   // the theme row is spelled out here rather than handed to buildConfig's theme shorthand, since that
   // puts it first
@@ -338,6 +336,15 @@ const config = buildConfig({
           'messageKey': 'APPEARANCE_SLOT_LEFT_TOP',
           'defaultValue': LOOK_DEFAULTS.APPEARANCE_SLOT_LEFT_TOP,
         },
+        // the Plugin panel stores and the catalogue the plugin editor lists from, which the settings app writes
+        ...pluginPanelRows(),
+        // where the phone's plugins stand for the Plugin panels lands under this marked line, which the Plugins
+        // tab shows, worded as Gridlock's
+        {
+          'type': 'text',
+          'defaultValue': 'Plugin panels show any reading from a plugin on your phone, and the readings you picked in the Pebble app under Watch Settings, Complications.',
+          'pluginSourceRows': 'readings',
+        },
       ],
     },
     {
@@ -361,8 +368,8 @@ const config = buildConfig({
   // the date line runs through readout_date, so it can end in a .beats reading. it opens on the
   // numeric stardate-style date
   date: { beats: true, default: '%Y.%m%d' },
-  location: { gpsDefault: false, placeholder: 'Search a city, e.g. Phoenix' },
-  clock: { timeZone: true, timeZonePlaceholder: 'e.g. Phoenix, UTC, or Europe/London' },
+  location: { gpsDefault: false },
+  clock: { timeZone: true },
   weather: {},
   temperature: {},
   wind: {},

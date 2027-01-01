@@ -7,6 +7,7 @@
  * wrist until the wearer changes something.
  */
 
+import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { Family, Look, MirrorFamily } from './look';
 
 /** One saved setup: the name the wearer gave it, empty for one called by its look, and the look. */
@@ -46,6 +47,11 @@ export interface LcarsFace {
   mirrors: Record<MirrorFamily, boolean>;
   /** The gauges and the power core as saved, for a Day setup on a layout that does not draw them. */
   rails: { gaugeLeft: number; gaugeRight: number; core: number };
+  /**
+   * The Plugin panel library. Each panel placed anywhere holds its watch number, which its cells' ids carry,
+   * as plugins.ts keeps it.
+   */
+  library: LibraryPanel[];
 }
 
 /** A frame style, the culture a layout's frame is drawn in. */
@@ -80,4 +86,19 @@ export type LcarsChange =
   | { type: 'start'; setup: number; starter: string }
   | { type: 'copySetup'; setup: number; from: number }
   | { type: 'clearSetup'; setup: number }
-  | { type: 'importSetup'; setup: number; code: string };
+  | { type: 'importSetup'; setup: number; code: string }
+  /** Puts a plugin panel or a complication on a cell, making the complication's variation at the size when there is none. */
+  | { type: 'placePanel'; setup: number; tile: PanelTile; cell: number }
+  /** Puts a plugin panel or a complication on the first open cell that fits it, with the toast's line. */
+  | { type: 'addPanel'; setup: number; tile: PanelTile; note?: string }
+  /** Takes a library panel off one setup. */
+  | { type: 'takeOff'; setup: number; panel: string }
+  /** Saves a panel into the library, new or over the one with its id. */
+  | { type: 'savePanel'; panel: LibraryPanel }
+  /** Saves a new panel and places it on a cell, as one step. */
+  | { type: 'savePlace'; panel: LibraryPanel; setup: number; cell: number }
+  /** Deletes a library panel, and takes it off every setup and family list. */
+  | { type: 'deletePanel'; id: string }
+  | { type: 'duplicatePanel'; id: string }
+  /** Puts in a whole library, as an import of panels does. */
+  | { type: 'library'; library: LibraryPanel[]; note: string };

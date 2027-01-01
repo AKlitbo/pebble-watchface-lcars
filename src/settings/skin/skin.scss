@@ -513,6 +513,85 @@
     color: var(--sa-accent);
   }
 
+  // a tile's name in Rajah, the colour the watch writes a panel's name in
+  [data-part='tile-name'] {
+    color: var(--sa-picked);
+    letter-spacing: 0.5px;
+  }
+
+  // a panel's size tabs are the palette's pills, the picked one lit Chrome Yellow, with the size's grid and
+  // its On Watch note under the name in the pill's own ink
+  [data-part='size-tabs'] {
+    gap: 6px;
+    border: 0;
+    background: none;
+  }
+
+  [data-part='size-tabs-tab'] {
+    @include pill-words(16px);
+
+    border: 2px solid #3a3a52;
+    border-radius: 22px;
+    background: var(--sa-card);
+    color: var(--sa-ink-2);
+
+    &[aria-selected='true'] {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent);
+      color: var(--sa-on-accent);
+    }
+  }
+
+  [data-part='size-tabs-mark'] {
+    color: inherit;
+    font-family: var(--sa-font);
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  // a Header or Border switch is a pill too, its word in capitals, lit Chrome Yellow when on. the shell's
+  // sliding track is not drawn, as on the settings rows' switches
+  [data-part='flag'] {
+    @include pill-words(16px);
+
+    justify-content: center;
+    border: 2px solid var(--sa-line-control);
+    border-radius: 22px;
+    background: var(--sa-card);
+    color: var(--sa-ink-muted);
+
+    &[aria-pressed='true'] {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent);
+      color: var(--sa-on-accent);
+    }
+  }
+
+  [data-part='flag-track'] {
+    display: none;
+  }
+
+  [data-part='flag-name'] {
+    flex: none;
+    text-align: center;
+  }
+
+  [data-part='flag-note'] {
+    color: var(--sa-ink-muted);
+    font-size: 13px;
+  }
+
+  // a row's button to a plugin's store page is a pill in Chrome Yellow words, as the panel warnings' links are
+  [data-part='row-link'] {
+    @include pill-words(16px);
+
+    border: 2px solid var(--sa-accent);
+    border-radius: 23px;
+    color: var(--sa-accent);
+    letter-spacing: 0.6px;
+  }
+
   // a picture card: the shot on black with its name in capitals under it, both lit Chrome Yellow while picked
   [data-part='picture-card'] {
     border-radius: 12px;

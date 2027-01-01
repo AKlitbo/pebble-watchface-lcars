@@ -8,6 +8,7 @@
  * or clear, and the model decides whether it takes, so the page never shows a drop the watch would refuse.
  */
 
+import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { applyChange } from '../model/apply';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import { ID_EMPTY, cellCount, cellsFor, gridFor, owners, panelsOf } from '../model/geometry';
@@ -15,8 +16,12 @@ import type { Look } from '../model/look';
 import { pieceBox } from './cells';
 import type { Box } from './cells';
 
-/** What is being dragged or was tapped: a palette tile by its readout, or the panel starting at a cell. */
-export type DragSource = { kind: 'tile'; id: number } | { kind: 'cell'; cell: number };
+/**
+ * What is being dragged or was tapped: a palette tile by its readout, or the panel starting at a cell. A
+ * complication or plugin panel tile also carries what it places, and its id is any id of its shape, which only
+ * measures the cells it covers, since the panel takes its own number once it lands.
+ */
+export type DragSource = { kind: 'tile'; id: number; tile?: PanelTile } | { kind: 'cell'; cell: number };
 
 /** Where a drag would land: the cell the panel would start from, and whether the model takes it there. */
 export interface Landing {
@@ -25,7 +30,7 @@ export interface Landing {
 }
 
 /** What a tap asked for and the page now waits on: a tile to place, or a panel to swap, or nothing. */
-export type Armed = { kind: 'tile'; id: number } | { kind: 'swap'; cell: number } | null;
+export type Armed = { kind: 'tile'; id: number; tile?: PanelTile } | { kind: 'swap'; cell: number } | null;
 
 /** What a tap does: the change it makes, what waits for the next tap, and the panel whose sheet opens. */
 export interface Tapped {
@@ -33,6 +38,8 @@ export interface Tapped {
   armed: Armed;
   /** The cell a panel starts from whose sheet opens, or -1 for none. */
   sheet: number;
+  /** The open cell the picker opens on, or -1 for none. */
+  pick: number;
 }
 
 /**
@@ -124,7 +131,7 @@ export function dropChange(open: number, source: DragSource, inside: boolean, la
   }
 
   if (source.kind === 'tile') {
-    return { type: 'place', setup: open, id: source.id, cell: landing };
+    return source.tile ? { type: 'placePanel', setup: open, tile: source.tile, cell: landing } : { type: 'place', setup: open, id: source.id, cell: landing };
   }
 
   return landing === source.cell ? null : { type: 'swap', setup: open, from: source.cell, to: landing };
@@ -249,15 +256,29 @@ export function heldAt<T>(held: Held<T>, at: string, none: T): T {
   return held.at === at ? held.value : none;
 }
 
+/** A tile as one key, so two plugin panels of one shape, which share a measuring id, are told apart. */
+function tileKey(id: number, tile?: PanelTile): string {
+  if (!tile) {
+    return String(id);
+  }
+
+  return tile.kind === 'plugin' ? 'p:' + tile.panel : 'c:' + tile.complication + ':' + tile.size;
+}
+
 /**
  * What tapping a tile does: it waits for a cell, or a second tap on the same tile puts it down.
  *
  * @param armed What waits now.
- * @param id The tile's readout.
+ * @param id The tile's readout, or for a complication or plugin panel any id of its shape.
+ * @param tile What a complication or plugin panel tile places.
  * @return What waits after.
  */
-export function tapTile(armed: Armed, id: number): Armed {
-  return armed && armed.kind === 'tile' && armed.id === id ? null : { kind: 'tile', id };
+export function tapTile(armed: Armed, id: number, tile?: PanelTile): Armed {
+  if (armed && armed.kind === 'tile' && tileKey(armed.id, armed.tile) === tileKey(id, tile)) {
+    return null;
+  }
+
+  return tile ? { kind: 'tile', id, tile } : { kind: 'tile', id };
 }
 
 /**
@@ -265,7 +286,7 @@ export function tapTile(armed: Armed, id: number): Armed {
  *
  * With a tile waiting, the tile lands on the cell, snapped to where it starts. With a panel waiting to
  * swap, it swaps with the panel tapped, or moves onto an empty cell, and a tap on itself stops waiting.
- * With nothing waiting, a tap on a panel opens its sheet and a tap on an empty cell does nothing.
+ * With nothing waiting, a tap on a panel opens its sheet and a tap on an empty cell opens the picker on it.
  *
  * @param face LCARS's part of the Doc.
  * @param open The setup open in the builder.
@@ -276,7 +297,7 @@ export function tapTile(armed: Armed, id: number): Armed {
  */
 export function tapCell(face: LcarsFace, open: number, armed: Armed, cell: number, boxes: Box[]): Tapped {
   const look = openLook(face, open);
-  const none: Tapped = { change: null, armed: null, sheet: -1 };
+  const none: Tapped = { change: null, armed: null, sheet: -1, pick: -1 };
 
   if (!look) {
     return none;
@@ -285,7 +306,7 @@ export function tapCell(face: LcarsFace, open: number, armed: Armed, cell: numbe
   if (armed && armed.kind === 'tile') {
     const landing = landingCell(look, armed.id, cell, middleOf(boxes, cell), boxes);
 
-    return { ...none, change: dropChange(open, { kind: 'tile', id: armed.id }, true, landing) };
+    return { ...none, change: dropChange(open, armed, true, landing) };
   }
 
   const owner = ownerOf(look, cell);
@@ -300,5 +321,5 @@ export function tapCell(face: LcarsFace, open: number, armed: Armed, cell: numbe
     return { ...none, change: dropChange(open, { kind: 'cell', cell: armed.cell }, true, landing) };
   }
 
-  return owner < 0 ? none : { ...none, sheet: owner };
+  return owner < 0 ? { ...none, pick: cell } : { ...none, sheet: owner };
 }

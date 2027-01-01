@@ -17,7 +17,7 @@
 
 // a word wider than the holder box gets clipped rather than wrapped, so these stay inside the
 // nine characters LBL_OPS_A can hold at Antonio 10
-static const OpsReadout s_catalog[OPS_COUNT] = {
+static const OpsReadout s_catalog[OPS_PLUGIN_FIRST] = {
     [OPS_HEART]       = {.label = "VITALS",    .icon = RESOURCE_ID_ICON_HEART,       .text = readout_hr},
     [OPS_STEPS]       = {.label = "TRAVERSAL", .icon = RESOURCE_ID_ICON_FEET,        .text = readout_steps},
     [OPS_BATTERY]     = {.label = "POWER",     .icon = RESOURCE_ID_ICON_POWER,       .text = ops_text_battery},
@@ -190,6 +190,22 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_FULL_HRV_TUNING] = {.label = "HRV TUNING",  .shape = OPS_SHAPE_FULL},
 };
 
+// the Plugin panels share one row for each shape. the word on each one's bar is the reading's, which
+// layout.c asks panel_plugin.c for, and panel_plugin.c draws everything under it
+static const OpsReadout s_plugin_rows[PLUGIN_IDS_SHAPES] = {
+    [OPS_SHAPE_SINGLE] = {.shape = OPS_SHAPE_SINGLE},
+    [OPS_SHAPE_TALL] = {.shape = OPS_SHAPE_TALL},
+    [OPS_SHAPE_WIDE] = {.shape = OPS_SHAPE_WIDE},
+    [OPS_SHAPE_FULL] = {.shape = OPS_SHAPE_FULL},
+};
+
+// the Plugin panels' ids are saved on both sides, so the run has to start where plugin_ids.h says, and
+// its shapes have to come in OpsShape's order
+_Static_assert(OPS_PLUGIN_FIRST == PLUGIN_IDS_FIRST, "the Plugin panel ids have to start at 108");
+_Static_assert(OPS_SHAPE_SINGLE == 0 && OPS_SHAPE_TALL == 1 && OPS_SHAPE_WIDE == 2 && OPS_SHAPE_FULL == 3,
+               "plugin_id_shape counts the shapes in OpsShape's order");
+_Static_assert(OPS_COUNT == OPS_PLUGIN_LAST + 1, "a readout after the Plugin panels needs a table of its own in ops_entry");
+
 uint8_t ops_on_this_watch(uint8_t id)
 {
 #if HEALTH_HR_SENSOR
@@ -225,6 +241,11 @@ const OpsReadout *ops_entry(uint8_t id)
     if (id >= OPS_COUNT)
     {
         return &s_catalog[OPS_EMPTY];
+    }
+
+    if (plugin_id_is(id))
+    {
+        return &s_plugin_rows[plugin_id_shape(id)];
     }
 
     return &s_catalog[id];

@@ -21,6 +21,7 @@
 #include "draw/ring_words.h"
 #include "ops/ops.h"
 #include "ops/ops_text.h"
+#include "ops/plugin_slots.h"
 #include "settings_schema.h"
 #include "look.h"
 #include "ui/readouts.h"
@@ -30,6 +31,7 @@
 #include "frame/frame.h"
 #include "widgets/widgets.h"
 #include "widgets/panels.h"
+#include "widgets/panel_plugin.h"
 #include "io/stores/system_store.h"
 #include "io/stores/weather_store.h"
 #include "io/stores/time_store.h"
@@ -85,7 +87,13 @@ bool layout_clock_is_beats(void)
     return settings_u8(SETTING_TIME_FORMAT) == TIME_FORMAT_BEATS;
 }
 
-void layout_engineering_meridiem_text(char *out, size_t size)
+/**
+ * @brief Engineering's word between the hours and the minutes, AM or PM, or .BEATS under a .beats reading.
+ *
+ * @param out The buffer.
+ * @param size Its size.
+ */
+static void layout_engineering_meridiem_text(char *out, size_t size)
 {
     if (layout_clock_is_beats())
     {
@@ -192,7 +200,13 @@ static const OpsGrid *cell_grid(int cell)
     return area_grid(cell / per_area());
 }
 
-int layout_cell_bar_y(int cell)
+/**
+ * @brief The row of the screen a cell's bar starts on.
+ *
+ * @param cell The cell, across all the layout's grids.
+ * @return The bar's top row.
+ */
+static int layout_cell_bar_y(int cell)
 {
     const OpsGrid *grid = cell_grid(cell);
 
@@ -330,7 +344,13 @@ static void resolve(uint8_t ids[CELLS_MAX], int8_t owner[CELLS_MAX])
 static uint8_t s_ids[CELLS_MAX];
 static int8_t s_owner[CELLS_MAX];
 
-uint8_t layout_pick(int cell)
+/**
+ * @brief What a cell is showing, as of the last build.
+ *
+ * @param cell The cell, across all the layout's grids.
+ * @return An OpsId.
+ */
+static uint8_t layout_pick(int cell)
 {
     return s_ids[cell];
 }
@@ -411,7 +431,14 @@ bool stardate_shows_date(void)
     return shows_once(ONCE_DATE);
 }
 
-bool stardate_gauge_shows(uint8_t id)
+/**
+ * @brief Whether a rail gauge of the layout on show is set to a pick, such as Engineering's core or
+ * either of Transporter's rails.
+ *
+ * @param id The OpsId.
+ * @return True when a gauge shows it.
+ */
+static bool stardate_gauge_shows(uint8_t id)
 {
     return layout()->shows_gauge && layout()->shows_gauge(id);
 }
@@ -419,6 +446,21 @@ bool stardate_gauge_shows(uint8_t id)
 bool stardate_ops_placed(uint8_t id)
 {
     return look_any(stardate_ops_shows, id);
+}
+
+/** @brief Marks the shapes the look on show places each Plugin panel at. */
+static void place_plugins(void *data)
+{
+    uint8_t ids[CELLS_MAX];
+    int8_t owner[CELLS_MAX];
+
+    resolve(ids, owner);
+    plugin_slots_place(ids, cell_count(), data);
+}
+
+void stardate_plugin_shapes(uint8_t shapes[PLUGIN_IDS_NUMBERS])
+{
+    look_each(place_plugins, shapes);
 }
 
 /** @brief Whether any slot of the look on show holds a panel that reads from a source. */
@@ -536,16 +578,16 @@ static void (*const s_cell_text[CELLS_MAX])(char *out, size_t size) = {
  */
 static void load_fonts(void)
 {
-    fonts_register(FONT_ANTONIO_62, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_62)));
-    fonts_register(FONT_ANTONIO_36, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_36)));
-    fonts_register(FONT_ANTONIO_32, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_32)));
-    fonts_register(FONT_ANTONIO_28, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_28)));
-    fonts_register(FONT_ANTONIO_24, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_24)));
-    fonts_register(FONT_ANTONIO_20, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_20)));
-    fonts_register(FONT_ANTONIO_16, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_16)));
-    fonts_register(FONT_ANTONIO_14, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_14)));
-    fonts_register(FONT_ANTONIO_12, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_12)));
-    fonts_register(FONT_ANTONIO_10, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_10)));
+    fonts_load(FONT_ANTONIO_62, RESOURCE_ID_FONT_ANTONIO_62);
+    fonts_load(FONT_ANTONIO_36, RESOURCE_ID_FONT_ANTONIO_36);
+    fonts_load(FONT_ANTONIO_32, RESOURCE_ID_FONT_ANTONIO_32);
+    fonts_load(FONT_ANTONIO_28, RESOURCE_ID_FONT_ANTONIO_28);
+    fonts_load(FONT_ANTONIO_24, RESOURCE_ID_FONT_ANTONIO_24);
+    fonts_load(FONT_ANTONIO_20, RESOURCE_ID_FONT_ANTONIO_20);
+    fonts_load(FONT_ANTONIO_16, RESOURCE_ID_FONT_ANTONIO_16);
+    fonts_load(FONT_ANTONIO_14, RESOURCE_ID_FONT_ANTONIO_14);
+    fonts_load(FONT_ANTONIO_12, RESOURCE_ID_FONT_ANTONIO_12);
+    fonts_load(FONT_ANTONIO_10, RESOURCE_ID_FONT_ANTONIO_10);
 
     // the stacked clock fonts stay loaded for the whole run, a few dozen bytes of heap each, since PebbleOS
     // caches a font's glyph offsets by its address, so freeing one font and loading another that lands at
@@ -645,6 +687,16 @@ static void draw_area(GContext *ctx, int area, const uint8_t *ids, const int8_t 
         chrome.covered[slot] = area_owner[slot] >= 0 && area_owner[slot] != slot;
         chrome.bare[slot] = entry->bare;
         chrome.blink[slot] = anim_blink_lit(area_ids[slot]);
+
+        // a Plugin panel's word is its reading's, and the wearer can give its bar a colour or take it off
+        if (plugin_id_is(area_ids[slot]))
+        {
+            PluginChrome plugin;
+            panel_plugin_chrome(area_ids[slot], &plugin);
+            chrome.label[slot] = plugin.label;
+            chrome.accent[slot] = plugin.accent;
+            chrome.bare[slot] = plugin.bare;
+        }
     }
 
     // bars first: the label holder boxes are painted over the top of them

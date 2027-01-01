@@ -2,15 +2,18 @@
  * LCARS's settings app as one face of the settings plugin: its name, its model with its backup, and the
  * page state and reducer the shell's store runs.
  *
- * The page state is the shell's with the open setup beside it. Opening a setup is page state, so it takes
- * no undo step, and an undo or a redo opens the setup it changed.
+ * The page state is the shell's with the open setup and the plugin pages' fields beside it. Opening a setup
+ * is page state, so it takes no undo step, and an undo or a redo opens the setup it changed.
  */
 
 import { displayName, uuid } from '../../pebble.appinfo.json';
 import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
 import type { Doc } from '../../paf/plugins/settings/app/store/doc';
+import { editorGone, isPluginPageAction, pluginCanStep, pluginPageAfter, reducePluginPage, startPluginPage } from '../../paf/plugins/settings/app/plugins/page-state';
+import type { PluginPageAction, PluginPageState, PluginRules, PluginToast } from '../../paf/plugins/settings/app/plugins/page-state';
+import type { ShellChange } from '../../paf/plugins/settings/app/store/doc';
 import { makeShellReducer, startShell } from '../../paf/plugins/settings/app/store/shell';
-import type { ShellAction, ShellState, Toast } from '../../paf/plugins/settings/app/store/shell';
+import type { ShellAction, ShellState } from '../../paf/plugins/settings/app/store/shell';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
 import { lcarsBackup } from './backup';
 import type { LcarsChange, LcarsFace } from './model/doc';
@@ -24,11 +27,22 @@ export const NAME: string = displayName;
 /** The face's uuid, which a backup carries and a browser keeps the settings under. */
 export const UUID: string = uuid;
 
-/** The page state: the shell's, with the setup open in the builder. */
-export type LcarsState = ShellState<LcarsFace, LcarsChange> & OpenState;
+/** Where the picker was opened: the open cell a tap on the watch asked to fill. */
+export interface PickAt {
+  cell: number;
+}
 
-/** The page's own actions beside the shell's. */
-export type LcarsAction = OpenAction;
+/** The line along the foot, with what a delete from the open plugin editor took. */
+export type LcarsToast = PluginToast<LcarsChange>;
+
+/**
+ * The page state: the shell's, the setup open in the builder, and the plugin pages' (the panel the plugin
+ * editor has open, the cell the picker fills, and the Plugins tab's own). A spot is a cell of the open setup.
+ */
+export type LcarsState = ShellState<LcarsFace, LcarsChange, LcarsToast> & OpenState & PluginPageState<number, PickAt>;
+
+/** The page's own actions beside the shell's, the plugin pages' among them. */
+export type LcarsAction = OpenAction | PluginPageAction<number, PickAt>;
 
 /** LCARS's model with its backup. The phone keeps one set of settings for both watches, so one model serves both. */
 export const MODEL: FaceModel<LcarsFace, LcarsChange> & { backup: BackupModel<LcarsFace> } = (() => {
@@ -37,14 +51,63 @@ export const MODEL: FaceModel<LcarsFace, LcarsChange> & { backup: BackupModel<Lc
   return { ...model, backup: lcarsBackup(model) };
 })();
 
-/** The reducer for the shell's actions and the open setup's. */
-export const reduce: (state: LcarsState, action: ShellAction<LcarsFace, LcarsChange> | LcarsAction) => LcarsState = makeShellReducer<
-  LcarsFace,
-  LcarsChange,
-  Toast<LcarsChange>,
-  LcarsState,
-  LcarsAction
->(MODEL, { reduce: reduceOpen, after: openAfter });
+/** What the plugin pages' half of the reducer asks of LCARS's changes. */
+export const PLUGIN_RULES: PluginRules<LcarsFace, LcarsChange> = {
+  library: (face) => face.library,
+  deleted: (change: LcarsChange | ShellChange) => (change.type === 'deletePanel' ? change.id : undefined),
+  header: (change: LcarsChange | ShellChange) => (change.type === 'savePanel' && change.panel.id ? { id: change.panel.id, header: change.panel.header } : undefined),
+};
+
+/** The page's own actions: the plugin pages' through their half, and opening a setup. */
+function reducePage(state: LcarsState, action: LcarsAction): LcarsState {
+  if (isPluginPageAction<number, PickAt>(action)) {
+    return reducePluginPage(state, action);
+  }
+
+  const next = reduceOpen(state, action as OpenAction);
+
+  // a cell names a spot on the setup it was picked on, so opening another setup lets go of a new panel's
+  // spot and the picker's
+  return next.open === state.open ? next : { ...next, editAt: null, pickAt: null };
+}
+
+/** The page's half of each of the shell's steps, the plugin pages' first and then the open setup's. */
+function pageAfter(next: LcarsState, before: LcarsState, action: ShellAction<LcarsFace, LcarsChange>): LcarsState {
+  const plugin = pluginPageAfter(next, before, action, PLUGIN_RULES);
+
+  // the one undo the open editor allows brings back a deleted variation, and the editor works on the open
+  // setup, so the setup stays put under it
+  const stepped = before.editing !== null ? plugin : openAfter(plugin, before, action);
+
+  // an undo or a redo that opens another setup lets go of a new panel's spot and the picker's cell, as
+  // opening one from the pill does
+  return stepped.open === before.open ? stepped : { ...stepped, editAt: null, pickAt: null };
+}
+
+/**
+ * Lets go of an open plugin editor whose panel is gone, as after an undo of the change that saved it, so the
+ * page never shows an editor for nothing.
+ *
+ * @param state The state after an action.
+ * @return The state with no editor open on a panel that is not there.
+ */
+export function settle(state: LcarsState): LcarsState {
+  return editorGone(state, state.history.now.face.library) ? { ...state, editing: null } : state;
+}
+
+/** The shell's reducer with LCARS's page half. */
+const shellReduce = makeShellReducer<LcarsFace, LcarsChange, LcarsToast, LcarsState, LcarsAction>(MODEL, { reduce: reducePage, canStep: pluginCanStep, after: pageAfter });
+
+/**
+ * The reducer for the shell's actions, the open setup's, and the plugin pages'.
+ *
+ * @param state The page state.
+ * @param action The action.
+ * @return The state after it.
+ */
+export function reduce(state: LcarsState, action: ShellAction<LcarsFace, LcarsChange> | LcarsAction): LcarsState {
+  return settle(shellReduce(state, action));
+}
 
 /**
  * The state the page opens on, on the Day setup.
@@ -53,6 +116,6 @@ export const reduce: (state: LcarsState, action: ShellAction<LcarsFace, LcarsCha
  * @param toast The line the page opens with, or null.
  * @return The state.
  */
-export function startState(doc: Doc<LcarsFace>, toast: Toast<LcarsChange> | null): LcarsState {
-  return { ...startShell(doc, toast), ...startOpen(doc.face) };
+export function startState(doc: Doc<LcarsFace>, toast: LcarsToast | null): LcarsState {
+  return { ...startShell<LcarsFace, LcarsChange, LcarsToast>(doc, toast), ...startOpen(doc.face), ...startPluginPage<number, PickAt>() };
 }

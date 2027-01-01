@@ -7,11 +7,11 @@
  */
 
 import { NAME_MAX, nameFor } from '../model/codec';
-import { STARTERS, applyChange } from '../model/apply';
+import { STARTERS, applyChange, setupLabel } from '../model/apply';
 import type { LcarsChange, LcarsFace } from '../model/doc';
-import { ID_EMPTY } from '../model/geometry';
 import type { Look } from '../model/look';
 import { copyLook, setupOf } from '../model/look';
+import { withoutPlugins } from '../model/plugins';
 import { codeOf } from '../model/write';
 import { ROLE_NONE, copySource, roleTags } from '../../../paf/plugins/settings/app/library/role-library';
 import type { LibraryEntry, Noun } from '../../../paf/plugins/settings/app/library/role-library';
@@ -34,12 +34,6 @@ export const SETUP_EXPORT_SHEET = 'setup-export';
  * under Use For, so the Settings page leaves the section out.
  */
 export const SETUPS_SECTION = 'saved-setups';
-
-/**
- * The first id a Plugin panel takes, just past the built-in catalogue. A Plugin panel's number names a
- * panel in this phone's library, so a setup's export leaves every id from here up out.
- */
-export const FIRST_PLUGIN_ID = 108;
 
 /**
  * What Replace With offers besides a copy: one whole look for each frame style, named for the layout and
@@ -67,13 +61,7 @@ export const NOT_A_CODE = 'The text is not a setup code exported from LCARS Star
  * @return The name.
  */
 export function setupName(face: LcarsFace, index: number): string {
-  const setup = face.setups[index];
-
-  if (!setup) {
-    return SETUP_NOUN.one + ' ' + (index + 1);
-  }
-
-  return setup.name || nameFor(setupOf(setup.look));
+  return setupLabel(face, index);
 }
 
 /**
@@ -109,7 +97,7 @@ export function pillLabel(face: LcarsFace, open: number): { name: string; roles:
 export function exportCode(look: Look): string {
   const shared = copyLook(look);
 
-  shared.panels = shared.panels.map((id) => (id >= FIRST_PLUGIN_ID ? ID_EMPTY : id));
+  shared.panels = withoutPlugins(shared.panels);
   return codeOf(shared);
 }
 

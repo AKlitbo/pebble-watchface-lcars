@@ -174,6 +174,26 @@ bool look_switch_sync(void)
     return lcars_look() != before;
 }
 
+void look_each(void (*visit)(void *data), void *data)
+{
+    const LcarsLook *on_show = lcars_look();
+    const LcarsLook *looks[] = {NULL, s_night_set ? &s_night : NULL, s_quiet_set ? &s_quiet : NULL};
+
+    for (size_t index = 0; index < ARRAY_LENGTH(looks); index++)
+    {
+        // the day look is the NULL first entry, and an unassigned setup is skipped
+        if (index > 0 && !looks[index])
+        {
+            continue;
+        }
+
+        lcars_set_look(looks[index]);
+        visit(data);
+    }
+
+    lcars_set_look(on_show);
+}
+
 bool look_any(bool (*test)(uint8_t id), uint8_t id)
 {
     const LcarsLook *on_show = lcars_look();

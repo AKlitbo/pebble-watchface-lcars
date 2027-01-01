@@ -14,6 +14,8 @@ import { useContext, useMemo, useRef, useState } from 'preact/hooks';
 import { EMPTY_CATALOGUE, useFace, useShell } from '../../../paf/plugins/settings/app/context';
 import { usePointerDrag } from '../../../paf/plugins/settings/app/drag/pointer';
 import type { PointerDrag } from '../../../paf/plugins/settings/app/drag/pointer';
+import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins/page-state';
+import type { PickAt } from '../face';
 import type { PluginWarning } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import type { Shape } from '../model/geometry';
@@ -22,7 +24,8 @@ import { drawsMirrored } from '../model/look';
 import { readoutOf } from './catalogue';
 import { cellAt, cellBoxes, screenOf } from './cells';
 import type { Box, Screen } from './cells';
-import { dropChange, heldAt, heldPlace, landingAt, openLook, takes, tapCell, tapTile, visitAt, visitKey } from './drop';
+import { applyChange } from '../model/apply';
+import { dropChange, heldAt, heldPlace, landingAt, openLook, tapCell, tapTile, visitAt, visitKey } from './drop';
 import type { Armed, DragSource, Held, Landing, Visit } from './drop';
 import { reasonFor } from './palette';
 import type { Tab } from './palette';
@@ -100,7 +103,7 @@ interface Props {
  * @return The provider.
  */
 export function BuildProvider({ open, children }: Props) {
-  const shell = useShell<LcarsFace, LcarsChange, unknown, never>();
+  const shell = useShell<LcarsFace, LcarsChange, unknown, PluginPageAction<number, PickAt>>();
   const { face, change } = useFace<LcarsFace, LcarsChange>();
   const platform = shell.platform;
   const look = openLook(face, open);
@@ -139,15 +142,18 @@ export function BuildProvider({ open, children }: Props) {
       return;
     }
 
-    if (takes(face, next)) {
+    // a plugin panel can be turned away for more than room, such as a copy already on the setup, and says so
+    const outcome = applyChange(face, next);
+
+    if (outcome.face !== face) {
       change(next);
     } else {
-      toast(NO_ROOM_HERE);
+      toast(outcome.note || NO_ROOM_HERE);
     }
   };
 
-  const tapTileOf = (id: number) => {
-    const readout = readoutOf(id);
+  const tapTileOf = (source: Extract<DragSource, { kind: 'tile' }>) => {
+    const readout = source.tile ? null : readoutOf(source.id);
     const reason = readout && look ? reasonFor(look, readout) : undefined;
 
     if (reason) {
@@ -155,7 +161,7 @@ export function BuildProvider({ open, children }: Props) {
       return;
     }
 
-    const next = tapTile(armed, id);
+    const next = tapTile(armed, source.id, source.tile);
 
     setArmed(next);
 
@@ -185,7 +191,7 @@ export function BuildProvider({ open, children }: Props) {
     ends: {
       tap: (source) => {
         if (source.kind === 'tile') {
-          tapTileOf(source.id);
+          tapTileOf(source);
           return;
         }
 
@@ -194,6 +200,11 @@ export function BuildProvider({ open, children }: Props) {
         setArmed(tapped.armed);
         setSheet(tapped.sheet);
         make(tapped.change);
+
+        // an open cell with nothing waiting opens the picker on it, as Gridlock's open slots do
+        if (tapped.pick >= 0) {
+          shell.dispatch({ type: 'pick', at: { cell: tapped.pick } });
+        }
       },
       drop: (source, ended) => {
         setArmed(null);

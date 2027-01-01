@@ -68,3 +68,12 @@ bool look_switch_sync(void);
  * @return True when any of them passes.
  */
 bool look_any(bool (*test)(uint8_t id), uint8_t id);
+
+/**
+ * @brief Visits every look the watch can wear, the way look_any does, without stopping at the first. The
+ * look on show is put back afterwards.
+ *
+ * @param visit Called with each look on show in turn.
+ * @param data Handed to each call, such as a table the visits fill in.
+ */
+void look_each(void (*visit)(void *data), void *data);

@@ -7,6 +7,7 @@ import { applyChange } from './apply';
 import { convert } from './convert';
 import type { LcarsChange, LcarsFace } from './doc';
 import type { FaceModel } from '../../../paf/plugins/settings/app/types';
+import { PANEL_KEYS, readHandout, readPanels, writePanels } from './panel-stores';
 import { writeFace } from './write';
 
 /** Every key LCARS's model writes itself, so none is drawn as a row of the Settings page. */
@@ -31,10 +32,11 @@ export const MODEL_KEYS = [
   'APPEARANCE_NIGHT_SETUP',
   'APPEARANCE_QUIET_SETUP',
   'APPEARANCE_SETUPS',
+  ...PANEL_KEYS,
 ];
 
 /** The changes whose toast offers Undo, the ones that take something away. */
-const OFFERS_UNDO: LcarsChange['type'][] = ['clear', 'preset', 'clearAll', 'start', 'copySetup', 'clearSetup', 'importSetup'];
+const OFFERS_UNDO: LcarsChange['type'][] = ['clear', 'preset', 'clearAll', 'start', 'copySetup', 'clearSetup', 'importSetup', 'takeOff', 'deletePanel', 'library', 'savePlace', 'addPanel'];
 
 /**
  * The line the page opens with when the day look had to go over a saved setup.
@@ -53,15 +55,21 @@ export function replacedLine(index: number): string {
  */
 export function lcarsModel(): FaceModel<LcarsFace, LcarsChange> {
   return {
-    read(values) {
+    read(values, _page, _platform, catalogue) {
       const converted = convert(values);
+      const face = readPanels(converted.face, values, catalogue);
 
-      return { face: converted.face, toast: converted.replaced >= 0 ? { text: replacedLine(converted.replaced), undo: false } : null };
+      return { face, toast: converted.replaced >= 0 ? { text: replacedLine(converted.replaced), undo: false } : null, handout: readHandout(face, values) };
     },
-    write(face) {
-      const values = writeFace(face);
+    write(face, _settings, handout) {
+      const panels = writePanels(face, handout);
+      const values = panels.refused ? null : writeFace(panels.face);
 
-      return values ? { values, refused: null, readings: 0, assignment: null } : { values: {}, refused: 'There is no Day setup to save.', readings: 0, assignment: null };
+      if (panels.refused) {
+        return { values: {}, refused: panels.refused, readings: panels.readings, assignment: null };
+      }
+
+      return values ? { values: { ...values, ...panels.values }, refused: null, readings: panels.readings, assignment: panels.assignment } : { values: {}, refused: 'There is no Day setup to save.', readings: panels.readings, assignment: null };
     },
     apply: (face, change) => applyChange(face, change),
     offersUndo: (change) => OFFERS_UNDO.includes(change.type),

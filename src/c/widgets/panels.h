@@ -46,7 +46,7 @@ void panels_gauge(uint8_t id, bool narrow, PanelGauge *out);
  * @brief Whether a pick is a panel this file paints, rather than a readout off the catalogue.
  *
  * @param id The OpsId.
- * @return True for a tall, wide, or full panel, and for the weekday readout.
+ * @return True for a tall, wide, or full panel, for the weekday readout, and for a Plugin panel of any shape.
  */
 bool panels_paints(uint8_t id);
 

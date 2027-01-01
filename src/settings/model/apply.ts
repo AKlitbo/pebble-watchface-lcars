@@ -5,7 +5,10 @@
  * hands back the same part, so the page adds no undo step for it.
  */
 
-import { LABELS_COUNT, THEME_COUNT, cleanName, decodeSetup } from './codec';
+import { deletePanel, duplicatePanel, savePanel, savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
+import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
+import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import { LABELS_COUNT, THEME_COUNT, cleanName, decodeSetup, nameFor } from './codec';
 import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_THEME } from './defaults';
 import type { LcarsChange, LcarsFace, Role, SavedSetup, Style } from './doc';
 import {
@@ -31,15 +34,17 @@ import {
   cellsFor,
   cultureOf,
   gridFor,
+  isPluginId,
   owners,
   panelsOf,
 } from './geometry';
 import type { Grid } from './geometry';
 import { NONE, SETUP_COUNT } from './library';
 import type { Look } from './look';
-import { FAMILY_LAYOUT, copyLook, familyOf, hasCore, hasGauges, lookOf, mirrorFamilyOf } from './look';
+import { FAMILY_LAYOUT, copyLook, familyOf, hasCore, hasGauges, lookOf, mirrorFamilyOf, setupOf } from './look';
 import { moveUnique, sanitize } from './panels';
 import { tryPlace } from './place';
+import { idOfNumber, layoutIds, numbered, offEverywhere, offRemembered, panelOfId, placedIn, shapeOfSize, withoutPlugins } from './plugins';
 import { presetFor } from './presets';
 
 /** What one change did: the new part, and the toast's line, if any. */
@@ -228,7 +233,8 @@ function panelsAfter(look: Look, change: LcarsChange): number[] | null {
 
   switch (change.type) {
     case 'place': {
-      const next = inRange(change.id, ID_COUNT) ? tryPlace(panels, change.id, -1, change.cell, grid) : null;
+      // a Plugin panel goes on through placePanel, which numbers it, so a bare id would name no panel
+      const next = inRange(change.id, ID_COUNT) && !isPluginId(change.id) ? tryPlace(panels, change.id, -1, change.cell, grid) : null;
 
       return next ? sanitize(moveUnique(panels, next), grid) : null;
     }
@@ -302,8 +308,235 @@ function giveRole(face: LcarsFace, role: Role, index: number): LcarsFace | null 
   return holds || index === NONE ? Object.assign({}, face, { [role]: index }) : null;
 }
 
+/** The changes to the Plugin panel library and the plugin panels on the setups, which panel changes make. */
+type PanelChange = Extract<LcarsChange, { type: 'placePanel' | 'addPanel' | 'takeOff' | 'savePanel' | 'savePlace' | 'deletePanel' | 'duplicatePanel' | 'library' }>;
+
+/** The panel changes by type, for telling one apart from the setup changes. */
+const PANEL_CHANGES: PanelChange['type'][] = ['placePanel', 'addPanel', 'takeOff', 'savePanel', 'savePlace', 'deletePanel', 'duplicatePanel', 'library'];
+
+/** Why a setup turns away a second copy of a plugin panel or a complication, which would only show the same readings twice. */
+export const ALREADY_ON = 'Already on this setup.';
+
+/** Why a panel finds no open slot on the setup. */
+export const NO_OPEN_SLOT = 'No open slot on this setup fits it. Swap or remove a panel first.';
+
+/** Why a placed plugin panel keeps its size, since its cells are laid out for it. */
+export const KEEPS_SIZE = 'A placed panel keeps its size. Take it off every setup to change it, or duplicate it.';
+
+/**
+ * What a setup is called: its own name, or its look's.
+ *
+ * @param face The part.
+ * @param index The setup.
+ * @return The name, or Setup N for an empty one.
+ */
+export function setupLabel(face: LcarsFace, index: number): string {
+  const setup = face.setups[index];
+
+  if (!setup) {
+    return 'Setup ' + (index + 1);
+  }
+
+  return setup.name || nameFor(setupOf(setup.look));
+}
+
+/**
+ * The first cell of a setup's look a shape can start from with every cell it covers open.
+ *
+ * @param look The look.
+ * @param shapeId Any id of the shape, which only decides the cells it covers.
+ * @return The cell, or -1 for none.
+ */
+export function firstOpenCell(look: Look, shapeId: number): number {
+  const grid = gridOf(look);
+  const owner = owners(look.panels, grid);
+
+  for (let cell = 0; cell < cellCount(grid); cell++) {
+    const cells = cellsFor(shapeId, cell, grid);
+
+    if (cells && cells.every((each) => owner[each] < 0)) {
+      return cell;
+    }
+  }
+
+  return -1;
+}
+
+/**
+ * Whether a cell is one a shape can start from with every cell it covers open.
+ *
+ * @param look The look.
+ * @param shapeId Any id of the shape.
+ * @param cell The cell.
+ * @return True when it fits there.
+ */
+export function openAt(look: Look, shapeId: number, cell: number): boolean {
+  const cells = cellsFor(shapeId, cell, gridOf(look));
+  const owner = owners(look.panels, gridOf(look));
+
+  return Boolean(cells && cells.every((each) => owner[each] < 0));
+}
+
+/**
+ * Puts a tile on a cell of a setup. A plugin tile places its library panel, and a complication tile its
+ * variation at the size, made when the library has none. The panel takes a watch number if it has none, and
+ * goes on the way a palette tile does, over whatever it lands on.
+ */
+function placeTile(face: LcarsFace, index: number, tile: PanelTile, cell: number): Applied {
+  const setup = inRange(index, SETUP_COUNT) ? face.setups[index] : null;
+  const size = tileSize(face.library, tile);
+
+  if (!setup || !size) {
+    return { face };
+  }
+
+  if (secondCopy(face.library, placedIn(face.library, setup.look.panels), tile)) {
+    return { face, note: ALREADY_ON };
+  }
+
+  const made = tilePanel(face.library, tile);
+
+  if (!('panel' in made)) {
+    return { face, note: made.note };
+  }
+
+  const held = numbered({ ...face, library: made.library }, made.panel);
+
+  if (!held) {
+    return { face, note: NUMBERS_FULL };
+  }
+
+  const look = setup.look;
+  const grid = gridOf(look);
+  const id = idOfNumber(shapeOfSize(size), held.number);
+  const next = tryPlace(look.panels, id, -1, cell, grid);
+
+  if (!next) {
+    return { face };
+  }
+
+  const panels = sanitize(moveUnique(look.panels, next), grid);
+
+  return { face: withLook(held.face, index, Object.assign(copyLook(look), { panels })) };
+}
+
+/**
+ * What a placed plugin panel's size note says, for a save that would change its size.
+ *
+ * @return The note.
+ */
+export function sizeNote(): string {
+  return KEEPS_SIZE;
+}
+
+/** A panel with the number the library holds for its id, or none for a panel the library does not hold yet. */
+function withPageNumber(library: readonly LibraryPanel[], panel: LibraryPanel): LibraryPanel {
+  const held = library.find((each) => each.id === panel.id);
+  const kept: LibraryPanel = { ...panel };
+
+  delete kept.number;
+  return held && held.number !== undefined ? { ...kept, number: held.number } : kept;
+}
+
+/**
+ * A whole new library with every panel's number as the page holds it. A panel the page already has keeps its
+ * number, and one new to it comes in with none, so a number brought in from another library never lands on a
+ * number a placed panel holds.
+ */
+function keptNumbers(before: readonly LibraryPanel[], after: readonly LibraryPanel[]): LibraryPanel[] {
+  return after.map((panel) => withPageNumber(before, panel));
+}
+
+/** Makes one change to the Plugin panel library or the plugin panels on a setup. */
+function applyPanel(face: LcarsFace, change: PanelChange): Applied {
+  switch (change.type) {
+    case 'placePanel':
+      return placeTile(face, change.setup, change.tile, change.cell);
+
+    case 'addPanel': {
+      const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
+      const size = tileSize(face.library, change.tile);
+      const cell = setup && size ? firstOpenCell(setup.look, idOfNumber(shapeOfSize(size), 1)) : -1;
+
+      if (cell < 0) {
+        return { face, note: setup && size ? NO_OPEN_SLOT : undefined };
+      }
+
+      const placed = placeTile(face, change.setup, change.tile, cell);
+
+      return placed.face !== face && change.note ? { ...placed, note: change.note } : placed;
+    }
+
+    case 'takeOff': {
+      const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
+      const panel = face.library.find((each) => each.id === change.panel);
+
+      if (!setup || !panel || !setup.look.panels.some((id) => panelOfId(face.library, id) === panel)) {
+        return { face };
+      }
+
+      const panels = setup.look.panels.map((id) => (panelOfId(face.library, id) === panel ? ID_EMPTY : id));
+
+      return { face: withLook(face, change.setup, Object.assign(copyLook(setup.look), { panels })), note: 'Removed ' + panel.name };
+    }
+
+    // the cells find their panel by the number the page holds, so a saved panel keeps the library's number
+    // whatever the editor's copy carries. a placed panel keeps its size while a saved list holds it, the same
+    // lists the plugin pages call placed, and a resized one comes off the lists the page only remembers, since
+    // a move back would give it cells laid out for its old size
+    case 'savePanel': {
+      const panel = withPageNumber(face.library, change.panel);
+      const before = face.library.find((each) => each.id === panel.id);
+      const saved = savePanel(face.library, layoutIds(face), panel, sizeNote);
+
+      if (!saved.library) {
+        return { face, note: saved.note };
+      }
+
+      const resized = before && before.size !== panel.size ? offRemembered(face, panel.id as string) : face;
+
+      return { face: { ...resized, library: saved.library } };
+    }
+
+    case 'savePlace': {
+      const save = (part: LcarsFace) => applyPanel(part, { type: 'savePanel', panel: change.panel });
+      const place = (saved: LcarsFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.cell);
+
+      return savePlace(face, save, place, placedLine(change.panel.name, setupLabel(face, change.setup)));
+    }
+
+    // the panel goes off every list while the library still holds its number, so its cells can be found
+    case 'deletePanel': {
+      const deleted = deletePanel(face.library, change.id);
+
+      if (!deleted.library) {
+        return { face };
+      }
+
+      return { face: { ...offEverywhere(face, change.id), library: deleted.library as LibraryPanel[] }, note: deleted.note };
+    }
+
+    case 'duplicatePanel': {
+      const copied = duplicatePanel(face.library, change.id);
+
+      return copied.library ? { face: { ...face, library: copied.library }, note: copied.note } : { face, note: copied.note };
+    }
+
+    // a panel the new library leaves out comes off every list first, while its number still finds its cells
+    case 'library': {
+      const gone = face.library.filter((panel) => panel.id && !change.library.some((each) => each.id === panel.id));
+      const off = gone.reduce((part, panel) => offEverywhere(part, panel.id as string), face);
+
+      return { face: { ...off, library: keptNumbers(face.library, change.library) }, note: change.note };
+    }
+
+    default:
+      return { face };
+  }
+}
+
 /** The change made, or null when it is refused. */
-function changed(face: LcarsFace, change: LcarsChange): LcarsFace | null {
+function changed(face: LcarsFace, change: Exclude<LcarsChange, PanelChange>): LcarsFace | null {
   if (change.type === 'role') {
     return giveRole(face, change.role, change.setup);
   }
@@ -335,7 +568,12 @@ function changed(face: LcarsFace, change: LcarsChange): LcarsFace | null {
       // with no mirrored frame, so it is corrected the way the watch would draw it
       const imported = lookOf(decoded);
 
-      imported.panels = sanitize(imported.panels, gridOf(imported));
+      // a pasted code's Plugin panels name another phone's numbers, so they read as empty here, and a rail
+      // can only hold the face's own readouts
+      imported.panels = sanitize(withoutPlugins(imported.panels), gridOf(imported));
+      imported.gaugeLeft = isPluginId(imported.gaugeLeft) ? DEFAULT_GAUGE_LEFT : imported.gaugeLeft;
+      imported.gaugeRight = isPluginId(imported.gaugeRight) ? DEFAULT_GAUGE_RIGHT : imported.gaugeRight;
+      imported.core = isPluginId(imported.core) ? DEFAULT_CORE : imported.core;
       imported.mirrored = imported.mirrored && mirrorFamilyOf(imported.layout) !== null;
       return withSetup(face, change.setup, { name: '', look: imported });
     }
@@ -386,11 +624,12 @@ function changed(face: LcarsFace, change: LcarsChange): LcarsFace | null {
     case 'labels':
       return inRange(change.labels, LABELS_COUNT) ? withLook(face, change.setup, Object.assign(copyLook(look), { labels: change.labels })) : null;
 
+    // the rails draw the face's own readouts, so a Plugin panel id is no gauge
     case 'gauge':
-      return inRange(change.id, ID_COUNT) ? withLook(face, change.setup, Object.assign(copyLook(look), change.side === 'left' ? { gaugeLeft: change.id } : { gaugeRight: change.id })) : null;
+      return inRange(change.id, ID_COUNT) && !isPluginId(change.id) ? withLook(face, change.setup, Object.assign(copyLook(look), change.side === 'left' ? { gaugeLeft: change.id } : { gaugeRight: change.id })) : null;
 
     case 'core':
-      return inRange(change.id, ID_COUNT) ? withLook(face, change.setup, Object.assign(copyLook(look), { core: change.id })) : null;
+      return inRange(change.id, ID_COUNT) && !isPluginId(change.id) ? withLook(face, change.setup, Object.assign(copyLook(look), { core: change.id })) : null;
 
     default: {
       const panels = panelsAfter(look, change);
@@ -410,7 +649,11 @@ function changed(face: LcarsFace, change: LcarsChange): LcarsFace | null {
  * @return The new part, or the same one for a change that was refused, with the toast's line.
  */
 export function applyChange(face: LcarsFace, change: LcarsChange): Applied {
-  const next = changed(face, change);
+  if ((PANEL_CHANGES as string[]).includes(change.type)) {
+    return applyPanel(face, change as PanelChange);
+  }
+
+  const next = changed(face, change as Exclude<LcarsChange, PanelChange>);
 
   if (!next) {
     return { face };

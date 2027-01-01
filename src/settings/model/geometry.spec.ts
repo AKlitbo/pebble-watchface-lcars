@@ -12,13 +12,13 @@
 import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT,
+  canPlace, cellsFor, owners, shapeOf, slotAt, STARDATE_GRID, ID_COUNT, ID_PLUGIN_FIRST, isPluginId, pluginId, pluginNumber,
   LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
   LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER,
   LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ORBIT, LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_ORBIT,
   cultureOf, layoutOfPick, panelsOf, railRightOfPick,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
-  SLOT_KEYS, SLOT_STORE_CLASS,
+  SLOT_KEYS,
   ID_HEART, ID_STEPS, ID_EMPTY, ID_SENSORS,
   ID_WIDE_DAYLIGHT, ID_FULL_HEART,
   ID_WIDE_HOUR_PROGRESS, ID_WIDE_DAY_PROGRESS, ID_WIDE_WEEK_PROGRESS, ID_WIDE_YEAR_PROGRESS,
@@ -32,6 +32,7 @@ import {
   ID_TALL_HOUR_PROGRESS, ID_TALL_DAY_PROGRESS, ID_TALL_WEEK_PROGRESS, ID_TALL_YEAR_PROGRESS, ID_TALL_EVENT,
   SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, SHAPE_FULL,
 } from './geometry';
+import type { Shape } from './geometry';
 
 // every block the watch's catalogue draws down a column, by its OpsId there
 const TALL_BLOCKS: Array<[string, number]> = [
@@ -210,35 +211,15 @@ describe('owners', () => {
 
 });
 
-describe('the slot tables', () => {
+describe('the slot keys', () => {
   /**
-   * A table one entry short is the quiet failure here.
-   *
-   * readSlots walks to SLOT_COUNT and indexes both tables by slot, and a missing class reads as
-   * "no store" rather than as an error, so the slot silently falls back to the component's own
-   * value and two panels end up mirroring each other.
+   * A table one entry short is the quiet failure here. The model reads and writes the Stardate panels by
+   * indexing SLOT_KEYS by slot, so a missing key drops that panel from every save without an error.
    */
-  test('carry an entry for every slot', () => {
-    const result = [SLOT_KEYS.length, SLOT_STORE_CLASS.length];
+  test('carry a key for every slot', () => {
+    const result = SLOT_KEYS.length;
 
-    expect(result).toEqual([SLOT_COUNT, SLOT_COUNT]);
-  });
-
-  /** The upper left is the component's own value rather than a hidden store, and giving it a class would send it looking for an input that is not on the page. */
-  test('leave the upper left without a store class', () => {
-    const result = SLOT_STORE_CLASS[SLOT_LT];
-
-    expect(result).toBeNull();
-  });
-
-  /** Each store needs its own class to be found by, since every hiddenStore already shares .pf-hidden-store. */
-  test('give the other three slots distinct store classes', () => {
-    const classes = SLOT_STORE_CLASS.slice(1);
-
-    const result = new Set(classes).size;
-
-    expect(result).toBe(SLOT_COUNT - 1);
-    expect(classes).not.toContain(null);
+    expect(result).toBe(SLOT_COUNT);
   });
 });
 
@@ -246,11 +227,43 @@ describe('the catalogue size', () => {
   /** The builder empties any pick at or past ID_COUNT, so a count behind the watch's would wipe a new readout off the face. */
   test('matches the number of readouts in the OpsId on the watch', () => {
     const header = readFileSync(new URL('../../c/ops/ops.h', import.meta.url), 'utf8');
-    const body = header.slice(header.indexOf('typedef enum'), header.indexOf('OPS_COUNT'));
+    const body = header.slice(header.indexOf('typedef enum'), header.indexOf('OPS_PLUGIN_FIRST,'));
 
     const result = (body.match(/^\s*OPS_[A-Z0-9_]+,/gm) || []).length;
 
-    expect(result).toBe(ID_COUNT);
+    expect(result).toBe(ID_PLUGIN_FIRST);
+    expect(ID_COUNT).toBe(172);
+  });
+
+  /** The watch reads a Plugin panel's number and shape from the id the page saves, so the two have to start the run in one place. */
+  test('starts the Plugin panel ids where the watch does', () => {
+    const header = readFileSync(new URL('../../c/ops/plugin_ids.h', import.meta.url), 'utf8');
+
+    const result = Number(/#define PLUGIN_IDS_FIRST (\d+)/.exec(header)?.[1]);
+
+    expect(result).toBe(ID_PLUGIN_FIRST);
+  });
+});
+
+describe('the Plugin panel ids', () => {
+  /** An id read as the wrong shape would have the builder draw a tall panel where the watch draws a single, over the panel below it. */
+  test.each<{ id: number; shape: Shape; number: number }>([
+    { id: 108, shape: SHAPE_SINGLE, number: 0 },
+    { id: 123, shape: SHAPE_SINGLE, number: 15 },
+    { id: 124, shape: SHAPE_TALL, number: 0 },
+    { id: 145, shape: SHAPE_WIDE, number: 5 },
+    { id: 171, shape: SHAPE_FULL, number: 15 },
+  ])('read $id as a $shape panel on watch number $number', ({ id, shape, number }) => {
+    const result = { shape: shapeOf(id), number: pluginNumber(id), id: pluginId(shape, number) };
+
+    expect(result).toEqual({ shape, number, id });
+  });
+
+  /** The last readout and the first id past the run are not Plugin panels, or the page would hand them a watch number. */
+  test.each([107, 172])('leaves %i out of the run', (id) => {
+    const result = isPluginId(id);
+
+    expect(result).toBe(false);
   });
 });
 

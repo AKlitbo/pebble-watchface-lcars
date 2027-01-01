@@ -1,8 +1,8 @@
 /**
- * LCARS's app: Build underneath, with the watch, the Layout section, and Add Panels, and the Look and
- * Settings pages that open over it from the bar along the foot, all laid out by the shell's frame in the
+ * LCARS's app: Build underneath, with the watch, the Layout section, and Add Panels, and the Plugins, Look,
+ * and Settings pages that open over it from the bar along the foot, all laid out by the shell's frame in the
  * LCARS skin. The Setups pill in the top bar opens the Setups sheet, and every edit lands in the setup it
- * has open.
+ * has open. The plugin editor covers the Plugins page, or stands in its place when it opens from Build.
  */
 
 import { useMemo, useRef } from 'preact/hooks';
@@ -10,7 +10,10 @@ import { AppFrame } from '../../paf/plugins/settings/app/app.tsx';
 import type { PageDef } from '../../paf/plugins/settings/app/app.tsx';
 import { BackupCard } from '../../paf/plugins/settings/app/backup/backup-card.tsx';
 import { Section } from '../../paf/plugins/settings/app/components/section/section.tsx';
-import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
+import type { LeaveCheck } from '../../paf/plugins/settings/app/components/page/page.ts';
+import { pluginCanStep } from '../../paf/plugins/settings/app/plugins/page-state';
+import { PickSheet } from '../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.tsx';
+import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
 import type { Section as PageSection } from '../../paf/plugins/settings/app/rows/page';
 import { SettingsRows } from '../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
@@ -30,17 +33,18 @@ import { settingsSections } from './sections';
 import { SETUP_SHEETS } from './setups/sheets.tsx';
 import { SetupsPill } from './setups/setups-pill.tsx';
 import { SETUPS_SHEET } from './setups/setups';
+import { PanelShare } from './plugins/panel-share.tsx';
+import { LcarsPlugins } from './plugins/plugin-ports.tsx';
+import { tabActions, tabsNow } from './plugins/tabs';
+import { pluginNotes } from './sections';
+import './plugins/plugins.scss';
 import './skin/skin.scss';
 
-/** The bar along the foot, Build first. */
-const TABS: Tab[] = [
-  { page: null, label: 'Build', icon: 'build' },
-  { page: 'look', label: 'Look', icon: 'look' },
-  { page: 'settings', label: 'Settings', icon: 'settings' },
-];
-
-/** The sheets the app opens by id: the Setups sheet with its sharing, and the backup's export. */
-const SHEETS = { ...SETUP_SHEETS, [BACKUP_EXPORT_SHEET]: BackupShare };
+/**
+ * The sheets the app opens by id: the Setups sheet with its sharing, the backup's export, the picker, and the
+ * plugin panels' import and export.
+ */
+const SHEETS = { ...SETUP_SHEETS, [BACKUP_EXPORT_SHEET]: BackupShare, pick: PickSheet, import: PanelShare, export: PanelShare };
 
 /** What a save that left the setups out says, around its reason. */
 const REFUSED = { lead: 'Setups not saved.', tail: 'The watch keeps its last saved setups until then.' };
@@ -57,6 +61,9 @@ export function App() {
   const store = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
   const { state } = store;
   const card = useRef<HTMLDivElement>(null);
+  // the open plugin editor's check before its page closes, so a draft that cannot be kept yet holds the page open
+  const leave = useRef<LeaveCheck | null>(null);
+  const notes = useMemo(() => pluginNotes(store.page.sections), [store.page]);
   const dispatch = useRef(store.dispatch);
 
   dispatch.current = store.dispatch;
@@ -64,27 +71,33 @@ export function App() {
   // the Look page is kept from drawing again on every change elsewhere, so what opens the sheet stays the same
   const openSetups = useMemo(() => () => dispatch.current({ type: 'sheet', sheet: SETUPS_SHEET }), []);
   const pages: PageDef[] = [
+    pluginsPage(notes),
     { id: 'look', title: 'Look', view: <LookPage open={state.open} openSetups={openSetups} /> },
     { id: 'settings', title: 'Settings', view: <SettingsPage /> },
   ];
 
   return (
-    <BuildProvider open={state.open}>
-      <AppFrame<LcarsState, LcarsAction>
-        name={NAME}
-        pill={<SetupsPill />}
-        refused={REFUSED}
-        resting={false}
-        undoWorks={state.history.past.length > 0}
-        watch={{ view: <WatchSection />, pinned: true, card }}
-        home={<BuildHome />}
-        tabs={TABS}
-        pages={pages}
-        sheets={SHEETS}
-        layer={<PanelSheet />}
-        overlay={<Ghost />}
-      />
-    </BuildProvider>
+    <LcarsPlugins>
+      <BuildProvider open={state.open}>
+        <AppFrame<LcarsState, LcarsAction>
+          name={NAME}
+          pill={<SetupsPill />}
+          refused={REFUSED}
+          resting={state.editing !== null}
+          undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
+          watch={{ view: <WatchSection />, pinned: true, card }}
+          home={<BuildHome />}
+          tabs={tabsNow(store.doc.face, state.open, store.catalogue)}
+          pages={pages}
+          cover={pluginEditorCover(state, store.doc.face.library, leave)}
+          leave={leave}
+          tabActions={tabActions}
+          sheets={SHEETS}
+          layer={<PanelSheet />}
+          overlay={<Ghost />}
+        />
+      </BuildProvider>
+    </LcarsPlugins>
   );
 }
 

@@ -189,13 +189,9 @@ export const SLOT_COUNT = 4;
 /** The catalogue ids the builder has to reason about by name. Everything else is just a number. */
 export const ID_HEART = 0;
 export const ID_STEPS = 1;
-export const ID_BATTERY = 2;
 export const ID_CALORIES = 3;
 export const ID_SLEEP = 4;
 export const ID_ACTIVE = 5;
-export const ID_MOON_PCT = 6;
-export const ID_SUNRISE = 9;
-export const ID_SUNSET = 10;
 export const ID_HUMIDITY = 13;
 export const ID_EMPTY = 20;
 export const ID_SENSORS = 23;
@@ -266,8 +262,52 @@ export const ID_WIDE_HRV_RECENT = 105;
 export const ID_FULL_HRV = 106;
 export const ID_FULL_HRV_TUNING = 107;
 
-/** How many readouts the catalogue has, the watch's OPS_COUNT. A pick at or past it reads as empty. */
-export const ID_COUNT = 108;
+/**
+ * The first Plugin panel id, the watch's PLUGIN_IDS_FIRST. The Plugin panels take four runs of sixteen
+ * ids from here, single, tall, wide, and full, and a panel's place in its run is its watch number, so
+ * 108 is a single panel on watch number 0 and 171 a full one on number 15.
+ */
+export const ID_PLUGIN_FIRST = 108;
+
+/** The Plugin panels' watch numbers, one for each READINGS_PANELS record. */
+export const PLUGIN_NUMBERS = 16;
+
+/** The shapes in the order the Plugin panel ids run through them, the order of the watch's OpsShape. */
+const PLUGIN_SHAPES: Shape[] = ['single', 'tall', 'wide', 'full'];
+
+/** How many readouts the catalogue has, the watch's OPS_COUNT, the Plugin panels included. A pick at or past it reads as empty. */
+export const ID_COUNT = ID_PLUGIN_FIRST + PLUGIN_SHAPES.length * PLUGIN_NUMBERS;
+
+/**
+ * Whether an id is a Plugin panel's.
+ *
+ * @param id The readout.
+ * @return True for 108 to 171.
+ */
+export function isPluginId(id: number): boolean {
+  return id >= ID_PLUGIN_FIRST && id < ID_COUNT;
+}
+
+/**
+ * The watch number a Plugin panel id stands for.
+ *
+ * @param id A Plugin panel id.
+ * @return Its watch number, 0 to 15.
+ */
+export function pluginNumber(id: number): number {
+  return (id - ID_PLUGIN_FIRST) % PLUGIN_NUMBERS;
+}
+
+/**
+ * The id a Plugin panel takes at a shape.
+ *
+ * @param shape The shape it is placed at.
+ * @param number Its watch number, 0 to 15.
+ * @return The id the watch reads it by.
+ */
+export function pluginId(shape: Shape, number: number): number {
+  return ID_PLUGIN_FIRST + PLUGIN_SHAPES.indexOf(shape) * PLUGIN_NUMBERS + number;
+}
 
 /**
  * The clock and the date, each in its two sizes. A group goes on the face once at most, so a compact
@@ -384,32 +424,6 @@ export const SLOT_KEYS = [
   'APPEARANCE_SLOT_RIGHT_BOTTOM',
 ];
 
-/** The hidden-store class each of the other three Stardate slots is found by. */
-export const SLOT_STORE_CLASS = [null, 'sb-lb', 'sb-rt', 'sb-rb'];
-
-/** The hidden-store class Tactical's twelve picks are found by, all in one text value. */
-export const TACTICAL_STORE_CLASS = 'sb-tac';
-
-/** The hidden-store class Engineering's six picks are found by, all in one text value. */
-export const ENGINEERING_STORE_CLASS = 'sb-eng';
-
-/** The hidden-store class Transporter's eight picks are found by, all in one text value. */
-export const TRANSPORTER_STORE_CLASS = 'sb-trn';
-
-/** The hidden-store class Klingon Transporter's six picks are found by, all in one text value. */
-export const KLINGON_TRANSPORTER_STORE_CLASS = 'sb-ktr';
-
-/** The layouts that save their picks as one list, each with the hidden-store class its list rides in. */
-export const LIST_STORES: Record<number, string> = {
-  [LAYOUT_TACTICAL]: TACTICAL_STORE_CLASS,
-  [LAYOUT_ENGINEERING]: ENGINEERING_STORE_CLASS,
-  [LAYOUT_TRANSPORTER]: TRANSPORTER_STORE_CLASS,
-  [LAYOUT_KLINGON_TRANSPORTER]: KLINGON_TRANSPORTER_STORE_CLASS,
-};
-
-/** The layouts in LIST_STORES, in order. */
-export const LIST_LAYOUTS = [LAYOUT_TACTICAL, LAYOUT_ENGINEERING, LAYOUT_TRANSPORTER, LAYOUT_KLINGON_TRANSPORTER];
-
 /** The area a cell sits in, 0 for the top. */
 export function areaOf(slot: number, grid: Grid): number {
   return Math.floor(slot / areaCellCount(grid));
@@ -436,21 +450,11 @@ export function slotAt(col: number, row: number, grid: Grid, area = 0): number {
 
 /** How much of the grid a readout fills. */
 export function shapeOf(id: number): Shape {
+  if (isPluginId(id)) {
+    return PLUGIN_SHAPES[Math.floor((id - ID_PLUGIN_FIRST) / PLUGIN_NUMBERS)];
+  }
+
   return SHAPES[id] || SHAPE_SINGLE;
-}
-
-/**
- * Whether a readout fits a grid at all, so the palette can dim one that cannot go anywhere on it,
- * such as a wide panel on Engineering's single column.
- *
- * @param id The readout.
- * @param grid The layout's grid.
- * @return True when the grid has the columns and rows its shape spans.
- */
-export function fitsGrid(id: number, grid: Grid): boolean {
-  const span = spanOf(shapeOf(id));
-
-  return span.cols <= grid.cols && span.rows <= grid.rows;
 }
 
 /** How many columns and rows a shape spans. */

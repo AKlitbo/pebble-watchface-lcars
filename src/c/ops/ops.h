@@ -11,6 +11,8 @@
 #pragma once
 #include <pebble.h>
 
+#include "ops/plugin_ids.h"
+
 /**
  * @addtogroup watchface-lcars
  * @{
@@ -155,6 +157,10 @@ typedef enum
     OPS_WIDE_HRV_RECENT,
     OPS_FULL_HRV,
     OPS_FULL_HRV_TUNING,
+    // the Plugin panels the wearer builds on the settings page, sixteen ids for each shape, as
+    // ops/plugin_ids.h numbers them. a readout added later goes after the last of them
+    OPS_PLUGIN_FIRST,
+    OPS_PLUGIN_LAST = OPS_PLUGIN_FIRST + PLUGIN_IDS_SHAPES * PLUGIN_IDS_NUMBERS - 1,
     OPS_COUNT
 } OpsId;
 

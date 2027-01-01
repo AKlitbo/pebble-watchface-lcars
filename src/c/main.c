@@ -17,6 +17,7 @@
 #include "io/stores/phone_store.h"
 #include "io/stores/crypto_store.h"
 #include "io/stores/location_store.h"
+#include "io/stores/readings_store.h"
 #include "io/stores/stock_store.h"
 #include "io/stores/system_store.h"
 #include "io/stores/time_store.h"
@@ -27,6 +28,7 @@
 #include "look.h"
 #include "ops/ops.h"
 #include "ops/ops_quotes.h"
+#include "ops/plugin_slots.h"
 #include "persist_keys.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
@@ -49,8 +51,9 @@
 
 // the inbox the phone's messages land in. a save sends every key on the settings page, at 7 bytes a key
 // plus its value: 80 keys come to about 560 bytes, and the longest values are the goal buzz patterns at
-// 186 and the panel lists and the two setup codes at about 280. the saved setups library stays on the
-// phone. that comes to about 1.5 KB, so 4096 leaves room to spare
+// 186, the panel lists and the two setup codes at about 280, and the Plugin panels' places at 145 and
+// their kept copy at up to 1 KB. the saved setups library and the panel library stay on the phone. that
+// comes to about 2.7 KB, and a full readings strip is about 1.4 KB, so 4096 leaves room to spare
 #define INBOX_SIZE 4096
 
 static Window *s_window;
@@ -79,9 +82,37 @@ static bool phone_shown(void)
     return stardate_ops_placed(OPS_PHONE_BATTERY) || stardate_gauge_placed(OPS_PHONE_BATTERY);
 }
 
+/// the size the Plugin panels draw a plugin's icon at, the size of the single readouts' glyphs
+#define PLUGIN_ICON_SIDE 14
+
+/**
+ * @brief The readings store's rules for the Plugin panels any look places.
+ *
+ * The store is always live, even with no panel placed. Its mask then says it shows nothing, so the phone
+ * ends a subscription an earlier save asked for and asks the wearer for no permission. The mask holds
+ * the slots of every panel the day look, the Night setup, and the Quiet Time setup show, since those are
+ * the only looks that reach the watch.
+ *
+ * @return The store's rules.
+ */
+static ReadingsConfig readings_cfg(void)
+{
+    uint8_t shapes[PLUGIN_IDS_NUMBERS] = {0};
+    stardate_plugin_shapes(shapes);
+
+    ReadingsPanels panels;
+    readings_panels_read(settings_plugin_panels(), &panels);
+
+    PluginSlots slots = plugin_slots(shapes, &panels);
+
+    return (ReadingsConfig){.live = true, .mask = slots.mask, .icon_size = GSize(PLUGIN_ICON_SIDE, PLUGIN_ICON_SIDE),
+                            .iconless = slots.iconless};
+}
+
 /**
  * @brief Starts the calendar, music, phone, stock, and crypto stores live only while something on the
- * face shows them, and again when a save adds the first one or takes the last one off.
+ * face shows them, and again when a save adds the first one or takes the last one off. Hands the readings
+ * store the slots the placed Plugin panels read.
  *
  * A live calendar store asks the phone for the agenda every half hour, a live music store has the
  * phone send every change of track, a live phone store has it send the phone's battery as it moves,
@@ -139,6 +170,17 @@ static void apply_phone_feeds(bool first)
         s_crypto_live = crypto_live;
         crypto_store_init((CryptoConfig){.live = crypto_live, .poll_min = QUOTES_POLL_MIN,
                                          .persist_key = CRYPTO_STORE_KEY}, NULL);
+    }
+
+    // a save hands the store its rules every time, and it does nothing when the mask and the icon size
+    // are unchanged
+    if (first)
+    {
+        readings_store_init(readings_cfg(), NULL);
+    }
+    else
+    {
+        readings_store_reconfigure(readings_cfg());
     }
 }
 
@@ -239,6 +281,9 @@ static TimeConfig time_cfg(void)
 }
 
 static bool next_event_moved(void);
+#if FRAME_LOG_ON
+static void log_persist(void);
+#endif
 
 /**
  * @brief Redraw after a settings change: re-theme, rebuild the slots, and re-arm the ticker and the
@@ -286,6 +331,10 @@ static void on_settings_changed(bool time_or_date_changed)
     ops_quotes_turned(OPS_QUOTES_CRYPTO);
 
     anim_enable(lcars_anim(), false);
+
+#if FRAME_LOG_ON
+    log_persist();
+#endif
 }
 
 /**
@@ -604,6 +653,36 @@ static void clear_frame_cache(void)
     persist_delete(FRAME_CACHE_INDEX_KEY);
 }
 
+#if FRAME_LOG_ON
+/**
+ * @brief Logs how much of persist each key the face and the framework keep takes, and the cap the watch
+ * gives the app, for checking the allowance on a real watch. Only a dev build or one with FRAMES_LOG set
+ * has it.
+ */
+static void log_persist(void)
+{
+    static const uint16_t keys[] = {
+        LCARS_SETTINGS_KEY, LCARS_GOALS_KEY, LCARS_ANIM_LAST_KEY, LCARS_ROLES_KEY,
+        SETTINGS_PANELS_FIRST_KEY, SETTINGS_PANELS_FIRST_KEY + 1, SETTINGS_PANELS_FIRST_KEY + 2,
+        SETTINGS_PANELS_FIRST_KEY + 3, SETTINGS_PANELS_FIRST_KEY + 4,
+        CRYPTO_STORE_KEY, SETTINGS_PLUGIN_SOURCE_KEY, HRV_STORE_KEY, CALENDAR_STORE_KEY, HEALTH_STORE_KEY,
+        LOCATION_STORE_KEY, STOCK_STORE_KEY, WEATHER_STORE_KEY,
+    };
+    int total = 0;
+
+    for (size_t index = 0; index < ARRAY_LENGTH(keys); index++)
+    {
+        // a key with nothing saved reads as a negative status rather than a size
+        int size = persist_exists(keys[index]) ? persist_get_size(keys[index]) : 0;
+
+        total += size > 0 ? size : 0;
+        FRAME_LOG("persist: key %d holds %d bytes", (int)keys[index], size);
+    }
+
+    FRAME_LOG("persist: %d bytes in all, of %d the watch allows", total, (int)persist_get_max_size());
+}
+#endif
+
 /**
  * @brief The dev walks' hook before each rebuild. A step can set the Night or Quiet Time setup and pin
  * the clock past sunset, so it reads the setups again and puts on the look that clock calls for before
@@ -680,6 +759,9 @@ static void init(void)
     health_store_subscribe(on_health_changed);
     calendar_store_subscribe(on_calendar_changed);
     music_store_subscribe(engine_mark_dirty);
+    // every slot of this face repaints on any change, so a reading needs no tag of its own, and a time a
+    // Plugin panel shows turns into a weekday on the minute tick's repaint
+    readings_store_subscribe(engine_mark_dirty);
     phone_store_subscribe(engine_mark_dirty);
     stock_store_subscribe(on_stocks_changed);
     crypto_store_subscribe(on_crypto_changed);
@@ -705,6 +787,9 @@ static void init(void)
     lcars_dev_start(dev_apply_look);
 
     FRAME_LOG("frames: heap %d free after launch", (int)heap_bytes_free());
+#if FRAME_LOG_ON
+    log_persist();
+#endif
 }
 
 static void deinit(void)
@@ -716,6 +801,7 @@ static void deinit(void)
     // the watch keeps sampling beat gaps for an hour after the face closes unless it is told to stop
     health_store_deinit();
     music_store_deinit();
+    readings_store_deinit();
     engine_deinit();
     stardate_teardown();
     window_destroy(s_window);

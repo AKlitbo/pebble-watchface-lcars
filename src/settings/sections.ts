@@ -14,6 +14,9 @@ import { SETUPS_SECTION } from './setups/setups';
 /** The ids readPage makes from the headings of the sections holding only rows the model writes. */
 export const FACE_SECTIONS = ['appearance', 'stardate-settings', 'tactical-settings', 'engineering-settings', 'transporter-settings', 'ops-panels'];
 
+/** The id readPage makes from the Ops Panels heading, the section holding the Plugin panel stores and notes. */
+export const OPS_SECTION = 'ops-panels';
+
 /** The row types the app draws in its own way or keeps as a record of a key, so none gets a row. */
 export const KEPT_TYPES = ['slotBuilder', 'setupLibrary', 'themePreview'];
 
@@ -48,4 +51,18 @@ export function settingsSections(sections: Section[]): Section[] {
 
   // sort keeps the page's order between sections of one place
   return worded.sort((one, other) => placeOf(one) - placeOf(other));
+}
+
+/**
+ * The folded page's plugin notes for the Plugin panels, which the phone puts under the Ops Panels section's
+ * readings line and the Plugins tab shows over its panels, as Gridlock's does.
+ *
+ * @param sections The folded page's sections.
+ * @return The notes as a section, or null when the phone added none.
+ */
+export function pluginNotes(sections: Section[]): Section | null {
+  const ops = sections.find((section) => section.id === OPS_SECTION);
+  const notes = ops ? ops.rows.filter((row) => row.type === 'pluginNote') : [];
+
+  return ops && notes.length > 0 ? { ...ops, rows: notes } : null;
 }

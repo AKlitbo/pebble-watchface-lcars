@@ -14,11 +14,13 @@ import music from '../../paf/ts/music/feature';
 import phone from '../../paf/ts/phone/feature';
 import stocks from '../../paf/ts/stock/feature';
 import crypto from '../../paf/ts/crypto/feature';
+import readings from '../../paf/ts/readings/feature';
 import type { WeatherResult } from '../../paf/ts/weather/util';
 import settingsConfig from './config';
 import { phoneOnlyKeys } from '../../paf/ts/pkjs/phone-only-keys';
 import distanceUnit from './distance-unit';
 import { PLUGIN_TEXTS } from './plugin-texts';
+import { PANEL_CHARS } from './reading-chars';
 
 /**
  * Formats a decimal coordinate in LCARS dash style.
@@ -50,6 +52,8 @@ app.startPebbleApp({
     // the stock and crypto panels, read from a stock plugin alone
     stocks,
     crypto,
+    // the Plugin panels, with each one's first icon at the 14px the panel glyphs take
+    readings.with({ pluginPanels: true, iconSize: { w: 14, h: 14 }, labelChars: PANEL_CHARS, valueChars: PANEL_CHARS }),
     // a Distance Unit never saved starts on the Steps Readout unit, so the Distance Goal Bar matches the steps
     distanceUnit,
     // the five saved setups are the settings page's own. the watch wears its three looks from their own keys,

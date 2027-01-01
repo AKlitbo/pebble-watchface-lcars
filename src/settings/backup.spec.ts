@@ -13,7 +13,7 @@ import { applyImport, makeBackup, planImport, SETTINGS_GROUP } from '../../paf/p
 import { readPage } from '../../paf/plugins/settings/app/rows/page';
 import { writeDoc } from '../../paf/plugins/settings/app/store/doc';
 import { readSettings } from '../../paf/plugins/settings/app/store/values';
-import { SETUPS_GROUP, backupApp } from './backup';
+import { LOCAL_KEYS, SETUPS_GROUP, backupApp } from './backup';
 import { MODEL } from './face';
 import { MODEL_KEYS } from './model/model';
 import { KEPT_TYPES } from './sections';
@@ -27,14 +27,17 @@ function openOn(values: Record<string, unknown>) {
 }
 
 describe('the backup', () => {
-  /** A key of the model's under Settings would let an import of Settings alone change a look the wearer did not tick. */
-  test('files every key the model writes under Setups and none under Settings', () => {
+  /**
+   * A key of the model's under Settings would let an import of Settings alone change a look the wearer did not
+   * tick. Where each reading sits on this watch stays behind, since another watch's slots mean nothing here.
+   */
+  test('files every key the model writes but the readings handout under Setups and none under Settings', () => {
     const doc = openOn(loadExport('synthetic-tactical-roles'));
     const file = makeBackup(MODEL.backup, { app: backupApp('LCARS Stardate', 'uuid'), page: PAGE, platform: 'emery', values: writeDoc(MODEL, doc).values });
 
     const result = { setups: Object.keys(file.groups[SETUPS_GROUP]).sort(), settings: Object.keys(file.groups[SETTINGS_GROUP]).filter((key) => MODEL_KEYS.includes(key)) };
 
-    expect(result).toEqual({ setups: [...MODEL_KEYS].sort(), settings: [] });
+    expect(result).toEqual({ setups: MODEL_KEYS.filter((key) => !LOCAL_KEYS.includes(key)).sort(), settings: [] });
   });
 
   /** A backup's five setups and their jobs come back whole on a fresh phone, or the wearer's Night look is lost. */

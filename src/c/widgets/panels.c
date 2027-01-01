@@ -8,6 +8,8 @@
  * @ingroup watchface-lcars
  */
 #include "widgets/panels.h"
+#include "widgets/panel_parts.h"
+#include "widgets/panel_plugin.h"
 
 #include "anim/anim.h"
 
@@ -51,7 +53,6 @@
 
 #define PANEL_W 142      ///< Both columns, from the left column's bar to a pixel inside the bar's far end, the same inset the charts take on the left
 #define PANEL_BAR_GAP 12 ///< From the top of a row's bar to the panel under it
-#define TEXT_LIFT 1      ///< A value box starts a pixel above the body, the same line the single readouts use
 
 #define SUN_SEGMENTS 12 ///< The daylight bar's segments
 #define SUN_SEG_W 5     ///< One segment's width
@@ -59,7 +60,6 @@
 #define SUN_TEXT_W 36   ///< Room for an HH:MM sun time at Antonio 16
 
 #define PROGRESS_SPAN 96  ///< Room the progress bar's segments and the gaps between them share, which 24 and 12 both divide evenly
-#define PROGRESS_BAR_H 9  ///< The progress bar's height, the same as the daylight bar's
 #define PROGRESS_RADIUS 3 ///< The bar's rounded ends, for an end segment wide enough to take them
 
 #define HRV_GLYPH UINT32_MAX ///< Stands for the heartbeat line, which is drawn rather than read from a resource
@@ -86,29 +86,12 @@
 #define CHART_HOURS 24 ///< One bar an hour from midnight
 #define CHART_PITCH 3  ///< A bar and the gap after it
 #define CHART_BAR_W 2  ///< One bar's width
-#define WIDE_RIGHT 2   ///< A wide panel's right hand reading or chart stops this far in from the panel's right edge
-// on a round watch a full panel keeps further in on both sides, so its last line clears the ring
-#ifdef PBL_ROUND
-#define CHART_LEFT 7   ///< A full panel's chart starts this far in from the panel's left edge
-#define VALUE_RIGHT 5  ///< A full panel's numbers stop this far in from the panel's right edge
-#define STATS_X 80     ///< Where a full panel's numbers start, from the panel's left edge, clear of its chart
-#define QUOTES_CLEAR 2 ///< The rows a watchlist keeps between its last line and the next bar
-#define WIDE_CHART_RIGHT 5 ///< A wide panel's hourly chart stops this far in from the panel's right edge
-#else
-#define CHART_LEFT 4   ///< A full panel's chart starts this far in from the panel's left edge
-#define VALUE_RIGHT 3  ///< A full panel's numbers stop this far in from the panel's right edge
-#define STATS_X 78     ///< Where a full panel's numbers start, from the panel's left edge, clear of its chart
-#define QUOTES_CLEAR 0 ///< The rows a watchlist keeps between its last line and the next bar
-#define WIDE_CHART_RIGHT 2 ///< A wide panel's hourly chart stops this far in from the panel's right edge
-#endif
 
 #define MUSIC_ART 48     ///< The album art's square, the size the phone is asked to send it at
 #define WHEN_GAP 4       ///< Between when an event is and its title
 #define AGENDA_ROWS 3    ///< The events the agenda lists
 #define AGENDA_ROW_H 16  ///< One line of the agenda
 
-#define STATS_ROW_H 12 ///< One line of numbers
-#define STATS_LABEL_DROP 2 ///< Antonio 10 sits higher in its box than Antonio 12, so its label drops to share the line
 
 // the charts' scales. each top has a floor, so a quiet day keeps a quiet shape rather than being
 // stretched to fill the panel the way a busy one does
@@ -735,8 +718,6 @@ static void draw_beats(GContext *ctx, GRect body, uint8_t theme)
 
 // --- the noted bars: the daily goals, the moon, and the next alarm ---
 
-#define NOTE_SEGMENTS 10 ///< A noted bar's segments when its reading has no units of its own, ten percent each
-#define NOTE_SPAN 60     ///< Room a noted bar's segments and gaps share, five pixels a segment like the daylight bar's, which leaves the note room beside the reading
 #define NOTE_GAP 3       ///< Between the reading and the note after it
 #define NOTE_DROP 3      ///< Antonio 12 sits higher in its box than Antonio 16, so the note drops to share the reading's line
 
@@ -1768,16 +1749,6 @@ static void draw_sensors(GContext *ctx, GRect body)
                        GTextAlignmentLeft, NULL);
 }
 
-#define TALL_PAD 3        ///< A tall panel keeps its readings this far in from either end of its bar, the single readouts' gap
-#define TALL_BIG_FOOT 21  ///< Where the big reading's capitals end, down from the top of the body
-#define TALL_SUB_FOOT 33  ///< Where the line under the big reading ends
-#ifdef PBL_ROUND
-#define TALL_BAR_Y 35     ///< The bar's top, down from the top of the body, high enough that its ends clear the ring
-#else
-#define TALL_BAR_Y 38     ///< The bar's top, down from the top of the body
-#endif
-#define TALL_GLYPH 14     ///< The glyph beside a reading
-#define TALL_SEGMENTS 10  ///< The bar's segments when its reading has no units of its own
 #define TALL_TOP_FOOT 16  ///< Where a first line of Antonio 16 ends, for a panel that stacks smaller lines
 #ifdef PBL_ROUND
 // the chart is as wide as its bar, so on a round watch it stands higher to keep its ends off the ring
@@ -3182,11 +3153,62 @@ static void draw_tall_hrv_states(GContext *ctx, GRect body, uint8_t theme)
 
 #endif
 
+// --- the pieces panel_plugin.c draws with ---
+
+GRect panels_body(const OpsGrid *grid, int slot, uint8_t id)
+{
+    return body_for(grid, slot, id);
+}
+
+GColor panels_reading_colour(void)
+{
+    return reading_colour();
+}
+
+GColor panels_label_colour(uint8_t theme)
+{
+    return label_colour(theme);
+}
+
+GColor panels_segment_lit(uint8_t theme)
+{
+    return segment_lit(theme);
+}
+
+void panels_segments(GContext *ctx, int x0, int y, int span, int segments, int lit, GColor lit_color)
+{
+    draw_segments_in(ctx, x0, y, span, segments, lit, lit_color);
+}
+
+int panels_cap_foot(FontId font)
+{
+    return cap_foot(font);
+}
+
+void panels_put_on_line(GContext *ctx, const char *text, FontId font, GRect span, int foot, GTextAlignment align,
+                        GColor color)
+{
+    put_on_line(ctx, text, font, span, foot, align, color);
+}
+
+FontId panels_fit(const char *text, int width, const FontId *sizes, int count)
+{
+    return fit_from(text, width, sizes, count);
+}
+
+void panels_cut_to(char *text, FontId font, int width)
+{
+    cut_to(text, font, width);
+}
+
 bool panels_paints(uint8_t id)
 {
     OpsShape shape = ops_shape(id);
 
-    return shape == OPS_SHAPE_TALL || shape == OPS_SHAPE_WIDE || shape == OPS_SHAPE_FULL || id == OPS_WEEKDAYS;
+    // a single Plugin panel is drawn here too, since its words and value are a reading's rather than a
+    // readout's off the catalogue
+    return shape == OPS_SHAPE_TALL || shape == OPS_SHAPE_WIDE || shape == OPS_SHAPE_FULL || id == OPS_WEEKDAYS ||
+           plugin_id_is(id);
 }
 
 void panels_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
@@ -3197,6 +3219,12 @@ void panels_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
     if (id == OPS_WEEKDAYS)
     {
         draw_weekdays(ctx, grid, slot, theme);
+        return;
+    }
+
+    if (plugin_id_is(id))
+    {
+        panel_plugin_draw(ctx, grid, id, slot);
         return;
     }
 

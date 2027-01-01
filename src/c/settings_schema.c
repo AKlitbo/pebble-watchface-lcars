@@ -110,6 +110,9 @@ _Static_assert(sizeof(((LcarsSettings *)0)->slots_engineering) >= 6 * 3 + 5 + 1,
 // twelve picks of up to three digits with commas between, and the end of the string, so the list
 // keeps every cell once the catalogue passes a hundred readouts
 _Static_assert(OPS_COUNT <= 1000, "a Tactical pick has to fit three digits");
+// the four Stardate picks, the gauges, and the core are each saved in one byte, and their choice count is
+// a byte too, where 256 would read as 0 and send every saved pick back to its default
+_Static_assert(OPS_COUNT <= 255, "a pick's choice count has to fit the byte it is kept in");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_tactical) >= 12 * 3 + 11 + 1,
                "slots_tactical has to hold twelve three-digit picks");
 _Static_assert(offsetof(LcarsSettings, bluetooth_icon) == LCARS_SETTINGS_V1_SIZE,
@@ -271,9 +274,14 @@ static bool lcars_migrate(int stored_size)
 
 #define LCARS_ROLES_VERSION 1
 
-/// how long a setup code can be. the longest, a Tactical with twelve two-digit panels, is 52 characters,
-/// which leaves room for the catalogue to pass a hundred readouts
+/// how long a setup code can be. the longest, a Tactical with three-digit gauges and twelve three-digit
+/// panels such as the Plugin panels' 108 to 171, is 67 characters
 #define LCARS_SETUP_LEN 80
+
+// the head is the pick, the theme, and the labels at two digits at most, and both gauges and the core
+// at three, each with its separator, then twelve three-digit panels with commas between and the end
+_Static_assert(LCARS_SETUP_LEN >= (2 + 1) * 2 + (1 + 1) + (3 + 1) * 3 + 12 * 3 + 11 + 1,
+               "a setup code has to hold Tactical with every panel three digits long");
 
 /**
  * @brief The Night and Quiet Time setups and when night comes, saved on their own key after the goals.

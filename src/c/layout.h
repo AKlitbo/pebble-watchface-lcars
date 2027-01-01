@@ -12,6 +12,7 @@
 #include "anim/anim.h"
 #include "ui/engine/engine.h"
 #include "theme/theme.h"
+#include "ops/plugin_ids.h"
 
 /**
  * @defgroup watchface-lcars LCARS Watchface
@@ -126,17 +127,6 @@ bool stardate_shows_clock(void);
 bool stardate_shows_date(void);
 
 /**
- * @brief Whether a rail gauge of the layout on show is set to a pick, such as Engineering's core or
- * either of Transporter's rails.
- *
- * main asks this, beside stardate_ops_shows, to start only the stores a gauge on screen reads.
- *
- * @param id The OpsId.
- * @return True when a gauge shows it.
- */
-bool stardate_gauge_shows(uint8_t id);
-
-/**
  * @brief Whether any look the watch can wear shows a pick in a slot: the day look, and the Night and
  * Quiet Time setups when they are assigned.
  *
@@ -147,6 +137,18 @@ bool stardate_gauge_shows(uint8_t id);
  * @return True when any of them shows it.
  */
 bool stardate_ops_placed(uint8_t id);
+
+/**
+ * @brief The shapes each Plugin panel is placed at on any look the watch can wear: the day look, and the
+ * Night and Quiet Time setups when they are assigned. A cell a bigger panel covers, and a panel that does
+ * not fit where it is saved, place nothing.
+ *
+ * main hands this to plugin_slots for the readings store's mask, so a panel on the Night setup has its
+ * readings ready when night comes.
+ *
+ * @param[out] shapes One entry for each watch number, a bit for each OpsShape it is placed at. Zero it first.
+ */
+void stardate_plugin_shapes(uint8_t shapes[PLUGIN_IDS_NUMBERS]);
 
 /**
  * @brief Whether any look the watch can wear shows a panel that reads from a source, the same way.
