@@ -33,11 +33,11 @@ export const SHAPE_BOX: Record<Shape, { width: number; height: number }> = {
   full: { width: 143, height: 61 },
 };
 
-/**
- * What the watch writes on a panel's bar when its plugin is missing or its complication has nothing picked, as
- * readings_reason in the framework's readings_panels.c says it.
- */
+/** What the watch writes on a panel's bar when its plugin is missing, as readings_reason in the framework's readings_panels.c says it. */
 export const NOT_AVAILABLE = 'NOT AVAILABLE';
+
+/** What the watch writes on a complication's bar when the Pebble app has nothing picked for it, as plugin_word.c says it. */
+export const UNASSIGNED = 'UNASSIGNED';
 
 /**
  * Why the watch shows a panel's first field as a dash, as far as the page can tell: a plugin panel whose plugin
@@ -56,7 +56,7 @@ export function dashReason(panel: PanelDef, catalogue: PanelCatalogue): string |
   if (panel.complication !== undefined) {
     const entry = catalogue.complications.find((each) => each.number === panel.complication);
 
-    return !entry || entry.pick || entry.value ? null : NOT_AVAILABLE;
+    return !entry || entry.pick || entry.value ? null : UNASSIGNED;
   }
 
   if (!panel.from) {

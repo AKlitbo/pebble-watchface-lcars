@@ -11,7 +11,7 @@ import { describe, expect, test } from 'vitest';
 import type { PanelView } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { hubPanel } from '../testing/fixtures';
-import { NOT_AVAILABLE, barWord, dashReason, dashed, headerPieces } from './plugin-picture';
+import { NOT_AVAILABLE, UNASSIGNED, barWord, dashReason, dashed, headerPieces } from './plugin-picture';
 
 const HOME = '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f';
 
@@ -61,13 +61,13 @@ describe('the bar\'s word', () => {
     expect(result).toEqual([null, null]);
   });
 
-  /** A complication the Pebble app has nothing picked for reads NOT AVAILABLE on the watch. */
-  test('says NOT AVAILABLE for an empty complication', () => {
+  /** A complication the Pebble app has nothing picked for reads UNASSIGNED on the watch, as the plugin pages call it. */
+  test('says UNASSIGNED for an empty complication', () => {
     const panel = { ...hubPanel('c'), from: undefined, complication: 5 } as PanelDef;
 
     const result = dashReason(panel, CATALOGUE);
 
-    expect(result).toBe(NOT_AVAILABLE);
+    expect(result).toBe(UNASSIGNED);
   });
 });
 

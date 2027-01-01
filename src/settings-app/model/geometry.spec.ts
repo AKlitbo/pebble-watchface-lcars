@@ -16,7 +16,7 @@ import {
   LAYOUT_STARDATE, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_TACTICAL,
   LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER,
   LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ORBIT, LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_ORBIT,
-  cultureOf, layoutOfPick, panelsOf, railRightOfPick,
+  cultureOf, layoutOfPick, panelsOf, placeOf, railRightOfPick, gridFor,
   SLOT_LT, SLOT_LB, SLOT_RT, SLOT_RB, SLOT_COUNT,
   SLOT_KEYS,
   ID_HEART, ID_STEPS, ID_EMPTY, ID_SENSORS,
@@ -431,5 +431,24 @@ describe('cultureOf', () => {
     const result = cultureOf(layout);
 
     expect(result).toBe(culture);
+  });
+});
+
+describe('placeOf', () => {
+  /**
+   * An open slot's spoken name is the only way a screen reader tells one from another, so each has to name where
+   * it sits. The cells run down each column and the areas follow from the top, so Tactical's middle area starts at
+   * row 3, and Engineering's single column has no side.
+   */
+  test.each([
+    [LAYOUT_STARDATE, SLOT_RB, 'row 2 right'],
+    [LAYOUT_TACTICAL, 4, 'row 3 left'],
+    [LAYOUT_TACTICAL, 11, 'row 6 right'],
+    [LAYOUT_ENGINEERING, 3, 'row 4'],
+    [LAYOUT_KLINGON_TRANSPORTER, 5, 'row 3 right'],
+  ])('names layout %i cell %i as %s', (layout, cell, place) => {
+    const result = placeOf(cell, gridFor(panelsOf(layout)));
+
+    expect(result).toBe(place);
   });
 });

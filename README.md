@@ -29,9 +29,9 @@ An LCARS watchface for the Pebble Time 2 and Pebble Round 2, putting the time in
 Runs on **Pebble Time 2 (Emery)** and **Pebble Round 2 (Gabbro)** with watch firmware **4.44.3** or later.
 
 1. **Install LCARS Stardate.** Download `lcars-stardate-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchface-lcars/releases) and open it with the Pebble app on your phone.
-2. **Allow Permissions** when the Pebble app asks (see [Permissions](#permissions)).
-3. **Set Up Weather.** Phone GPS is off by default on a fresh install, so enter a **Manual Location** or turn **Use Phone GPS** on.
-4. **Check Plugins (If Needed).** Plugin-based weather, Calendar, Now Playing, Phone Battery, Stock or Crypto, and Plugin panels use Pebble app plugins (Pebble app 2.0.0 or later). Built-in plugins cover everything except stocks and crypto, and the built-in music plugin is Android-only. If a panel stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that LCARS Stardate has permission to use it. For plugin weather, pick **Pebble App: Preferred Source** under Data Source. Everything else works without plugins.
+2. **Allow Permissions.** Allow what you use when the Pebble app asks (see [Permissions](#permissions)).
+3. **Set Up Weather.** Weather follows your phone's GPS on a new install. For a fixed city instead, turn **Use Phone GPS** off and enter a **Manual Location**.
+4. **Check Plugins (If Needed).** Plugin weather, Calendar, Now Playing, Phone Battery, Stock, Crypto, and plugin panels use Pebble app plugins (Pebble app 2.0.0 or later). Built-in plugins cover everything except stocks and crypto, and the built-in music plugin is Android-only. If a panel stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that LCARS Stardate has permission to use it. For plugin weather, pick **Pebble App: Preferred Source** under **Data Source**. Everything else works without plugins.
 5. **Pick Your Look and Panels.** Open LCARS Stardate's settings, choose a layout and theme on **Look**, then drag readouts onto the watch on **Build**.
 
 ## Configuration
@@ -96,8 +96,8 @@ The **Plugins** tab also flags a plugin panel whose plugin is disabled or missin
 
 | Setting | What It Does |
 | :-- | :-- |
-| Use Phone GPS | Uses your phone's GPS for local weather (default: Off). |
-| Fall Back to Manual Location | Uses the manual city below if GPS is unavailable. Shown while Use Phone GPS is on (default: On). |
+| Use Phone GPS | Uses your phone's GPS for local weather (default: On). |
+| Fall Back to Manual Location | Uses the manual city below if GPS is unavailable. Shown while **Use Phone GPS** is on (default: On). |
 | Manual Location | City used for weather when GPS is off or unavailable. |
 
 #### Calendar and Stocks
@@ -108,9 +108,9 @@ Each section says which plugin its panels read from, flags one that is disabled 
 
 | Setting | What It Does |
 | :-- | :-- |
-| Steps Readout | Steps (default), or walking distance in miles or kilometres. |
 | Step, Distance, Calorie, Activity, and Sleep Goals | Daily targets for goal bars (defaults: 10,000 steps, 5 km, 2,000 kcal, 30 active minutes, and 8 hours). |
-| Distance Unit | Kilometres or Miles for the Distance Goal Bar (defaults to match your Steps Readout unit). |
+| Steps Panel Shows | Steps (default), or walking distance in miles or kilometres. |
+| Distance Unit | Kilometres or Miles for the Distance Goal Bar (defaults to match your **Steps Panel Shows** unit). |
 | Goal Met Vibration | Vibrates once per day for each step, distance, calorie, and activity goal you reach (default: None). Muted during Quiet Time. **Custom** plays the **Custom Vibration Pattern** you type. |
 | HRV Readings | Which readings count toward HRV: Not While Walking (default), Only When Still, or Any Time. Walking skews HRV high. *Pebble Time 2 only.* |
 | Still Up To | Maximum wrist movement allowed for a still reading (30 to 200, default: 60). *Pebble Time 2 only.* |

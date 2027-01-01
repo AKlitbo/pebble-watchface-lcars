@@ -363,23 +363,23 @@ const config = buildConfig({
   // the date line runs through readout_date, so it can end in a .beats reading. it opens on the
   // numeric stardate-style date
   date: { beats: true, default: '%Y.%m%d' },
-  location: { gpsDefault: false },
+  location: { gpsDefault: true },
   clock: { timeZone: true },
   weather: { description: WEATHER_HELP },
   temperature: {},
   wind: {},
   // the watch's own vibration settings buzz when the phone drops, so Bluetooth offers only Vibrate on
   // Connect. the watch has no buzz for a reconnect
-  bluetooth: { disconnectVibe: false },
+  bluetooth: { disconnectVibe: false, description: 'A Bluetooth icon in the frame, crossed out when the phone disconnects.' },
   quietTime: {},
   steps: {
-    label: 'Steps Readout',
+    label: 'Steps Panel Shows',
     description: 'Whether Steps panels show your step count or the distance you walked.',
   },
   // no panel draws a heart rate bar, so the Heart Rate Limit stays off
   goals: {
-    distanceUnit: { description: 'The unit the Distance Goal Bar uses. It starts on your Steps Readout unit.' },
-    alerts: { custom: true },
+    distanceUnit: { description: "The unit on the Distance Goal panels. It starts on your Steps panel's unit." },
+    alerts: { custom: true, description: 'Vibrates once a day for each step, distance, calorie, and activity goal you reach.' },
   },
 });
 
@@ -422,6 +422,49 @@ function glyphTogglesToRail(items: ClayConfigItem[]): void {
     found.list.splice(found.list.indexOf(found.row), 1);
     rail.push(found.row);
   });
+}
+
+/**
+ * Puts Steps Panel Shows under the Step Goal in Activity, with the units as plain picks, so the distance a Steps
+ * panel shows sits beside the goal it counts toward. The framework builds the row above the goals with
+ * Distance (Miles) and Distance (Kilometres), so it is moved and its picks renamed once the page is built. The
+ * values stay the same, so a saved pick still lands on its unit.
+ *
+ * @param items The page's rows, changed in place.
+ */
+function stepsRowToActivity(items: ClayConfigItem[]): void {
+  const found = findRow(items, (item) => item.messageKey === 'HEALTH_STEPS_MODE');
+
+  if (!found) {
+    return;
+  }
+
+  found.row.options = [
+    { 'label': 'Steps', 'value': 0 },
+    { 'label': 'Miles', 'value': 1 },
+    { 'label': 'Kilometres', 'value': 2 },
+  ];
+
+  if (!found.list.some((item) => item.messageKey === 'HEALTH_GOAL_STEPS')) {
+    return;
+  }
+
+  found.list.splice(found.list.indexOf(found.row), 1);
+  found.list.splice(found.list.findIndex((item) => item.messageKey === 'HEALTH_GOAL_STEPS') + 1, 0, found.row);
+}
+
+/**
+ * Sets the Alternate Time Zone's help line in the words the other faces use, naming the panel it fills. The
+ * framework builds the row with its own line, so it is set here once the page is built.
+ *
+ * @param items The page's rows, changed in place.
+ */
+function timeZoneHelp(items: ClayConfigItem[]): void {
+  const found = findRow(items, (item) => item.messageKey === 'CLOCK_TIMEZONE_1');
+
+  if (found) {
+    found.row.description = 'Shown on the Alternate Time Zone panel. Search a city or a zone such as Europe/London, or type UTC or an offset such as UTC+05:30.';
+  }
 }
 
 /**
@@ -503,6 +546,8 @@ function pluginLinks(items: ClayConfigItem[]): void {
 
 hideOffStardate(config);
 hrvRowsToHealth(config);
+stepsRowToActivity(config);
+timeZoneHelp(config);
 glyphTogglesToRail(config);
 pluginLinks(config);
 

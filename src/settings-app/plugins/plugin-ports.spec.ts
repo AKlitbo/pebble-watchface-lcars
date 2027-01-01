@@ -104,6 +104,20 @@ describe('the picker', () => {
     expect(result.every((row) => row.reason === 'on this setup' && row.tile === null)).toBe(true);
   });
 
+  /**
+   * Heart Rate's id is 0, so a row handing the sheet the bare id read as held back. The sheet greyed Heart Rate
+   * with no reason in both pickers, even with it off the setup.
+   */
+  test('offers Heart Rate once it is off the setup and places it when tapped', () => {
+    const rows = pickList(input(face([{ type: 'clear', setup: 0, cell: SLOT_RT }])), 0, { cell: SLOT_RT }).sections.flatMap((section) => section.rows);
+    const heart = rows.find((row) => row.readout === ID_HEART && row.size === '1x2');
+
+    const result = heart && pickChange({ cell: SLOT_RT }, 0, heart);
+
+    expect(heart && [Boolean(heart.tile), heart.reason]).toEqual([true, undefined]);
+    expect(result).toEqual({ type: 'place', setup: 0, id: ID_HEART, cell: SLOT_RT });
+  });
+
   /** Swapping a panel for itself changes nothing, so its own row is held back as in this slot now rather than placing. */
   test('holds back the panel being swapped as in this slot now', () => {
     const rows = pickList(input(face([])), 0, { cell: SLOT_LT, swap: true }).sections.flatMap((section) => section.rows);
@@ -124,7 +138,7 @@ describe('the picker', () => {
 
   /** A row picked from Swap Panel trades the old panel for it as one step, so one Undo puts the old panel back. */
   test('turns a tap in a swap into one replace of the old panel', () => {
-    const row = { key: 'r0', title: 'Heart Rate', line: '', size: '1x2' as const, cell: SLOT_LT, tile: ID_HEART, draw: () => null };
+    const row = { key: 'r0', title: 'Heart Rate', line: '', size: '1x2' as const, cell: SLOT_LT, tile: { kind: 'readout' as const, id: ID_HEART }, draw: () => null };
 
     const result = pickChange({ cell: SLOT_LT, swap: true }, 0, row);
 
@@ -135,7 +149,7 @@ describe('the picker', () => {
   test('turns a tap on a plugin panel row into a place of its tile', () => {
     const row = { key: 'pp1', title: 'Panel p1', line: '', size: '1x2' as const, cell: SLOT_RT, tile: { kind: 'plugin' as const, panel: 'p1' }, draw: () => null };
 
-    const result = [pickChange({ cell: SLOT_RT }, 0, row), pickChange({ cell: SLOT_RT }, 0, { ...row, tile: ID_HEART })];
+    const result = [pickChange({ cell: SLOT_RT }, 0, row), pickChange({ cell: SLOT_RT }, 0, { ...row, tile: { kind: 'readout' as const, id: ID_HEART } })];
 
     expect(result).toEqual([
       { type: 'placePanel', setup: 0, tile: { kind: 'plugin', panel: 'p1' }, cell: SLOT_RT },

@@ -2,7 +2,7 @@
  * Specs for the Settings page's row rules, and the HRV rows' place on it.
  *
  * Worth pinning are the HRV rows showing on a watch with a heart rate sensor and staying off one without, the
- * Distance Unit opening on the Steps Readout's unit in a browser as it does on the phone, and the Weather
+ * Distance Unit opening on the Steps panel's unit in a browser as it does on the phone, and the Weather
  * section reading as Gridlock's.
  */
 
@@ -46,7 +46,7 @@ describe('the HRV rows', () => {
 
 describe('withDistanceUnit', () => {
   /** A face's page in a browser has no distance-unit feature, so a wearer on miles saw kilometres on the Distance Goal Bar. */
-  test('opens an unsaved Distance Unit on miles for a Steps Readout on miles', () => {
+  test('opens an unsaved Distance Unit on miles for a Steps panel showing miles', () => {
     const opened = { page: config, values: { HEALTH_STEPS_MODE: '1' }, platform: 'emery' };
 
     const result = readPage(withDistanceUnit(opened).page, 'emery').defaults.HEALTH_DISTANCE_UNIT;

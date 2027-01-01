@@ -462,6 +462,21 @@ export function rowOf(slot: number, grid: Grid): number {
   return (slot % areaCellCount(grid)) % grid.rows;
 }
 
+/**
+ * Where a cell sits on the watch, as a screen reader says it: its row counted down the whole watch, through every
+ * area, and its side when the grid has two columns, as in "row 2 right".
+ *
+ * @param slot The cell.
+ * @param grid The layout's grid.
+ * @return The place, such as "row 2 right", or "row 3" in a single column.
+ */
+export function placeOf(slot: number, grid: Grid): string {
+  const row = areaOf(slot, grid) * grid.rows + rowOf(slot, grid) + 1;
+  const side = grid.cols > 1 ? (colOf(slot, grid) === 0 ? ' left' : ' right') : '';
+
+  return 'row ' + row + side;
+}
+
 /** The cell at a column and row of an area, or -1 off the area. */
 export function slotAt(col: number, row: number, grid: Grid, area = 0): number {
   if (col < 0 || col >= grid.cols || row < 0 || row >= grid.rows || area < 0 || area >= grid.areas) {

@@ -27,12 +27,21 @@ import { SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
 import { PluginPicture, SHAPE_BOX } from './plugin-picture';
 import { spotOver, spotOverId } from './spots';
 
+/**
+ * The face's own readout a row places, wrapped so the sheet sees a tile even for Heart Rate, whose id is 0 and
+ * would read as held back.
+ */
+export interface ReadoutTile {
+  kind: 'readout';
+  id: number;
+}
+
 /** One row of the picker: one panel at one size, at the cell it would start from. */
 export interface PickRow extends ShownRow {
   cell: number;
   /** The face's own readout it places, or undefined for a complication or a plugin panel. */
   readout?: number;
-  tile: PanelTile | number | null;
+  tile: PanelTile | ReadoutTile | null;
   /** Draws its picture, which only the rows of the size showing need. */
   draw: () => ComponentChild;
 }
@@ -127,7 +136,7 @@ export function pickList(input: PickInput, layout: number, at: PickAt): PickList
           const on = look.panels.includes(readout.id);
           const reason = own ? IN_SPOT : on ? onLook : undefined;
 
-          shown.push({ key: 'r' + readout.id, title: readout.name, line: '', size, cell, readout: readout.id, draw: () => <PanelPicture id={readout.id} look={look} />, tile: reason ? null : readout.id, reason });
+          shown.push({ key: 'r' + readout.id, title: readout.name, line: '', size, cell, readout: readout.id, draw: () => <PanelPicture id={readout.id} look={look} />, tile: reason ? null : { kind: 'readout', id: readout.id }, reason });
         });
     });
 
@@ -152,19 +161,21 @@ export function pickList(input: PickInput, layout: number, at: PickAt): PickList
 export function pickChange(at: PickAt, layout: number, shown: ShownRow): LcarsChange | null {
   const row = shown as PickRow;
 
-  if (row.tile === null || row.tile === undefined) {
+  if (!row.tile) {
     return null;
   }
 
+  const what = row.tile.kind === 'readout' ? row.tile.id : row.tile;
+
   if (at.swap) {
-    return { type: 'replace', setup: layout, from: at.cell, cell: row.cell, what: row.tile, note: SETUP_NOTES.swapped(row.title) };
+    return { type: 'replace', setup: layout, from: at.cell, cell: row.cell, what, note: SETUP_NOTES.swapped(row.title) };
   }
 
-  if (typeof row.tile === 'number') {
-    return { type: 'place', setup: layout, id: row.tile, cell: row.cell };
+  if (typeof what === 'number') {
+    return { type: 'place', setup: layout, id: what, cell: row.cell };
   }
 
-  return { type: 'placePanel', setup: layout, tile: row.tile, cell: row.cell };
+  return { type: 'placePanel', setup: layout, tile: what, cell: row.cell };
 }
 
 // the box each row's picture fits in, in the page's pixels, and the most it is scaled up

@@ -1,7 +1,7 @@
 /**
- * Opens the Distance Unit on the unit Steps Readout uses, until the wearer saves one of their own.
+ * Opens the Distance Unit on the unit the Steps panel shows, until the wearer saves one of their own.
  *
- * The framework's Distance Unit row opens on kilometres. A wearer whose Steps Readout already
+ * The framework's Distance Unit row opens on kilometres. A wearer whose Steps panel already
  * shows miles would then see the Distance Goal Bar in kilometres beside their steps in miles, so
  * while the phone has no Distance Unit saved, the page opens on miles for them and the watch is sent
  * miles. Once the wearer saves the page, their own pick rules and this does nothing.
@@ -11,7 +11,7 @@ import type { Feature, FeatureContext, FeatureHooks } from '../../paf/ts/pkjs/fe
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import { getConfig, readChoice, readValue } from '../../paf/ts/pkjs/settings-store';
 
-/** Steps Readout's pick for the distance walked in miles, as `STEPS_MODE_MILES` on the watch. */
+/** The Steps Panel Shows pick for the distance walked in miles, as `STEPS_MODE_MILES` on the watch. */
 const STEPS_MODE_MILES = 1;
 
 /** The Distance Unit's two picks, as `DISTANCE_UNIT_KM` and `DISTANCE_UNIT_MILES` on the watch. */
@@ -23,7 +23,7 @@ const DISTANCE_UNIT_MILES = 1;
  *
  * @param saved The settings the phone keeps, by name.
  * @param defaults The page's defaults, by name.
- * @return Miles when Steps Readout is on miles, kilometres otherwise, or null once a Distance Unit
+ * @return Miles when the Steps panel shows miles, kilometres otherwise, or null once a Distance Unit
  *   is saved.
  */
 export function unsavedDistanceUnit(saved: Record<string, unknown>, defaults: Record<string, unknown>): number | null {
@@ -55,7 +55,7 @@ export function openOn(items: ClayConfigItem[], unit: number): void {
 }
 
 /**
- * The page hook and the send hook that keep an unsaved Distance Unit on the Steps Readout's unit.
+ * The page hook and the send hook that keep an unsaved Distance Unit on the Steps panel's unit.
  *
  * @param context What the app shares with every feature.
  * @return The hooks.

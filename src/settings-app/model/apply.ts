@@ -377,7 +377,7 @@ function noteFor(face: LcarsFace, change: LookChange): string | undefined {
       return 'Preset placed';
 
     case 'clearAll':
-      return 'Panels cleared';
+      return 'Cleared every panel';
 
     default:
       return undefined;

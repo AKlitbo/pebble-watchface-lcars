@@ -11,7 +11,7 @@ import type { Opened } from '../../paf/plugins/settings/app/host/host';
 import { openOn, unsavedDistanceUnit } from '../pkjs/distance-unit';
 
 /**
- * The page opened with an unsaved Distance Unit on the Steps Readout's unit, as the phone's distance-unit
+ * The page opened with an unsaved Distance Unit on the Steps panel's unit, as the phone's distance-unit
  * feature opens it. A browser host folds the page with no features, so the app runs the same rule itself.
  *
  * @param opened What the host opened with.

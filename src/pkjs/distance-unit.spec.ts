@@ -1,5 +1,5 @@
 /**
- * Specs for opening an unsaved Distance Unit on the Steps Readout's unit.
+ * Specs for opening an unsaved Distance Unit on the Steps panel's unit.
  *
  * The Distance Goal Bar reads the Distance Unit, which opens on kilometres. A wearer on miles for
  * their steps would see the two readouts disagree. Worth pinning are that a saved pick always wins,
@@ -37,14 +37,14 @@ afterEach(() => {
 
 describe('unsavedDistanceUnit', () => {
   /** The case this exists for. Steps in miles with the goal bar in kilometres reads as a bug on the wrist. */
-  test('gives miles when Steps Readout is on miles', () => {
+  test('gives miles when the Steps panel shows miles', () => {
     const result = unsavedDistanceUnit({ HEALTH_STEPS_MODE: '1' }, {});
 
     expect(result).toBe(1);
   });
 
-  /** Steps Readout's km pick is 2 and the Distance Unit's is 0, so a straight copy would land on no choice. */
-  test('gives kilometres when Steps Readout is on kilometres', () => {
+  /** Steps Panel Shows' Kilometres pick is 2 and the Distance Unit's is 0, so a straight copy would land on no choice. */
+  test('gives kilometres when the Steps panel shows kilometres', () => {
     const result = unsavedDistanceUnit({ HEALTH_STEPS_MODE: '2' }, {});
 
     expect(result).toBe(0);

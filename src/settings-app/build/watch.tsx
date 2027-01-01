@@ -19,7 +19,7 @@ import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import { PANELS } from '../model/plugins';
 import { PluginPicture } from '../plugins/plugin-picture';
-import { ID_EMPTY, cellsFor, gridFor, panelsOf } from '../model/geometry';
+import { ID_EMPTY, cellsFor, gridFor, panelsOf, placeOf } from '../model/geometry';
 import type { Look } from '../model/look';
 import { hasHeartSensor, standInFor } from '../model/watch';
 import { useBuild } from './build.tsx';
@@ -258,9 +258,9 @@ function finePointer(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
 }
 
-/** What the watch says to a screen reader for each cell, by the name of the panel there. */
-function cellName(name: string | null): string {
-  return name ? name + '. Tap for its options, or hold and drag to move it' : 'Open slot. Tap to pick a panel for it';
+/** What the watch says to a screen reader for each cell, by the name of the panel there, or the place of an open one. */
+function cellName(name: string | null, place: string): string {
+  return name ? name + '. Tap for its options, or hold and drag to move it' : 'Open slot, ' + place + '. Tap to pick a panel for it';
 }
 
 /**
@@ -341,7 +341,7 @@ export function BuildWatch() {
               class={'lb-cell' + kind}
               data-cell={cell}
               style={style.hit}
-              aria-label={cellName(name)}
+              aria-label={cellName(name, placeOf(cell, gridFor(panelsOf(look.layout))))}
               onPointerDown={(event) => name && build.start(source, event as unknown as PointerEvent)}
               onClick={(event) => build.activate(source, event as unknown as MouseEvent)}
             >

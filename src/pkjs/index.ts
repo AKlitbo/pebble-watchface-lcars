@@ -54,7 +54,7 @@ app.startPebbleApp({
     crypto,
     // the Plugin panels, with each one's first icon at the 14px the panel glyphs take
     readings.with({ pluginPanels: true, iconSize: { w: 14, h: 14 }, labelChars: PANEL_CHARS, valueChars: PANEL_CHARS }),
-    // a Distance Unit never saved starts on the Steps Readout unit, so the Distance Goal Bar matches the steps
+    // a Distance Unit never saved starts on the Steps panel's unit, so the Distance Goal Bar matches the steps
     distanceUnit,
     // the five saved setups are the settings page's own. the watch wears its three looks from their own keys,
     // so the library would spend about 600 bytes of every save and preview for nothing. the watch pin is
