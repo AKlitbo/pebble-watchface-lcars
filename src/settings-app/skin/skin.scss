@@ -303,10 +303,9 @@
   }
 
   [data-part='status-bar'] {
-    gap: 4px;
     height: auto;
     min-height: 64px;
-    padding: 10px 12px 12px;
+    padding: 10px 8px 12px;
     background: var(--sa-page);
     border-bottom: 2px solid var(--lcars-edge);
     // the round blocks draw behind their marks, so the bar is the layer they sit on
@@ -315,12 +314,13 @@
 
   // the open setup's name over its jobs, with a Rajah caret. the pill keeps one height whatever the name, as
   // Gridlock's does. the name takes what room Undo, Redo, and the save state leave, and a long one is cut
-  // short on its one line. the padding and gap are kept tight so a layout's name, which an unnamed setup goes
-  // by, fits whole on a 360 px phone, Engineering and Transporter included
+  // short on its one line. the bar's sides and the pill's padding are the framework's, and the pill's gap is
+  // kept tight, so a layout's name, which an unnamed setup goes by, fits whole on a 360 px phone beside the
+  // framework's 8 px between the buttons, Engineering and Transporter included
   [data-part='library-pill'] {
     gap: 6px;
     height: 52px;
-    padding: 4px 12px;
+    padding: 4px 10px;
     border: 2px solid #34344a;
     border-radius: 26px;
     background: var(--sa-panel);
@@ -611,6 +611,13 @@
     &[aria-checked='true'] {
       box-shadow: inset 0 0 0 2px var(--sa-accent);
     }
+  }
+
+  // a starter chip sits three to a row, which on a 320 px phone leaves Weather 45 px for 55 px of capitals
+  // tighter sides give it the room, and it breaks only between words, so a name never splits as WEATHE R
+  [data-part='chip']:not([aria-pressed]) {
+    padding: 0 8px;
+    overflow-wrap: normal;
   }
 
   // on a narrow phone the palette's group chips draw tighter, as the shell's own rule has them, so they take

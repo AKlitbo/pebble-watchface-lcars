@@ -162,18 +162,26 @@ function withLook(face: LcarsFace, index: number, look: Look): LcarsFace {
  * Moves a setup's look to another layout. Its theme follows the frame style, and its mirror goes on a
  * layout with no mirrored frame.
  *
- * A move to another panel family starts the setup on that family's default panels, whichever setup it is.
- * The panels it wore on the family it leaves go, since a setup holds one family's panels at a time, the same
- * as its code. The Day setup's gauges and power core come from the rails, as below.
+ * A move to another panel family keeps the panels it leaves on the setup, and takes back what the setup wore on
+ * the new family when it was there earlier in the visit. A family it has not worn since the page opened starts
+ * on its default panels, whichever setup it is. What a setup keeps is never saved, since a setup's code holds
+ * one family's panels, so a reload starts afresh. The Day setup's gauges and power core come from the rails,
+ * as below.
  */
 function moveTo(face: LcarsFace, index: number, setup: SavedSetup, layout: number): LcarsFace {
   const look = setup.look;
   const from = familyOf(look.layout);
   const to = familyOf(layout);
   const moved = copyLook(look);
+  const left = Object.assign({}, setup.left);
 
   if (from !== to) {
-    moved.panels = (presetFor(FAMILY_LAYOUT[to], 'default') || []).slice();
+    const back = left[to];
+
+    // the family it comes back to is on the look again, so a panel taken off there keeps no number for the visit
+    delete left[to];
+    left[from] = look.panels.slice();
+    moved.panels = (back || presetFor(FAMILY_LAYOUT[to], 'default') || []).slice();
   }
 
   // the Day setup's gauges and core ride the ordinary keys, which hold what the watch shows for them on a
@@ -203,7 +211,7 @@ function moveTo(face: LcarsFace, index: number, setup: SavedSetup, layout: numbe
   // the theme worn before moving onto a culture's layout is kept until the setup leaves the cultures
   const entering = ownTheme(look.layout) === null && ownTheme(layout) !== null;
   const leaving = ownTheme(look.layout) !== null && ownTheme(layout) === null;
-  const next: SavedSetup = { name: setup.name, look: moved };
+  const next: SavedSetup = { name: setup.name, look: moved, left };
 
   if (entering) {
     next.themeBefore = look.theme;
@@ -602,16 +610,21 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
     }
 
     // the cells find their panel by the number the page holds, so a saved panel keeps the library's number
-    // whatever the editor's copy carries. a placed panel keeps its size, as the plugin pages say
+    // whatever the editor's copy carries. a placed panel keeps its size, as the plugin pages say, and a resized
+    // one comes off the families a setup only keeps for the visit, since a move back would give it cells laid
+    // out for its old size
     case 'savePanel': {
       const panel = withPageNumber(face.library, change.panel);
+      const before = face.library.find((each) => each.id === panel.id);
       const saved = savePanel(face.library, PANELS.layoutIds(face), panel, sizeNote);
 
       if (!saved.library) {
         return { face, note: saved.note };
       }
 
-      return { face: { ...face, library: saved.library } };
+      const resized = before && before.size !== panel.size ? PANELS.offRemembered(face, panel.id as string) : face;
+
+      return { face: { ...resized, library: saved.library } };
     }
 
     case 'savePlace': {
@@ -638,12 +651,15 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
       return copied.library ? { face: { ...face, library: copied.library }, note: copied.note } : { face, note: copied.note };
     }
 
-    // a panel the new library leaves out comes off every list first, while its number still finds its cells
+    // a panel the new library leaves out comes off every list first, while its number still finds its cells.
+    // one it brings back at another size comes off the families a setup only keeps for the visit, as a save does
     case 'library': {
       const gone = face.library.filter((panel) => panel.id && !change.library.some((each) => each.id === panel.id));
+      const resized = face.library.filter((panel) => panel.id && change.library.some((each) => each.id === panel.id && each.size !== panel.size));
       const off = gone.reduce((part, panel) => PANELS.offEverywhere(part, panel.id as string), face);
+      const kept = resized.reduce((part, panel) => PANELS.offRemembered(part, panel.id as string), off);
 
-      return { face: { ...off, library: keptNumbers(face.library, change.library) }, note: change.note };
+      return { face: { ...kept, library: keptNumbers(face.library, change.library) }, note: change.note };
     }
 
     default:

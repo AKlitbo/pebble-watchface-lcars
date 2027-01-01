@@ -21,6 +21,12 @@ export const PIN_KEY = 'LAYOUT_PIN';
 export interface SavedSetup {
   name: string;
   look: Look;
+  /**
+   * The panels this setup wore on each family it moved away from since the page opened, which it takes back on
+   * moving there again. Nothing saves them or writes them to a key, so a reload starts each family it moves to
+   * on that family's default panels.
+   */
+  left?: Partial<Record<Family, number[]>>;
   /** The theme this setup wore before it moved onto a Klingon or Romulan layout, put back when it leaves. */
   themeBefore?: number;
 }

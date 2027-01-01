@@ -52,6 +52,8 @@
   }
 }
 
+// a slot's button runs past the slot to the 44 px a finger needs, so it is clear, and the drawing inside it
+// is the slot itself, which carries the focus ring and the ring a landed panel plays
 .lb-cell {
   position: absolute;
   margin: 0;
@@ -63,34 +65,22 @@
   overflow: visible;
 
   &:focus-visible {
-    outline: 2px solid $accent;
-    outline-offset: 1px;
+    outline: none;
+
+    > .lb-drawn,
+    > .lb-plus {
+      outline: 2px solid $accent;
+      outline-offset: 1px;
+    }
   }
 
-  // the panel's own picture, laid over the frame's
-  > .lb-layer,
-  > .lb-stand-in {
-    position: absolute;
-    inset: 0;
-  }
-
-  // a placed panel is drawn over the open slots, whose buttons can run a little under it
+  // a placed panel's picture reaches a pixel past its cell, so it is drawn over an open slot beside it
   &.is-panel {
     z-index: 1;
   }
 
-  // an open slot's button is grown for a finger, so it is clear and its plus draws the slot itself
   &.is-open {
     cursor: pointer;
-
-    &:focus-visible {
-      outline: none;
-
-      > .lb-plus {
-        outline: 2px solid $accent;
-        outline-offset: 1px;
-      }
-    }
   }
 
   &.is-lifted {
@@ -100,30 +90,54 @@
   // a panel a tapped tile just put on the watch rings once where it landed, over its neighbours, as
   // Gridlock's does. the class stays until the next change, so it only rises over them while the ring plays
   &.is-landed {
-    animation: lb-land 0.6s ease-out;
+    animation: lb-rise 0.6s ease-out;
+
+    > .lb-drawn {
+      animation: lb-land 0.6s ease-out;
+    }
+  }
+}
+
+.lb-drawn {
+  position: absolute;
+
+  // the panel's own picture, laid over the frame's
+  > .lb-layer,
+  > .lb-stand-in {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@keyframes lb-rise {
+  from {
+    z-index: 4;
+  }
+
+  to {
+    z-index: 4;
   }
 }
 
 @keyframes lb-land {
   from {
-    z-index: 4;
     box-shadow: 0 0 0 3px $accent;
   }
 
   to {
-    z-index: 4;
     box-shadow: 0 0 0 0 transparent;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lb-cell.is-landed {
+  .lb-cell.is-landed,
+  .lb-cell.is-landed > .lb-drawn {
     animation: none;
   }
 }
 
 // the open slot as the watch has it, covering whatever the frame's shot shows in the cell, with a plus
-// where a panel can go. it rises over the next slot's grown button, so a tap inside it opens this slot
+// where a panel can go. it sits level with the placed panels, whose pictures reach a pixel past their cells
 .lb-plus {
   position: absolute;
   z-index: 1;

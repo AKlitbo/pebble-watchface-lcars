@@ -148,15 +148,26 @@ describe('the panels', () => {
 });
 
 describe('the layout', () => {
-  /**
-   * A setup holds one family's panels at a time, as its code does, so a move back starts on the family's
-   * default panels. A page that kept the panels it left would bring back a list the watch never held.
-   */
-  test('starts a setup on the default panels when it moves to another family and back', () => {
+  /** A wearer who looks at Tactical and goes back to Stardate would otherwise find the Stardate panels they arranged gone. */
+  test('gives a setup its panels back when it moves to another family and back', () => {
     const face = applyChange(fresh(), { type: 'swap', setup: 0, from: SLOT_RT, to: SLOT_RB }).face;
     const tactical = applyChange(face, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL }).face;
 
     const result = applyChange(tactical, { type: 'layout', setup: 0, layout: LAYOUT_STARDATE });
+
+    expect(lookOf(result.face, 0).panels).toEqual([ID_SENSORS, ID_EMPTY, ID_STEPS, ID_HEART]);
+  });
+
+  /**
+   * A setup's code holds one family's panels, so what it kept of the family it left is gone once the page
+   * reloads. A reload that brought it back would show panels the watch never held.
+   */
+  test('starts the family it left on the default panels after a reload', () => {
+    const face = applyChange(fresh(), { type: 'swap', setup: 0, from: SLOT_RT, to: SLOT_RB }).face;
+    const tactical = applyChange(face, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL }).face;
+    const reloaded = convert({ ...loadExport('synthetic-fresh-install'), ...writeFace(tactical) }).face;
+
+    const result = applyChange(reloaded, { type: 'layout', setup: 0, layout: LAYOUT_STARDATE });
 
     expect(lookOf(result.face, 0).panels).toEqual([ID_SENSORS, ID_EMPTY, ID_HEART, ID_STEPS]);
   });

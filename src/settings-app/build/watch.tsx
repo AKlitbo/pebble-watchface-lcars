@@ -12,7 +12,7 @@ import { useIndexed } from '../../../paf/plugins/settings/app/pictures/indexed';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
 import { usePinnable } from '../../../paf/plugins/settings/app/wide';
-import { spotTarget } from '../../../paf/plugins/settings/app/target';
+import type { TargetBox } from '../../../paf/plugins/settings/app/target';
 import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
 import { followLink, linkName } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
@@ -33,6 +33,7 @@ import { Layer } from './layer.tsx';
 import { SETUPS_SHEET } from '../../../paf/plugins/settings/app/library/setups';
 import { pinnedNow, watchWidth, withPin } from './pin';
 import { tilePicturePanel } from './plugin-tiles';
+import { tapTargets } from './targets';
 import { framePicture, panelPicture, underPicture } from './pictures';
 import type { PanelPlace } from './pictures';
 import './build.scss';
@@ -90,17 +91,11 @@ function useDrawnScale(watch: RefObject<HTMLDivElement>, screen: Screen, width: 
   return scale;
 }
 
-/**
- * An open slot's button, grown to the 44 px a finger needs around the slot's drawn box. A round or pinned
- * watch draws a 1x1 slot 34 to 39 px tall, so the button runs a little under its neighbours there, and the
- * placed panels are drawn over it.
- */
-function openTarget(box: Box, scale: number) {
-  const hit = spotTarget({ left: box.x, top: box.y, width: box.w, height: box.h }, scale);
-
+/** A slot's button and its drawing inside it, from where the button sits and the slot's drawn box, both on the page. */
+function slotStyles(hit: TargetBox, drawn: TargetBox) {
   return {
     hit: { left: hit.left + 'px', top: hit.top + 'px', width: hit.width + 'px', height: hit.height + 'px' },
-    drawn: { left: box.x * scale - hit.left + 'px', top: box.y * scale - hit.top + 'px', width: box.w * scale + 'px', height: box.h * scale + 'px' },
+    drawn: { left: drawn.left - hit.left + 'px', top: drawn.top - hit.top + 'px', width: drawn.width + 'px', height: drawn.height + 'px' },
   };
 }
 
@@ -299,6 +294,24 @@ export function BuildWatch() {
     ? coverOf(look, boxes, sourceId(look, drag ? drag.source : { kind: 'tile', id: ID_EMPTY }), landing.cell)
     : null;
   const lifted = drag && drag.moved && drag.source.kind === 'cell' ? drag.source.cell : -1;
+  // each cell that draws its own button, with the box it covers. a cell a bigger panel covers is drawn by the
+  // panel that starts above or beside it
+  const slots = boxes.flatMap((box, cell) => {
+    const owner = ownerOf(look, cell);
+
+    if (owner >= 0 && owner !== cell) {
+      return [];
+    }
+
+    const id = owner === cell ? look.panels[cell] : ID_EMPTY;
+    const plugin = PANELS.panelOf(build.face.library, id);
+    const readout = plugin ? null : drawnReadout(id, build.platform);
+    const name = plugin ? plugin.name : readout ? readout.name : null;
+
+    return [{ cell, id, name, cover: name ? coverOf(look, boxes, id, cell) : box }];
+  });
+  const drawn = slots.map(({ cover }) => ({ left: cover.x * scale, top: cover.y * scale, width: cover.w * scale, height: cover.h * scale }));
+  const hits = tapTargets(drawn, screen.width * scale, screen.height * scale);
 
   return (
     <div class={'lb-watch' + (screen.width === screen.height ? ' is-round' : '')}>
@@ -312,41 +325,32 @@ export function BuildWatch() {
         onContextMenu={(event) => event.preventDefault()}
       >
         <FrameLayer look={look} mesh={mesh} />
-        {boxes.map((box, cell) => {
-          const owner = ownerOf(look, cell);
-
-          // a cell a bigger panel covers is drawn by the panel that starts above or beside it
-          if (owner >= 0 && owner !== cell) {
-            return null;
-          }
-
-          const id = owner === cell ? look.panels[cell] : ID_EMPTY;
-          const plugin = PANELS.panelOf(build.face.library, id);
-          const readout = plugin ? null : drawnReadout(id, build.platform);
-          const name = plugin ? plugin.name : readout ? readout.name : null;
-          const cover = name ? coverOf(look, boxes, id, cell) : box;
+        {slots.map(({ cell, id, name, cover }, at) => {
           const source: DragSource = { kind: 'cell', cell };
-          const open = name ? null : openTarget(box, scale);
+          const style = slotStyles(hits[at], drawn[at]);
           const kind =
             (name ? ' is-panel' : ' is-open') +
             (name && build.landed === cell ? ' is-landed' : '') +
             (lifted === cell ? ' is-lifted' : '');
 
+          // the button runs past the slot for a finger and the drawing inside it stays the slot's own size
           return (
             <button
               key={cell}
               type="button"
               class={'lb-cell' + kind}
               data-cell={cell}
-              style={open ? open.hit : placed(cover, screen)}
+              style={style.hit}
               aria-label={cellName(name)}
               onPointerDown={(event) => name && build.start(source, event as unknown as PointerEvent)}
               onClick={(event) => build.activate(source, event as unknown as MouseEvent)}
             >
               {name ? (
-                <PanelPicture id={id} look={look} place={{ box: cover, mesh, cell }} />
+                <span class="lb-drawn" style={style.drawn}>
+                  <PanelPicture id={id} look={look} place={{ box: cover, mesh, cell }} />
+                </span>
               ) : (
-                <span class="lb-plus" style={open ? open.drawn : undefined} aria-hidden="true">
+                <span class="lb-plus" style={style.drawn} aria-hidden="true">
                   +
                 </span>
               )}
