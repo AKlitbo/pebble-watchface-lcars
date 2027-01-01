@@ -16,12 +16,13 @@ An LCARS watchface for the Pebble Time 2 and Pebble Round 2, putting the time in
 - **Layouts and Factions:** Stardate, Tactical, Engineering, and Transporter layouts, each in Starfleet, Klingon, and Romulan styles.
 - **Orbit Analog Layout (Pebble Round 2):** Ring-based analog time in Starfleet, Klingon, and Romulan styles, with hours and minutes filling two rings around 4 ops panels.
 - **Drag-and-Drop Ops Panels:** Arrange single, tall, wide, and full panels on a preview of the watch in settings.
+- **Plugin Panels:** Show readings from any plugin on your phone or your Pebble app complications, at any panel size and in each frame style, and share them with others.
 - **Readouts:** Health, daily goals, watch battery, phone battery, sun, moon, weather, forecasts, day count, week count, .beats, Unix epoch, second time zone, next alarm, calendar, Now Playing, stock quotes, and crypto quotes.
 - **Status and Telemetry:** GPS coordinates, battery gauge, and indicator lights for phone connection and Quiet Time.
 - **Themes and Mirroring:** 15 colour schemes, from Starfleet ships to Borg, Klingon, Cardassian, and Romulan replicas, with the rail on the left or right.
-- **Saved Setups:** Store up to 5 complete setups and switch automatically for Night and Quiet Time.
+- **Saved Setups:** Store up to 5 complete setups, share them as text, and switch automatically for Night and Quiet Time.
 - **Animations:** Red Alert when your phone disconnects, Transporter Beam, growing charts, and filling gauges, each with its own switch.
-- **Connection Alert:** Optional vibration when your phone reconnects. For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings → Sounds & Haptics** (or **Vibrations**).
+- **Connection Alert:** Optional vibration when your phone reconnects.
 
 ## Installation
 
@@ -29,76 +30,53 @@ Runs on **Pebble Time 2 (Emery)** and **Pebble Round 2 (Gabbro)** with watch fir
 
 1. **Install LCARS Stardate.** Download `lcars-stardate-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchface-lcars/releases) and open it with the Pebble app on your phone.
 2. **Allow Permissions** when the Pebble app asks (see [Permissions](#permissions)).
-3. **Set Up Weather.** Phone GPS is off by default on a fresh install, so enter a **Manual Location** or turn **Enable Phone GPS** on.
-4. **Check Plugins (If Needed).** Plugin-based weather, Calendar, Now Playing, Phone Battery, and Stock or Crypto panels use Pebble app plugins (Pebble app 2.0.0 or later). Built-in plugins cover everything except stocks and crypto, and the built-in music plugin is Android-only. If a panel stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that LCARS Stardate has permission to use it. For plugin weather, pick **Pebble App: Preferred Source** under Data Source. Everything else works without plugins.
-5. **Choose Your Readouts** under **Ops Panels** on the settings page, then save.
+3. **Set Up Weather.** Phone GPS is off by default on a fresh install, so enter a **Manual Location** or turn **Use Phone GPS** on.
+4. **Check Plugins (If Needed).** Plugin-based weather, Calendar, Now Playing, Phone Battery, Stock or Crypto, and Plugin panels use Pebble app plugins (Pebble app 2.0.0 or later). Built-in plugins cover everything except stocks and crypto, and the built-in music plugin is Android-only. If a panel stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that LCARS Stardate has permission to use it. For plugin weather, pick **Pebble App: Preferred Source** under Data Source. Everything else works without plugins.
+5. **Pick Your Look and Panels.** Open LCARS Stardate's settings, choose a layout and theme on **Look**, then drag readouts onto the watch on **Build**.
 
 ## Configuration
 
-Open LCARS Stardate's settings in the Pebble app.
+Open LCARS Stardate's settings in the Pebble app. **Look** opens first, and the bar along the bottom opens **Build**, **Plugins**, and **Settings**. Undo and Redo sit in the top bar. Each change reaches the watch as you make it.
 
-### Appearance
+### Look
+
+Each setup keeps its own look. Settings under **Frame Details** apply to every setup.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Layout | Choose your frame layout: **Stardate** (default, large clock over 4 panels), **Tactical** (rearrangeable frames for up to 12 panels), **Engineering** (stacked hours and minutes beside 6 panels), **Transporter** (clock over 8 panels between two gauges), or **Orbit** (*Pebble Round 2 only*, two time rings around 4 panels). Klingon and Romulan versions are available for every layout (6 panels on Klingon and Romulan Transporter) and work with all 15 themes. |
+| Frame Style | Starfleet (default), Klingon, or Romulan. Every layout comes in all three styles, and every theme works with each. |
+| Layout | Choose your frame layout: **Stardate** (default, large clock over 4 panels), **Tactical** (rearrangeable frames for up to 12 panels), **Engineering** (stacked hours and minutes beside 6 panels), **Transporter** (clock over 8 panels between two gauges, 6 panels on Klingon and Romulan), or **Orbit** (*Pebble Round 2 only*, two time rings around 4 panels). |
+| Mirrored | Moves the rail to the right side while keeping panels in place. *Stardate, Tactical, and Engineering only* (default: Off). |
+| Power Core | Chooses what Engineering's rail gauge tracks, such as watch or phone battery, a daily goal, or moon phase (default: Battery). |
+| Left Gauge and Right Gauge | Chooses what each vertical gauge tracks on Transporter (defaults: Battery and Step Goal). |
+| Frame Theme | Choose from 15 colour schemes shown in [Themes](#themes) (default: Classic). |
 | Bar Labels | Aligns each panel bar's label to the left or right end (default: Left). |
 | Clock Mesh | Shows the pattern of lines behind the clock. *Klingon and Romulan Stardate, Engineering, and Transporter only* (default: On). |
-| Frame Theme | Choose from 15 colour schemes shown in [Themes](#themes) (default: Classic). |
-
-### Layout Settings
-
-The settings page shows only the settings for the layout you pick.
-
-| Setting | What It Does |
-| :-- | :-- |
-| Mirrored | Moves the rail to the right side while keeping panels in place. Available on Stardate, Tactical, and Engineering, and shared with their Klingon and Romulan versions (default: Off). |
 | Show Connection Icon | Shows a Bluetooth icon on the rail, crossed out when your phone disconnects. *Stardate on Pebble Time 2 only* (default: On). |
 | Show Quiet Time Icon | Shows a muted speaker icon on the rail during Quiet Time. *Stardate on Pebble Time 2 only* (default: Off). |
-| Power Core | Chooses what Engineering's rail gauge tracks, such as watch or phone battery, a daily goal, or moon phase (default: Battery). |
-| Left Gauge and Right Gauge | Chooses what each vertical gauge tracks on Transporter, Klingon Transporter, and Romulan Transporter (defaults: Battery and Step Goal). |
 
-### Ops Panels
+### Build
 
 | Setting | What It Does |
 | :-- | :-- |
-| Panel Builder | Drag readouts onto panels, or drag one panel onto another to swap them. Stardate, Tactical, and Engineering each keep one set of panels, shared with their Klingon and Romulan versions, and Orbit shares Stardate's. Transporter keeps its own, and Klingon and Romulan Transporter share theirs. Use **Default** to restore starter panels, **Clear** to empty them, or starter presets on Tactical, Engineering, Transporter, and Klingon Transporter. Panels needing an inactive plugin show a notice below the preview. |
-
-### Saved Setups
-
-A setup saves a full look: layout, mirror state, panels, gauges, power core, Bar Labels, and Frame Theme.
-
-| Setting | What It Does |
-| :-- | :-- |
-| Save, Load, and Clear | Store up to 5 setups, load any saved row back into the editor, or clear a slot. Rows preview their look and auto-name from their layout and theme (tap to rename). |
-| Night Setup | Saved setup activated automatically at night (default: None). |
-| Quiet Time Setup | Saved setup activated during Quiet Time, overriding Night Setup (default: None). |
-| Swap Day & Night Setups | When Night Setup activates: **Never** (default), **At Sunset & Sunrise** (using weather data), or **At Custom Times**. |
+| Watch | Tap a panel under **Add Panels** to drop it in the first free slot, drag it where you want it, or tap an open slot for the panels that fit there. Tap a placed panel to swap or remove it. **Presets** fills every panel of the open layout at once. |
+| Setups | Tap the **Setups** pill to switch between your 5 setups, rename the open one, replace it with a starter, or clear, copy, or share it as text. Each setup keeps its own panels. Switching a layout between Starfleet, Klingon, and Romulan keeps them, apart from Transporter, whose Klingon and Romulan grid is smaller. |
+| Use For | Assigns the open setup to Day, Night, or Quiet Time. The watch always has a Day setup. Night and Quiet Time stay off until assigned, and Quiet Time wins over Night. |
+| Swap Day & Night Setups | When the Night setup takes over: **Never** (default), **At Sunset & Sunrise** (using weather data), or **At Custom Times**. |
 | Night Starts and Night Ends | Custom switch times (defaults: 21:00 and 07:00). At Sunset & Sunrise also uses them as a fallback until weather data provides sun times. |
 
-### Animations
+### Plugins
 
 | Setting | What It Does |
 | :-- | :-- |
-| Animations | Master switch for all animations below. All animations pause during Quiet Time (default: On). |
-| Red Alert | Flashes the screen red when your phone disconnects (default: On). |
-| Panel Blink | Briefly blinks a panel's bar when new weather arrives, the next event changes, a quote moves, or a goal is reached (default: On). |
-| Play On | What plays Bars Fill In, Charts Grow, and Transporter Beam: **Opening the Face** (default), or also a **Flick of the Wrist** or **Raise to Look**. Raise to Look rests while an HRV reading is taken, for up to 90 seconds. |
-| Raise Delay | How long to hold your wrist raised before the animations play under Raise to Look: Short, Medium (default), or Long. |
-| How Often | How frequently animations replay (default: Every Time). |
-| Bars Fill In | Sweeps goal bars, progress bars, and rail gauges from empty to their current value (default: On). |
-| Charts Grow | Animates the steps, heart rate, and HRV charts upward in a wave (default: On). |
-| Transporter Beam | Beams the clock digits in with a sparkle effect (default: On). |
-| Minute Change | Blinks or scans in changing clock digits each minute (default: Off). |
-| Rest on Low Battery | Skips animations at 20% battery or below while off the charger (default: On). |
+| Complications | Complications 1 to 5 show what you assign in the Pebble app under **Settings**, **Plugins**, **Complications**. Each lists every size where it is placed. Tap **+ Place** to drop an unplaced complication into the first free slot. |
+| Plugin Panels | **New Plugin Panel** builds a panel from any plugin on your phone, with its own reading and size, drawn in the frame's own style. **Import Panels** and **Export All** share them with others. |
 
-### Bluetooth
+The **Plugins** tab also flags a plugin panel whose plugin is disabled or missing.
 
-| Setting | What It Does |
-| :-- | :-- |
-| Vibrate on Connect | Short, Long, or Double vibration when your phone reconnects (default: None). |
+### Settings
 
-### Clock
+#### Clock
 
 | Setting | What It Does |
 | :-- | :-- |
@@ -106,7 +84,27 @@ A setup saves a full look: layout, mirror state, panels, gauges, power core, Bar
 | Time Format | System Default (default), 12-hour, 24-hour, or .beats. |
 | Alternate Time Zone | Time shown on the **Alternate Time Zone** panel. Search a city or IANA zone (such as `Europe/London`), or enter `UTC` or an offset like `UTC+05:30`. |
 
-### Health
+#### Weather
+
+| Setting | What It Does |
+| :-- | :-- |
+| Data Source | **Open-Meteo (Free, No Key)**, the default, or **Pebble App: Preferred Source** (see [Weather Sources](#weather-sources)). Defaults to the plugin on new installs when one is active. |
+| Temperature Unit | Celsius (default) or Fahrenheit. |
+| Wind Speed Unit | km/h (default), mph, knots, or m/s. |
+
+#### Weather Location
+
+| Setting | What It Does |
+| :-- | :-- |
+| Use Phone GPS | Uses your phone's GPS for local weather (default: Off). |
+| Fall Back to Manual Location | Uses the manual city below if GPS is unavailable. Shown while Use Phone GPS is on (default: On). |
+| Manual Location | City used for weather when GPS is off or unavailable. |
+
+#### Calendar and Stocks
+
+Each section says which plugin its panels read from, flags one that is disabled or missing, and links to my own plugin for it. The **Weather** section does the same under **Data Source**.
+
+#### Health
 
 | Setting | What It Does |
 | :-- | :-- |
@@ -121,29 +119,41 @@ A setup saves a full look: layout, mirror state, panels, gauges, power core, Bar
 
 Set the four HRV settings from your own numbers on the **HRV Tuning** panel, which lists the movement, steps, and share of heartbeats kept for each reading. The watch takes a reading every 5 minutes while an HRV panel is in use, which uses more battery.
 
-### Weather
+#### Animations
 
 | Setting | What It Does |
 | :-- | :-- |
-| Temperature Unit | Celsius (default) or Fahrenheit. |
-| Wind Speed Unit | km/h (default), mph, knots, or m/s. |
-| Data Source | Open-Meteo (default) or Pebble App: Preferred Source (see [Weather Sources](#weather-sources)). Defaults to the plugin on fresh installs when one is active. |
+| Animations | Master switch for all animations below. All animations pause during Quiet Time (default: On). |
+| Red Alert | Flashes the screen red when your phone disconnects (default: On). |
+| Panel Blink | Briefly blinks a panel's bar when new weather arrives, the next event changes, a quote moves, or a goal is reached (default: On). |
+| Play On | What plays Bars Fill In, Charts Grow, and Transporter Beam: **Opening the Face** (default), or also a **Flick of the Wrist** or **Raise to Look**. Raise to Look pauses for up to 90 seconds while the watch takes an HRV reading. |
+| Raise Delay | How long to hold your wrist raised before the animations play under Raise to Look: Short, Medium (default), or Long. |
+| How Often | How frequently animations replay (default: Every Time). |
+| Bars Fill In | Sweeps goal bars, progress bars, and rail gauges from empty to their current value (default: On). |
+| Charts Grow | Animates the steps, heart rate, and HRV charts upward in a wave (default: On). |
+| Transporter Beam | Beams the clock digits in with a sparkle effect (default: On). |
+| Minute Change | Blinks or scans in changing clock digits each minute (default: Off). |
+| Rest on Low Battery | Skips animations at 20% battery or below while off the charger (default: On). |
 
-### Weather Location
+#### Bluetooth
 
 | Setting | What It Does |
 | :-- | :-- |
-| Enable Phone GPS | Uses your phone's GPS for local weather (default: Off). |
-| Fall Back to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
-| Manual Location | City used for weather when GPS is off or unavailable. |
+| Vibrate on Connect | Short, Long, or Double vibration when your phone reconnects (default: None). |
 
-**Plugins This Face Supports:** An expandable section at the bottom of the settings page lists all tested plugins and marks which ones are installed on your phone.
+For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings**, **Sounds & Haptics** (or **Vibrations**).
+
+#### Backup
+
+| Setting | What It Does |
+| :-- | :-- |
+| Export All Settings and Import Settings | Exports every setup, panel, and setting as text and restores a backup. Import previews what each section changes so you can pick which parts to apply. |
 
 ## Permissions
 
 The Pebble app asks for each permission when needed. All of them are optional, so allow only what you use:
 
-- **Location:** Needed for Enable Phone GPS and weather plugins. Without it, plugin weather displays `NO PERMISSION`.
+- **Location:** Needed for **Use Phone GPS** and weather plugins. Without it, plugin weather displays `NO PERMISSION`.
 - **Internet (`open-meteo.com`):** Needed for Open-Meteo weather and location or time zone search on the settings page.
 - **Health:** Needed for heart rate, HRV, steps, calories, sleep, and daily goal panels.
 - **Calendar:** Needed for Agenda and Next Event panels.
@@ -215,6 +225,10 @@ Fill an entire 4-panel grid. **Clock** and **Date** go on **Tactical** only, onc
 
 **Heart Rate Today** shows your current BPM alongside the day's high, average, and low. **Steps Today** shows your total, busiest hour, current hour, and active minutes. **Agenda** lists your upcoming calendar events. **HRV Tuning** shows the reading the watch is taking now and the two before it, with your limits in the headings.
 
+### Plugin Panels
+
+Set these up on the **Plugins** tab and place them like any other panel. A single panel shows one reading, a wide panel shows two, and a tall or full panel shows up to three. A complication shows one reading at any size. When a reading is unavailable, the bar says why, such as when its plugin is off.
+
 ## Themes
 
 Each theme is shown on Pebble Time 2 (top) and Pebble Round 2 (bottom):
@@ -228,17 +242,17 @@ Each theme is shown on Pebble Time 2 (top) and Pebble Round 2 (bottom):
 ## Weather Sources
 
 - **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or **Weather Enhanced**, and needs Location permission. It follows the Pebble app's first weather location and units, so LCARS Stardate hides its own unit and location rows. The coordinates readout needs a plugin that sends them, such as Weather Enhanced.
-- **Open-Meteo:** Free, with no account or API key. Uses your phone's GPS when **Enable Phone GPS** is on, or your **Manual Location** otherwise.
+- **Open-Meteo:** Free, with no account or API key. Uses your phone's GPS when **Use Phone GPS** is on, or your **Manual Location** otherwise.
 
-Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (linked under *Plugins This Face Supports* on the settings page), add your API key in its settings, and select **Pebble App: Preferred Source**.
+To use OpenWeatherMap or WeatherAPI.com, install the **Weather Enhanced** plugin (linked under **Data Source** on the settings page), add your API key in its settings, and pick **Pebble App: Preferred Source**.
 
-The watch updates the weather every 30 minutes, and right away when you save a weather setting. If a fetch fails, it keeps the last good reading.
+The watch updates the weather every 30 minutes, and right away when you save a weather setting. If an update fails, it keeps the last good reading.
 
 ## Stocks and Crypto
 
 Stock and crypto panels read from a stock plugin from the Pebble app store, such as **Stocks + Crypto**. Your tickers live in the plugin's own settings:
 
-- **Stocks + Crypto:** Serves both stocks and crypto, and can use your own Finnhub, Twelve Data, or Alpha Vantage API key (linked under *Plugins This Face Supports*).
+- **Stocks + Crypto:** Serves both stocks and crypto, and can use your own Finnhub, Twelve Data, or Alpha Vantage API key (linked in the settings page's **Stocks** section).
 - **Pebble's Stocks:** Fills the stock panels only, with no API key needed.
 
 Each panel displays the first 4 symbols of its type, so put your priorities at the top of the plugin's list. Because **Stocks + Crypto** mixes crypto into the stock list, coins among your first 4 also appear on stock panels, where sub-cent coins round to `0.00`. Dedicated crypto panels keep the first significant digits past the zeros. An up or down triangle shows price direction, and failed quotes show the reason, such as `RATE LIMIT`.
@@ -248,11 +262,11 @@ Each panel displays the first 4 symbols of its type, so put your priorities at t
 The **Agenda** and **Next Event** panels read from a Pebble app calendar plugin and require Calendar permission for LCARS Stardate:
 
 - **Pebble's Calendar:** Reads the calendars enabled in your Pebble app's calendar settings.
-- **Calendar Enhanced + iCal:** Adds up to 2 iCal feeds alongside your phone calendars (linked under *Plugins This Face Supports*).
+- **Calendar Enhanced + iCal:** Adds up to 2 iCal feeds alongside your phone calendars (linked in the settings page's **Calendar** section).
 
 ## Known Limitations
 
-- With no weather plugin enabled, **Pebble App: Preferred Source** weather shows `NO PLUGIN` until one is back.
+- With no weather plugin enabled, **Pebble App: Preferred Source** weather shows `NO PLUGIN` until you enable one.
 - With the calendar plugin disabled or missing, the calendar panels keep the events they last had, and each drops off as it passes.
 - Round layouts have only run in an emulator so far, since my Pebble Round 2 has not arrived yet. Please [let me know](#bugs-and-requests) if anything looks off on yours.
 - Sunrise, Sunset, Next Alarm, and Alternate Time Zone always use 24-hour time so the icon fits cleanly beside the value.
@@ -262,11 +276,11 @@ The **Agenda** and **Next Event** panels read from a Pebble app calendar plugin 
 
 - **LCARS Design:** Starfleet frames are traced from the LCARS Inspired Website Template by [TheLCARS.com](https://www.thelcars.com), with modifications. The Klingon and Romulan frames are my own.
 - **Typography:** [Antonio](https://fonts.google.com/specimen/Antonio).
-- **Icons:** Heart, step, thermometer, UV, spark, fire, snooze, late, calendar, globe, alarm, and volume icons from [UXWing](https://uxwing.com).
+- **Icons:** Heart, step, thermometer, UV, spark, fire, snooze, late, calendar, globe, alarm, clock, phone, and volume icons from [UXWing](https://uxwing.com).
 - **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons) for weather, sun, humidity, wind, and moon phases.
 - **Bluetooth Icons:** Bluetooth connected and disconnected icons from [SVG Repo](https://www.svgrepo.com).
 - **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
+- **Built With:** [Pebble SDK](https://developer.repebble.com) and [Preact](https://preactjs.com).
 
 Full licence details are in [NOTICES](NOTICES.md).
 
@@ -283,13 +297,17 @@ Please open bugs and requests in [pebble-watchfaces](https://github.com/AKlitbo/
 You need [`paf`](https://github.com/AKlitbo/pebble-app-framework-cli#install) and the Pebble SDK. I run everything from WSL since the build needs the SDK and `paf sync` installs platform-specific `node_modules`. Run `paf doctor` to check for anything missing.
 
 ```sh
-paf sync                                     # populate paf/ from the tag in paf.config.json and install node_modules
+paf sync                                     # fill paf/ from the tag in paf.config.json and install node_modules
 paf build lcars-stardate [--clean]           # build the .pbw into targets/lcars-stardate/build/ (run in WSL with Pebble SDK)
-paf gen lcars-stardate all                   # run all generators: icons, theme previews, and ring letters
-paf gen lcars-stardate <kind>                # run one generator: icons, theme-previews, or ring-letters
+paf gen lcars-stardate all                   # run all generators: icons and ring letters
+paf gen lcars-stardate <kind>                # run one generator: icons or ring-letters
 npm run gen:frames                           # pack frame tables from src/frames into resources/data (WSL)
-paf tool lcars-stardate clay-preview         # open the Clay settings page in a browser (dev plugin)
+npm run gen:settings-data                    # write the settings page's theme preview data and colours (WSL)
+npm run gen:masks                            # write the Build page's mask layers and mask walks (WSL)
+paf tool lcars-stardate settings-dev         # build the settings page to open in a browser (settings plugin)
+npm run settings:site                        # build the settings page as a site to host (settings plugin)
 paf tool lcars-stardate tap-walk             # capture screenshots for every state of the dev walk (WSL)
+make spec                                    # run the C host specs (WSL)
 ```
 
 CI runs these checks, and so do I before I push:
@@ -299,22 +317,24 @@ paf test
 paf lint [--fix]                             # code style checks (code-style plugin)
 paf format --check                           # CSS, JSON, and YAML formatting
 paf typecheck
-paf check                                    # verify generated icons, theme previews, and ring letters are current
+paf check                                    # verify generated icons and ring letters are current
 ```
 
 Use `paf pin lcars-stardate <tag>` to move the face to another framework release. It prints breaking changes between the two tags first.
 
 > [!NOTE]
-> Never edit `*.g.*` files by hand. Rerun the matching `paf gen lcars-stardate <kind>` command, and `paf check` reports any that are out of date. The frame tables in `resources/data/` come from `npm run gen:frames` and are verified by `paf test`.
+> Never edit `*.g.*` files by hand. Rerun the command that writes the file. `paf check` reports stale icons and ring letters, and `paf test` reports stale output from `npm run gen:frames`, `gen:settings-data`, and `gen:masks`.
 
 ### Project Structure
 
 * **`pebble.appinfo.json`:** Watchface identity (UUID, version, message keys, resources).
-* **`src/`:** `src/c/` (watch code), `src/pkjs/` (phone-side JS and the list of settings), `src/settings-app/` (the settings page app), `src/data/` (starter layouts), and `src/frames/` (C shape tables organized into Starfleet, Klingon, and Romulan folders). Round frames live in `src/frames/round/`, with Orbit in its own folder.
-* **`resources/`:** Fonts, icons, Clay thumbnails, and `data/` (packed frame tables and ring letters).
-* **`tools/frame-render/`:** Packer invoked by `npm run gen:frames`, and the specs that check the packed runs.
+* **`src/`:** `src/c/` (watch code), `src/pkjs/` (phone-side JS and the list of settings), `src/settings-app/` (the settings page app), `src/data/` (starter layouts and mask probe colours), and `src/frames/` (C shape tables organized into Starfleet, Klingon, and Romulan folders). Round frames live in `src/frames/round/`, with Orbit in its own folder.
+* **`resources/`:** Fonts, icons, panel thumbnails, settings page pictures, `masks/` (the Build page's masks for each watch), and `data/` (packed frame tables and ring letters).
+* **`tools/`:** `frame-render/` (the `gen:frames` packer and its tests), `masks/` (the `gen:masks` generator and the mask crop tool), and `settings-data/` (the `gen:settings-data` generator).
+* **`paf.dev.config.json`:** The dev walks and mask walks `tap-walk` runs.
+* **`Makefile`:** The C host specs `make spec` runs.
 * **`config/`:** Test and TypeScript configs. Linting comes from the framework's `code-style` plugin.
-* **`paf/`:** Shared [framework](https://github.com/AKlitbo/pebble-app-framework), populated by `paf sync` from `paf.config.json` and gitignored. `paf.config.json` also lists enabled plugins.
+* **`paf/`:** Shared [framework](https://github.com/AKlitbo/pebble-app-framework), filled by `paf sync` from `paf.config.json` and gitignored. `paf.config.json` also lists enabled plugins.
 * **`targets/<target>/`:** Generated waf build sandbox, gitignored.
 * **`vendor/`:** Third-party source SVGs read by the icons generator (gitignored, see [Third-Party Assets](#third-party-assets)).
 
@@ -323,9 +343,9 @@ Use `paf pin lcars-stardate <tag>` to move the face to another framework release
 I push an `lcars-stardate-v<version>` tag, and [release.yml](.github/workflows/release.yml) builds the face, pulls the notes from the matching [CHANGELOG.md](CHANGELOG.md) section, and publishes the `.pbw`.
 
 ```sh
-# date the [2.2.0] heading in CHANGELOG.md first, then:
-git tag lcars-stardate-v2.2.0
-git push origin lcars-stardate-v2.2.0
+# date the [3.0.0] heading in CHANGELOG.md first, then:
+git tag lcars-stardate-v3.0.0
+git push origin lcars-stardate-v3.0.0
 ```
 
 Before building, the workflow checks that the tag matches `version` in `pebble.appinfo.json`, the changelog entry is dated, the tag has not already been released, and `paf/` uses a released framework tag.
@@ -345,9 +365,3 @@ You can use, modify, fork, and share it for anything **noncommercial**, such as 
 ## Disclaimer
 
 **LCARS Stardate** is a noncommercial fan project. *Star Trek*, LCARS, and related marks are trademarks of CBS / Paramount Global. This project is not affiliated with, endorsed by, or sponsored by CBS or Paramount.
-
-## AI Training Notice
-
-This repository and its contents are **not permitted to be used for training, fine-tuning, or evaluation of artificial intelligence or machine learning models**, including large language models. This includes use via scraping, dataset construction, or inclusion in training corpora.
-
-No consent is granted for such use.

@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added a new settings page in the LCARS style, with Look, Build, Plugins, and Settings tabs. It opens on Look, sends each change to the watch as you make it, and has Undo and Redo.
+- Added Plugin panels, which show readings from any plugin on your phone or from your Pebble app complications, at any panel size and in each frame style. Share them with Import Panels and Export All on the Plugins tab.
+- Added sharing a saved setup as text, and Export All Settings and Import Settings to back up every setup and setting.
 - Added a Clock Mesh switch, which hides the pattern of lines behind the clock on the Klingon and Romulan layouts.
 - Added 120 minutes to the Activity Goal choices.
 - Added eleven heart rate variability (HRV) panels for the Pebble Time 2, including HRV Trend, Night HRV, HRV by the Hour, HRV Today, and HRV Tuning. HRV tends to rise when you are rested.
@@ -30,6 +33,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed the settings page pointing to a plugins switch the Pebble app no longer has. A Preferred Source with no plugin to serve it now reads Not Offered.
 - Fixed the Now Playing panel reading PLUGINS OFF, after a switch the Pebble app no longer has. It now reads NO SOURCE while no music plugin serves it or the Music permission is not allowed.
 - Fixed dashes, minus signs, superscripts, and ligatures showing as question marks in calendar events, Now Playing tracks, and the Alternate Time Zone city.
+
+### Notes
+
+- Your setups, panels, and settings carry over to the new settings page, and the watch keeps showing what it showed before the update.
+- Each setup now keeps the panels of its own layout only. Panels you arranged on a layout you are not wearing start over on its starter panels when a setup moves to it.
 
 ## [2.1.1] - 2026-12-16
 
