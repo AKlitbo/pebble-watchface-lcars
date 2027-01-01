@@ -8,8 +8,8 @@
  * linking is the one the face's plugin texts suggest.
  */
 
-import { pluginWarnings } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
-import type { KindState, PluginWarning, SuggestedPlugins } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
+import { pluginWarnings } from '../../../paf/ts/plugin-sources/warnings';
+import type { KindState, PluginWarning, SuggestedPlugins } from '../../../paf/ts/plugin-sources/warnings';
 import { suggestedPlugin } from '../../../paf/ts/plugin-sources/page';
 import { servesItem } from '../../../paf/ts/plugin-sources/standard';
 import type { PluginSummary } from '../../../paf/ts/plugin-sources/types';

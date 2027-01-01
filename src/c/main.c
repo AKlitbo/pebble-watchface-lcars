@@ -220,16 +220,15 @@ static HealthConfig health_cfg(void)
                        stardate_ops_placed(OPS_TALL_HEART_HOURS) || stardate_ops_placed(OPS_TALL_HEART);
     bool tuning = stardate_ops_placed(OPS_FULL_HRV_TUNING);
 
+    HrvConfig hrv = hrv_config_from(lcars_hrv_settings());
+    hrv.period_sec = hrv_placed() ? HRV_PERIOD_S : 0;
+    hrv.keep_all = tuning || stardate_ops_placed(OPS_WIDE_HRV_RECENT) || stardate_ops_placed(OPS_TALL_HRV_STATES);
+    hrv.live_redraw = stardate_ops_shows(OPS_FULL_HRV_TUNING);
+    hrv.persist_key = HRV_STORE_KEY;
+
     return (HealthConfig){
         .live = true,
-        .hrv_period_sec = hrv_placed() ? HRV_PERIOD_S : 0,
-        .hrv_still_mg = (uint16_t)lcars_hrv_still_mg(),
-        .hrv_walk_steps = (uint16_t)lcars_hrv_walk_steps(),
-        .hrv_settle_gaps = (uint16_t)lcars_hrv_settle_gaps(),
-        .hrv_count = (HrvCount)lcars_hrv_count(),
-        .hrv_keep_all = tuning || stardate_ops_placed(OPS_WIDE_HRV_RECENT) || stardate_ops_placed(OPS_TALL_HRV_STATES),
-        .hrv_live_redraw = stardate_ops_shows(OPS_FULL_HRV_TUNING),
-        .hrv_persist_key = HRV_STORE_KEY,
+        .hrv = hrv,
         .sleep = true,
         .active = true,
         .calories = true,
@@ -241,8 +240,8 @@ static HealthConfig health_cfg(void)
 }
 
 /**
- * @brief Hands the store the HRV rules for the settings and the look on show. It leaves the store running,
- * since a restart would drop the burst being held.
+ * @brief Hands the store the HRV period and rules for the settings and the look on show. It leaves the store
+ * running, since a restart would drop the burst being held.
  */
 static void apply_hrv_rules(void)
 {
@@ -251,10 +250,7 @@ static void apply_hrv_rules(void)
         return;
     }
 
-    HealthConfig health = health_cfg();
-
-    health_store_set_hrv_rules(health.hrv_still_mg, health.hrv_walk_steps, health.hrv_settle_gaps,
-                               health.hrv_count, health.hrv_keep_all, health.hrv_live_redraw);
+    health_store_set_hrv(health_cfg().hrv);
 }
 
 /**
@@ -316,7 +312,6 @@ static void on_settings_changed(bool time_or_date_changed)
     else if (s_health_live)
     {
         apply_hrv_rules();
-        health_store_set_hrv_period(health.hrv_period_sec);
     }
 
     // a calendar, Now Playing, phone, stock, or crypto panel placed or taken away starts or stops the

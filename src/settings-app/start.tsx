@@ -43,8 +43,6 @@ export function startLcars(host: Host, root: HTMLElement): Promise<void> {
       // the file holds Antonio Bold alone, so it is named as 700 and a lighter weight takes it unthickened
       skin: { fonts: [{ family: 'Antonio', asset: 'antonio.woff2', weight: 700 }] },
       keptTypes: KEPT_TYPES,
-      // the Build page's warnings read the phone's plugins, so the page asks for them before it opens
-      plugins: true,
       model: () => MODEL,
       draw: (opened) => (
         <ShellProvider

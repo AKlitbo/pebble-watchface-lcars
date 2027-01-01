@@ -27,6 +27,7 @@
 #include "system/units/units.h"
 #include "text/text_case.h"
 #include "ui/readouts.h"
+#include "weather/uv_band.h"
 #include "weather/wx_cond.h"
 
 // the eight phase glyphs in cycle order (0 new, 4 full, wrapping back round). the index comes
@@ -528,25 +529,6 @@ void ops_text_wind(char *out, size_t n)
     snprintf(out, n, "%d", speed);
 }
 
-/**
- * @brief EPA-style risk band for a uv index. A bare number means little without it.
- *
- * The same wording the mosaic faces use, so a 7 reads HIGH wherever you see it.
- *
- * @param uv The index.
- * @return The band name.
- */
-static const char *uv_risk(int uv)
-{
-    if (uv <= 2)  { return "LOW"; }
-    if (uv <= 5)  { return "MOD"; }
-    if (uv <= 7)  { return "HIGH"; }
-    if (uv <= 10) { return "V.HIGH"; }
-    // gridlock spells this one out, but it has a panel to do it in. here the number rides in
-    // front of it in a 55px slot
-    return "EXTRM";
-}
-
 void ops_text_uv(char *out, size_t n)
 {
     int uv = weather_store_uv();
@@ -558,7 +540,7 @@ void ops_text_uv(char *out, size_t n)
 
     // the top two bands run long enough to drop the readout onto its smaller font, which is
     // what that fallback is for. they are also the two worth reading properly
-    snprintf(out, n, "%d %s", uv, uv_risk(uv));
+    snprintf(out, n, "%d %s", uv, uv_band_short_name(uv_band(uv)));
 }
 
 void ops_text_hilo(char *out, size_t n)

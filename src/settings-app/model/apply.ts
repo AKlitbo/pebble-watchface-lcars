@@ -298,7 +298,6 @@ export const SETUP_RULES: SetupRules<Look> = {
   fullNameOf: (look) => nameFor(setupOf(look)),
   readPasted: pastedLook,
   exportCode,
-  leavesPanels: true,
 };
 
 /** The panels after a change, corrected as the watch corrects them, or null to refuse it. */

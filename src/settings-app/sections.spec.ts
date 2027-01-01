@@ -15,6 +15,7 @@ import { RAIL_KEYS } from './look/rail';
 import { MODEL_KEYS } from './model/model';
 import { KEPT_TYPES, settingsSections } from './sections';
 import { setupRows } from '../../paf/plugins/settings/app/library/setups';
+import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-order';
 
 /** Every keyed row on one watch's page, by where the app draws it. */
 function drawnIn(platform: string): Record<string, string[]> {
@@ -51,13 +52,14 @@ describe('the folded page', () => {
 
 describe('settingsSections', () => {
   /**
-   * The page follows Gridlock's order, so a wearer who knows Gridlock finds each section where they look.
-   * Bluetooth sat right after Stocks, and Weather Location above the Weather it serves.
+   * The Settings page sorts the sections it is handed, and LCARS's land in Gridlock's order, so a wearer who knows
+   * Gridlock finds each section where they look. Bluetooth sat right after Stocks, and Weather Location above the
+   * Weather it serves.
    */
   test.each(['emery', 'gabbro'])('draws the sections in Gridlock\'s order on %s', (platform) => {
     const shown = settingsSections(readPage(config, platform, KEPT_TYPES).sections);
 
-    const result = shown.map((section) => section.id);
+    const result = inSettingsOrder(shown).map((section) => section.id);
 
     expect(result).toEqual(['clock', 'weather', 'weather-location', 'calendar', 'stocks', 'health', 'animations', 'bluetooth']);
   });

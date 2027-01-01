@@ -80,11 +80,9 @@ export function lcarsPorts(platform: string): LcarsPorts {
     chars: LCARS_CHARS,
     panelPx: (size) => SHAPE_BOX[shapeOfSize(size)],
     controls: LCARS_CONTROLS,
-    library: (face) => face.library,
     layouts: PANELS.layoutIds,
     noun: SETUP_NOUN,
     layoutName: (face, index) => fullSetupName(SETUP_RULES, face, index),
-    jobs: (face) => ({ day: face.day, night: face.night, quiet: face.quiet }),
     firstSpot: (face, layout, size) => {
       const look = lookAt(face, layout);
       const cell = look ? firstOpenCell(look, shapeId(shapeOfSize(size))) : -1;
@@ -104,7 +102,6 @@ export function lcarsPorts(platform: string): LcarsPorts {
 
       return { readings: written.readings, refused: written.refused };
     },
-    savePanel: (panel) => ({ type: 'savePanel', panel }),
     savePlace: (panel, layout, at) => ({ type: 'savePlace', panel, setup: layout, cell: at }),
     add: (layout, tile, note) => ({ type: 'addPanel', setup: layout, tile, note }),
     takeOff: (face, layout, panel) => {
@@ -112,8 +109,6 @@ export function lcarsPorts(platform: string): LcarsPorts {
 
       return look && PANELS.placedIn(face.library, look.panels).includes(panel) ? { type: 'takeOff', setup: layout, panel } : null;
     },
-    deletePanel: (id) => ({ type: 'deletePanel', id }),
-    duplicatePanel: (id) => ({ type: 'duplicatePanel', id }),
     captionRoom: (view, panel) => captionRoomOf(view, shapeOfSize(panel.size), panel.style === 'rows'),
     // the watch draws every Plugin panel in the theme, whatever colours the panel names
     boxColours: (face, layout) => {

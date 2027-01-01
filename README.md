@@ -285,8 +285,8 @@ You need [`paf`](https://github.com/AKlitbo/pebble-app-framework-cli#install) an
 ```sh
 paf sync                                     # populate paf/ from the tag in paf.config.json and install node_modules
 paf build lcars-stardate [--clean]           # build the .pbw into targets/lcars-stardate/build/ (run in WSL with Pebble SDK)
-paf gen lcars-stardate all                   # run all generators: Clay components, icons, thumbnails, theme previews, and ring letters
-paf gen lcars-stardate <kind>                # run one generator: clay, icons, thumbnails, theme-previews, or ring-letters
+paf gen lcars-stardate all                   # run all generators: icons, theme previews, and ring letters
+paf gen lcars-stardate <kind>                # run one generator: icons, theme-previews, or ring-letters
 npm run gen:frames                           # pack frame tables from src/frames into resources/data (WSL)
 paf tool lcars-stardate clay-preview         # open the Clay settings page in a browser (dev plugin)
 paf tool lcars-stardate tap-walk             # capture screenshots for every state of the dev walk (WSL)
@@ -299,7 +299,7 @@ paf test
 paf lint [--fix]                             # code style checks (code-style plugin)
 paf format --check                           # CSS, JSON, and YAML formatting
 paf typecheck
-paf check                                    # verify generated Clay components, icons, thumbnails, theme previews, and ring letters are current
+paf check                                    # verify generated icons, theme previews, and ring letters are current
 ```
 
 Use `paf pin lcars-stardate <tag>` to move the face to another framework release. It prints breaking changes between the two tags first.

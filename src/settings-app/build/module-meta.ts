@@ -13,10 +13,11 @@
  * Empty has no row. It has no panel to picture, and clearing a panel is what dragging it off the watch does.
  */
 
-import type { ModuleMeta } from '../../../paf/ts/clay/types';
-
-/** One readout's row: the framework's fields, plus where the palette files it and what it reads. */
-export interface LcarsModuleMeta extends ModuleMeta {
+/** One readout's row: its look, its file names, where the palette files it, and what it reads. */
+export interface LcarsModuleMeta {
+  icon: string;
+  blockColor: string;
+  slug: string;
   group: string;
   plugin?: 'weather' | 'calendar' | 'music' | 'phone' | 'stocks' | 'crypto';
 }

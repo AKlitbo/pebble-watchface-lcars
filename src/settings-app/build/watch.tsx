@@ -7,7 +7,7 @@
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
-import { warningPieces } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
+import { warningPieces } from '../../../paf/ts/plugin-sources/warnings';
 import { useIndexed } from '../../../paf/plugins/settings/app/pictures/indexed';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';

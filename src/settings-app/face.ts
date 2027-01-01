@@ -10,14 +10,13 @@ import { displayName, uuid } from '../../pebble.appinfo.json';
 import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
 import type { Doc } from '../../paf/plugins/settings/app/store/doc';
 import { editorGone, isPluginPageAction, pluginCanStep, pluginPageAfter, reducePluginPage, startPluginPage } from '../../paf/plugins/settings/app/plugins/page-state';
-import type { PluginPageAction, PluginPageState, PluginRules, PluginToast } from '../../paf/plugins/settings/app/plugins/page-state';
-import type { ShellChange } from '../../paf/plugins/settings/app/store/doc';
+import type { PluginPageAction, PluginPageState, PluginToast } from '../../paf/plugins/settings/app/plugins/page-state';
 import { makeShellReducer, startShell } from '../../paf/plugins/settings/app/store/shell';
 import type { ShellAction, ShellState } from '../../paf/plugins/settings/app/store/shell';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
 import { openAfter, reduceOpen, startOpen } from '../../paf/plugins/settings/app/library/open-setup';
 import type { OpenAction, OpenState } from '../../paf/plugins/settings/app/library/open-setup';
-import { lcarsBackup } from './backup';
+import { LCARS_BACKUP } from './backup';
 import { SETUP_COUNT } from './model/codec';
 import type { LcarsChange, LcarsFace } from './model/doc';
 import { lcarsModel } from './model/model';
@@ -59,18 +58,7 @@ export type LcarsState = ShellState<LcarsFace, LcarsChange, LcarsToast> & OpenSt
 export type LcarsAction = OpenAction | PluginPageAction<number, PickAt>;
 
 /** LCARS's model with its backup. The phone keeps one set of settings for both watches, so one model serves both. */
-export const MODEL: FaceModel<LcarsFace, LcarsChange> & { backup: BackupModel<LcarsFace> } = (() => {
-  const model = lcarsModel();
-
-  return { ...model, backup: lcarsBackup(model, NAME) };
-})();
-
-/** What the plugin pages' half of the reducer asks of LCARS's changes. */
-export const PLUGIN_RULES: PluginRules<LcarsFace, LcarsChange> = {
-  library: (face) => face.library,
-  deleted: (change: LcarsChange | ShellChange) => (change.type === 'deletePanel' ? change.id : undefined),
-  header: (change: LcarsChange | ShellChange) => (change.type === 'savePanel' && change.panel.id ? { id: change.panel.id, header: change.panel.header } : undefined),
-};
+export const MODEL: FaceModel<LcarsFace, LcarsChange> & { backup: BackupModel<LcarsFace> } = { ...lcarsModel(), backup: LCARS_BACKUP };
 
 /** The page's own actions: the plugin pages' through their half, and opening a setup. */
 function reducePage(state: LcarsState, action: LcarsAction): LcarsState {
@@ -95,7 +83,7 @@ function reducePage(state: LcarsState, action: LcarsAction): LcarsState {
 
 /** The page's half of each of the shell's steps, the plugin pages' first and then the open setup's. */
 function pageAfter(next: LcarsState, before: LcarsState, action: ShellAction<LcarsFace, LcarsChange>): LcarsState {
-  const plugin = pluginPageAfter(next, before, action, PLUGIN_RULES);
+  const plugin = pluginPageAfter(next, before, action);
 
   // the one undo the open editor allows brings back a deleted variation, and the editor works on the open
   // setup, so the setup stays put under it. an undo or a redo opens the setup it changed and stays on the

@@ -10,7 +10,7 @@
  */
 
 import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
-import { LIBRARY_VERSION_DAY, NO_SETUP, readDay, readLibrary, rebuildFromCodes, setupsOf } from '../../../paf/plugins/settings/app/library/setup-library';
+import { LIBRARY_VERSION_DAY, NO_SETUP, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
 import { LABELS_COUNT, SETUP_COUNT, THEME_COUNT, decodeSetup } from './codec';
 import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_PICK, DEFAULT_SLOTS, DEFAULT_THEME, LOOK_DEFAULTS } from './defaults';
 import { PIN_KEY } from './doc';
@@ -245,10 +245,9 @@ function roomFor(setups: (SavedSetup | null)[], night: number, quiet: number): {
 export function convert(values: Record<string, unknown>): Converted {
   const keys = readDayKeys(values);
   const raw = readText(values, 'APPEARANCE_SETUPS', '');
-  const read = readLibrary(raw, SETUP_CODES);
-  const savedDay = readDay(raw, read);
-  const library = rebuildFromCodes(read, readText(values, 'APPEARANCE_NIGHT_SETUP', NO_SETUP), readText(values, 'APPEARANCE_QUIET_SETUP', NO_SETUP), SETUP_CODES);
-  const setups: (SavedSetup | null)[] = setupsOf(library, SETUP_CODES);
+  const read = readSetups(raw, readText(values, 'APPEARANCE_NIGHT_SETUP', NO_SETUP), readText(values, 'APPEARANCE_QUIET_SETUP', NO_SETUP), SETUP_CODES);
+  const savedDay = read.day;
+  const setups: (SavedSetup | null)[] = read.setups;
   const holdsDay = (index: number): boolean => {
     const setup = index === ROLE_NONE ? null : setups[index];
 
@@ -262,7 +261,7 @@ export function convert(values: Record<string, unknown>): Converted {
     day = setups.findIndex((setup, index) => holdsDay(index));
   }
 
-  if (day === ROLE_NONE && savedDay !== ROLE_NONE && savedDay !== library.night && savedDay !== library.quiet) {
+  if (day === ROLE_NONE && savedDay !== ROLE_NONE && savedDay !== read.night && savedDay !== read.quiet) {
     // a version 2 Day setup that went out of step with the ordinary keys, as after a backup that brought
     // only some of them, takes their look in its own place
     const kept = setups[savedDay];
@@ -272,7 +271,7 @@ export function convert(values: Record<string, unknown>): Converted {
   }
 
   if (day === ROLE_NONE) {
-    const room = roomFor(setups, library.night, library.quiet);
+    const room = roomFor(setups, read.night, read.quiet);
 
     setups[room.index] = { name: '', look: keys.look };
     day = room.index;
@@ -280,7 +279,7 @@ export function convert(values: Record<string, unknown>): Converted {
   }
 
   return {
-    face: { setups, day, night: library.night, quiet: library.quiet, families: withoutPluginPanels(keys.families), mirrors: keys.mirrors, rails: keys.rails, library: [], pin: readText(values, PIN_KEY, '0') === '1' },
+    face: { setups, day, night: read.night, quiet: read.quiet, families: withoutPluginPanels(keys.families), mirrors: keys.mirrors, rails: keys.rails, library: [], pin: readText(values, PIN_KEY, '0') === '1' },
     replaced,
   };
 }

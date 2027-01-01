@@ -11,12 +11,12 @@
 import { createContext } from 'preact';
 import type { ComponentChildren, RefObject } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { EMPTY_CATALOGUE, useFace, useShell } from '../../../paf/plugins/settings/app/context';
+import { useFace, useShell } from '../../../paf/plugins/settings/app/context';
 import { usePointerDrag } from '../../../paf/plugins/settings/app/drag/pointer';
 import type { PointerDrag } from '../../../paf/plugins/settings/app/drag/pointer';
 import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins/page-state';
 import type { LcarsState, PickAt } from '../face';
-import type { PluginWarning } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
+import type { PluginWarning } from '../../../paf/ts/plugin-sources/warnings';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import type { Shape } from '../model/geometry';
 import type { Look } from '../model/look';
@@ -130,8 +130,7 @@ export function BuildProvider({ open, children }: Props) {
     }
   }, [swapBack]);
   const toast = (text: string) => shell.dispatch({ type: 'toast', text });
-  // a phone the page never asked for its plugins reads as having them all, so no warning shows on a guess
-  const plugins = shell.catalogue === EMPTY_CATALOGUE ? null : shell.catalogue.plugins;
+  const plugins = shell.catalogue.plugins;
   const warnings = useMemo(
     () => (look ? buildWarnings(look, platform, plugins, shell.settings) : []),
     [look, platform, plugins, shell.settings]

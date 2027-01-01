@@ -2,6 +2,6 @@
 // config, and the frame packer
 {
   "extends": "../paf/tsconfig.tools.json",
-  "include": ["../src/pkjs/clay/builder/*.manifest.ts", "*.config.ts", "../tools/**/*.ts"],
+  "include": ["*.config.ts", "../tools/**/*.ts"],
   "exclude": ["../node_modules", "../targets", "../**/*.spec.ts"]
 }

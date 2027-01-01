@@ -199,8 +199,6 @@ const THEME_OPTIONS = [
 ];
 
 const config = buildConfig({
-  // the settings app draws its own title and no lead line or search hints
-  ownPage: true,
   // the Day setup's look, which the settings app's model writes from the setup the watch wears by day.
   // the theme row is spelled out here rather than handed to buildConfig's theme shorthand, since that
   // puts it first
@@ -340,7 +338,7 @@ const config = buildConfig({
         // tab shows, worded as Gridlock's
         {
           'type': 'text',
-          'defaultValue': 'Plugin panels show any reading from a plugin on your phone, and the readings you picked in the Pebble app under Watch Settings, Complications.',
+          'defaultValue': 'Plugin panels show any reading from a plugin on your phone, and the readings you picked in the Pebble app under Settings, Plugins, Complications.',
           'pluginSourceRows': 'readings',
         },
       ],

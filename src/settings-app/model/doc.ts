@@ -9,6 +9,7 @@
 
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { LibraryChange } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { Family, Look, MirrorFamily } from './look';
 
 /**
@@ -103,12 +104,9 @@ export type LcarsChange =
   | { type: 'addPanel'; setup: number; tile: PanelTile; note?: string }
   /** Takes a library panel off one setup. */
   | { type: 'takeOff'; setup: number; panel: string }
-  /** Saves a panel into the library, new or over the one with its id. */
-  | { type: 'savePanel'; panel: LibraryPanel }
   /** Saves a new panel and places it on a cell, as one step. */
   | { type: 'savePlace'; panel: LibraryPanel; setup: number; cell: number }
-  /** Deletes a library panel, and takes it off every setup. */
-  | { type: 'deletePanel'; id: string }
-  | { type: 'duplicatePanel'; id: string }
+  /** Saves a library panel, deletes one and takes it off every setup, or copies one. */
+  | LibraryChange
   /** Puts in a whole library, as an import of panels does. */
   | { type: 'library'; library: LibraryPanel[]; note: string };

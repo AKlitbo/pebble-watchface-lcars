@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import type { PluginWarning } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
+import type { PluginWarning } from '../../../paf/ts/plugin-sources/warnings';
 import type { PluginSummary } from '../../../paf/ts/plugin-sources/types';
 import { ID_EMPTY, ID_HUMIDITY, ID_STEPS } from '../model/geometry';
 import type { Look } from '../model/look';

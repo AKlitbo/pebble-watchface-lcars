@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { readManifest } from '../../paf/plugins/thumbnails/embed-theme-previews.ts';
 import { THEME_COLOURS } from '../../src/settings-app/data/theme-colours.g.ts';
 import { COLOURS_FILE, DATA_FILE, generate, readPreviews } from './generate-settings-data.ts';
 import type { Generated } from './generate-settings-data.ts';
@@ -71,23 +72,26 @@ describe('rgbOf', () => {
 });
 
 describe('readPreviews', () => {
-  /** The theme picker's map, cut to two themes: Stardate on both watches and Orbit on the round one only. */
-  const maps = [
-    {
-      keys: { 0: 'stardate' },
-      previews: {
-        0: { emery: 'p/{key}/classic.png', gabbro: 'r/{key}/classic.png' },
-        1: { emery: 'p/{key}/lower-decks.png', gabbro: 'r/{key}/lower-decks.png' },
+  /** The theme picker's maps, cut to two themes: Stardate on both watches and Orbit on the round one only. */
+  const manifest = {
+    mapsByKey: {
+      'layout-theme': {
+        keys: { 0: 'stardate' },
+        previews: {
+          0: { emery: 'p/{key}/classic.png', gabbro: 'r/{key}/classic.png' },
+          1: { emery: 'p/{key}/lower-decks.png', gabbro: 'r/{key}/lower-decks.png' },
+        },
+      },
+      'orbit-theme': {
+        keys: { 24: 'orbit' },
+        previews: {
+          0: { emery: 'r/blank.png', gabbro: 'r/{key}/classic.png' },
+          1: { emery: 'r/blank.png', gabbro: 'r/{key}/lower-decks.png' },
+        },
       },
     },
-    {
-      keys: { 24: 'orbit' },
-      previews: {
-        0: { emery: 'r/blank.png', gabbro: 'r/{key}/classic.png' },
-        1: { emery: 'r/blank.png', gabbro: 'r/{key}/lower-decks.png' },
-      },
-    },
-  ];
+  };
+  const maps = readManifest(JSON.stringify(manifest), 'theme-previews.json');
 
   /** Emery's Orbit template is one blank picture, which the page would otherwise offer as a folder of previews. */
   test('gives emery no Orbit folder', () => {

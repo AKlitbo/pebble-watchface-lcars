@@ -95,7 +95,7 @@ export function PanelSheet() {
           <p class="lb-sheet-line">
             Follows Complication {complication} · {complicationIs(shell.catalogue, complication)}
           </p>
-          <p class="lb-sheet-note">Pick what it shows in the Pebble app, under Watch Settings, Complications.</p>
+          <p class="lb-sheet-note">Pick what it shows in the Pebble app, under Settings, Plugins, Complications.</p>
         </div>
       )}
       {plugin && complication === null && (

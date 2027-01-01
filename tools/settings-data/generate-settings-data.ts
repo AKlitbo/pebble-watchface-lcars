@@ -21,6 +21,8 @@ import path from 'node:path';
 import * as prettier from 'prettier';
 import { LAYOUT_COUNT } from '../../src/settings-app/model/geometry.ts';
 import type { LayoutPictures, SettingsData, Watch } from '../../src/settings-app/data/types.ts';
+import { readManifest } from '../../paf/plugins/thumbnails/embed-theme-previews.ts';
+import type { PreviewEntry, PreviewMap } from '../../paf/plugins/thumbnails/embed-theme-previews.ts';
 import { LEVELS, buildThemeTable } from './theme-colours.ts';
 import type { ThemeTable } from './theme-colours.ts';
 
@@ -62,12 +64,6 @@ export function maskAssets(watch: Watch): Record<string, string> {
   }
 
   return assets;
-}
-
-/** One preview map in theme-previews.json: a folder name for each layout pick, and a file for each theme on each watch. */
-interface PreviewMap {
-  keys: Record<string, string>;
-  previews: Record<string, Record<Watch, string>>;
 }
 
 /** Everything one run makes. */
@@ -168,40 +164,53 @@ function fileOf(template: string): string {
   return path.posix.basename(template);
 }
 
+/** The picture one theme's entry names on a watch, or undefined when it names none there. */
+function pictureOn(entry: PreviewEntry | undefined, watch: Watch): string | undefined {
+  if (!entry) {
+    return undefined;
+  }
+
+  const files = entry.kind === 'flat' ? entry.files : entry.platforms.find((one) => one.platform === watch)?.files;
+
+  return files ? files[0] : undefined;
+}
+
 /**
- * The theme previews each watch shows, read from theme-previews.json.
+ * The theme previews each watch shows, from the maps in theme-previews.json.
  *
- * A layout is on a watch when the watch's template names the layout's folder. Emery's Orbit template points
- * at one blank picture, since emery never shows Orbit.
+ * A map's group is a layout pick, and its entries are the themes. A layout is on a watch when the map gives the
+ * watch its own folder for each layout. Emery's Orbit map names one blank picture for every theme, since emery
+ * never shows Orbit.
  *
- * @param maps The json's preview maps.
+ * @param maps The json's preview maps, as the framework reads them.
  * @param count How many themes there are.
  * @return Each theme's file, and each watch's folder for each layout, by layout number.
  */
 export function readPreviews(maps: PreviewMap[], count: number): { themeFiles: string[]; folders: Record<Watch, (string | null)[]> } {
-  const themeFiles = Array.from({ length: count }, (_, theme) => fileOf(maps[0].previews[theme].emery));
+  const first = maps[0].groups[0].entries;
+  const themeFiles = Array.from({ length: count }, (_, theme) => fileOf(pictureOn(first.find((entry) => entry.value === String(theme)), 'emery') || ''));
   const folders = Object.fromEntries(WATCHES.map((watch) => [watch, Array<string | null>(LAYOUT_COUNT).fill(null)])) as Record<Watch, (string | null)[]>;
 
   for (const map of maps) {
     for (const watch of WATCHES) {
-      const template = map.previews[0][watch];
+      const pictures = map.groups.flatMap((group) => group.entries.map((entry) => pictureOn(entry, watch)));
 
-      // emery's Orbit template is one blank picture rather than a folder for each layout
-      if (!template.includes('{key}')) {
+      // emery's Orbit map is one blank picture rather than a folder for each layout
+      if (pictures.every((picture) => picture === pictures[0])) {
         continue;
       }
 
-      for (let theme = 0; theme < count; theme++) {
-        const own = map.previews[theme] ? map.previews[theme][watch] : undefined;
+      for (const group of map.groups) {
+        for (let theme = 0; theme < count; theme++) {
+          const own = pictureOn(group.entries.find((entry) => entry.value === String(theme)), watch);
 
-        // a theme whose file differs between layouts or watches could not be found by its number alone
-        if (own === undefined || fileOf(own) !== themeFiles[theme]) {
-          throw new Error(`${PREVIEWS_JSON} names theme ${theme}'s ${watch} picture as ${own}, where the others use ${themeFiles[theme]}`);
+          // a theme whose file differs between layouts or watches could not be found by its number alone
+          if (own === undefined || fileOf(own) !== themeFiles[theme]) {
+            throw new Error(`${PREVIEWS_JSON} names theme ${theme}'s ${watch} picture as ${own}, where the others use ${themeFiles[theme]}`);
+          }
         }
-      }
 
-      for (const [pick, key] of Object.entries(map.keys)) {
-        folders[watch][Number(pick) / 2] = path.posix.dirname(template.replace('{key}', key));
+        folders[watch][Number(group.key) / 2] = path.posix.dirname(pictureOn(group.entries[0], watch) as string);
       }
     }
   }
@@ -216,8 +225,8 @@ export function readPreviews(maps: PreviewMap[], count: number): { themeFiles: s
  */
 export async function generate(): Promise<Generated> {
   const table = buildThemeTable();
-  const json = JSON.parse(fs.readFileSync(path.join(ROOT, PREVIEWS_JSON), 'utf8'));
-  const { themeFiles, folders } = readPreviews(Object.values(json.mapsByKey), table.count);
+  const maps = readManifest(fs.readFileSync(path.join(ROOT, PREVIEWS_JSON), 'utf8'), PREVIEWS_JSON);
+  const { themeFiles, folders } = readPreviews(maps, table.count);
   const assets: Record<string, string> = {};
   const watches = {} as Record<Watch, (LayoutPictures | null)[]>;
 

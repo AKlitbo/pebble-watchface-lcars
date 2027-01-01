@@ -578,19 +578,9 @@ uint8_t lcars_hrv_count(void)
     return s_goals.hrv.count;
 }
 
-int lcars_hrv_still_mg(void)
+HrvSettings lcars_hrv_settings(void)
 {
-    return hrv_choice_still_mg(s_goals.hrv.still);
-}
-
-int lcars_hrv_walk_steps(void)
-{
-    return hrv_choice_walk_steps(s_goals.hrv.walk);
-}
-
-int lcars_hrv_settle_gaps(void)
-{
-    return hrv_choice_settle_gaps(s_goals.hrv.settle);
+    return s_goals.hrv;
 }
 
 AnimConfig lcars_anim(void)

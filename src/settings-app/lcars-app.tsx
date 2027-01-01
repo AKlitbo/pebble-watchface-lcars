@@ -18,7 +18,7 @@ import { SettingsPage } from '../../paf/plugins/settings/app/rows/settings-page/
 import { usePinnable } from '../../paf/plugins/settings/app/wide';
 import { backupApp } from '../../paf/plugins/settings/app/backup/backup';
 import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
-import { SETUPS_SHEET } from '../../paf/plugins/settings/app/library/setups';
+import { SETUPS_SHEET, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
 import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
 import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
 import { BuildProvider } from './build/build.tsx';
@@ -56,9 +56,6 @@ const PanelShare = panelShare<LcarsChange>({ name: NAME, words: WORDS, libraryCh
  */
 const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShareSheet, pick: PickSheet, import: PanelShare, export: PanelShare };
 
-/** What a save that left the setups out says, around its reason. */
-const REFUSED = { lead: 'Setups not saved.', tail: 'The watch keeps its last saved setups until then.' };
-
 /** The app a backup belongs to. */
 const BACKUP_APP = backupApp(NAME, UUID);
 
@@ -94,9 +91,8 @@ export function App() {
         <AppFrame<LcarsState, LcarsAction>
           name={NAME}
           pill={<SetupsPill rules={SETUP_RULES} />}
-          refused={REFUSED}
-          resting={state.editing !== null}
-          undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
+          noun={SETUP_NOUN}
+          canStep={pluginCanStep}
           watch={{ view: <WatchSection />, pinned: pinnedNow(store.doc.face.pin, pinnable), card }}
           home={<BuildHome />}
           opensOn={OPENS_ON}

@@ -8,7 +8,6 @@
  */
 
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
-import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-order.ts';
 import { withoutRail } from './look/rail';
 import { SETUPS_SECTION } from '../../paf/plugins/settings/app/library/setups';
 
@@ -23,8 +22,8 @@ export const OPS_SECTION = 'ops-panels';
 
 /**
  * The sections the Settings page draws: every section but the ones the face's own pages draw, with the Rail
- * rows and the empty plugin note marks taken out wherever they sit, in the Settings page's order. Animations
- * is LCARS's own, so it sits after Health and ahead of Bluetooth.
+ * rows and the empty plugin note marks taken out wherever they sit. The Settings page puts them in its own
+ * order, so Animations, which is LCARS's own, sits after Health and ahead of Bluetooth.
  *
  * @param sections The folded page's sections.
  * @return The Settings page's sections.
@@ -34,9 +33,7 @@ export function settingsSections(sections: Section[]): Section[] {
 
   // a text row with no words is a mark where the phone puts a plugin's notes, such as the crypto one under
   // Stocks. a page read in a browser keeps the mark, which would draw as an empty row
-  const worded = own.map((section) => ({ ...section, rows: section.rows.filter((row) => row.type !== 'text' || Boolean(row.value)) }));
-
-  return inSettingsOrder(worded);
+  return own.map((section) => ({ ...section, rows: section.rows.filter((row) => row.type !== 'text' || Boolean(row.value)) }));
 }
 
 /**
