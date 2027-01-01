@@ -3,7 +3,9 @@
     "icons": {
       "sources": "vendor"
     },
-    "thumbnails": {},
+    "thumbnails": {
+      "masks": "tools/masks/scheme.ts"
+    },
     "dev": {},
     "settings": {},
     "code-style": {

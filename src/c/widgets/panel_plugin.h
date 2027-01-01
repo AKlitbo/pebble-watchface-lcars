@@ -4,8 +4,9 @@
  * of the Pebble app's complications, drawn in the frame style of the layout it sits on.
  *
  * Every Plugin panel id draws through here. The id gives the panel's shape and its watch number, and the
- * number picks its record in READINGS_PANELS, which says which reading slots it shows, its style, its
- * header, its colours, and whether it draws its bar.
+ * number picks its record in READINGS_PANELS, which says which reading slots it shows and its style. Every
+ * panel draws in the theme with its bar and the reading's name, whatever header, border, and colours the
+ * record names.
  *
  * @ingroup watchface-lcars
  */
@@ -19,22 +20,14 @@
  * @{
  */
 
-/** @brief What a Plugin panel's bar shows: its word, its colour, and whether it draws one at all. */
-typedef struct
-{
-    const char *label; ///< The word on the bar: the reading's name, the wearer's own, why there is no reading, or ""
-    GColor accent;     ///< The bar's colour, or GColorClear for the theme's
-    bool bare;         ///< The wearer took the bar off, so the panel draws no bar or word
-} PluginChrome;
-
 /**
- * @brief Fills in a Plugin panel's bar. The word belongs to the readings store and holds until its next
- * strip, which comes after this paint.
+ * @brief The word on a Plugin panel's bar: why there is no reading, or the reading's name, or PLUGIN for a
+ * free number. It belongs to the readings store and holds until its next strip, which comes after this paint.
  *
  * @param id A Plugin panel id.
- * @param[out] out Receives the word, the colour, and whether there is a bar.
+ * @return The word.
  */
-void panel_plugin_chrome(uint8_t id, PluginChrome *out);
+const char *panel_plugin_word(uint8_t id);
 
 /**
  * @brief Paints a Plugin panel under its bar: its value with its unit, a bar for a reading with a range,

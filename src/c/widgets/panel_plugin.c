@@ -4,6 +4,11 @@
  * with the pieces the face's own panels use, so it sits on their lines and takes their bar in each frame
  * style.
  *
+ * Every panel draws in the theme with its bar and the reading's name, whatever header, border, and colours
+ * its record names. The settings page offers none of them, and a panel imported from a face that does, or
+ * saved by an older page, then looks like LCARS's own. The record still carries the fields, and this reads
+ * past them.
+ *
  * @ingroup watchface-lcars
  */
 #include "widgets/panel_plugin.h"
@@ -13,6 +18,7 @@
 #include "draw/text.h"
 #include "io/stores/readings_store.h"
 #include "ops/plugin_ids.h"
+#include "ops/plugin_word.h"
 #include "system/settings/settings.h"
 #include "ui/icon_cache.h"
 #include "ui/readouts.h"
@@ -55,14 +61,12 @@ typedef struct
     const char *name;        ///< The instance's name, or the wearer's own header text
 } Field;
 
-/** @brief The colours a panel draws in, each the wearer's own or the theme's. */
+/** @brief The theme's colours a panel draws in. */
 typedef struct
 {
-    GColor value;      ///< The readings
-    GColor subtitle;   ///< The units, names, and captions
-    GColor accent;     ///< The lit part of the bar
-    GColor icon;       ///< A plugin's icon that takes a tint
-    GColor background; ///< The fill behind the body, or GColorClear for none
+    GColor value;    ///< The readings, and a plugin's icon that takes a tint
+    GColor subtitle; ///< The units, names, and captions
+    GColor accent;   ///< The lit part of the bar
 } PluginColours;
 
 /** @brief Everything one panel needs to draw, read once a paint. */
@@ -109,31 +113,6 @@ static void read_field(uint8_t slot, Field *field)
     }
 }
 
-// the words a panel shows for a reading it cannot show. a complication with nothing picked in the Pebble app
-// reads as unavailable, since only the Pebble app can fix it
-static const char *reason_of(const Field *field, bool complication)
-{
-    switch (field->kind)
-    {
-        case READINGS_KIND_WAITING:
-            return "NEEDS ACCESS";
-        case READINGS_KIND_NO_PLUGIN:
-            return "NO SOURCE";
-        case READINGS_KIND_UNAVAILABLE:
-            return "NOT AVAILABLE";
-        case READINGS_KIND_EMPTY:
-            return complication ? "NOT AVAILABLE" : NULL;
-        default:
-            return NULL;
-    }
-}
-
-// a channel of 0 keeps the theme's colour for that part
-static GColor colour_or(uint8_t argb, GColor theme)
-{
-    return argb ? (GColor){.argb = argb} : theme;
-}
-
 /**
  * @brief Reads a panel's record and its fields, and works out its colours and why its reading is missing.
  *
@@ -158,18 +137,15 @@ static void read_panel(uint8_t id, PluginPanel *panel)
 
     if (panel->count > 0)
     {
-        panel->reason = reason_of(&panel->field[0], place->complication != 0);
+        panel->reason = plugin_word_reason(panel->field[0].kind, place->complication != 0);
     }
 
     uint8_t theme = stardate_active_theme();
-    GColor value = colour_or(place->colours[READINGS_COLOUR_VALUE], panels_reading_colour());
 
     panel->colours = (PluginColours){
-        .value = value,
-        .subtitle = colour_or(place->colours[READINGS_COLOUR_SUBTITLE], panels_label_colour(theme)),
-        .accent = colour_or(place->colours[READINGS_COLOUR_ACCENT], panels_segment_lit(theme)),
-        .icon = colour_or(place->colours[READINGS_COLOUR_ICON], value),
-        .background = colour_or(place->colours[READINGS_COLOUR_BACKGROUND], GColorClear),
+        .value = panels_reading_colour(),
+        .subtitle = panels_label_colour(theme),
+        .accent = panels_segment_lit(theme),
     };
 
     // a reading the panel cannot show draws its dash in the caption colour, so it reads as missing
@@ -179,38 +155,20 @@ static void read_panel(uint8_t id, PluginPanel *panel)
     }
 }
 
-// the header's words: the instance's name or the wearer's own text, which the phone writes into the first
-// field's name, or the field's own name for a Field header or a reading with no name
-static const char *header_words(const ReadingsPanelPlace *place, const Field *first)
-{
-    if (place->header == READINGS_HEADER_OFF)
-    {
-        return "";
-    }
-
-    return (place->header == READINGS_HEADER_FIELD || !first->name[0]) ? first->label : first->name;
-}
-
-void panel_plugin_chrome(uint8_t id, PluginChrome *out)
+const char *panel_plugin_word(uint8_t id)
 {
     PluginPanel panel;
     read_panel(id, &panel);
 
-    *out = (PluginChrome){
-        .label = "PLUGIN",
-        .accent = GColorClear,
-        .bare = false,
-    };
-
     if (panel.count == 0)
     {
-        return;
+        return "PLUGIN";
     }
 
     // the store owns the words, and they hold until its next strip, which comes after this paint
-    out->label = panel.reason ? panel.reason : header_words(&panel.place, &panel.field[0]);
-    out->accent = colour_or(panel.place.colours[READINGS_COLOUR_ACCENT], GColorClear);
-    out->bare = !panel.place.bordered;
+    const Field *first = &panel.field[0];
+
+    return plugin_word(first->kind, panel.place.complication != 0, first->label, first->name);
 }
 
 // --- the pieces each shape draws with ---
@@ -324,7 +282,7 @@ static bool put_icon(GContext *ctx, const PluginPanel *panel, GRect box)
     // the store owns the bitmap and lets the face tint it, since it reads it again on every paint
     if (tint)
     {
-        icon_tint((GBitmap *)icon, panel->colours.icon);
+        icon_tint((GBitmap *)icon, panel->colours.value);
     }
 
     GSize size = gbitmap_get_bounds(icon).size;
@@ -337,19 +295,14 @@ static bool put_icon(GContext *ctx, const PluginPanel *panel, GRect box)
 }
 
 /**
- * @brief The small lines a panel has to say under or beside its value, in the order they give way: why
- * the reading is missing on a panel with no bar to say it on, a goal's caption, then the other fields.
+ * @brief The small lines a panel has to say under or beside its value, in the order they give way: a
+ * goal's caption, then the other fields. Why a reading is missing is the bar's word.
  *
  * @return How many lines it wrote.
  */
 static int caption_lines(const PluginPanel *panel, char lines[][LINE_LEN], int max)
 {
     int count = 0;
-
-    if (panel->reason && !panel->place.bordered && count < max)
-    {
-        snprintf(lines[count++], LINE_LEN, "%s", panel->reason);
-    }
 
     if (panel->count > 0 && panel->field[0].note[0] && count < max)
     {
@@ -362,18 +315,6 @@ static int caption_lines(const PluginPanel *panel, char lines[][LINE_LEN], int m
     }
 
     return count;
-}
-
-/** @brief Fills the body behind a panel in the wearer's background colour, when they gave it one. */
-static void fill_background(GContext *ctx, GRect box, const PluginColours *colours)
-{
-    if (gcolor_equal(colours->background, GColorClear))
-    {
-        return;
-    }
-
-    graphics_context_set_fill_color(ctx, colours->background);
-    graphics_fill_rect(ctx, box, 0, GCornerNone);
 }
 
 /**
@@ -415,8 +356,6 @@ static void draw_single(GContext *ctx, const OpsGrid *grid, int slot, const Plug
     int right = ops_cell_right(grid, slot);
     GRect wide = OPS_VALUE_WIDE(x, y, right, 0);
 
-    fill_background(ctx, GRect(x, wide.origin.y, right - x, wide.size.h), &panel->colours);
-
     bool icon = put_icon(ctx, panel, OPS_GLYPH(x, y));
     GRect box = icon ? OPS_VALUE(x, y, right, 0) : wide;
     int foot = box.origin.y + panels_cap_foot(FONT_ANTONIO_16);
@@ -436,8 +375,6 @@ static void draw_wide(GContext *ctx, GRect body, const PluginPanel *panel)
     int left = body.origin.x + 3;
     int right = body.origin.x + body.size.w - WIDE_RIGHT;
     int foot = body.origin.y - TEXT_LIFT + panels_cap_foot(FONT_ANTONIO_16);
-
-    fill_background(ctx, body, &panel->colours);
 
     if (put_icon(ctx, panel, GRect(left, body.origin.y + 1, TALL_GLYPH, TALL_GLYPH)))
     {
@@ -486,8 +423,6 @@ static void draw_wide(GContext *ctx, GRect body, const PluginPanel *panel)
 static void draw_tall(GContext *ctx, GRect body, const PluginPanel *panel)
 {
     GRect span = GRect(body.origin.x + TALL_PAD, body.origin.y, body.size.w - TALL_PAD * 2, body.size.h);
-
-    fill_background(ctx, body, &panel->colours);
 
     if (panel->place.style == READINGS_STYLE_ROWS && panel->count > 1)
     {
@@ -557,8 +492,6 @@ static void draw_full(GContext *ctx, GRect body, const PluginPanel *panel)
     int right = body.origin.x + body.size.w - VALUE_RIGHT;
     GRect span = GRect(left, body.origin.y, right - left, body.size.h);
 
-    fill_background(ctx, body, &panel->colours);
-
     if (panel->place.style == READINGS_STYLE_ROWS && panel->count > 1)
     {
         for (int index = 0; index < panel->count; index++)
@@ -570,18 +503,6 @@ static void draw_full(GContext *ctx, GRect body, const PluginPanel *panel)
     }
 
     const Field *first = &panel->field[0];
-    char lines[2][LINE_LEN];
-    int line_count = 0;
-
-    if (panel->reason && !panel->place.bordered)
-    {
-        snprintf(lines[line_count++], LINE_LEN, "%s", panel->reason);
-    }
-
-    if (first->note[0])
-    {
-        snprintf(lines[line_count++], LINE_LEN, "%s", first->note);
-    }
 
     // the other fields take the right hand column, so the first keeps to the left of it
     int stats_x = body.origin.x + STATS_X;
@@ -597,9 +518,9 @@ static void draw_full(GContext *ctx, GRect body, const PluginPanel *panel)
     put_value(ctx, first, s_big_fonts, ARRAY_LENGTH(s_big_fonts), GRect(value_x, 0, big_right - value_x, 0), foot,
               GTextAlignmentLeft, &panel->colours);
 
-    if (line_count > 0)
+    if (first->note[0])
     {
-        put_small(ctx, lines[0], GRect(left, 0, big_right - left, 0), body.origin.y + TALL_SUB_FOOT, GTextAlignmentLeft,
+        put_small(ctx, first->note, GRect(left, 0, big_right - left, 0), body.origin.y + TALL_SUB_FOOT, GTextAlignmentLeft,
                   panel->colours.subtitle);
     }
 

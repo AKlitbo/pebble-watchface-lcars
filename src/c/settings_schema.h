@@ -47,10 +47,10 @@ void lcars_set_look(const LcarsLook *look);
 uint8_t lcars_theme(void);
 
 /**
- * @brief When night comes for the Night setup, a NightSchedMode: at sunset and sunrise, or at the set
- * times.
+ * @brief When night comes for the Night setup, a NightSchedMode: never, at sunset and sunrise, or at the
+ * set times.
  *
- * @return NIGHT_SCHED_SOLAR or NIGHT_SCHED_FIXED.
+ * @return NIGHT_SCHED_OFF, NIGHT_SCHED_SOLAR, or NIGHT_SCHED_FIXED.
  */
 int lcars_night_mode(void);
 

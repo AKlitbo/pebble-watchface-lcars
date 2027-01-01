@@ -7,7 +7,9 @@
  */
 
 import { describe, expect, test } from 'vitest';
+import { applyChange } from '../model/apply';
 import { convert } from '../model/convert';
+import { SLOT_RT } from '../model/geometry';
 import { loadExport } from '../testing/fixtures';
 import { tabActions, waitingPicks } from './tabs';
 
@@ -39,5 +41,16 @@ describe('the Plugins tab\'s count', () => {
     const result = waitingPicks(face, 0, catalogue);
 
     expect(result).toEqual([]);
+  });
+
+  /** A setup with a cell free counts a picked complication it lacks, which also opens the palette on Complications. */
+  test('counts a picked complication the setup lacks once a cell is free', () => {
+    const fresh = convert(loadExport('synthetic-fresh-install')).face;
+    const face = applyChange(fresh, { type: 'clear', setup: 0, cell: SLOT_RT }).face;
+    const catalogue = { plugins: [], copy: {}, complications: [{ number: 1, label: 'Complication 1', value: 'Weather: Temperature', reading: '21 C' }] };
+
+    const result = waitingPicks(face, 0, catalogue);
+
+    expect(result).toEqual([1]);
   });
 });

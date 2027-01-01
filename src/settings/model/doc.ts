@@ -10,6 +10,12 @@
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { Family, Look, MirrorFamily } from './look';
 
+/**
+ * The key the watch pin is kept under, `1` for pinned, the same key Gridlock keeps its pin under. The phone keeps
+ * it with the page's settings and never sends it to the watch.
+ */
+export const PIN_KEY = 'LAYOUT_PIN';
+
 /** One saved setup: the name the wearer gave it, empty for one called by its look, and the look. */
 export interface SavedSetup {
   name: string;
@@ -17,7 +23,7 @@ export interface SavedSetup {
   /**
    * The panels this setup wore on each family it moved away from while the page is open, which it takes
    * back on moving there again. Nothing writes them, so a setup opened afresh takes a family's panels
-   * from the watch's keys.
+   * from the watch's keys when it is the Day setup, and the family's default panels when it is not.
    */
   left?: Partial<Record<Family, number[]>>;
   /** The theme this setup wore before it moved onto a Klingon or Romulan layout, put back when it leaves. */
@@ -39,8 +45,8 @@ export interface LcarsFace {
   quiet: number;
   /**
    * The panels each family's watch key holds. The Day setup's own family is written from the Day setup, and
-   * the rest are what the Day setup last wore on them, which a setup takes on moving to one it has not left
-   * since the page opened.
+   * the rest are what the Day setup last wore on them, which the Day setup takes on moving to one it has not
+   * left since the page opened.
    */
   families: Record<Family, number[]>;
   /** The three Mirrored switches as saved, for the families the Day setup is not on. */
@@ -52,6 +58,11 @@ export interface LcarsFace {
    * as plugins.ts keeps it.
    */
   library: LibraryPanel[];
+  /**
+   * Whether the wearer keeps the watch in view while the page scrolls on a phone. It is how the page looks, not
+   * a change to the watch, so it is kept on the phone alone and takes no undo step.
+   */
+  pin: boolean;
 }
 
 /** A frame style, the culture a layout's frame is drawn in. */
@@ -89,6 +100,11 @@ export type LcarsChange =
   | { type: 'importSetup'; setup: number; code: string }
   /** Puts a plugin panel or a complication on a cell, making the complication's variation at the size when there is none. */
   | { type: 'placePanel'; setup: number; tile: PanelTile; cell: number }
+  /**
+   * Takes the panel starting at one cell off and puts a readout, a plugin panel, or a complication on in its
+   * place, starting at another cell, as one step, with the toast's line.
+   */
+  | { type: 'replace'; setup: number; from: number; cell: number; what: number | PanelTile; note?: string }
   /** Puts a plugin panel or a complication on the first open cell that fits it, with the toast's line. */
   | { type: 'addPanel'; setup: number; tile: PanelTile; note?: string }
   /** Takes a library panel off one setup. */

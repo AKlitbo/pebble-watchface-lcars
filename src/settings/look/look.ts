@@ -1,6 +1,6 @@
 /**
- * The Look page's logic: the layout its pictures show, the Frame Style cards, and the Bar Labels choices.
- * The view in look.tsx draws them.
+ * The Look page's logic: the layout its pictures show, the Frame Style cards, and the Bar Labels choices
+ * with the frame styles that show them. The view in look.tsx draws them.
  */
 
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
@@ -100,4 +100,15 @@ export function barLabels(page: Page): BarLabels {
     help: row.help || '',
     choices: row.options.map((option) => ({ label: option.label.replace(/\s*\(Default\)$/, ''), value: Number(option.value) })),
   };
+}
+
+/**
+ * Whether the Bar Labels row shows for a layout. Only a Starfleet frame moves a panel's name to the right
+ * end of its bar. Klingon and Romulan bars keep their own heads at the left, so the row would do nothing there.
+ *
+ * @param layout One of the LAYOUT_ numbers.
+ * @return True for a Starfleet layout.
+ */
+export function showsBarLabels(layout: number): boolean {
+  return cultureOf(layout) === null;
 }

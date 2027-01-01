@@ -7,7 +7,11 @@
 import { useContext } from 'preact/hooks';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
 import { warningPieces } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
+import { useIndexed } from '../../../paf/plugins/settings/app/pictures/indexed';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
+import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
+import { useWide } from '../../../paf/plugins/settings/app/wide';
+import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
 import { followLink, linkName } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LcarsChange, LcarsFace } from '../model/doc';
@@ -24,8 +28,11 @@ import type { Box, Screen } from './cells';
 import { ownerOf, sourceId } from './drop';
 import type { DragSource } from './drop';
 import { Layer } from './layer.tsx';
+import { SETUPS_SHEET } from '../setups/setups';
+import { pinnedNow, watchWidth, withPin } from './pin';
 import { tilePicturePanel } from './plugin-tiles';
 import { BuildPicturesContext } from './pictures';
+import type { PanelPlace } from './pictures';
 import './build.scss';
 
 /**
@@ -57,16 +64,68 @@ function coverOf(look: Look, boxes: Box[], id: number, cell: number): Box {
 }
 
 /**
- * A panel's picture, with its tint and emoji standing in while the picture is missing. A Plugin panel is drawn
- * from its library panel in the look's theme.
+ * Whether the watch draws the clock mesh, which the Clock Mesh row turns off. The watch keeps one value for
+ * every look, and a value missing reads as on, the row's default.
+ *
+ * @param settings The values the next save writes, by key.
+ * @return True unless the row is off.
  */
-export function PanelPicture({ id, look }: { id: number; look: Look }) {
+export function meshShows(settings: Record<string, SettingValue>): boolean {
+  const value = settings.APPEARANCE_CLOCK_MESH;
+
+  return !(value === false || value === 0 || value === '0' || value === 'false');
+}
+
+/** Asks for a picture the watch does not show yet, so it is waiting once the watch does. */
+function ReadAhead({ name }: { name: string }) {
+  useIndexed(name);
+
+  return null;
+}
+
+/**
+ * The watch's frame layer, with its fallback standing in while the mask is on its way or will not read.
+ *
+ * The frame with Clock Mesh the other way is asked for too, so turning the row over finds it waiting. The
+ * phone hands a picture over only once the page asks for it, and until it comes the watch shows the theme
+ * preview and each panel its stand-in, which reads as the panels round the clock changing. Asking early costs
+ * one more frame layer on a Klingon or Romulan look.
+ */
+function FrameLayer({ look, mesh }: { look: Look; mesh: boolean }) {
+  const build = useBuild();
+  const pictures = useContext(BuildPicturesContext);
+  const picture = pictures.frame(look, build.platform, mesh);
+  const other = pictures.frame(look, build.platform, !mesh).paint;
+  const ahead = other && (!picture.paint || other.frame !== picture.paint.frame) ? other.frame : null;
+
+  return (
+    <>
+      <Layer picture={picture} fallback={picture.fallback ? <Layer picture={picture.fallback} /> : null} />
+      {ahead && <ReadAhead name={ahead} />}
+    </>
+  );
+}
+
+/**
+ * A panel's picture, with its tint and emoji standing in while the picture is missing. A Plugin panel is drawn
+ * from its library panel in the look's theme, over the frame where it is placed, since the watch paints it
+ * straight onto the frame.
+ */
+export function PanelPicture({ id, look, place }: { id: number; look: Look; place?: PanelPlace }) {
   const build = useBuild();
   const pictures = useContext(BuildPicturesContext);
   const plugin = panelOfId(build.face.library, id);
 
   if (plugin) {
-    return <PluginPicture panel={plugin} look={look} />;
+    const under = place ? pictures.under(look, build.platform, place) : null;
+
+    return (
+      <>
+        {/* the watch's black stands in while the frame under the panel paints, so a fallback shot's own panel never shows through */}
+        {under ? <Layer picture={under} fallback={<span class="lp-ground" aria-hidden="true" />} /> : <span class="lp-ground" aria-hidden="true" />}
+        <PluginPicture panel={plugin} look={look} place={place} />
+      </>
+    );
   }
 
   const readout = drawnReadout(id, build.platform);
@@ -80,7 +139,7 @@ export function PanelPicture({ id, look }: { id: number; look: Look }) {
       {readout.icon}
     </span>
   );
-  const picture = pictures.panel(readout.id, look, build.platform);
+  const picture = pictures.panel(readout.id, look, build.platform, place);
 
   return picture ? <Layer picture={picture} fallback={fallback} /> : fallback;
 }
@@ -94,18 +153,20 @@ export function PanelPicture({ id, look }: { id: number; look: Look }) {
  */
 export function LookPicture({ look }: { look: Look }) {
   const build = useBuild();
-  const pictures = useContext(BuildPicturesContext);
+  const { settings } = useShell<LcarsFace, LcarsChange, unknown, never>();
+  const mesh = meshShows(settings);
   const { screen, boxes } = build;
 
   return (
     <span class={'lb-look' + (screen.width === screen.height ? ' is-round' : '')} style={{ aspectRatio: screen.width + ' / ' + screen.height }}>
-      <Layer picture={pictures.frame(look, build.platform)} />
+      <FrameLayer look={look} mesh={mesh} />
       {boxes.map((box, cell) => {
         const id = ownerOf(look, cell) === cell ? look.panels[cell] : ID_EMPTY;
+        const cover = id === ID_EMPTY ? box : coverOf(look, boxes, id, cell);
 
         return id === ID_EMPTY ? null : (
-          <span key={cell} class="lb-look-panel" style={placed(coverOf(look, boxes, id, cell), screen)}>
-            <PanelPicture id={id} look={look} />
+          <span key={cell} class="lb-look-panel" style={placed(cover, screen)}>
+            <PanelPicture id={id} look={look} place={{ box: cover, mesh, cell }} />
           </span>
         );
       })}
@@ -119,21 +180,46 @@ export function LookPicture({ look }: { look: Look }) {
  * @return The section.
  */
 export function WatchSection() {
+  const wide = useWide();
+
+  // wide, the watch is always in view beside the page, so the pin is not drawn. the saved pin is left as it is
+  // for the phone
   return (
-    <Section id="watch" title="Watch">
+    <Section id="watch" title="Watch" action={wide ? undefined : <WatchPin />}>
       <BuildWatch />
       <Warnings />
     </Section>
   );
 }
 
-/** What the watch says to a screen reader for each cell, by the name of the panel there. */
-function cellName(name: string | null, waiting: boolean): string {
-  if (!name) {
-    return waiting ? 'Open slot. Tap to place it here' : 'Open slot. Tap to pick a panel for it';
-  }
+/**
+ * The pin in the Watch section's header. It keeps the watch in view while the page scrolls, and sits up there
+ * rather than under the watch, where a tile dragged up onto the watch would pass over it.
+ *
+ * @return The pin.
+ */
+export function WatchPin() {
+  const { doc, set } = useShell<LcarsFace, LcarsChange, unknown, never>();
+  const pin = doc.face.pin;
 
-  return name + (waiting ? '. Tap to place it here' : '. Tap for its options, or hold and drag to move it');
+  return (
+    <button type="button" class="lb-pin" data-part="button" aria-pressed={pin} aria-label="Keep the watch in view" title={pin ? 'The watch stays in view. Tap to let it scroll.' : 'Keep the watch in view'} onClick={() => set(withPin(!pin))}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 3h6l-1 6 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z" />
+      </svg>
+      <span>{pin ? 'Pinned' : 'Pin'}</span>
+    </button>
+  );
+}
+
+/** Whether the main pointer is a mouse or a trackpad, which drags at once rather than after a hold as a finger does. */
+function finePointer(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+}
+
+/** What the watch says to a screen reader for each cell, by the name of the panel there. */
+function cellName(name: string | null): string {
+  return name ? name + '. Tap for its options, or hold and drag to move it' : 'Open slot. Tap to pick a panel for it';
 }
 
 /**
@@ -143,11 +229,23 @@ function cellName(name: string | null, waiting: boolean): string {
  */
 export function BuildWatch() {
   const build = useBuild();
-  const pictures = useContext(BuildPicturesContext);
-  const { look, screen, boxes, drag, armed } = build;
+  const { settings, doc, dispatch } = useShell<LcarsFace, LcarsChange, unknown, ShellAction<LcarsFace, LcarsChange>>();
+  const mesh = meshShows(settings);
+  const { look, screen, boxes, drag } = build;
+  const wide = useWide();
+  const pinned = pinnedNow(doc.face.pin, wide);
+  // the card's width brings the watch down further on a narrow phone
+  const width = watchWidth(screen, pinned);
 
   if (!look) {
-    return <p class="lb-empty">This setup is empty. Pick what it starts from in Setups.</p>;
+    return (
+      <div class="lb-empty">
+        <p>This setup is empty. Pick what it starts from in Setups.</p>
+        <button type="button" class="lb-empty-button" data-part="button" onClick={() => dispatch({ type: 'sheet', sheet: SETUPS_SHEET })}>
+          Open Setups
+        </button>
+      </div>
+    );
   }
 
   const landing = drag && drag.moved && drag.target ? drag.target : null;
@@ -155,17 +253,19 @@ export function BuildWatch() {
     ? coverOf(look, boxes, sourceId(look, drag ? drag.source : { kind: 'tile', id: ID_EMPTY }), landing.cell)
     : null;
   const lifted = drag && drag.moved && drag.source.kind === 'cell' ? drag.source.cell : -1;
-  const waiting = armed !== null;
 
   return (
     <div class={'lb-watch' + (screen.width === screen.height ? ' is-round' : '')}>
+      {/* over the watch, as on Gridlock, so the gap a tile crosses from the palette up to the watch stays
+          short and empty. pinned, it goes, so the riding card stays small */}
+      {!pinned && <p class="lb-watch-help">{finePointer() ? 'Click to edit. Drag to move or remove.' : 'Tap to edit. Hold, then drag to move or remove.'}</p>}
       <div
         class="lb-screen"
         ref={build.watch}
-        style={{ aspectRatio: screen.width + ' / ' + screen.height }}
+        style={{ aspectRatio: screen.width + ' / ' + screen.height, width: 'min(100%, ' + width + 'px)' }}
         onContextMenu={(event) => event.preventDefault()}
       >
-        <Layer picture={pictures.frame(look, build.platform)} />
+        <FrameLayer look={look} mesh={mesh} />
         {boxes.map((box, cell) => {
           const owner = ownerOf(look, cell);
 
@@ -178,11 +278,11 @@ export function BuildWatch() {
           const plugin = panelOfId(build.face.library, id);
           const readout = plugin ? null : drawnReadout(id, build.platform);
           const name = plugin ? plugin.name : readout ? readout.name : null;
+          const cover = name ? coverOf(look, boxes, id, cell) : box;
           const source: DragSource = { kind: 'cell', cell };
-          const swapping = armed && armed.kind === 'swap' && armed.cell === cell;
           const kind =
             (name ? ' is-panel' : ' is-open') +
-            (swapping ? ' is-waiting' : '') +
+            (name && build.landed === cell ? ' is-landed' : '') +
             (lifted === cell ? ' is-lifted' : '');
 
           return (
@@ -191,13 +291,13 @@ export function BuildWatch() {
               type="button"
               class={'lb-cell' + kind}
               data-cell={cell}
-              style={placed(name ? coverOf(look, boxes, id, cell) : box, screen)}
-              aria-label={cellName(name, waiting)}
+              style={placed(cover, screen)}
+              aria-label={cellName(name)}
               onPointerDown={(event) => name && build.start(source, event as unknown as PointerEvent)}
               onClick={(event) => build.activate(source, event as unknown as MouseEvent)}
             >
               {name ? (
-                <PanelPicture id={id} look={look} />
+                <PanelPicture id={id} look={look} place={{ box: cover, mesh, cell }} />
               ) : (
                 <span class="lb-plus" aria-hidden="true">
                   +

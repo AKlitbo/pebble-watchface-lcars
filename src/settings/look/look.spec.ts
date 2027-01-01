@@ -3,14 +3,15 @@
  *
  * The phone keeps one set of settings for both watches, so worth pinning is which layout the pictures show
  * for an Orbit setup opened on a square watch, and which Frame Style card is lit. Bar Labels reads its
- * words off the page, so a "(Default)" Clay shows must not reach a lit chip.
+ * words off the page, so a "(Default)" Clay shows must not reach a lit chip, and it shows only on the frame
+ * style whose watch reads it.
  */
 
 import { describe, test, expect } from 'vitest';
 import config from '../../pkjs/config';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
-import { LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_ORBIT, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TACTICAL } from '../model/geometry';
-import { barLabels, shownLayout, styleCards } from './look.ts';
+import { LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_ORBIT, LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TACTICAL, LAYOUT_TACTICAL } from '../model/geometry';
+import { barLabels, showsBarLabels, shownLayout, styleCards } from './look.ts';
 
 describe('shownLayout', () => {
   /** A square watch has no Orbit and draws its frame style's Stardate, so the previews must show that rather than nothing. */
@@ -53,5 +54,18 @@ describe('barLabels', () => {
       { label: 'Left', value: 0 },
       { label: 'Right', value: 1 },
     ]);
+  });
+});
+
+describe('showsBarLabels', () => {
+  /** The watch only moves a Starfleet bar's name, so a Klingon or Romulan setup would get a row that changes nothing. */
+  test.each([
+    [LAYOUT_TACTICAL, true],
+    [LAYOUT_KLINGON_STARDATE, false],
+    [LAYOUT_ROMULAN_TACTICAL, false],
+  ])('shows on layout %i: %s', (layout, shown) => {
+    const result = showsBarLabels(layout);
+
+    expect(result).toBe(shown);
   });
 });

@@ -79,10 +79,10 @@ export function formatList(picks: number[]): string {
 /**
  * Keep only the newest clock and the newest date, after a drop.
  *
- * Each goes on the face once, in either size, so dropping one somewhere moves it there, and dropping
- * the other size of it swaps the one already placed. The copy in a cell that did not hold it before
- * the drop is the one kept, and any other copy is cleared. A drop that left a copy only where it
- * already was changes nothing.
+ * Each goes on the face once, in either size, so dropping the other size of it takes the place of
+ * the one already on. The model turns away a drop of the same size, which is already on. The copy in
+ * a cell that did not hold it before the drop is the one kept, and any other copy is cleared. A drop
+ * that left a copy only where it already was changes nothing.
  *
  * @param before The picks before the drop.
  * @param after The picks after it.

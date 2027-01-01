@@ -16,11 +16,12 @@ import { convert } from './convert';
 import { MODEL_KEYS, lcarsModel } from './model';
 import { applyChange } from './apply';
 import { writeFace } from './write';
+import { PIN_KEY } from './doc';
 import type { Settings } from './values';
 import { exportNames, loadExport } from '../testing/fixtures';
 
-/** Every key the watch reads from the model. The library rides to the phone only. */
-const WATCH_KEYS = MODEL_KEYS.filter((key) => key !== 'APPEARANCE_SETUPS');
+/** Every key the watch reads from the model. The library and the watch pin ride to the phone only. */
+const WATCH_KEYS = MODEL_KEYS.filter((key) => key !== 'APPEARANCE_SETUPS' && key !== PIN_KEY);
 
 /**
  * Saved settings the 2.1.1 Clay page could not have saved as they stand, which come back in the form it

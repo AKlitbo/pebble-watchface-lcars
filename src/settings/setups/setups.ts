@@ -13,9 +13,10 @@ import type { Look } from '../model/look';
 import { copyLook, setupOf } from '../model/look';
 import { withoutPlugins } from '../model/plugins';
 import { codeOf } from '../model/write';
-import { ROLE_NONE, copySource, roleTags } from '../../../paf/plugins/settings/app/library/role-library';
+import { copySource, roleTags } from '../../../paf/plugins/settings/app/library/role-library';
 import type { LibraryEntry, Noun } from '../../../paf/plugins/settings/app/library/role-library';
-import type { LibraryView } from '../../../paf/plugins/settings/app/library/types';
+import type { LibraryView, StarterGroup } from '../../../paf/plugins/settings/app/library/types';
+import { startFresh } from '../../../paf/plugins/settings/app/library/library-words';
 import { ROW_TYPES } from '../../../paf/plugins/settings/app/rows/page';
 import type { Section } from '../../../paf/plugins/settings/app/rows/page';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
@@ -43,11 +44,8 @@ export const SETUPS_SECTION = 'saved-setups';
  */
 export const STARTER_CHOICES: { id: string; name: string }[] = STARTERS.map((starter) => ({ id: starter.id, name: starter.name + ' Stardate' }));
 
-/** What the sheet says when a job or a name is given to a setup with nothing in it. */
-export const FILL_FIRST = 'This setup is empty. Pick what to start it from under Replace With first.';
-
-/** What the sheet says when Clear is tapped on the Day setup. */
-export const DAY_NOT_CLEARED = 'The watch always wears a Day setup. Give Day to another setup before clearing this one.';
+/** The frame style starters under the shared Start Fresh heading, after the copy of another setup. */
+export const STARTER_GROUPS: StarterGroup[] = [startFresh(SETUP_NOUN, STARTER_CHOICES)];
 
 /** What the import says to a text that is not a setup code. */
 export const NOT_A_CODE = 'The text is not a setup code exported from LCARS Stardate.';
@@ -152,7 +150,6 @@ export function setupsView(input: SetupsInput): LibraryView {
   const setup = face.setups[open];
   const entries = entriesOf(face);
   const source = copySource(face, entries, open);
-  const say = (text: string) => dispatch({ type: 'toast', text });
 
   return {
     noun: SETUP_NOUN,
@@ -166,21 +163,24 @@ export function setupsView(input: SetupsInput): LibraryView {
     placeholder: setup ? nameFor(setupOf(setup.look)) : undefined,
     nameMax: NAME_MAX,
     rows: input.rows,
-    starters: STARTER_CHOICES,
+    starters: [],
+    starterGroups: STARTER_GROUPS,
     copyName: source === null ? null : setupName(face, source),
+    // an empty setup holds no look to name or wear, and the watch always wears a Day setup, so the sheet holds
+    // back Name and Use For on an empty setup, and Clear on the Day one, each with a line saying why
+    emptyHoldsNothing: true,
     close: () => dispatch({ type: 'sheet', sheet: null }),
     // the sheet stays up, so the wearer can set up each setup in turn
     openEntry: (index) => dispatch({ type: 'openSetup', setup: index }),
-    // the model refuses a name or a job on an empty setup, so the sheet says why rather than doing nothing
-    rename: (name) => (setup ? change({ type: 'rename', setup: open, name }) : say(FILL_FIRST)),
-    setRole: (role, index) => (index !== ROLE_NONE && !face.setups[index] ? say(FILL_FIRST) : change({ type: 'role', role, setup: index })),
+    rename: (name) => change({ type: 'rename', setup: open, name }),
+    setRole: (role, index) => change({ type: 'role', role, setup: index }),
     start: (id) => change({ type: 'start', setup: open, starter: id }),
     copy: () => {
       if (source !== null) {
         change({ type: 'copySetup', setup: open, from: source });
       }
     },
-    clear: () => (open === face.day ? say(DAY_NOT_CLEARED) : change({ type: 'clearSetup', setup: open })),
+    clear: () => change({ type: 'clearSetup', setup: open }),
     // the setup's sharing opens in this sheet's place, and closing it comes back here
     exportEntry: () => {
       if (setup) {

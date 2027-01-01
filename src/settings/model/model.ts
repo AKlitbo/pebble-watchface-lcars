@@ -5,6 +5,7 @@
 
 import { applyChange } from './apply';
 import { convert } from './convert';
+import { PIN_KEY } from './doc';
 import type { LcarsChange, LcarsFace } from './doc';
 import type { FaceModel } from '../../../paf/plugins/settings/app/types';
 import { PANEL_KEYS, readHandout, readPanels, writePanels } from './panel-stores';
@@ -32,11 +33,12 @@ export const MODEL_KEYS = [
   'APPEARANCE_NIGHT_SETUP',
   'APPEARANCE_QUIET_SETUP',
   'APPEARANCE_SETUPS',
+  PIN_KEY,
   ...PANEL_KEYS,
 ];
 
 /** The changes whose toast offers Undo, the ones that take something away. */
-const OFFERS_UNDO: LcarsChange['type'][] = ['clear', 'preset', 'clearAll', 'start', 'copySetup', 'clearSetup', 'importSetup', 'takeOff', 'deletePanel', 'library', 'savePlace', 'addPanel'];
+const OFFERS_UNDO: LcarsChange['type'][] = ['clear', 'preset', 'clearAll', 'start', 'copySetup', 'clearSetup', 'importSetup', 'takeOff', 'deletePanel', 'library', 'savePlace', 'addPanel', 'replace'];
 
 /**
  * The line the page opens with when the day look had to go over a saved setup.

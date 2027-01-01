@@ -61,6 +61,19 @@ describe('pieceBox', () => {
 
     expect(result).toEqual({ x: 52, y: 166, w: 143, h: 31 });
   });
+
+  /**
+   * The watch draws a tall panel down from the cell it starts in. One on round Klingon Engineering that runs from
+   * a stepped row into a plain one painted 10 px left of the watch, on either side of the frame.
+   */
+  test('keeps a tall panel on the column of the row it starts in', () => {
+    const result = [pieceBox(cellBoxes(LAYOUT_KLINGON_ENGINEERING, false, 'gabbro'), [3, 4]), pieceBox(cellBoxes(LAYOUT_KLINGON_ENGINEERING, true, 'gabbro'), [1, 2])];
+
+    expect(result).toEqual([
+      { x: 154, y: 131, w: 69, h: 60 },
+      { x: 47, y: 71, w: 69, h: 60 },
+    ]);
+  });
 });
 
 describe('cellAt', () => {

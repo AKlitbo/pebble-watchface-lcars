@@ -9,9 +9,9 @@
  */
 
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import { applyChange } from '../model/apply';
+import { ALREADY_ON, alreadyOn, applyChange, firstOpenCell, noRoomText, openAt } from '../model/apply';
 import type { LcarsChange, LcarsFace } from '../model/doc';
-import { ID_EMPTY, cellCount, cellsFor, gridFor, owners, panelsOf } from '../model/geometry';
+import { ID_EMPTY, ONCE_GROUPS, cellCount, cellsFor, gridFor, owners, panelsOf, shapeOf } from '../model/geometry';
 import type { Look } from '../model/look';
 import { pieceBox } from './cells';
 import type { Box } from './cells';
@@ -29,13 +29,8 @@ export interface Landing {
   ok: boolean;
 }
 
-/** What a tap asked for and the page now waits on: a tile to place, or a panel to swap, or nothing. */
-export type Armed = { kind: 'tile'; id: number; tile?: PanelTile } | { kind: 'swap'; cell: number } | null;
-
-/** What a tap does: the change it makes, what waits for the next tap, and the panel whose sheet opens. */
+/** What a tap on the watch does: the panel whose sheet opens, or the open cell the picker opens on. */
 export interface Tapped {
-  change: LcarsChange | null;
-  armed: Armed;
   /** The cell a panel starts from whose sheet opens, or -1 for none. */
   sheet: number;
   /** The open cell the picker opens on, or -1 for none. */
@@ -88,13 +83,6 @@ export function landingCell(look: Look, id: number, over: number, pointer: { x: 
   }
 
   return best;
-}
-
-/** The middle of a cell's box, where a tap on it counts as having pointed. */
-function middleOf(boxes: Box[], cell: number): { x: number; y: number } {
-  const box = boxes[cell];
-
-  return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
 }
 
 /**
@@ -256,70 +244,75 @@ export function heldAt<T>(held: Held<T>, at: string, none: T): T {
   return held.at === at ? held.value : none;
 }
 
-/** A tile as one key, so two plugin panels of one shape, which share a measuring id, are told apart. */
-function tileKey(id: number, tile?: PanelTile): string {
-  if (!tile) {
-    return String(id);
-  }
+/** What a tapped tile does: the change that puts it down and the cell it starts from, or the line saying why it cannot go on. */
+export interface TilePlace {
+  change: LcarsChange | null;
+  /** The cell the panel starts from, or -1 for none. */
+  cell: number;
+  note?: string;
+}
 
-  return tile.kind === 'plugin' ? 'p:' + tile.panel : 'c:' + tile.complication + ':' + tile.size;
+/** The cell a panel of the same once group as a readout starts from, such as the full clock for the compact one, or -1. */
+function sameGroupCell(look: Look, id: number): number {
+  const group = ONCE_GROUPS.filter((each) => each.indexOf(id) >= 0)[0];
+
+  return group ? look.panels.findIndex((each) => each !== id && group.indexOf(each) >= 0) : -1;
 }
 
 /**
- * What tapping a tile does: it waits for a cell, or a second tap on the same tile puts it down.
+ * What tapping a tile does: it goes in the first open slot its shape fits on the open setup, as a tap on
+ * Gridlock's palette does. A drag still puts it on the cell it is let go over.
  *
- * @param armed What waits now.
- * @param id The tile's readout, or for a complication or plugin panel any id of its shape.
- * @param tile What a complication or plugin panel tile places.
- * @return What waits after.
- */
-export function tapTile(armed: Armed, id: number, tile?: PanelTile): Armed {
-  if (armed && armed.kind === 'tile' && tileKey(armed.id, armed.tile) === tileKey(id, tile)) {
-    return null;
-  }
-
-  return tile ? { kind: 'tile', id, tile } : { kind: 'tile', id };
-}
-
-/**
- * What tapping a cell on the watch does.
- *
- * With a tile waiting, the tile lands on the cell, snapped to where it starts. With a panel waiting to
- * swap, it swaps with the panel tapped, or moves onto an empty cell, and a tap on itself stops waiting.
- * With nothing waiting, a tap on a panel opens its sheet and a tap on an empty cell opens the picker on it.
+ * A panel already on the setup is refused, as Gridlock refuses one. The watch draws the clock and the
+ * stardate once each, so a tapped compact clock with the full clock on takes the full clock's place when it
+ * fits there, and otherwise the first slot that is open once the full clock is off.
  *
  * @param face LCARS's part of the Doc.
  * @param open The setup open in the builder.
- * @param armed What waits now.
- * @param cell The cell tapped.
- * @param boxes The layout's cell boxes.
- * @return The change, what waits after, and the sheet to open.
+ * @param source The tile, by its readout, or for a complication or plugin panel any id of its shape.
+ * @return The place and its cell, or the line saying why it cannot go on.
  */
-export function tapCell(face: LcarsFace, open: number, armed: Armed, cell: number, boxes: Box[]): Tapped {
+export function tapTile(face: LcarsFace, open: number, source: Extract<DragSource, { kind: 'tile' }>): TilePlace {
   const look = openLook(face, open);
-  const none: Tapped = { change: null, armed: null, sheet: -1, pick: -1 };
+
+  if (!look) {
+    return { change: null, cell: -1 };
+  }
+
+  // a panel already on comes before a full setup, as on Gridlock, so a tile marked On never says there is no room
+  if (alreadyOn(face, open, source.tile || source.id)) {
+    return { change: null, cell: -1, note: ALREADY_ON };
+  }
+
+  const member = source.tile ? -1 : sameGroupCell(look, source.id);
+  const room = member < 0 ? look : { ...look, panels: look.panels.map((id, cell) => (cell === member ? ID_EMPTY : id)) };
+  const cell = member >= 0 && openAt(room, source.id, member) ? member : firstOpenCell(room, source.id);
+
+  if (cell < 0) {
+    return { change: null, cell, note: noRoomText(shapeOf(source.id)) };
+  }
+
+  return { change: dropChange(open, source, true, cell), cell };
+}
+
+/**
+ * What tapping a cell on the watch does: a tap on a panel opens its sheet, and a tap on an empty cell opens the
+ * picker on it.
+ *
+ * @param face LCARS's part of the Doc.
+ * @param open The setup open in the builder.
+ * @param cell The cell tapped.
+ * @return The sheet or the picker to open.
+ */
+export function tapCell(face: LcarsFace, open: number, cell: number): Tapped {
+  const look = openLook(face, open);
+  const none: Tapped = { sheet: -1, pick: -1 };
 
   if (!look) {
     return none;
   }
 
-  if (armed && armed.kind === 'tile') {
-    const landing = landingCell(look, armed.id, cell, middleOf(boxes, cell), boxes);
-
-    return { ...none, change: dropChange(open, armed, true, landing) };
-  }
-
   const owner = ownerOf(look, cell);
-
-  if (armed && armed.kind === 'swap') {
-    if (owner === armed.cell) {
-      return none;
-    }
-
-    const landing = landingCell(look, look.panels[armed.cell], cell, middleOf(boxes, cell), boxes);
-
-    return { ...none, change: dropChange(open, { kind: 'cell', cell: armed.cell }, true, landing) };
-  }
 
   return owner < 0 ? { ...none, pick: cell } : { ...none, sheet: owner };
 }

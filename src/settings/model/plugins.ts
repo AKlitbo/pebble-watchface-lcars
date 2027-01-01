@@ -12,6 +12,7 @@
 
 import { PANEL_NUMBERS } from '../../../paf/plugins/settings/app/plugins/model';
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { PanelControls } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsFace, SavedSetup } from './doc';
 import { ID_EMPTY, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, isPluginId, pluginId, pluginNumber, shapeOf } from './geometry';
@@ -26,6 +27,12 @@ export const SHAPE_SIZES: Record<Shape, PanelSize> = {
   [SHAPE_WIDE]: '1x4',
   [SHAPE_FULL]: '2x4',
 };
+
+/**
+ * The plugin editor's look controls LCARS leaves out. The watch draws every Plugin panel in the theme, with its
+ * bar and the reading's name, so a header, a border, or a colour picked on the page would change nothing.
+ */
+export const LCARS_CONTROLS: PanelControls = { header: false, border: false, colours: false };
 
 /**
  * How many fields a Plugin panel shows at each shape, the watch's plugin_id_room. A tall panel holds three

@@ -9,12 +9,13 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { applyChange } from './apply';
+import { ALREADY_ON, applyChange } from './apply';
 import { convert } from './convert';
 import { writeFace } from './write';
 import type { Settings } from './values';
 import type { LcarsFace } from './doc';
 import {
+  ID_CALORIES,
   ID_CLOCK,
   ID_CLOCK_COMPACT,
   ID_EMPTY,
@@ -33,7 +34,11 @@ import {
   SLOT_RB,
   SLOT_RT,
 } from './geometry';
-import { loadExport } from '../testing/fixtures';
+import { hubPanel, loadExport } from '../testing/fixtures';
+import { panelOfId } from './plugins';
+
+// Tactical's panels as a wearer arranged them for the weather, as the Tactical key saves them
+const WEATHER_TACTICAL = '86,21,20,22,52,20,20,20,87,9,20,10';
 
 /** A fresh install's part: the default look in Setup 1 with Day, and four empty setups. */
 function fresh(): LcarsFace {
@@ -80,6 +85,18 @@ describe('the panels', () => {
     expect(lookOf(result.face, 0).panels.filter((id) => id === ID_CLOCK || id === ID_CLOCK_COMPACT)).toEqual([ID_CLOCK_COMPACT]);
   });
 
+  /**
+   * Gridlock takes a built-in panel once a layout, and a tap on a tile marked On already says so. A drag of the
+   * same tile went through and put the steps on the setup twice, with no word.
+   */
+  test('refuses a built-in panel dropped on a setup that already has it', () => {
+    const face = fresh();
+
+    const result = applyChange(face, { type: 'place', setup: 0, id: ID_STEPS, cell: SLOT_RT });
+
+    expect(result).toEqual({ face, note: ALREADY_ON });
+  });
+
   /** A full panel has no room in the right column, and the watch would not draw it there, so the drop is refused. */
   test('refuses a full panel dropped on the right column', () => {
     const face = fresh();
@@ -89,14 +106,14 @@ describe('the panels', () => {
     expect(result.face).toBe(face);
   });
 
-  /** A drag off the watch clears the whole panel, the cells it covers too. */
+  /** A drag off the watch clears the whole panel, the cells it covers too, and the toast names the panel rather than the cell let go of. */
   test('clears every cell of a big panel', () => {
     const face = fresh();
 
     const result = applyChange(face, { type: 'clear', setup: 0, cell: SLOT_LB });
 
     expect(lookOf(result.face, 0).panels).toEqual([ID_EMPTY, ID_EMPTY, ID_HEART, ID_STEPS]);
-    expect(result.note).toBe('Panel removed');
+    expect(result.note).toBe('Removed Sensors Block');
   });
 
   /** A preset of another family's size would put panels in cells the layout does not have, so the family's own is used. */
@@ -141,8 +158,29 @@ describe('the layout', () => {
 
     const result = applyChange(away, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL });
 
-    expect(lookOf(result.face, 0).panels).toEqual([86, 21, 20, 22, 52, 20, 20, 20, 87, 9, 20, 10]);
+    expect(lookOf(result.face, 0).panels).toEqual([84, 20, 20, 20, 23, 20, 0, 1, 85, 20, 20, 20]);
     expect(result.face.families.tactical).toEqual([86, 21, 20, 22, 52, 20, 20, 20, 87, 9, 20, 10]);
+  });
+
+  /**
+   * The Tactical key holds the panels the Day setup wore there, which the wearer never picked for any other
+   * setup. So another setup's first move onto Tactical starts on Tactical's default panels.
+   */
+  test('starts a setup other than Day on a new family\'s default panels', () => {
+    const face = applyChange(convert({ APPEARANCE_SLOTS_TACTICAL: WEATHER_TACTICAL }).face, { type: 'start', setup: 1, starter: 'starfleet' }).face;
+
+    const result = applyChange(face, { type: 'layout', setup: 1, layout: LAYOUT_TACTICAL });
+
+    expect(lookOf(result.face, 1).panels).toEqual([84, 20, 20, 20, 23, 20, 0, 1, 85, 20, 20, 20]);
+  });
+
+  /** The Day setup is what the watch's keys hold, so moving it onto a family brings back what the watch kept there. */
+  test('starts the Day setup on a new family\'s panels from the watch\'s key', () => {
+    const face = convert({ APPEARANCE_SLOTS_TACTICAL: WEATHER_TACTICAL }).face;
+
+    const result = applyChange(face, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL });
+
+    expect(lookOf(result.face, 0).panels).toEqual([86, 21, 20, 22, 52, 20, 20, 20, 87, 9, 20, 10]);
   });
 
   /** The Day setup's move is what the watch's keys follow, so the family it leaves keeps the panels it wore there. */
@@ -227,6 +265,35 @@ describe('the layout', () => {
   });
 });
 
+describe('a panel replaced from its sheet', () => {
+  /** Swap Panel puts the new panel in the old one's place, so a tall panel swapped for a single leaves its lower cell open. */
+  test('puts a single readout in a tall panel\'s place and opens the cell it no longer covers', () => {
+    const face = fresh();
+
+    const result = applyChange(face, { type: 'replace', setup: 0, from: SLOT_LT, cell: SLOT_LT, what: ID_CALORIES, note: 'Swapped in Calories' });
+
+    expect({ panels: lookOf(result.face, 0).panels, note: result.note }).toEqual({ panels: [ID_CALORIES, ID_EMPTY, ID_HEART, ID_STEPS], note: 'Swapped in Calories' });
+  });
+
+  /** A readout already elsewhere on the setup would draw twice, so the swap is refused and the old panel stays. */
+  test('refuses a readout already on the setup and keeps the old panel', () => {
+    const face = fresh();
+
+    const result = applyChange(face, { type: 'replace', setup: 0, from: SLOT_LB, cell: SLOT_LB, what: ID_STEPS });
+
+    expect({ same: result.face === face, note: result.note }).toEqual({ same: true, note: ALREADY_ON });
+  });
+
+  /** A plugin panel swapped in takes a watch number like one placed off the palette, or the watch has nothing to draw. */
+  test('puts a plugin panel in a readout\'s place', () => {
+    const face = applyChange(fresh(), { type: 'savePanel', panel: hubPanel('p1') }).face;
+
+    const result = applyChange(face, { type: 'replace', setup: 0, from: SLOT_LB, cell: SLOT_LB, what: { kind: 'plugin', panel: 'p1' } });
+
+    expect(panelOfId(result.face.library, lookOf(result.face, 0).panels[SLOT_LB])?.id).toBe('p1');
+  });
+});
+
 describe('the setups', () => {
   /** A starter is a whole look, so an empty setup can be filled without copying another. */
   test('fills a setup with a frame style\'s starter', () => {
@@ -263,6 +330,34 @@ describe('the setups', () => {
     const result = applyChange(face, { type: 'clearAll', setup: 1 });
 
     expect(lookOf(result.face, 0).panels).toEqual([ID_SENSORS, ID_EMPTY, ID_HEART, ID_STEPS]);
+  });
+
+  /** A new look in a named setup must keep the name, or the wearer finds Bridge renamed after a starter, a copy, or a paste. */
+  test.each([
+    { type: 'start', setup: 1, starter: 'klingon' },
+    { type: 'copySetup', setup: 1, from: 0 },
+    { type: 'importSetup', setup: 1, code: '21,12,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20' },
+  ] as const)('keeps the setup\'s own name through $type', (change) => {
+    const started = applyChange(fresh(), { type: 'start', setup: 1, starter: 'starfleet' }).face;
+    const face = applyChange(started, { type: 'rename', setup: 1, name: 'Bridge' }).face;
+
+    const result = applyChange(face, change);
+
+    expect(result.face.setups[1]?.name).toBe('Bridge');
+  });
+
+  /** A toast that only says the setup changed leaves the wearer guessing what Undo would bring back, so each names it, as Gridlock's do. */
+  test.each([
+    { change: { type: 'start', setup: 1, starter: 'klingon' }, note: 'Started from Klingon Stardate' },
+    { change: { type: 'copySetup', setup: 1, from: 0 }, note: 'Copied from Stardate, Classic' },
+    { change: { type: 'importSetup', setup: 1, code: '21,12,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20' }, note: 'Took the setup' },
+    { change: { type: 'clearSetup', setup: 1 }, note: 'Cleared the setup' },
+  ] as const)('names what $change.type changed in its toast', ({ change, note }) => {
+    const face = applyChange(fresh(), { type: 'start', setup: 1, starter: 'starfleet' }).face;
+
+    const result = applyChange(face, change).note;
+
+    expect(result).toBe(note);
   });
 
   /** A name is cut to what fits the watch's inbox, and a blank one goes back to the name the look gives. */

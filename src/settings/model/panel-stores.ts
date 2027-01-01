@@ -5,13 +5,14 @@
  */
 
 import { newPanelId } from '../../../paf/plugins/settings/app/plugins/model';
+import { withControls } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { readReadingsPanels } from '../../../paf/ts/pkjs/wire';
 import { assignmentFrom, panelSettings, panelsFromKept, readKeptPanels, readLibraryState } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelCatalogue, PanelDef, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsFace } from './doc';
 import { FAMILIES } from './look';
-import { keptPlugins, layoutIds, listNumbered, lookNumbered, sizesByNumber, sparedFamilies } from './plugins';
+import { LCARS_CONTROLS, keptPlugins, layoutIds, listNumbered, lookNumbered, sizesByNumber, sparedFamilies } from './plugins';
 import { readText } from './values';
 import type { Settings } from './values';
 
@@ -75,12 +76,14 @@ export function readPanels(face: LcarsFace, values: Record<string, unknown>, cat
     const made: PanelDef[] = [];
     const lists = [...face.setups.map((setup) => (setup ? setup.look.panels : [])), ...FAMILIES.map((family) => face.families[family])];
 
+    // the watch kept each panel's header, border, and colours, which LCARS draws in its own look, so they come
+    // back at the defaults the editor saves
     library = panelsFromKept(kept, readReadingsPanels(readText(values, PANELS_KEY, '')), sizesByNumber(lists), catalogue, () => {
       const id = newPanelId(made);
 
       made.push({ id } as PanelDef);
       return id;
-    });
+    }).map((panel) => withControls(panel, LCARS_CONTROLS));
   }
 
   const setups = face.setups.map((setup) => (setup ? { ...setup, look: { ...setup.look, panels: keptPlugins(setup.look.panels, library) } } : null));

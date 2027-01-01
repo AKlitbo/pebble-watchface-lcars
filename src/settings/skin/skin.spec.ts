@@ -2,7 +2,7 @@
  * Specs for the LCARS skin.
  *
  * The skin sets the shell's colours to LCARS's own and paints the tab bar as four blocks of the frame's
- * colours with black words. A colour moved too close to its ground leaves help text or a tab's name hard to
+ * colours with black words, and the size and area tabs as blocks of the same colours muted. A colour moved too close to its ground leaves help text or a tab's name hard to
  * read on a phone in the sun, and nothing but the contrast check notices. The colours are read out of the
  * stylesheet itself, so the check always holds the colours the page wears.
  *
@@ -42,8 +42,14 @@ function propertiesOf(prefix: string): Record<string, string> {
 const TOKENS = propertiesOf('sa-');
 const LCARS = propertiesOf('lcars-');
 
-/** The words on each tab block, the one the wearer is on included. */
+/** The words on each tab block, the one the wearer is on included, and the count's block colour on its black pill, the same pair turned over. */
 const TAB_PAIRS: ContrastPair[] = ['tab-1', 'tab-2', 'tab-3', 'tab-4', 'tab-on'].map((block) => ({
+  ink: LCARS['tab-ink'],
+  ground: LCARS[block],
+}));
+
+/** The words and the small size line on each size block that is not picked. The picked one is tab-on, checked above. */
+const SIZE_PAIRS: ContrastPair[] = ['size-1', 'size-2', 'size-3', 'size-4'].map((block) => ({
   ink: LCARS['tab-ink'],
   ground: LCARS[block],
 }));
@@ -54,8 +60,12 @@ const OWN_PAIRS: ContrastPair[] = [
   { ink: 'picked', ground: 'inset' },
   // a chip's word on the well
   { ink: 'ink', ground: 'inset' },
+  // a held back tile's name on the tile's black
+  { ink: 'ink-off', ground: 'page' },
   // the toast's Undo on the toast
   { ink: 'picked', ground: 'panel' },
+  // a pushed page's back and ⋯ marks, black on the caps at each end of its head
+  { ink: LCARS['tab-ink'], ground: LCARS.cap },
 ];
 
 /** The skin as the page loads it, compiled with the shell's styles it uses. */
@@ -138,6 +148,23 @@ describe('the LCARS skin', () => {
     const result = checkSkin(TOKENS, [pair]);
 
     expect(result).toEqual([]);
+  });
+
+  /** A muted block too dark for black words leaves a size's name and its 12 px span unreadable in the sun. */
+  test.each(SIZE_PAIRS)('reads black on the size block $ground', (pair) => {
+    const result = checkSkin(TOKENS, [pair]);
+
+    expect(result).toEqual([]);
+  });
+
+  /** The shell writes a setup's jobs in ink-2, near white, which reads at about 2.5 to 1 on a muted block. */
+  test('writes the setup blocks\' jobs in the blocks\' black', () => {
+    const { document } = new JSDOM('<button data-part="library-tab" aria-pressed="false"></button>').window;
+    const tab = document.querySelector('[data-part=library-tab]');
+
+    const result = tab && valueOn(tab, '--sa-ink-2');
+
+    expect(result).toBe('var(--lcars-tab-ink)');
   });
 
   /** The lit switch's word was grey on Chrome Yellow, which nobody could read on Bars Fill In or Charts Grow. */

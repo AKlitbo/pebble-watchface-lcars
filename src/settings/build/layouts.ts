@@ -1,9 +1,9 @@
 /**
- * The Build page's Layout section for the open setup: a card for each layout of its frame style, the line
+ * The Look page's Layout section for the open setup: a card for each layout of its frame style, the line
  * under them about Orbit, and the rows that belong to the layout picked, Mirrored, Power Core, and the two
  * gauges.
  *
- * The frame style is picked on Look, so the cards only ever offer the open setup's own style. Orbit is a
+ * The frame style is picked just above it, so the cards only ever offer the open setup's own style. Orbit is a
  * round watch's layout. The phone keeps one set of settings for both watches, so a setup on Orbit opened
  * from a square watch keeps its pick, lights no card, and the line says what this watch draws for it.
  */
@@ -44,6 +44,17 @@ export function isOrbit(layout: number): boolean {
 }
 
 /**
+ * A layout's name, the one it shares with its frame style's other versions, such as Engineering for the
+ * Klingon one.
+ *
+ * @param layout One of the LAYOUT_ numbers.
+ * @return The name.
+ */
+export function layoutName(layout: number): string {
+  return LAYOUT_NAMES[STYLE_LAYOUTS[styleOf(layout)].indexOf(layout)] || LAYOUT_NAMES[0];
+}
+
+/**
  * The layout cards for the open setup's frame style, with Orbit on a round watch only.
  *
  * @param look The open setup's look.
@@ -54,7 +65,7 @@ export function cardsFor(look: Look, platform: string): LayoutCard[] {
   const round = isRound(platform);
 
   return STYLE_LAYOUTS[styleOf(look.layout)]
-    .map((layout, index) => ({ layout, name: LAYOUT_NAMES[index], picked: layout === look.layout }))
+    .map((layout) => ({ layout, name: layoutName(layout), picked: layout === look.layout }))
     .filter((card) => round || !isOrbit(card.layout));
 }
 

@@ -5,7 +5,7 @@
  * Fields per row:
  *   icon        the emoji shown for a readout with no picture.
  *   blockColor  the tint behind the icon.
- *   slug        the resources/thumbnails/<slug>-<size>.png filename stem.
+ *   slug        the file name stem of its panel masks, <style>-<slug>-<size>.png, and its README thumbnails.
  *   group       the palette's group chip it sits under.
  *   plugin      the Pebble app plugin kind it reads, for one whose readings a plugin can bring,
  *               so the Build page warns when that plugin cannot fill it.

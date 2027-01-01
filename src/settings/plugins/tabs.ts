@@ -9,17 +9,21 @@ import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
 import type { Tab } from '../../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
 import type { LcarsAction, LcarsState } from '../face';
+import { OPENS_ON } from '../face';
 import { firstOpenCell } from '../model/apply';
 import type { LcarsFace } from '../model/doc';
 import { placedIn } from '../model/plugins';
 import { LCARS_SIZES } from './plugin-ports';
 import { shapeId } from './spots';
 
-/** The bar's tabs, Build first, in the mockup's order of 01 to 04. */
+/**
+ * The bar's tabs, 01 to 04, Look first. LCARS is about picking the look and then adding the panels, so it
+ * opens on Look where Gridlock opens on Build.
+ */
 export const TABS: Tab[] = [
+  { page: OPENS_ON, label: 'Look', icon: 'look' },
   { page: null, label: 'Build', icon: 'build' },
   { page: PLUGINS_PAGE, label: 'Plugins', icon: 'plugins' },
-  { page: 'look', label: 'Look', icon: 'look' },
   { page: 'settings', label: 'Settings', icon: 'settings' },
 ];
 

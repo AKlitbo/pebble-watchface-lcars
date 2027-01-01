@@ -1,21 +1,21 @@
 /**
- * The Build page's shared state for the setup open in the builder: the drag, the tile or panel waiting on a
- * tap, the open panel sheet, and the palette's picks.
+ * The Build page's shared state for the setup open in the builder: the drag, the panel a tapped tile just put
+ * down, the open panel sheet, and the palette's picks.
  *
- * BuildProvider holds it for the watch, the Layout section, Add Panels, the panel sheet, and the ghost, so
- * the app's frame can place each where it wants: the watch where it docks or rides, the sections on the
- * home page, and the ghost over everything. Every edit is one of the model's changes on the open setup, so
+ * BuildProvider holds it for the watch, the Layout section on Look, Add Panels, the panel sheet, and the
+ * ghost, so the app's frame can place each where it wants: the watch where it docks or rides, the sections on
+ * their pages, and the ghost over everything. Every edit is one of the model's changes on the open setup, so
  * Undo steps back through each.
  */
 
 import { createContext } from 'preact';
 import type { ComponentChildren, RefObject } from 'preact';
-import { useContext, useMemo, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { EMPTY_CATALOGUE, useFace, useShell } from '../../../paf/plugins/settings/app/context';
 import { usePointerDrag } from '../../../paf/plugins/settings/app/drag/pointer';
 import type { PointerDrag } from '../../../paf/plugins/settings/app/drag/pointer';
 import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins/page-state';
-import type { PickAt } from '../face';
+import type { LcarsState, PickAt } from '../face';
 import type { PluginWarning } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import type { Shape } from '../model/geometry';
@@ -26,19 +26,13 @@ import { cellAt, cellBoxes, screenOf } from './cells';
 import type { Box, Screen } from './cells';
 import { applyChange } from '../model/apply';
 import { dropChange, heldAt, heldPlace, landingAt, openLook, tapCell, tapTile, visitAt, visitKey } from './drop';
-import type { Armed, DragSource, Held, Landing, Visit } from './drop';
+import type { DragSource, Held, Landing, Visit } from './drop';
 import { reasonFor } from './palette';
 import type { Tab } from './palette';
 import { buildWarnings } from './warnings';
 
-/** What a drop the model would not take says. */
-export const NO_ROOM_HERE = 'That panel has no room there.';
-
-/** What Swap on a panel's sheet says while it waits for the second panel. */
-export const SWAP_NEXT = 'Tap another panel to swap with it, or an open slot to move it there.';
-
-/** What a tapped tile says while it waits for a cell. */
-export const PICK_A_SPOT = 'Now tap where it goes on the watch.';
+/** What a drop the model would not take says, in Gridlock's words. */
+export const NO_ROOM_HERE = 'No room here. Drag the panel there off the watch first.';
 
 /** Everything the Build page's parts share. */
 export interface Build {
@@ -51,7 +45,8 @@ export interface Build {
   /** Each cell's box on the watch, for the open setup's layout. */
   boxes: Box[];
   drag: PointerDrag<DragSource, Landing | null> | null;
-  armed: Armed;
+  /** The cell a tapped tile just put its panel in, which rings once where it landed, or -1. */
+  landed: number;
   /** The cell whose panel's sheet is open, or -1. */
   sheet: number;
   /** The palette's tab, a size or Presets. */
@@ -69,7 +64,7 @@ export interface Build {
   pickSize(size: Tab): void;
   pickChip(shape: Shape, chip: string): void;
   closeSheet(): void;
-  /** Waits for a second panel to swap the one whose sheet is open with. */
+  /** Opens the picker in the place of the panel whose sheet is open, to swap it for another. */
   swapFrom(cell: number): void;
 }
 
@@ -103,7 +98,7 @@ interface Props {
  * @return The provider.
  */
 export function BuildProvider({ open, children }: Props) {
-  const shell = useShell<LcarsFace, LcarsChange, unknown, PluginPageAction<number, PickAt>>();
+  const shell = useShell<LcarsFace, LcarsChange, LcarsState, PluginPageAction<number, PickAt>>();
   const { face, change } = useFace<LcarsFace, LcarsChange>();
   const platform = shell.platform;
   const look = openLook(face, open);
@@ -111,23 +106,30 @@ export function BuildProvider({ open, children }: Props) {
   const layout = look ? look.layout : -1;
   const mirrored = look ? drawsMirrored(look) : false;
   const boxes = useMemo(() => (layout >= 0 ? cellBoxes(layout, mirrored, platform) : []), [layout, mirrored, platform]);
-  // a waiting tile or swap and an open panel sheet belong to the stay on the setup and layout they were made
-  // on, so opening another setup or moving this one to another layout lets go of them, and coming back does
-  // not bring them back
+  // a ring and an open panel sheet belong to the stay on the setup and layout they were made on, so opening
+  // another setup or moving this one to another layout lets go of them, and coming back does not bring them back
   const visit = useRef<Visit>({ place: heldPlace(open, look), count: 0 });
 
   visit.current = visitAt(visit.current, heldPlace(open, look));
 
   const at = visitKey(visit.current);
-  const [heldArmed, holdArmed] = useState<Held<Armed>>({ at, value: null });
   const [heldSheet, holdSheet] = useState<Held<number>>({ at, value: -1 });
-  const armed = heldAt(heldArmed, at, null);
+  const [heldLanded, holdLanded] = useState<Held<number>>({ at, value: -1 });
   const sheet = heldAt(heldSheet, at, -1);
-  const setArmed = (value: Armed) => holdArmed({ at, value });
+  const landed = heldAt(heldLanded, at, -1);
   const setSheet = (value: number) => holdSheet({ at, value });
+  const setLanded = (value: number) => holdLanded({ at, value });
   const [size, setSize] = useState<Tab>('single');
   const [chips, setChips] = useState<Partial<Record<Shape, string>>>({});
   const watch = useRef<HTMLDivElement>(null);
+  const swapBack = shell.state.swapBack;
+
+  // backing out of a Swap Panel picker hands back the panel it was swapping, whose sheet opens again
+  useEffect(() => {
+    if (swapBack) {
+      setSheet(swapBack.cell);
+    }
+  }, [swapBack]);
   const toast = (text: string) => shell.dispatch({ type: 'toast', text });
   // a phone the page never asked for its plugins reads as having them all, so no warning shows on a guess
   const plugins = shell.catalogue === EMPTY_CATALOGUE ? null : shell.catalogue.plugins;
@@ -136,10 +138,13 @@ export function BuildProvider({ open, children }: Props) {
     [look, platform, plugins, shell.settings]
   );
 
-  // a change the model would refuse says why, rather than doing nothing without a word
-  const make = (next: LcarsChange | null) => {
+  // a change the model would refuse says why, rather than doing nothing without a word. every change lets
+  // the last ring go, so a panel never rings again when it is drawn anew
+  const make = (next: LcarsChange | null): boolean => {
+    setLanded(-1);
+
     if (!next) {
-      return;
+      return false;
     }
 
     // a plugin panel can be turned away for more than room, such as a copy already on the setup, and says so
@@ -147,9 +152,11 @@ export function BuildProvider({ open, children }: Props) {
 
     if (outcome.face !== face) {
       change(next);
-    } else {
-      toast(outcome.note || NO_ROOM_HERE);
+      return true;
     }
+
+    toast(outcome.note || NO_ROOM_HERE);
+    return false;
   };
 
   const tapTileOf = (source: Extract<DragSource, { kind: 'tile' }>) => {
@@ -161,12 +168,14 @@ export function BuildProvider({ open, children }: Props) {
       return;
     }
 
-    const next = tapTile(armed, source.id, source.tile);
+    // a tap puts the panel in the first open slot it fits, as Gridlock's does, and the panel rings once there
+    const placed = tapTile(face, open, source);
 
-    setArmed(next);
-
-    if (next) {
-      toast(PICK_A_SPOT);
+    if (placed.note) {
+      setLanded(-1);
+      toast(placed.note);
+    } else if (make(placed.change)) {
+      setLanded(placed.cell);
     }
   };
 
@@ -195,11 +204,10 @@ export function BuildProvider({ open, children }: Props) {
           return;
         }
 
-        const tapped = tapCell(face, open, armed, source.cell, boxes);
+        const tapped = tapCell(face, open, source.cell);
 
-        setArmed(tapped.armed);
+        setLanded(-1);
         setSheet(tapped.sheet);
-        make(tapped.change);
 
         // an open cell with nothing waiting opens the picker on it, as Gridlock's open slots do
         if (tapped.pick >= 0) {
@@ -207,8 +215,6 @@ export function BuildProvider({ open, children }: Props) {
         }
       },
       drop: (source, ended) => {
-        setArmed(null);
-
         // a drop over the watch where the panel covers no cell says so, as a refused one does
         if (ended.inside && !ended.target) {
           toast(NO_ROOM_HERE);
@@ -229,7 +235,7 @@ export function BuildProvider({ open, children }: Props) {
     screen,
     boxes,
     drag: pointer.drag,
-    armed,
+    landed,
     sheet,
     size,
     chips,
@@ -242,10 +248,10 @@ export function BuildProvider({ open, children }: Props) {
     pickSize: setSize,
     pickChip: (shape, chip) => setChips({ ...chips, [shape]: chip }),
     closeSheet: () => setSheet(-1),
+    // the picker opens over the sheet, so the sheet closes under it, and backing out of the picker opens it again
     swapFrom: (cell) => {
       setSheet(-1);
-      setArmed({ kind: 'swap', cell });
-      toast(SWAP_NEXT);
+      shell.dispatch({ type: 'pick', at: { cell, swap: true } });
     },
   };
 

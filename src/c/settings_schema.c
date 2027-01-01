@@ -292,7 +292,7 @@ _Static_assert(LCARS_SETUP_LEN >= (2 + 1) * 2 + (1 + 1) + (3 + 1) * 3 + 12 * 3 +
 typedef struct LcarsRoleSettings
 {
     uint8_t version;                     ///< the roles blob's own version
-    uint8_t night_mode;                  ///< a NightSchedMode, at sunset and sunrise or at the set times
+    uint8_t night_mode;                  ///< a NightSchedMode, never, at sunset and sunrise, or at the set times
     uint8_t night_start;                 ///< when night starts at the set times, in half hours from midnight
     uint8_t night_end;                   ///< when it ends, in half hours from midnight
     char    night_setup[LCARS_SETUP_LEN]; ///< the Night setup's code, or "0"
@@ -309,13 +309,14 @@ static LcarsRoleSettings s_roles;
 /// half hours in a day, the choices Night Starts and Night Ends offer
 #define HALF_HOURS 48
 
-// night starts at sunset and ends at sunrise to begin with, with six to six standing in until the
-// weather brings the sun's times. the codes start on "0" rather than empty, since the loader ignores an empty string sent for a
-// field whose default is not empty
+// night never comes until the wearer says when, with nine to seven ready for when they do. a watch that
+// already saved this blob keeps the mode it holds, so a Night setup that swapped at sunset still does.
+// the codes start on "0" rather than empty, since the loader ignores an empty string sent for a field
+// whose default is not empty
 static const SettingField s_role_fields[] = {
-    FACE_ENUM(APPEARANCE_NIGHT_MODE, LcarsRoleSettings, night_mode, NIGHT_SCHED_COUNT, NIGHT_SCHED_SOLAR),
-    FACE_ENUM(APPEARANCE_NIGHT_START, LcarsRoleSettings, night_start, HALF_HOURS, 36),
-    FACE_ENUM(APPEARANCE_NIGHT_END, LcarsRoleSettings, night_end, HALF_HOURS, 12),
+    FACE_ENUM(APPEARANCE_NIGHT_MODE, LcarsRoleSettings, night_mode, NIGHT_SCHED_COUNT, NIGHT_SCHED_OFF),
+    FACE_ENUM(APPEARANCE_NIGHT_START, LcarsRoleSettings, night_start, HALF_HOURS, 42),
+    FACE_ENUM(APPEARANCE_NIGHT_END, LcarsRoleSettings, night_end, HALF_HOURS, 14),
     FACE_TEXT(APPEARANCE_NIGHT_SETUP, LcarsRoleSettings, night_setup, "0"),
     FACE_TEXT(APPEARANCE_QUIET_SETUP, LcarsRoleSettings, quiet_setup, "0"),
 };

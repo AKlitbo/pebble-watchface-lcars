@@ -1,8 +1,8 @@
 /**
- * LCARS's app: Build underneath, with the watch, the Layout section, and Add Panels, and the Plugins, Look,
- * and Settings pages that open over it from the bar along the foot, all laid out by the shell's frame in the
- * LCARS skin. The Setups pill in the top bar opens the Setups sheet, and every edit lands in the setup it
- * has open. The plugin editor covers the Plugins page, or stands in its place when it opens from Build.
+ * LCARS's app: Build underneath, with the watch and Add Panels, and the Look, Plugins, and Settings pages that
+ * open over it from the bar along the foot, all laid out by the shell's frame in the LCARS skin. It opens on
+ * Look, where the frame style, the layout, and the theme are picked, and back from every other tab lands
+ * there. The Setups pill in the top bar opens the Setups sheet, and every edit lands in the setup it has open. The plugin editor covers the Plugins page, or stands in its place when it opens from Build.
  */
 
 import { useMemo, useRef } from 'preact/hooks';
@@ -18,13 +18,16 @@ import { useShell } from '../../paf/plugins/settings/app/context.tsx';
 import type { Section as PageSection } from '../../paf/plugins/settings/app/rows/page';
 import { SettingsRows } from '../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
 import { rowsShown } from '../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
-import { BACKUP_BYTES_MAX, backupApp } from './backup';
-import { BACKUP_EXPORT_SHEET, BackupShare } from './backup-share.tsx';
+import { useWide } from '../../paf/plugins/settings/app/wide';
+import { BACKUP_BYTES_MAX } from '../../paf/plugins/settings/app/backup/backup';
+import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
+import { backupApp } from './backup';
 import { BuildProvider } from './build/build.tsx';
 import { BuildHome } from './build/home.tsx';
 import { PanelSheet } from './build/panel-sheet.tsx';
+import { pinnedNow } from './build/pin';
 import { Ghost, WatchSection } from './build/watch.tsx';
-import { MODEL, NAME, UUID } from './face';
+import { MODEL, NAME, OPENS_ON, UUID } from './face';
 import type { LcarsAction, LcarsState } from './face';
 import { LookPage } from './look/look.tsx';
 import type { LcarsChange, LcarsFace } from './model/doc';
@@ -44,7 +47,7 @@ import './skin/skin.scss';
  * The sheets the app opens by id: the Setups sheet with its sharing, the backup's export, the picker, and the
  * plugin panels' import and export.
  */
-const SHEETS = { ...SETUP_SHEETS, [BACKUP_EXPORT_SHEET]: BackupShare, pick: PickSheet, import: PanelShare, export: PanelShare };
+const SHEETS = { ...SETUP_SHEETS, [BACKUP_EXPORT_SHEET]: BackupShareSheet, pick: PickSheet, import: PanelShare, export: PanelShare };
 
 /** What a save that left the setups out says, around its reason. */
 const REFUSED = { lead: 'Setups not saved.', tail: 'The watch keeps its last saved setups until then.' };
@@ -65,6 +68,7 @@ export function App() {
   const leave = useRef<LeaveCheck | null>(null);
   const notes = useMemo(() => pluginNotes(store.page.sections), [store.page]);
   const dispatch = useRef(store.dispatch);
+  const wide = useWide();
 
   dispatch.current = store.dispatch;
 
@@ -85,8 +89,9 @@ export function App() {
           refused={REFUSED}
           resting={state.editing !== null}
           undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
-          watch={{ view: <WatchSection />, pinned: true, card }}
+          watch={{ view: <WatchSection />, pinned: pinnedNow(store.doc.face.pin, wide), card }}
           home={<BuildHome />}
+          opensOn={OPENS_ON}
           tabs={tabsNow(store.doc.face, state.open, store.catalogue)}
           pages={pages}
           cover={pluginEditorCover(state, store.doc.face.library, leave)}

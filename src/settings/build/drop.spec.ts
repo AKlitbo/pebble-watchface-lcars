@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { applyChange } from '../model/apply';
+import { ALREADY_ON, applyChange } from '../model/apply';
 import { convert } from '../model/convert';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import {
@@ -17,6 +17,7 @@ import {
   ID_EMPTY,
   ID_FULL_STEPS,
   ID_HEART,
+  ID_HUMIDITY,
   ID_SENSORS,
   ID_STEPS,
   ID_TALL_HEART,
@@ -30,9 +31,10 @@ import {
   SLOT_RT,
 } from '../model/geometry';
 import { lcarsModel } from '../model/model';
-import { loadExport } from '../testing/fixtures';
+import { hubPanel, loadExport } from '../testing/fixtures';
 import { cellBoxes } from './cells';
 import type { Box } from './cells';
+import { NO_ROOM_ON_WATCH, PICK_SMALLER } from '../model/apply';
 import { dropChange, heldAt, heldPlace, landingAt, landingCell, tapCell, tapTile, visitAt, visitKey } from './drop';
 
 /** A fresh install's part: Stardate with the sensors block, the heart rate, and the steps in Setup 1. */
@@ -156,13 +158,14 @@ describe('a plugin panel tile', () => {
     expect(result).toEqual({ type: 'placePanel', setup: 0, tile, cell: SLOT_RT });
   });
 
-  /** Two plugin panels of one shape share a measuring id, so a tap on the second must arm it, not put the first down. */
-  test('tells two plugin panels of one shape apart on a tap', () => {
-    const armed = tapTile(null, 108, { kind: 'plugin', panel: 'p1' });
+  /** A tapped plugin tile goes in by its tile, so two plugin panels of one shape each place their own panel. */
+  test('places a tapped plugin tile as its tile in the first open slot', () => {
+    const face = after(fresh(), { type: 'clear', setup: 0, cell: SLOT_RT });
+    const tile = { kind: 'plugin' as const, panel: 'p2' };
 
-    const result = tapTile(armed, 108, { kind: 'plugin', panel: 'p2' });
+    const result = tapTile(face, 0, { kind: 'tile', id: ID_HEART, tile }).change;
 
-    expect(result).toEqual({ kind: 'tile', id: 108, tile: { kind: 'plugin', panel: 'p2' } });
+    expect(result).toEqual({ type: 'placePanel', setup: 0, tile, cell: SLOT_RT });
   });
 });
 
@@ -214,7 +217,7 @@ describe('a drag from the watch', () => {
 
     const result = change ? { face: applyChange(fresh(), change), undo: lcarsModel().offersUndo(change) } : null;
 
-    expect(result && [panels(result.face.face), result.face.note, result.undo]).toEqual([[ID_SENSORS, ID_EMPTY, ID_EMPTY, ID_STEPS], 'Panel removed', true]);
+    expect(result && [panels(result.face.face), result.face.note, result.undo]).toEqual([[ID_SENSORS, ID_EMPTY, ID_EMPTY, ID_STEPS], 'Removed Heart Rate', true]);
   });
 
   /** A panel let go back on its own cell went nowhere, so it makes no change and no undo step. */
@@ -226,91 +229,131 @@ describe('a drag from the watch', () => {
 });
 
 describe('a tap', () => {
-  /** A second tap on the waiting tile puts it down, so a wearer can change their mind. */
-  test('puts down a tile tapped twice', () => {
-    const result = tapTile(tapTile(null, ID_HEART), ID_HEART);
+  /** A tap puts the panel down at once in the first open slot, as on Gridlock, so a wearer who only taps never has to aim at the watch. */
+  test('places a tapped tile in the first open slot', () => {
+    const face = after(fresh(), { type: 'clear', setup: 0, cell: SLOT_RT });
+    const placed = tapTile(face, 0, { kind: 'tile', id: ID_HEART });
 
-    expect(result).toBeNull();
+    const result = [panels(after(face, placed.change)), placed.cell];
+
+    expect(result).toEqual([[ID_SENSORS, ID_EMPTY, ID_HEART, ID_STEPS], SLOT_RT]);
   });
 
-  /** A tile tapped then a cell tapped lands the way a drop there would, snapped to where it starts. */
-  test('places a waiting tile on the cell tapped next', () => {
-    const face = fresh();
+  /** A tall panel needs both cells of a column open, so it skips a column with one cell taken for the first that has both. */
+  test('places a tapped tall tile in the first column it fits', () => {
+    const face = after(after(fresh(), { type: 'clear', setup: 0, cell: SLOT_RT }), { type: 'clear', setup: 0, cell: SLOT_RB });
 
-    const result = tapCell(face, 0, { kind: 'tile', id: ID_WIDE_STEPS }, SLOT_RT, boxes(LAYOUT_STARDATE));
+    const result = panels(after(face, tapTile(face, 0, { kind: 'tile', id: ID_TALL_HEART }).change));
 
-    expect([panels(after(face, result.change)), result.armed]).toEqual([[ID_WIDE_STEPS, ID_EMPTY, ID_EMPTY, ID_STEPS], null]);
+    expect(result).toEqual([ID_SENSORS, ID_EMPTY, ID_TALL_HEART, ID_EMPTY]);
+  });
+
+  /** A tile with no open slot says so in Gridlock's words, and a bigger one points at a smaller size that might fit. */
+  test('refuses a tapped tall tile with no room and points at a smaller size', () => {
+    const face = after(fresh(), { type: 'clear', setup: 0, cell: SLOT_RT });
+
+    const result = tapTile(face, 0, { kind: 'tile', id: ID_TALL_HEART });
+
+    expect(result).toEqual({ change: null, cell: -1, note: NO_ROOM_ON_WATCH + PICK_SMALLER });
+  });
+
+  /** Gridlock turns away a panel already on the layout, so a tap on a tile marked On never adds a second copy. */
+  test('refuses a tapped tile already on the setup', () => {
+    const face = after(fresh(), { type: 'clear', setup: 0, cell: SLOT_RT });
+
+    const result = tapTile(face, 0, { kind: 'tile', id: ID_STEPS });
+
+    expect(result).toEqual({ change: null, cell: -1, note: ALREADY_ON });
+  });
+
+  /**
+   * A plugin tile marked On, tapped on a full setup, said there was no room. The wearer made room, tapped again,
+   * and only then heard that the panel was already on.
+   */
+  test('refuses a tapped plugin tile already on a full setup as already on', () => {
+    const tile = { kind: 'plugin' as const, panel: 'p1' };
+    const face = after({ ...fresh(), library: [hubPanel('p1', '1x2')] }, { type: 'placePanel', setup: 0, tile, cell: SLOT_RT });
+
+    const result = tapTile(face, 0, { kind: 'tile', id: ID_HEART, tile });
+
+    expect(result).toEqual({ change: null, cell: -1, note: ALREADY_ON });
+  });
+
+  /**
+   * The watch draws the clock once, so a tapped compact clock with the full clock on takes the full clock's
+   * place. Put in the first open slot instead, the clock jumped away from where the wearer had it, and on a
+   * full setup the tap said there was no room.
+   */
+  test('puts a tapped compact clock where the full clock was', () => {
+    const face = on(LAYOUT_TACTICAL);
+    const clock = look(face).panels.indexOf(ID_CLOCK);
+    const placed = tapTile(face, 0, { kind: 'tile', id: ID_CLOCK_COMPACT });
+
+    const result = [placed.cell, panels(after(face, placed.change)).indexOf(ID_CLOCK_COMPACT), panels(after(face, placed.change)).indexOf(ID_CLOCK)];
+
+    expect(result).toEqual([clock, clock, -1]);
+  });
+
+  /** A single is the smallest size, so its refusal has no smaller size to point at. */
+  test('refuses a tapped single tile on a full setup without pointing at a smaller size', () => {
+    const result = tapTile(fresh(), 0, { kind: 'tile', id: ID_HUMIDITY });
+
+    expect(result.note).toBe(NO_ROOM_ON_WATCH);
   });
 
   /** A tap on the lower half of a tall block opens the block's own sheet, the panel the watch keeps in the top cell. */
   test('opens the sheet of the panel covering the cell tapped', () => {
-    const result = tapCell(fresh(), 0, null, SLOT_LB, boxes(LAYOUT_STARDATE));
+    const result = tapCell(fresh(), 0, SLOT_LB);
 
     expect(result.sheet).toBe(SLOT_LT);
   });
 
-  /** An open slot has no panel to show, so a tap there with nothing waiting opens the picker to fill it, as on Gridlock. */
-  test('opens the picker on an empty cell with nothing waiting', () => {
+  /** An open slot has no panel to show, so a tap there opens the picker to fill it, as on Gridlock. */
+  test('opens the picker on an empty cell', () => {
     const face = after(fresh(), { type: 'clear', setup: 0, cell: SLOT_RT });
 
-    const result = tapCell(face, 0, null, SLOT_RT, boxes(LAYOUT_STARDATE));
+    const result = tapCell(face, 0, SLOT_RT);
 
-    expect(result).toEqual({ change: null, armed: null, sheet: -1, pick: SLOT_RT });
-  });
-
-  /** Swap on a panel's sheet waits for a second panel, and tapping one trades the two. */
-  test('swaps the waiting panel with the panel tapped next', () => {
-    const face = fresh();
-
-    const result = tapCell(face, 0, { kind: 'swap', cell: SLOT_RT }, SLOT_RB, boxes(LAYOUT_STARDATE));
-
-    expect(panels(after(face, result.change))).toEqual([ID_SENSORS, ID_EMPTY, ID_STEPS, ID_HEART]);
-  });
-
-  /** Tapping the waiting panel itself stops the swap rather than moving it onto itself. */
-  test('stops waiting when the waiting panel is tapped again', () => {
-    const result = tapCell(fresh(), 0, { kind: 'swap', cell: SLOT_LT }, SLOT_LB, boxes(LAYOUT_STARDATE));
-
-    expect(result).toEqual({ change: null, armed: null, sheet: -1, pick: -1 });
+    expect(result).toEqual({ sheet: -1, pick: SLOT_RT });
   });
 });
 
 describe('heldAt', () => {
   /**
-   * A swap waiting from a cell on Setup 1 named that cell on Setup 2 once the wearer opened it, so the next
-   * tap moved Setup 2's panel from there. Opening another setup has to let go of it.
+   * A panel's sheet open on a cell of Setup 1 would show Setup 2's panel in that cell once the wearer opened
+   * it, and its Remove would take that one off. Opening another setup has to let go of it.
    */
-  test('lets go of a waiting swap once another setup opens', () => {
+  test('lets go of an open panel sheet once another setup opens', () => {
     const face = fresh();
-    const held = { at: heldPlace(0, look(face)), value: { kind: 'swap' as const, cell: SLOT_RT } };
+    const held = { at: heldPlace(0, look(face)), value: SLOT_RT };
 
-    const result = heldAt(held, heldPlace(1, look(face)), null);
+    const result = heldAt(held, heldPlace(1, look(face)), -1);
 
-    expect(result).toBeNull();
+    expect(result).toBe(-1);
   });
 
-  /** Moving the setup from Tactical's twelve cells to Stardate's four left a swap from a cell Stardate has not got. */
-  test('lets go of a waiting swap once the setup moves to another layout', () => {
+  /** Moving the setup from Tactical's twelve cells to Stardate's four left a sheet open on a cell Stardate has not got. */
+  test('lets go of an open panel sheet once the setup moves to another layout', () => {
     const tactical = on(LAYOUT_TACTICAL);
-    const held = { at: heldPlace(0, look(tactical)), value: { kind: 'swap' as const, cell: 7 } };
+    const held = { at: heldPlace(0, look(tactical)), value: 7 };
 
-    const result = heldAt(held, heldPlace(0, look(fresh())), null);
+    const result = heldAt(held, heldPlace(0, look(fresh())), -1);
 
-    expect(result).toBeNull();
+    expect(result).toBe(-1);
   });
 
   /**
-   * A panel's sheet opened on Setup 1 popped open again once the wearer went to Setup 2 and back, and a
-   * waiting swap came back with it. Coming back is a new stay, so nothing held on the last one shows.
+   * A panel's sheet opened on Setup 1 popped open again once the wearer went to Setup 2 and back. Coming back is
+   * a new stay, so nothing held on the last one shows.
    */
-  test('lets go of a waiting swap once the wearer comes back to the setup it was made on', () => {
+  test('lets go of an open panel sheet once the wearer comes back to the setup it was made on', () => {
     const face = fresh();
     const first = visitAt({ place: '', count: 0 }, heldPlace(0, look(face)));
     const back = visitAt(visitAt(first, heldPlace(1, look(face))), heldPlace(0, look(face)));
-    const held = { at: visitKey(first), value: { kind: 'swap' as const, cell: SLOT_RT } };
+    const held = { at: visitKey(first), value: SLOT_RT };
 
-    const result = heldAt(held, visitKey(back), null);
+    const result = heldAt(held, visitKey(back), -1);
 
-    expect(result).toBeNull();
+    expect(result).toBe(-1);
   });
 });

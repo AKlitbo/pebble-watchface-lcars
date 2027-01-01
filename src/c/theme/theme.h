@@ -138,6 +138,7 @@ typedef struct
     GColor night;    ///< a lit daylight segment after dark
     GColor past;     ///< a chart's past hours
     GColor flash;    ///< the rule and the mark while a panel blinks
+    GColor hour;     ///< Orbit's hour block, the word colour, or the clock's where the frame's hour ring is the word colour
 } CultureColours;
 
 /**

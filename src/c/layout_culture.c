@@ -14,6 +14,7 @@
 
 #include "draw/fonts.h"
 #include "draw/text.h"
+#include "frame/block_dim.h"
 #include "ui/readouts.h"
 #include "widgets/widgets.h"
 #include "widgets/panels.h"
@@ -276,6 +277,8 @@ void layout_culture_engineering_chrome(GContext *ctx, const SquareCulture *cultu
  *
  * It goes over what is already on the screen, so it runs before anything is drawn on the block. The
  * block's slanted edges are smoothed with shades of their own, so a pixel right beside it dims with it.
+ * Both are found on the frame rather than the screen, so a panel drawn the block's colour beside the
+ * block is left alone, as block_dim_takes says.
  *
  * @param ctx The graphics context.
  * @param block A box round the block with the rail on the left.
@@ -295,36 +298,31 @@ static void dim_block(GContext *ctx, GRect block, int (*side)(int row), GRect wo
         return;
     }
 
-    // the smoothed edges go first, while the block still has the colour they are found by. an edge pixel
-    // that touches nothing of the block belongs to the border and stays as it is
-    for (int pass = 0; pass < 2; pass++)
+    for (int y = block.origin.y; y < block.origin.y + block.size.h; y++)
     {
-        for (int y = block.origin.y; y < block.origin.y + block.size.h; y++)
+        GBitmapDataRowInfo row = gbitmap_get_data_row_info(screen, y);
+
+        int left = side ? side(y) : block.origin.x;
+        GRect run = layout_on_rail(GRect(left, y, block.origin.x + block.size.w - left, 1));
+
+        for (int x = run.origin.x; x < run.origin.x + run.size.w; x++)
         {
-            GBitmapDataRowInfo over = gbitmap_get_data_row_info(screen, y - 1);
-            GBitmapDataRowInfo row = gbitmap_get_data_row_info(screen, y);
-            GBitmapDataRowInfo under = gbitmap_get_data_row_info(screen, y + 1);
-
-            int left = side ? side(y) : block.origin.x;
-            GRect run = layout_on_rail(GRect(left, y, block.origin.x + block.size.w - left, 1));
-
-            for (int x = run.origin.x; x < run.origin.x + run.size.w; x++)
+            if (x <= row.min_x || x >= row.max_x)
             {
-                if (x <= row.min_x || x >= row.max_x)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                bool on_block = row.data[x] == lit;
-                bool beside = row.data[x - 1] == lit || row.data[x + 1] == lit ||
-                              (x >= over.min_x && x <= over.max_x && over.data[x] == lit) ||
-                              (x >= under.min_x && x <= under.max_x && under.data[x] == lit);
-                bool edge = !on_block && beside && row.data[x] != GColorBlackARGB8;
+            BlockAround frame = {
+                .here = stardate_frame_colour(x, y),
+                .left = stardate_frame_colour(x - 1, y),
+                .right = stardate_frame_colour(x + 1, y),
+                .over = stardate_frame_colour(x, y - 1),
+                .under = stardate_frame_colour(x, y + 1),
+            };
 
-                if (pass == 0 ? edge : on_block)
-                {
-                    row.data[x] = unlit;
-                }
+            if (block_dim_takes(row.data[x], frame, lit))
+            {
+                row.data[x] = unlit;
             }
         }
     }

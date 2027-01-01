@@ -11,6 +11,12 @@
       "antonio.woff2": "resources/settings/antonio.woff2",
       "cards-emery": "resources/settings/cards/emery",
       "cards-gabbro": "resources/settings/cards/gabbro",
+      "masks-emery-frames": "resources/masks/emery/frames",
+      "masks-emery-panel": "resources/masks/emery/panel",
+      "masks-emery-watch": "resources/masks/emery/watch",
+      "masks-gabbro-frames": "resources/masks/gabbro/frames",
+      "masks-gabbro-panel": "resources/masks/gabbro/panel",
+      "masks-gabbro-watch": "resources/masks/gabbro/watch",
       "previews-emery-engineering": ".github/images/lcars-stardate/previews/engineering",
       "previews-emery-klingon-engineering": ".github/images/lcars-stardate/previews/klingon-engineering",
       "previews-emery-klingon-stardate": ".github/images/lcars-stardate/previews/klingon-stardate",
@@ -37,10 +43,7 @@
       "previews-gabbro-romulan-transporter": ".github/images/lcars-stardate/previews-round/romulan-transporter",
       "previews-gabbro-stardate": ".github/images/lcars-stardate/previews-round/stardate",
       "previews-gabbro-tactical": ".github/images/lcars-stardate/previews-round/tactical",
-      "previews-gabbro-transporter": ".github/images/lcars-stardate/previews-round/transporter",
-      "thumbs": "resources/thumbnails",
-      "thumbs-klingon": "resources/thumbnails/klingon",
-      "thumbs-romulan": "resources/thumbnails/romulan"
+      "previews-gabbro-transporter": ".github/images/lcars-stardate/previews-round/transporter"
     },
     "plugins": "paf/plugins/settings/page-plugins.ts",
     "tsconfig": "paf/plugins/settings/tsconfig.settings.json"
@@ -74,6 +77,7 @@
     "LOCATION_NAME",
     "LOCATION_USE_GPS",
     "LOCATION_GPS_FALLBACK",
+    "WEATHER_PROVIDER",
     "WEATHER_TEMPERATURE_UNIT",
     "WEATHER_WIND_UNIT",
     "CLOCK_DATE_FORMAT",
@@ -144,7 +148,8 @@
     "HEALTH_HRV_STILL",
     "HEALTH_HRV_WALK",
     "HEALTH_HRV_SETTLE",
-    "SETTINGS_PREVIEW"
+    "SETTINGS_PREVIEW",
+    "LAYOUT_PIN"
   ],
   "resources": {
     "media": [

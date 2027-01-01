@@ -52,14 +52,14 @@ describe('the folded page', () => {
 describe('settingsSections', () => {
   /**
    * The page follows Gridlock's order, so a wearer who knows Gridlock finds each section where they look.
-   * Bluetooth sat right after Stocks, and Location Settings above the Weather it serves.
+   * Bluetooth sat right after Stocks, and Weather Location above the Weather it serves.
    */
   test.each(['emery', 'gabbro'])('draws the sections in Gridlock\'s order on %s', (platform) => {
     const shown = settingsSections(readPage(config, platform, KEPT_TYPES).sections);
 
     const result = shown.map((section) => section.id);
 
-    expect(result).toEqual(['clock', 'weather', 'location-settings', 'calendar', 'stocks', 'health', 'animations', 'bluetooth']);
+    expect(result).toEqual(['clock', 'weather', 'weather-location', 'calendar', 'stocks', 'health', 'animations', 'bluetooth']);
   });
 
   /** The crypto mark under the stocks line has no words, and a page read in a browser drew it as an empty row under the plugin button. */

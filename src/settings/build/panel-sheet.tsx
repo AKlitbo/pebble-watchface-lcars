@@ -1,12 +1,15 @@
 /**
- * The sheet a tapped panel opens: its name, its picture, and Swap and Clear, with Edit first for a plugin panel
- * or a complication, which opens the plugin editor on it. On a watch with no heart rate sensor a heart rate
- * panel says what the watch draws in its place, and keeps the pick for a watch that has one.
+ * The sheet a tapped panel opens: its name and its picture, with Gridlock's foot. A plugin panel or a
+ * complication leads with the way into the plugin editor at the full width, then Swap Panel opens the picker in
+ * the panel's place and Remove takes it off with Undo on the toast. A complication says which one it follows
+ * and where to pick what it shows. On a watch with no heart rate sensor a heart rate panel says what the watch
+ * draws in its place, and keeps the pick for a watch that has one.
  */
 
 import { Sheet } from '../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins/page-state';
+import { complicationIs } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PickAt } from '../face';
 import { shapeOf } from '../model/geometry';
 import { panelOfId } from '../model/plugins';
@@ -36,6 +39,7 @@ export function PanelSheet() {
   const drawn = drawnReadout(id, build.platform);
   const swapped = Boolean(readout) && !hasHeartSensor(build.platform) && needsHeartSensor(id) && drawn;
   const shape = readout ? readout.shape : shapeOf(id);
+  const complication = plugin && plugin.complication !== undefined ? plugin.complication : null;
 
   return (
     <Sheet
@@ -43,35 +47,37 @@ export function PanelSheet() {
       light
       onClose={build.closeSheet}
       foot={
-        <>
+        <div class="lb-sheet-foot">
           {plugin && (
             <button
               type="button"
-              class="lb-sheet-button"
-              data-part="button"
+              class="lb-sheet-button is-primary"
+              data-part="button-primary"
               onClick={() => {
                 build.closeSheet();
                 shell.dispatch({ type: 'edit', id: plugin.id as string });
               }}
             >
-              Edit
+              {complication !== null ? 'Edit Complication' : 'Edit This Plugin Panel'}
             </button>
           )}
           <button type="button" class="lb-sheet-button" data-part="button" onClick={() => build.swapFrom(sheet)}>
-            Swap
+            ⇄ Swap Panel
           </button>
+          {/* the foot leaves room for one word, so the full name goes to a screen reader */}
           <button
             type="button"
-            class="lb-sheet-button"
+            class="lb-sheet-button is-danger"
             data-part="button"
+            aria-label="Remove from This Setup"
             onClick={() => {
               build.closeSheet();
               build.change({ type: 'clear', setup: open, cell: sheet });
             }}
           >
-            Clear
+            Remove
           </button>
-        </>
+        </div>
       }
     >
       <div
@@ -83,6 +89,19 @@ export function PanelSheet() {
       >
         <PanelPicture id={id} look={look} />
       </div>
+      {complication !== null && (
+        <div class="lb-sheet-card">
+          <p class="lb-sheet-line">
+            Follows Complication {complication} · {complicationIs(shell.catalogue, complication)}
+          </p>
+          <p class="lb-sheet-note">Pick what it shows in the Pebble app, under Watch Settings, Complications.</p>
+        </div>
+      )}
+      {plugin && complication === null && (
+        <div class="lb-sheet-card">
+          <p class="lb-sheet-line">A plugin panel. Its reading and header text are set in the plugin editor.</p>
+        </div>
+      )}
       {swapped && drawn && readout && (
         <p class="lb-sheet-note">
           This watch has no heart rate sensor, so it shows {drawn.name} here. A watch with one shows {readout.name}.

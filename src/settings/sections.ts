@@ -26,7 +26,7 @@ export const KEPT_TYPES = ['slotBuilder', 'setupLibrary', 'themePreview'];
  * defaults work untouched. Animations is LCARS's own and sits with them, ahead of Bluetooth, which closes
  * the page as on Gridlock. A section not named here follows in page order.
  */
-const SETTINGS_ORDER = ['clock', 'weather', 'location-settings', 'calendar', 'stocks', 'health', 'animations', 'bluetooth'];
+const SETTINGS_ORDER = ['clock', 'weather', 'weather-location', 'calendar', 'stocks', 'health', 'animations', 'bluetooth'];
 
 /** A section's place in SETTINGS_ORDER, with the ones it does not name after all of those. */
 function placeOf(section: Section): number {

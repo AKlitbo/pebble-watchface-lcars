@@ -57,8 +57,9 @@ app.startPebbleApp({
     // a Distance Unit never saved starts on the Steps Readout unit, so the Distance Goal Bar matches the steps
     distanceUnit,
     // the five saved setups are the settings page's own. the watch wears its three looks from their own keys,
-    // so the library would spend about 600 bytes of every save and preview for nothing
-    phoneOnlyKeys(['APPEARANCE_SETUPS']),
+    // so the library would spend about 600 bytes of every save and preview for nothing. the watch pin is
+    // how the page looks, which the watch has no use for
+    phoneOnlyKeys(['APPEARANCE_SETUPS', 'LAYOUT_PIN']),
   ],
   pluginTexts: PLUGIN_TEXTS,
 });

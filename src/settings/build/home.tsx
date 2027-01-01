@@ -1,10 +1,9 @@
 /**
- * The Build page's cards beside the watch: the Layout section over Add Panels, in one column, so a wide
- * screen keeps both beside the docked watch.
+ * The Build page's card beside the watch: Add Panels, straight under the watch on a phone, so a tile dragged
+ * up onto it has no other card to cross. The layout is picked on Look with the frame style and the theme.
  */
 
 import { AddPanelsSection } from './add-panels.tsx';
-import { LayoutSection } from './layout-section.tsx';
 
 /**
  * The home page's cards, for under BuildProvider.
@@ -14,7 +13,6 @@ import { LayoutSection } from './layout-section.tsx';
 export function BuildHome() {
   return (
     <div class="lb-home">
-      <LayoutSection />
       <AddPanelsSection />
     </div>
   );

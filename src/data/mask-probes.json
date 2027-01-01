@@ -1,0 +1,95 @@
+{
+  "A": {
+    "theme": {
+      "label_color": "#55ff00",
+      "panel_accent": "#00aa00",
+      "bar_cap": "#5500ff",
+      "bar_body": "#00ff00",
+      "segment_lit": "#0055aa",
+      "night_lit": "#aa00aa",
+      "past_hours": "#ff00ff",
+      "bar_flash": "#55ffff"
+    },
+    "culture": {
+      "word": "#ff5500",
+      "rule": "#55ff55",
+      "mark": "#0000aa",
+      "clock": "#5555ff",
+      "reading": "#aa0000",
+      "lit": "#00ffaa",
+      "top": "#ffff55",
+      "unlit": "#aaaaff",
+      "block": "#00aa55",
+      "off": "#aaffaa",
+      "off_word": "#ff0055",
+      "frame": "#0000ff",
+      "segment": "#ff55ff",
+      "night": "#00aaff",
+      "past": "#aaaa00",
+      "flash": "#ffff00",
+      "hour": "#000055"
+    }
+  },
+  "B": {
+    "theme": {
+      "label_color": "#ff00ff",
+      "panel_accent": "#00ff55",
+      "bar_cap": "#ffaaff",
+      "bar_body": "#aaffff",
+      "segment_lit": "#ff00aa",
+      "night_lit": "#00aaaa",
+      "past_hours": "#005555",
+      "bar_flash": "#ffffaa"
+    },
+    "culture": {
+      "word": "#5500ff",
+      "rule": "#55ffaa",
+      "mark": "#0055ff",
+      "clock": "#00aa00",
+      "reading": "#ff0000",
+      "lit": "#55ff00",
+      "top": "#aa55ff",
+      "unlit": "#0000aa",
+      "block": "#ffaa55",
+      "off": "#00ffff",
+      "off_word": "#aaff55",
+      "frame": "#55aaff",
+      "segment": "#00ff00",
+      "night": "#ff0055",
+      "past": "#00ffff",
+      "flash": "#0000ff",
+      "hour": "#000055"
+    }
+  },
+  "C": {
+    "theme": {
+      "label_color": "#ff0055",
+      "panel_accent": "#550000",
+      "bar_cap": "#ffaa55",
+      "bar_body": "#0000ff",
+      "segment_lit": "#aaaa00",
+      "night_lit": "#aa55ff",
+      "past_hours": "#ffaaff",
+      "bar_flash": "#ff00ff"
+    },
+    "culture": {
+      "word": "#55aaff",
+      "rule": "#aa0055",
+      "mark": "#ff5500",
+      "clock": "#00aaaa",
+      "reading": "#ffff55",
+      "lit": "#00ffff",
+      "top": "#ff0000",
+      "unlit": "#0055ff",
+      "block": "#55ffff",
+      "off": "#55ff00",
+      "off_word": "#000055",
+      "frame": "#ff55aa",
+      "segment": "#ffff00",
+      "night": "#00ff55",
+      "past": "#aa00ff",
+      "flash": "#5500aa",
+      "hour": "#0000aa"
+    }
+  }
+}

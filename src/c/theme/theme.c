@@ -6,6 +6,10 @@
 
 #include "settings_schema.h"
 
+#if defined(DEV_MODE) && DEV_MODE
+#include "dev/dev_probes.h"
+#endif
+
 /** @brief One theme's colours, each one the Pebble-64 colour its frame artwork carries. */
 typedef struct
 {
@@ -20,64 +24,80 @@ typedef struct
     GColor past;    ///< a chart's past hours, the bar's body, or light grey where that is white or dark grey
     GColor flash;   ///< a panel header while it blinks, white unless the header is white already
     GColor slat;    ///< a lit gauge slat on a culture's layout, the bar's body, or light grey where that is dark grey
+    GColor hour;    ///< Orbit's hour block on a culture's layout, the label, or white where the hour ring is the label's colour
 } ThemeColours;
 
 // every theme's row, in theme setting order. a bar drawn from here sits on the same pixels as the chrome
 // round it
 // the second line of a row is what the panels light and blink in. an unlit segment, a dark slat, and an hour with no
 // reading are all dark grey, and the hour now is white, so a lit one that would match those takes a grey
-// or the accent instead and still stands out
+// or the accent instead and still stands out. Orbit's hour block on a culture's layout takes the label's
+// colour, or white in the themes whose frame draws the hour ring round it in that colour already
 static const ThemeColours s_themes[LCARS_THEME_COUNT] = {
     // Classic
     {GColorChromeYellow, GColorBabyBlueEyes, GColorLavenderIndigo, GColorBabyBlueEyes, GColorOrange, GColorPictonBlue,
-     GColorBabyBlueEyes, GColorLavenderIndigo, GColorBabyBlueEyes, GColorWhite, GColorBabyBlueEyes},
+     GColorBabyBlueEyes, GColorLavenderIndigo, GColorBabyBlueEyes, GColorWhite, GColorBabyBlueEyes, GColorChromeYellow},
     // Lower Decks
     {GColorChromeYellow, GColorRajah, GColorRajah, GColorOrange, GColorOrange, GColorChromeYellow,
-     GColorOrange, GColorRajah, GColorOrange, GColorWhite, GColorOrange},
+     GColorOrange, GColorRajah, GColorOrange, GColorWhite, GColorOrange, GColorWhite},
     // PADD
     {GColorChromeYellow, GColorLiberty, GColorCadetBlue, GColorLiberty, GColorPictonBlue, GColorPictonBlue,
-     GColorLiberty, GColorCadetBlue, GColorLiberty, GColorWhite, GColorLiberty},
+     GColorLiberty, GColorCadetBlue, GColorLiberty, GColorWhite, GColorLiberty, GColorChromeYellow},
     // Nemesis Blue
     {GColorChromeYellow, GColorRajah, GColorBlue, GColorBlueMoon, GColorOrange, GColorPictonBlue,
-     GColorBlueMoon, GColorBlue, GColorBlueMoon, GColorWhite, GColorBlueMoon},
+     GColorBlueMoon, GColorBlue, GColorBlueMoon, GColorWhite, GColorBlueMoon, GColorChromeYellow},
     // Classic Mono
     {GColorLightGray, GColorWhite, GColorDarkGray, GColorWhite, GColorLightGray, GColorLightGray,
-     GColorWhite, GColorLightGray, GColorLightGray, GColorDarkGray, GColorWhite},
+     GColorWhite, GColorLightGray, GColorLightGray, GColorDarkGray, GColorWhite, GColorWhite},
     // Lower Decks Mono
     {GColorLightGray, GColorWhite, GColorWhite, GColorDarkGray, GColorLightGray, GColorLightGray,
-     GColorWhite, GColorWhite, GColorLightGray, GColorWhite, GColorLightGray},
+     GColorWhite, GColorWhite, GColorLightGray, GColorWhite, GColorLightGray, GColorWhite},
     // PADD Mono
     {GColorLightGray, GColorWhite, GColorDarkGray, GColorDarkGray, GColorLightGray, GColorLightGray,
-     GColorWhite, GColorLightGray, GColorLightGray, GColorWhite, GColorLightGray},
+     GColorWhite, GColorLightGray, GColorLightGray, GColorWhite, GColorLightGray, GColorWhite},
     // Voyager
     {GColorChromeYellow, GColorChromeYellow, GColorBlueMoon, GColorLiberty, GColorChromeYellow, GColorLiberty,
-     GColorLiberty, GColorBlueMoon, GColorLiberty, GColorWhite, GColorLiberty},
+     GColorLiberty, GColorBlueMoon, GColorLiberty, GColorWhite, GColorLiberty, GColorChromeYellow},
     // Voyager Mono
     {GColorLightGray, GColorWhite, GColorDarkGray, GColorLightGray, GColorWhite, GColorLightGray,
-     GColorLightGray, GColorLightGray, GColorLightGray, GColorWhite, GColorLightGray},
+     GColorLightGray, GColorLightGray, GColorLightGray, GColorWhite, GColorLightGray, GColorWhite},
     // Deep Space Nine
     {GColorChromeYellow, GColorRajah, GColorRoseVale, GColorPurpureus, GColorRoseVale, GColorChromeYellow,
-     GColorPurpureus, GColorRoseVale, GColorPurpureus, GColorWhite, GColorPurpureus},
+     GColorPurpureus, GColorRoseVale, GColorPurpureus, GColorWhite, GColorPurpureus, GColorWhite},
     // Defiant
     {GColorChromeYellow, GColorRajah, GColorRoseVale, GColorRajah, GColorMelon, GColorPurpureus,
-     GColorRajah, GColorRoseVale, GColorRajah, GColorWhite, GColorRajah},
+     GColorRajah, GColorRoseVale, GColorRajah, GColorWhite, GColorRajah, GColorChromeYellow},
     // Borg Replica
     {GColorMayGreen, GColorMintGreen, GColorMayGreen, GColorIslamicGreen, GColorIslamicGreen, GColorMintGreen,
-     GColorIslamicGreen, GColorMayGreen, GColorIslamicGreen, GColorWhite, GColorIslamicGreen},
+     GColorIslamicGreen, GColorMayGreen, GColorIslamicGreen, GColorWhite, GColorIslamicGreen, GColorMayGreen},
     // Klingon Replica
     {GColorChromeYellow, GColorRed, GColorOrange, GColorDarkCandyAppleRed, GColorRed, GColorRed,
-     GColorDarkCandyAppleRed, GColorOrange, GColorDarkCandyAppleRed, GColorWhite, GColorDarkCandyAppleRed},
+     GColorDarkCandyAppleRed, GColorOrange, GColorDarkCandyAppleRed, GColorWhite, GColorDarkCandyAppleRed, GColorChromeYellow},
     // Cardassian Replica
     {GColorCyan, GColorCyan, GColorRoseVale, GColorVividCerulean, GColorMediumSpringGreen, GColorMelon,
-     GColorVividCerulean, GColorRoseVale, GColorVividCerulean, GColorWhite, GColorVividCerulean},
+     GColorVividCerulean, GColorRoseVale, GColorVividCerulean, GColorWhite, GColorVividCerulean, GColorCyan},
     // Romulan Replica
     {GColorMediumSpringGreen, GColorMediumSpringGreen, GColorRoseVale, GColorMayGreen, GColorMediumSpringGreen, GColorVividCerulean,
-     GColorMayGreen, GColorRoseVale, GColorMayGreen, GColorWhite, GColorMayGreen},
+     GColorMayGreen, GColorRoseVale, GColorMayGreen, GColorWhite, GColorMayGreen, GColorMediumSpringGreen},
 };
 
-/** @brief A theme's row, with Classic's for a number past the end. */
+#if defined(DEV_MODE) && DEV_MODE
+// the mask walks' probe colours, which only a dev build carries. it needs ThemeColours from above
+#include "dev/mask_probes.g.h"
+#endif
+
+/** @brief A theme's row, with Classic's for a number past the end, or its probe's on a mask walk step. */
 static const ThemeColours *colours_of(uint8_t theme)
 {
+#if defined(DEV_MODE) && DEV_MODE
+    int probe = dev_probe_of(theme);
+
+    if (probe >= 0 && probe < MASK_PROBE_COUNT)
+    {
+        return &MASK_PROBE_THEMES[probe];
+    }
+#endif
+
     return &s_themes[theme < LCARS_THEME_COUNT ? theme : 0];
 }
 
@@ -168,6 +188,8 @@ static CultureColours klingon_colours_for_theme(uint8_t theme)
             .block = GColorRed, .off = GColorBulgarianRose, .off_word = GColorDarkCandyAppleRed, .frame = GColorRed,
             // the panels light in the gauges' orange, and after dark in the rules' red to tell night from day
             .segment = GColorOrange, .night = GColorRed, .past = GColorOrange, .flash = GColorWhite,
+            // its frame draws Orbit's hour ring red, so the hour block takes the clock's amber to stand out
+            .hour = GColorChromeYellow,
         };
     }
 
@@ -179,6 +201,7 @@ static CultureColours klingon_colours_for_theme(uint8_t theme)
         .reading = colours->label, .lit = colours->slat, .top = colours->accent, .unlit = GColorDarkGray,
         .block = colours->block, .off = GColorDarkGray, .off_word = GColorDarkGray, .frame = colours->frame,
         .segment = colours->segment, .night = colours->night, .past = colours->past, .flash = colours->flash,
+        .hour = colours->hour,
     };
 }
 
@@ -204,12 +227,22 @@ static CultureColours romulan_colours_for_theme(uint8_t theme)
         .frame = GColorTiffanyBlue,
         // the panels light in the gauges' aquamarine, and after dark in the rules' blue to tell night from day
         .segment = GColorMediumAquamarine, .night = GColorTiffanyBlue, .past = GColorMediumAquamarine,
-        .flash = GColorWhite,
+        .flash = GColorWhite, .hour = GColorMediumAquamarine,
     };
 }
 
 CultureColours culture_colours_for_theme(Culture culture, uint8_t theme)
 {
+#if defined(DEV_MODE) && DEV_MODE
+    // a probe gives every culture role a colour of its own, rather than one taken from its theme row
+    int probe = dev_probe_of(theme);
+
+    if (probe >= 0 && probe < MASK_PROBE_COUNT)
+    {
+        return MASK_PROBE_CULTURES[probe];
+    }
+#endif
+
     // the LCARS layouts draw in their own colours and never ask, so only Romulan's differ from Klingon's
     return culture == CULTURE_ROMULAN ? romulan_colours_for_theme(theme) : klingon_colours_for_theme(theme);
 }

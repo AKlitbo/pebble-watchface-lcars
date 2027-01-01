@@ -199,6 +199,8 @@ const THEME_OPTIONS = [
 ];
 
 const config = buildConfig({
+  // the settings app draws its own title and no lead line or search hints
+  ownPage: true,
   // the Day setup's look, which the settings app's model writes from the setup the watch wears by day.
   // the theme row is spelled out here rather than handed to buildConfig's theme shorthand, since that
   // puts it first
@@ -361,6 +363,9 @@ const config = buildConfig({
           'defaultValue': LOOK_DEFAULTS.APPEARANCE_SETUPS,
         },
         ...nightScheduleItems(),
+        // whether the Build watch stays in view while the page scrolls, "1" for pinned. it starts unpinned,
+        // and the phone keeps it for the page alone
+        { 'type': 'hiddenStore', 'messageKey': 'LAYOUT_PIN', 'defaultValue': '0' },
       ],
     },
     animationSection(),
@@ -489,7 +494,7 @@ const PLUGIN_SECTIONS: ClayConfigItem[] = [
 
 /**
  * Links Weather Enhanced under the Data Source, and puts the Calendar and Stocks sections after
- * Location Settings, so each kind of panel that needs a plugin is set up beside the weather. The settings
+ * Weather Location, so each kind of panel that needs a plugin is set up beside the weather. The settings
  * app's Settings page draws them after Weather.
  *
  * @param items The page, changed in place.

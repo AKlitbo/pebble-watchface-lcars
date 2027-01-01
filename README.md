@@ -73,8 +73,8 @@ A setup saves a full look: layout, mirror state, panels, gauges, power core, Bar
 | Save, Load, and Clear | Store up to 5 setups, load any saved row back into the editor, or clear a slot. Rows preview their look and auto-name from their layout and theme (tap to rename). |
 | Night Setup | Saved setup activated automatically at night (default: None). |
 | Quiet Time Setup | Saved setup activated during Quiet Time, overriding Night Setup (default: None). |
-| Night Comes | When Night Setup activates: **At Sunset & Sunrise** (default, using weather data) or **At Custom Times**. Shown once a Night Setup is assigned. |
-| Night Starts and Night Ends | Custom switch times (defaults: 18:00 and 06:00). At Sunset & Sunrise also uses them as a fallback until weather data provides sun times. |
+| Swap Day & Night Setups | When Night Setup activates: **Never** (default), **At Sunset & Sunrise** (using weather data), or **At Custom Times**. |
+| Night Starts and Night Ends | Custom switch times (defaults: 21:00 and 07:00). At Sunset & Sunrise also uses them as a fallback until weather data provides sun times. |
 
 ### Animations
 
@@ -129,12 +129,12 @@ The four HRV settings appear while an HRV panel is on your layout or in your Nig
 | Wind Speed Unit | km/h (default), mph, knots, or m/s. |
 | Data Source | Open-Meteo (default) or Pebble App: Preferred Source (see [Weather Sources](#weather-sources)). Defaults to the plugin on fresh installs when one is active. |
 
-### Location Settings
+### Weather Location
 
 | Setting | What It Does |
 | :-- | :-- |
 | Enable Phone GPS | Uses your phone's GPS for local weather (default: Off). |
-| Fallback to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
+| Fall Back to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
 | Manual Location | City used for weather when GPS is off or unavailable. |
 
 **Plugins This Face Supports:** An expandable section at the bottom of the settings page lists all tested plugins and marks which ones are installed on your phone.

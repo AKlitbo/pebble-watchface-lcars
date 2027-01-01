@@ -1,11 +1,24 @@
-// a Plugin panel's picture fills the box it is drawn in, on the watch, a tile, a card, or a picker row, with
-// the watch's black behind it so its words read as they do on the wrist
+// a Plugin panel's picture fills the box it is drawn in, on the watch, a tile, a card, or a picker row. On the
+// watch it lies over the frame layer one to one, and anywhere else it draws its own black
 
 .lp-preview {
   display: block;
   width: 100%;
   height: 100%;
-  // a cell a little off the picture's proportions leaves room either side, which stays the watch's black
+  overflow: visible;
+}
+
+// on the watch and in the panel's sheet the picture lies over the frame layer under it, both filling the
+// panel's box, with black in the frame's place until it paints
+.lb-cell > .lp-preview,
+.lb-look-panel > .lp-preview,
+.lb-sheet-picture > .lp-preview,
+.lp-ground {
+  position: absolute;
+  inset: 0;
+}
+
+.lp-ground {
   background: #000000;
 }
 

@@ -7,11 +7,13 @@ import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import { BACKUP_FORMAT } from '../../../paf/plugins/settings/app/backup/backup';
 import { ShareSheet } from '../../../paf/plugins/settings/app/components/share-sheet/share-sheet.tsx';
 import { newPanelId } from '../../../paf/plugins/settings/app/plugins/model';
+import { withControls } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { importPanels } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsAction, LcarsState } from '../face';
 import type { LcarsChange, LcarsFace } from '../model/doc';
+import { LCARS_CONTROLS } from '../model/plugins';
 import { LCARS_SIZES } from './plugin-ports';
 
 /** What the sheet says. */
@@ -96,7 +98,11 @@ export function readPanelImport(library: readonly LibraryPanel[], text: string):
   const refused = [...sized.refused, ...result.refused].map((each) => each.name + ': ' + each.reason).join(' ');
   const taken = result.taken.length === 0 ? 'Took no panels.' : result.taken.length === 1 ? 'Took 1 panel.' : 'Took ' + result.taken.length + ' panels.';
 
-  return { library: result.taken.length > 0 ? (result.library as LibraryPanel[]) : null, words: (taken + ' ' + refused).trim() };
+  // a panel from a face that offers a header, a border, or colours comes in at the defaults, as LCARS draws it.
+  // the import adds the panels it takes after the library's own
+  const brought = (result.library as LibraryPanel[]).map((panel, index) => (index >= library.length ? withControls(panel, LCARS_CONTROLS) : panel));
+
+  return { library: result.taken.length > 0 ? brought : null, words: (taken + ' ' + refused).trim() };
 }
 
 /**

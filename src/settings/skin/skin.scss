@@ -22,14 +22,29 @@
   --sa-ink-off: #8a8aa4;
   --sa-accent: #ffaa00;
   --sa-accent-press: #ffaa55;
+  --sa-accent-ink: #ffaa00;
   --sa-accent-tint: rgba(255, 170, 0, 0.2);
+  // the card just edited, faint so a greyed Place still reads on it
+  --sa-edited-tint: rgba(255, 170, 0, 0.08);
+  // room each side of a tile's name line, so its ✓ On mark stays clear of the tile's rounded edge
+  --sa-tile-name-inset: 4px;
+  // a select's arrow, in Rajah
+  --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23ffaa55'/%3E%3C/svg%3E");
   --sa-on-accent: #000000;
   --sa-picked: #ffaa55;
+  // a note that only informs takes the frame's lilac, so it never reads as a Chrome Yellow warning
+  --sa-info-line: #aaaaff;
+  --sa-info-tint: rgba(170, 170, 255, 0.12);
   --sa-danger-line: #ff5500;
   --sa-danger-ink: #ff5555;
   --sa-warn: #ffaa00;
   --sa-warn-tint: rgba(255, 170, 0, 0.1);
   --sa-backdrop: none;
+  // the words that sit on the page rather than a card, such as the alert strip and the editor's readings bar
+  --sa-strip: #000000;
+  // the save state's words on a warn or danger block
+  --sa-on-warn: #000000;
+  --sa-on-danger: #000000;
   --sa-font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   // Antonio is the watch's own lettering, loaded through the skin's fonts. the condensed system faces stand
   // in until it lands
@@ -63,6 +78,13 @@
   --lcars-tab-4: #55aaff;
   --lcars-tab-on: #ffaa00;
   --lcars-tab-ink: #000000;
+
+  // the size and area blocks, the tab blocks' colours muted so the picked Chrome Yellow one stands out. the
+  // skin spec checks the black words on each
+  --lcars-size-1: #8888cc;
+  --lcars-size-2: #9966cc;
+  --lcars-size-3: #cc8888;
+  --lcars-size-4: #4d88cc;
 }
 
 // a bar's run to the right edge: the body colour, a gap of black, then a rounded cap
@@ -111,12 +133,110 @@
   text-transform: uppercase;
 }
 
-// a round block in the frame's blue with a black mark, a target tall to the finger but drawn the LINK lamp's
-// height, so the top row reads as one run of pills
+// a square colour block like a tab bar block: its name at the bottom right in black, a small line at the top
+// left where the tab bar puts its number, and the picked one Chrome Yellow. the fill is an inset shadow, as
+// the tab blocks' is, since the shell's hover and press fills land on the background
+@mixin size-block($picked, $height: 52px) {
+  --lcars-size: var(--lcars-size-1);
+
+  // the name sits at the bottom right and a small line at the top left. a block keeps room for about five
+  // letters, so with large text a strip wraps onto a second row rather than squeezing its names
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 3.6em;
+  min-height: $height;
+  margin: 0;
+  padding: 6px 8px 7px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 0 0 0 999px var(--lcars-size);
+  color: var(--lcars-tab-ink);
+  font-family: var(--sa-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  text-align: right;
+  text-transform: uppercase;
+
+  &:nth-of-type(4n + 2) {
+    --lcars-size: var(--lcars-size-2);
+  }
+
+  &:nth-of-type(4n + 3) {
+    --lcars-size: var(--lcars-size-3);
+  }
+
+  &:nth-of-type(4n) {
+    --lcars-size: var(--lcars-size-4);
+  }
+
+  &#{$picked} {
+    --lcars-size: var(--lcars-tab-on);
+
+    border: 0;
+    background: none;
+    box-shadow: inset 0 0 0 999px var(--lcars-size);
+    color: var(--lcars-tab-ink);
+    font-weight: 700;
+  }
+
+  // a size it cannot take rests in Undo's resting colours. the selector matches the weight of the shell's
+  // own disabled chip, whose thin edge would otherwise take the place of the fill
+  &:disabled:not([aria-pressed='true']):not([aria-checked='true']):not([aria-selected='true']) {
+    --lcars-size: var(--lcars-rest);
+
+    box-shadow: inset 0 0 0 999px var(--lcars-size);
+    color: var(--lcars-rest-ink);
+  }
+
+  &:active:not(:disabled) {
+    filter: brightness(0.85);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--lcars-tab-ink);
+    outline-offset: -6px;
+  }
+}
+
+// a size block's small line, at the top left where the tab bar puts its number. it wraps onto a second line
+// rather than being cut, since a size tab's On Watch note can run longer than its block
+@mixin size-block-key {
+  order: -1;
+  align-self: flex-start;
+  margin-bottom: auto;
+  color: inherit;
+  font-family: var(--sa-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+// a strip of size blocks, sharing its width evenly, with the tab bar's gap between and round them
+@mixin size-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-tab-gap);
+  padding: var(--sa-tab-gap);
+  border: 0;
+}
+
+// a round block in the frame's blue with a black mark. the top bar stretches it to the Setups pill's height,
+// and it fills that height edge to edge, so the top row reads as one run of pills
 @mixin lamp-block {
   position: relative;
-  width: $target;
-  height: $target;
+  width: 48px;
+  min-height: $target;
   border: 0;
   background: none;
   color: var(--sa-on-accent);
@@ -126,8 +246,8 @@
   &::before {
     content: '';
     position: absolute;
-    inset: 4px 0;
-    border-radius: 18px;
+    inset: 0;
+    border-radius: 24px;
     background: var(--lcars-body);
     z-index: -1;
   }
@@ -192,12 +312,12 @@
     isolation: isolate;
   }
 
-  // the open setup's name over its jobs, with a Rajah caret. the name takes what room the row has left, and
-  // a long one runs onto a second line rather than losing its theme to the cut
+  // the open setup's name over its jobs, with a Rajah caret. the pill keeps one height whatever the name, as
+  // Gridlock's does. the name takes what room Undo, Redo, and the save state leave, and a long one is cut
+  // short on its one line
   [data-part='library-pill'] {
     gap: 8px;
-    height: auto;
-    min-height: 52px;
+    height: 52px;
     padding: 4px 12px 4px 16px;
     border: 2px solid #34344a;
     border-radius: 26px;
@@ -207,12 +327,8 @@
   [data-part='library-name'] {
     @include pill-words(18px);
 
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
     color: var(--sa-ink);
     line-height: 1.15;
-    white-space: normal;
   }
 
   [data-part='library-jobs'] {
@@ -233,18 +349,22 @@
   }
 
   // the watch's LINK lamp, resting in the frame's blue. its edge follows the words, so the lamp turns amber
-  // or red with the save
-  [data-part='save-state'] {
+  // or red with the save. the tone in the selector outweighs the shell's solid block, which is two classes
+  // the flex row drops the space before the tick, so the gap puts it back
+  [data-part='save-state'][data-tone] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.3em;
     min-width: 0;
-    height: 36px;
+    min-height: 36px;
     margin-left: 0;
     padding: 0 12px;
     border: 2px solid currentColor;
-    border-radius: 18px;
+    border-radius: 26px;
+    background: none;
     color: var(--lcars-body);
+    line-height: normal;
     font-family: var(--sa-font-display);
     font-size: 14px;
     font-weight: 600;
@@ -265,9 +385,11 @@
   [data-part='section'] {
     --lcars-rail: var(--lcars-frame);
 
+    // the space under the head matches the space at the foot, so the rail ends as far under the last piece
+    // as the first sits under the bar, on every page
     position: relative;
     margin: 0 0 16px;
-    padding: 0 2px 12px 8px;
+    padding: 0 2px 6px 8px;
     border: 0;
     border-radius: 18px 18px 18px 0;
 
@@ -323,7 +445,7 @@
     gap: 3px;
     align-items: center;
     min-height: 22px;
-    margin: 0 0 10px 13px;
+    margin: 0 0 6px 13px;
     background: var(--sa-page);
     border-radius: 0 11px 11px 0;
 
@@ -358,6 +480,8 @@
     white-space: nowrap;
   }
 
+  // a pushed page's head is one LCARS bar a target tall: the back button as its rounded start cap, the title
+  // in Chrome Yellow on the black after it, then the run to a rounded end cap
   [data-part='page-head'] {
     gap: 3px;
     align-items: center;
@@ -367,10 +491,79 @@
 
       align-self: stretch;
     }
+
+    // with a ⋯ at its end the ⋯ is the cap, so the run stops square at it
+    &:has([data-part='more-button'])::after {
+      min-width: 8px;
+      background: var(--lcars-body);
+      border-radius: 0;
+    }
   }
 
+  // a long panel name gives way before the bar does, so the end cap always stays on the screen, and the
+  // shell's title cuts it short with an ellipsis
   [data-part='page-label'] {
     @include bar-words(25px);
+
+    flex: 0 1 auto;
+    align-self: stretch;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 6px 0 0;
+  }
+
+  // the start cap, in the cap colour with a black mark, lit Chrome Yellow under the finger
+  [data-part='page-back'] {
+    align-self: stretch;
+    width: $target;
+    border-radius: 22px 0 0 22px;
+    background: var(--lcars-cap);
+    color: var(--lcars-tab-ink);
+    font-size: 30px;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--lcars-body);
+      }
+    }
+
+    &:active {
+      background: var(--sa-accent);
+    }
+  }
+
+  // a ⋯ is a pill like the other buttons, in the display face
+  [data-part='more-button'] {
+    border-width: 2px;
+    font-family: var(--sa-font-display);
+    font-size: 20px;
+  }
+
+  // in a page's head the ⋯ is the bar's end cap, the same block as the back button at the other end
+  [data-part='page-head'] [data-part='more-button'] {
+    width: 56px;
+    min-height: $target;
+    border: 0;
+    border-radius: 0 22px 22px 0;
+    background: var(--lcars-cap);
+    color: var(--lcars-tab-ink);
+    font-size: 22px;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--lcars-body);
+      }
+    }
+
+    &:active,
+    &[aria-expanded='true'] {
+      background: var(--sa-accent);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--lcars-tab-ink);
+      outline-offset: -6px;
+    }
   }
 
   // a row's name in Rajah, as the watch letters its labels, and a group's heading in Chrome Yellow
@@ -401,8 +594,11 @@
     letter-spacing: 0.8px;
   }
 
+  // the skin sets only a chip's sides, so a chip the shell gives room above and below keeps it, such as a
+  // plugin editor Style choice, whose drawing would otherwise touch the pill's top edge
   [data-part='chip'] {
-    padding: 0 16px;
+    padding-right: 16px;
+    padding-left: 16px;
     box-shadow: inset 0 0 0 2px var(--sa-line-control);
     font-size: 16px;
     letter-spacing: 0.5px;
@@ -411,6 +607,16 @@
     &[aria-pressed='true'],
     &[aria-checked='true'] {
       box-shadow: inset 0 0 0 2px var(--sa-accent);
+    }
+  }
+
+  // on a narrow phone the palette's group chips draw tighter, as the shell's own rule has them, so they take
+  // a row less and the first tiles reach the screen with the watch. each stays a full target tall
+  [data-part='palette-sizes'] + [data-part='tab-box'] [data-part='chip'] {
+    @media (max-width: 400px) {
+      padding-right: 7px;
+      padding-left: 7px;
+      font-size: 14px;
     }
   }
 
@@ -426,9 +632,7 @@
     padding: 0 40px 0 20px;
     border-width: 2px;
     border-radius: 23px;
-    background: var(--sa-inset)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23ffaa55'/%3E%3C/svg%3E")
-      no-repeat right 18px center / 12px 8px;
+    background: var(--sa-inset) var(--sa-caret) no-repeat right 18px center / 12px 8px;
   }
 
   // a text box is a pill too, in the body face, since what is typed is the wearer's own words
@@ -480,23 +684,25 @@
     border-radius: 18px;
   }
 
-  // the size tabs are a row of pills, the picked one lit Chrome Yellow. the span under a size's name takes
-  // the pill's ink, so it reads black on the lit one
+  // the size tabs are a row of square blocks like the tab bar's, the picked one Chrome Yellow, with the size's
+  // span small at the top left. the span has no part of its own, so it is found as the tab's span
+  [data-part='palette-sizes'] {
+    @include size-strip;
+  }
+
   [data-part='size-tab'] {
-    @include pill-words(17px);
+    @include size-block('[aria-pressed="true"]');
 
-    border: 2px solid #3a3a52;
-    border-radius: 22px;
-    box-shadow: none;
-
-    > * {
-      color: inherit;
+    // five blocks share the row, Presets with the sizes, so a narrow phone draws them smaller and lets them
+    // narrow past the block's least width. at 360 px each comes to about 57 px, one row for all five
+    @media (max-width: 400px) {
+      min-width: 0;
+      padding: 6px 5px 7px;
+      font-size: 15px;
     }
 
-    &[aria-pressed='true'] {
-      border-color: var(--sa-accent);
-      background: var(--sa-accent);
-      color: var(--sa-on-accent);
+    > span {
+      @include size-block-key;
     }
   }
 
@@ -519,35 +725,99 @@
     letter-spacing: 0.5px;
   }
 
-  // a panel's size tabs are the palette's pills, the picked one lit Chrome Yellow, with the size's grid and
-  // its On Watch note under the name in the pill's own ink
+  // a tile held back, such as one with no room on the layout, rests its name in the held back grey, so it
+  // reads apart from the tiles a tap places
+  [data-part='tile'][aria-disabled='true'] [data-part='tile-name'] {
+    color: var(--sa-ink-off);
+  }
+
+  // a panel's size tabs are the palette's blocks, the picked one Chrome Yellow, with the size's span and its
+  // On Watch note small at the top left
   [data-part='size-tabs'] {
-    gap: 6px;
-    border: 0;
+    @include size-strip;
+
     background: none;
   }
 
   [data-part='size-tabs-tab'] {
+    @include size-block('[aria-selected="true"]');
+  }
+
+  [data-part='size-tabs-mark'] {
+    @include size-block-key;
+  }
+
+  // the Plugins & Complications page's two tabs are the same blocks, the one showing Chrome Yellow
+  [data-part='area-tabs'] {
+    @include size-strip;
+
+    background: none;
+  }
+
+  [data-part='area-tabs-tab'] {
+    @include size-block('[aria-pressed="true"]', 48px);
+  }
+
+  // the plugin editor's size choices are the same blocks, with the size's grid at the top left
+  :has(> [data-part='size-chip']) {
+    @include size-strip;
+
+    padding: 0;
+  }
+
+  [data-part='size-chip'] {
+    @include size-block('[aria-pressed="true"]');
+  }
+
+  [data-part='size-chip-key'] {
+    @include size-block-key;
+  }
+
+  // the editor's header choices stay pills, with the picked one lit Chrome Yellow
+  [data-part='header-chip'] {
     @include pill-words(16px);
 
     border: 2px solid #3a3a52;
     border-radius: 22px;
     background: var(--sa-card);
+    box-shadow: none;
     color: var(--sa-ink-2);
 
-    &[aria-selected='true'] {
+    &[aria-pressed='true'] {
       border-color: var(--sa-accent);
       background: var(--sa-accent);
       color: var(--sa-on-accent);
     }
   }
 
-  [data-part='size-tabs-mark'] {
-    color: inherit;
-    font-family: var(--sa-font);
-    font-size: 12px;
-    letter-spacing: 0;
-    text-transform: none;
+  // the Setups sheet's five setups are square blocks like the size tabs, the open one Chrome Yellow, each
+  // with its number over its name or jobs at the bottom right. five share the row, so a block gives up the
+  // size tab's least width. the shell writes the jobs in ink-2, which the block turns black, since the
+  // near white reads at about 2.5 to 1 on the muted blocks
+  [data-part='library-tab'] {
+    @include size-block('[aria-pressed="true"]');
+
+    --sa-ink-2: var(--lcars-tab-ink);
+
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 6px 7px;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  // a group of Replace With starters is headed in Chrome Yellow capitals, with its help under it
+  [data-part='starter-heading'] {
+    color: var(--sa-accent);
+    font-family: var(--sa-font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  [data-part='starter-help'] {
+    color: var(--sa-ink-muted);
   }
 
   // a Header or Border switch is a pill too, its word in capitals, lit Chrome Yellow when on. the shell's
@@ -665,6 +935,32 @@
     font-weight: 700;
   }
 
+  // the plugin editor's Cancel and Done ride on black over a dark edge, as the tab bar does
+  [data-part='editor-foot'] {
+    background: var(--sa-page);
+    border-top: 2px solid var(--lcars-edge);
+  }
+
+  // the strip under the top bar while the watch is out of reach or a save was refused, its words in the
+  // display face over a thick bar of its tone, as the watch's own warnings read
+  [data-part='status-alert'] {
+    border-left-width: 10px;
+    font-family: var(--sa-font-display);
+    font-size: 15px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  // a backup part's checkbox is a small square block, lit Chrome Yellow when ticked
+  [data-part='tick-box'] {
+    border: 2px solid var(--sa-line-control);
+    border-radius: 0;
+  }
+
+  [data-part='tick'][aria-checked='true'] [data-part='tick-box'] {
+    border-color: var(--sa-accent);
+  }
+
   [data-part='toast'] {
     min-height: 54px;
     padding: 4px 4px 4px 20px;
@@ -696,6 +992,12 @@
     padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
     background: var(--sa-page);
     border-top: 2px solid var(--lcars-edge);
+
+    // a phone under 380 px gives each block a few px more, which the tighter names below need
+    @media (max-width: 379px) {
+      padding-right: 6px;
+      padding-left: 6px;
+    }
   }
 
   // each block is painted as an inset shadow rather than a fill, since the shell's hover and press fills
@@ -708,7 +1010,7 @@
     justify-content: flex-end;
     gap: 0;
     min-height: 52px;
-    padding: 0 10px 7px;
+    padding: 0 6px 7px;
     border: 0;
     box-shadow: inset 0 0 0 999px var(--lcars-tab);
     color: var(--lcars-tab-ink);
@@ -736,8 +1038,21 @@
 
       box-shadow: inset 0 0 0 999px var(--lcars-tab);
       color: var(--lcars-tab-ink);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
+    }
+
+    // the names are sized for Antonio's width and for the wider condensed face standing in while it loads,
+    // so SETTINGS stays whole in either. under 380 px they draw smaller to stay whole down to 320 px
+    @media (max-width: 379px) {
+      padding-right: 4px;
+      padding-left: 4px;
+      font-size: 15px;
+      letter-spacing: 0;
+
+      &[aria-current='page'] {
+        font-size: 16px;
+      }
     }
 
     &:active {
@@ -766,6 +1081,23 @@
 
   [data-part='tab-icon'] {
     display: none;
+  }
+
+  // a tab's count is a small black pill beside its number, in the block's own colour, where Gridlock's rides
+  // beside its drawing
+  [data-part='tab-badge'] {
+    top: 5px;
+    left: 30px;
+    min-width: 20px;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--lcars-tab-ink);
+    color: var(--lcars-tab);
+    font-family: var(--sa-font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
   }
 }
 

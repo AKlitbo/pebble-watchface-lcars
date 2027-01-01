@@ -5,11 +5,18 @@
  * A wrong match changes what the watch shows on the wearer's first unrelated save, so each state the
  * conversion meets is pinned against a literal library: which setup holds Day, every name, every code,
  * and both roles. The saved settings come from testing/exports/, one file a state.
+ *
+ * Swap Day & Night Setups opens on Never where 2.1.1 swapped at sunset, so a 2.1.1 phone with a Night setup and no
+ * night schedule saved has to open on the schedule its watch runs, while a fresh install opens on Never.
  */
 
 import { describe, test, expect } from 'vitest';
-import { convert, readDayKeys } from './convert';
+import config from '../../pkjs/config';
+import { readPage } from '../../../paf/plugins/settings/app/rows/page';
+import { readSettings } from '../../../paf/plugins/settings/app/store/values';
+import { convert, readDayKeys, withClayNightSchedule } from './convert';
 import { NONE } from './library';
+import { KEPT_TYPES } from '../sections';
 import { loadExport, shown } from '../testing/fixtures';
 
 // the panels each family starts on, as setup codes list them
@@ -235,6 +242,18 @@ describe('convert', () => {
 
     expect(shown(result.face)).toEqual({ setups: [{ name: '', code: CLASSIC }, null, null, null, null], day: 0, night: NONE, quiet: NONE });
   });
+
+  /**
+   * A real 2.1.1 phone that never saved a setup. The day look has no row to match, so it goes into Setup 1
+   * with Day, or the page opens with no Day setup and the watch's Transporter is lost on the first save.
+   */
+  test('puts a real phone\'s day look into Setup 1 when no setup was saved', () => {
+    const values = loadExport('user-daily-2.1.1');
+
+    const result = convert(values);
+
+    expect(shown(result.face)).toEqual({ setups: [{ name: '', code: '6,3,0,72,64,72|22,21,69,20,35,20,20,20' }, null, null, null, null], day: 0, night: NONE, quiet: NONE });
+  });
 });
 
 describe('readDayKeys', () => {
@@ -306,5 +325,92 @@ describe('readDayKeys', () => {
 
     expect(result.look).toEqual({ layout: 3, mirrored: false, theme: 9, labels: 1, gaugeLeft: 69, gaugeRight: 65, core: 72, panels: [23, 20, 0, 1, 53, 20, 20, 20] });
     expect(result.mirrors).toEqual({ stardate: true, tactical: false, engineering: false });
+  });
+});
+
+describe('withClayNightSchedule', () => {
+  /** What the page opens each night row on, from the saved settings as the host hands them over. */
+  function nightRows(values: Record<string, unknown>) {
+    const settings = readSettings(readPage(config, 'emery', KEPT_TYPES), withClayNightSchedule(values));
+
+    return { mode: settings.APPEARANCE_NIGHT_MODE, start: settings.APPEARANCE_NIGHT_START, end: settings.APPEARANCE_NIGHT_END };
+  }
+
+  /**
+   * A 2.1.1 watch with a Night setup and no word on the schedule swaps at sunset. Opening on the new Never
+   * would stop that night look on the wearer's first save, so the page keeps the schedule the watch runs.
+   */
+  test('keeps sunset and sunrise for a 2.1.1 save with a Night setup and no night mode', () => {
+    const values = loadExport('synthetic-daily');
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: '1', start: '36', end: '12' });
+  });
+
+  /** A fresh install has nothing to keep, so it opens on Never at 21:00 and 07:00, as Gridlock does. */
+  test('opens a fresh install on Never', () => {
+    const values = loadExport('synthetic-fresh-install');
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: 0, start: 42, end: 14 });
+  });
+
+  /** With no Night setup the schedule does nothing, so a wearer who gives Night out later meets the new default. */
+  test('leaves the schedule on the new defaults while no Night setup is saved', () => {
+    const values = loadExport('synthetic-never-saved');
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: 0, start: 42, end: 14 });
+  });
+
+  /**
+   * The Clay page saved every row, so a 2.1.1 phone with no Night setup still holds the old defaults. They were
+   * never picked, so the page opens on Never, and the watch has no Night setup to stop swapping to.
+   */
+  test('opens on Never for a 2.1.1 save with no Night setup and the old defaults', () => {
+    const values = { ...loadExport('synthetic-never-saved'), APPEARANCE_NIGHT_MODE: '1', APPEARANCE_NIGHT_START: '36', APPEARANCE_NIGHT_END: '12' };
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: 0, start: 42, end: 14 });
+  });
+
+  /** A real 2.1.1 phone with no Night setup still holds the old defaults, and the page has to open it on Never too. */
+  test('opens a real 2.1.1 phone with no Night setup on Never', () => {
+    const values = loadExport('user-daily-2.1.1');
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: 0, start: 42, end: 14 });
+  });
+
+  /** A time the wearer moved off the old default is their own, so it stays even with no Night setup. */
+  test('keeps a schedule the wearer changed with no Night setup', () => {
+    const values = { ...loadExport('synthetic-never-saved'), APPEARANCE_NIGHT_MODE: '2', APPEARANCE_NIGHT_START: '40', APPEARANCE_NIGHT_END: '12' };
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: '2', start: '40', end: '12' });
+  });
+
+  /** The settings app saves every row, so a sunset schedule it saved was a pick, and taking it off would lose it. */
+  test('keeps the old defaults the settings app saved', () => {
+    const values = { APPEARANCE_SETUPS: '{"v":2,"setups":[],"day":0,"night":-1,"quiet":-1}', APPEARANCE_NIGHT_MODE: '1', APPEARANCE_NIGHT_START: '36', APPEARANCE_NIGHT_END: '12' };
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: '1', start: '36', end: '12' });
+  });
+
+  /** A Never the wearer saved beside a Night setup is their pick, so it must never read as missing. */
+  test('keeps a saved Never beside a Night setup', () => {
+    const values = { ...loadExport('synthetic-daily'), APPEARANCE_NIGHT_MODE: '0' };
+
+    const result = nightRows(values);
+
+    expect(result).toEqual({ mode: '0', start: '36', end: '12' });
   });
 });

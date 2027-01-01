@@ -10,8 +10,10 @@ BUILD = targets/spec
 # each spec's include folders and sources
 plugin_ids = -Isrc/c src/c/ops/plugin_ids.spec.c
 plugin_slots = -Isrc/c -Ipaf/c/core src/c/ops/plugin_slots.spec.c src/c/ops/plugin_slots.c paf/c/core/wire/readings_panels.c
+block_dim = -Isrc/c src/c/frame/block_dim.spec.c src/c/frame/block_dim.c
+plugin_word = -Isrc/c -Ipaf/c/core src/c/ops/plugin_word.spec.c src/c/ops/plugin_word.c
 
-SPECS = plugin_ids plugin_slots
+SPECS = plugin_ids plugin_slots block_dim plugin_word
 
 .PHONY: spec unity $(SPECS)
 .DEFAULT_GOAL := spec

@@ -263,6 +263,29 @@ export const ID_FULL_HRV = 106;
 export const ID_FULL_HRV_TUNING = 107;
 
 /**
+ * Each heart rate or HRV panel and the panel that stands in for it on a watch with no heart rate sensor. It
+ * sits here rather than in watch.ts so the mask tools can read it under node.
+ */
+export const HEART_STAND_INS: Array<[number, number]> = [
+  [ID_HEART, ID_HUMIDITY],
+  [ID_FULL_HEART, ID_FULL_STEPS],
+  [ID_WIDE_HEART, ID_WIDE_STEPS],
+  [ID_TALL_HEART, ID_TALL_STEP_GOAL],
+  [ID_TALL_HEART_HOURS, ID_TALL_STEPS_HOURS],
+  [ID_HRV, ID_ACTIVE],
+  [ID_HRV_TREND, ID_CALORIES],
+  [ID_HRV_NIGHT, ID_SLEEP],
+  [ID_TALL_HRV, ID_TALL_ACTIVE_GOAL],
+  [ID_TALL_HRV_HOURS, ID_TALL_STEPS_HOURS],
+  [ID_TALL_HEART_HRV, ID_TALL_STEP_GOAL],
+  [ID_TALL_HRV_STATES, ID_TALL_SLEEP_GOAL],
+  [ID_WIDE_HRV, ID_WIDE_STEPS],
+  [ID_WIDE_HRV_RECENT, ID_WIDE_ACTIVE_GOAL],
+  [ID_FULL_HRV, ID_FULL_STEPS],
+  [ID_FULL_HRV_TUNING, ID_FULL_STEPS],
+];
+
+/**
  * The first Plugin panel id, the watch's PLUGIN_IDS_FIRST. The Plugin panels take four runs of sixteen
  * ids from here, single, tall, wide, and full, and a panel's place in its run is its watch number, so
  * 108 is a single panel on watch number 0 and 171 a full one on number 15.

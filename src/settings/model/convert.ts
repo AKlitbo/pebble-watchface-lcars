@@ -11,13 +11,89 @@
 
 import { LABELS_COUNT, NO_SETUP, THEME_COUNT, decodeSetup } from './codec';
 import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_PICK, DEFAULT_SLOTS, DEFAULT_THEME, LOOK_DEFAULTS } from './defaults';
+import { PIN_KEY } from './doc';
 import type { LcarsFace, SavedSetup } from './doc';
 import { ID_COUNT, LAYOUT_COUNT, SLOT_KEYS, STARDATE_GRID, gridFor, layoutOfPick } from './geometry';
-import { NONE, SETUP_COUNT, readDay, readLibrary, rebuildFromCodes } from './library';
+import { LIBRARY_VERSION_DAY, NONE, SETUP_COUNT, readDay, readLibrary, rebuildFromCodes } from './library';
 import type { Family, Look, MirrorFamily } from './look';
 import { FAMILY_LAYOUT, MIRROR_KEYS, familyOf, lookOf, mirrorFamilyOf, sameLook } from './look';
 import { parseList, sanitize } from './panels';
-import { readChoice, readSwitch, readText } from './values';
+import { readChoice, readSwitch, readText, unwrap } from './values';
+
+/**
+ * The night schedule a 2.1.1 watch runs when the wearer never set it: At Sunset & Sunrise, with 18:00 and
+ * 06:00 standing in until the weather brings the sun's times. The settings app opens on Never with 21:00 and
+ * 07:00, and these are the values that keep a wearer moving from the Clay page on the schedule they had.
+ */
+export const CLAY_NIGHT_SCHEDULE: Record<string, string> = {
+  APPEARANCE_NIGHT_MODE: '1',
+  APPEARANCE_NIGHT_START: '36',
+  APPEARANCE_NIGHT_END: '12',
+};
+
+/** Whether the saved library was written by the Clay page, or is not there at all, rather than by the settings app. */
+function fromClayPage(values: Record<string, unknown>): boolean {
+  try {
+    const parsed = JSON.parse(readText(values, 'APPEARANCE_SETUPS', '') || '{}');
+
+    return !parsed || parsed.v !== LIBRARY_VERSION_DAY;
+  } catch (error) {
+    return true;
+  }
+}
+
+/**
+ * The saved settings with the night schedule as the settings app should open on it, for a phone moving from
+ * the Clay page.
+ *
+ * Swap Day & Night Setups, which 2.1.1 called Night Comes, went from At Sunset & Sunrise to Never. While a
+ * Night setup is saved, a key the phone never saved takes the value the watch used for it, so the page opens
+ * on the schedule the watch runs and the next save writes it as the wearer's own. Opening on Never there would stop the night look on the first save.
+ *
+ * With no Night setup the schedule does nothing. The Clay page saved every row whether the wearer touched it
+ * or not, so a schedule still on all three of its old defaults was never picked, and it is taken off so the
+ * page opens on the new defaults. The first save then writes those, and nothing on the watch changes, since it
+ * has no Night setup to swap to. The settings app saves every row too, which is why that only happens while
+ * the library is still the Clay page's, and why a Never the wearer kept is never read as missing.
+ *
+ * @param values The settings the phone keeps, some still wrapped as `{ value }`.
+ * @return The same values when there is nothing to do, or a copy with the schedule filled in or taken off.
+ */
+export function withClayNightSchedule(values: Record<string, unknown>): Record<string, unknown> {
+  const keys = Object.keys(CLAY_NIGHT_SCHEDULE);
+  const saved = (key: string) => unwrap(values[key]);
+
+  if (!fromClayPage(values)) {
+    return values;
+  }
+
+  if (!decodeSetup(readText(values, 'APPEARANCE_NIGHT_SETUP', NO_SETUP))) {
+    const untouched = keys.every((key) => saved(key) !== undefined && String(saved(key)).trim() === CLAY_NIGHT_SCHEDULE[key]);
+
+    if (!untouched) {
+      return values;
+    }
+
+    const cleared = { ...values };
+
+    keys.forEach((key) => delete cleared[key]);
+    return cleared;
+  }
+
+  const missing = keys.filter((key) => saved(key) === undefined);
+
+  if (missing.length === 0) {
+    return values;
+  }
+
+  const filled = { ...values };
+
+  missing.forEach((key) => {
+    filled[key] = CLAY_NIGHT_SCHEDULE[key];
+  });
+
+  return filled;
+}
 
 /** A family that keeps its panels as one list. */
 export type ListFamily = Exclude<Family, 'stardate'>;
@@ -187,7 +263,7 @@ export function convert(values: Record<string, unknown>): Converted {
   }
 
   return {
-    face: { setups, day, night: library.night, quiet: library.quiet, families: keys.families, mirrors: keys.mirrors, rails: keys.rails, library: [] },
+    face: { setups, day, night: library.night, quiet: library.quiet, families: keys.families, mirrors: keys.mirrors, rails: keys.rails, library: [], pin: readText(values, PIN_KEY, '0') === '1' },
     replaced,
   };
 }

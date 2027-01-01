@@ -7,7 +7,7 @@
 import { budgetOf } from '../../../paf/plugins/settings/app/plugins/budget';
 import { showsComplication } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { complicationPanel, complicationReason, newComplicationPanel, tileReason } from '../../../paf/plugins/settings/app/plugins/model';
-import { complicationIs, isAssigned, stampedTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import { ASSIGN_IT, complicationIs, isAssigned, stampedTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsFace } from '../model/doc';
@@ -15,14 +15,16 @@ import { gridFor, panelsOf, spanOf } from '../model/geometry';
 import type { Shape } from '../model/geometry';
 import type { Look } from '../model/look';
 import { SHAPE_SIZES, idOfNumber, layoutIds, placedIn } from '../model/plugins';
-import { COMPLICATIONS, NO_ROOM, PLUGINS } from './palette';
+import { ALL, COMPLICATIONS, NO_ROOM, PLUGINS } from './palette';
 
 /** One complication or plugin panel tile. */
 export interface PanelTileView {
   key: string;
   title: string;
-  /** A second line, such as what a complication shows. */
+  /** A second line, such as Plugin panel. */
   line: string;
+  /** What a screen reader says for it, when the title is cut short. */
+  spoken?: string;
   /** What it places. */
   tile: PanelTile;
   /** The panel its picture draws: the library's own, or a stand in for a complication with none at the size. */
@@ -43,15 +45,21 @@ export interface PanelTilesInput {
 }
 
 /**
- * The tiles under the Complications or the Plugins chip at a shape. A complication the Pebble app has nothing
- * assigned to is left out, since it would place an empty panel.
+ * The library's tiles under a chip at a shape: the complications under Complications, the plugin panels under
+ * Plugins, and both under All, which shows them after the face's own readouts as Gridlock's does. A
+ * complication the Pebble app has nothing assigned to is greyed with where to assign it, since it would place
+ * an empty panel.
  *
  * @param input The part, the open setup's look, the phone's picks, and the readings in use.
  * @param shape The size tab's shape.
- * @param chip The chip, Complications or Plugins.
- * @return The tiles, or none for any other chip.
+ * @param chip The chip.
+ * @return The tiles, or none for a chip of the face's own readouts.
  */
 export function panelTilesFor(input: PanelTilesInput, shape: Shape, chip: string): PanelTileView[] {
+  if (chip === ALL) {
+    return [...panelTilesFor(input, shape, COMPLICATIONS), ...panelTilesFor(input, shape, PLUGINS)];
+  }
+
   const { face, look, catalogue } = input;
   const size = SHAPE_SIZES[shape];
   const placed = placedIn(face.library, look.panels);
@@ -62,16 +70,16 @@ export function panelTilesFor(input: PanelTilesInput, shape: Shape, chip: string
   const noRoom = span.cols > grid.cols || span.rows > grid.rows ? NO_ROOM : undefined;
 
   if (chip === COMPLICATIONS) {
-    return [1, 2, 3, 4, 5]
-      .filter((number) => isAssigned(catalogue, number))
-      .map((number) => {
-        const panel = complicationPanel(face.library, number, size) || newComplicationPanel(face.library, number, size, '');
-        const on = showsComplication(face.library, placed, number);
-        const view: PanelTileView = { key: 'c' + number, title: 'Complication ' + number, line: complicationIs(catalogue, number), tile: stampedTile(catalogue, number, size), panel, placed: on };
-        const reason = on ? undefined : noRoom || complicationReason(face.library, number, size, budget);
+    return [1, 2, 3, 4, 5].map((number) => {
+      const panel = complicationPanel(face.library, number, size) || newComplicationPanel(face.library, number, size, '');
+      const on = showsComplication(face.library, placed, number);
+      const is = complicationIs(catalogue, number);
+      // the tile is narrow, so it shows C1 and the full name is what a screen reader says
+      const view: PanelTileView = { key: 'c' + number, title: 'C' + number + ' · ' + is, line: '', spoken: 'Complication ' + number + ', ' + is, tile: stampedTile(catalogue, number, size), panel, placed: on };
+      const reason = !isAssigned(catalogue, number) ? ASSIGN_IT : on ? undefined : noRoom || complicationReason(face.library, number, size, budget);
 
-        return reason ? { ...view, reason } : view;
-      });
+      return reason ? { ...view, reason } : view;
+    });
   }
 
   if (chip === PLUGINS) {

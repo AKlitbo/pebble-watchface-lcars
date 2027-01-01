@@ -688,14 +688,10 @@ static void draw_area(GContext *ctx, int area, const uint8_t *ids, const int8_t 
         chrome.bare[slot] = entry->bare;
         chrome.blink[slot] = anim_blink_lit(area_ids[slot]);
 
-        // a Plugin panel's word is its reading's, and the wearer can give its bar a colour or take it off
+        // a Plugin panel's word is its reading's
         if (plugin_id_is(area_ids[slot]))
         {
-            PluginChrome plugin;
-            panel_plugin_chrome(area_ids[slot], &plugin);
-            chrome.label[slot] = plugin.label;
-            chrome.accent[slot] = plugin.accent;
-            chrome.bare[slot] = plugin.bare;
+            chrome.label[slot] = panel_plugin_word(area_ids[slot]);
         }
     }
 

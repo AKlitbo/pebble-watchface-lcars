@@ -10,19 +10,21 @@ import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
 import type { LcarsToast } from './face';
 import { App } from './lcars-app.tsx';
+import { withClayNightSchedule } from './model/convert';
 import type { LcarsChange, LcarsFace } from './model/doc';
 import { withDistanceUnit } from './rules';
 import { KEPT_TYPES } from './sections';
 
 /**
  * The host with the Distance Unit rule run over what it opens with, so a browser host, which folds the page
- * with none of the phone's features, opens on the same unit the phone would.
+ * with none of the phone's features, opens on the same unit the phone would. A phone moving from the Clay
+ * page also keeps the night schedule its watch runs, rather than opening on the new Never.
  *
  * @param host The phone, or the browser host in a browser.
  * @return The same host.
  */
 export function ruledHost(host: Host): Host {
-  return { ...host, getSettings: () => host.getSettings().then(withDistanceUnit) };
+  return { ...host, getSettings: () => host.getSettings().then((opened) => withDistanceUnit({ ...opened, values: withClayNightSchedule(opened.values) })) };
 }
 
 /**

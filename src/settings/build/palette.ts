@@ -8,8 +8,11 @@
  * wide panel on Engineering's single column.
  */
 
+import { joinNames } from '../../../paf/plugins/settings/app/words';
+import { GROUP_ICONS } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
+import type { GroupIconName } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import { ID_EMPTY, cellCount, gridFor, onceGroup, panelsOf, spanOf } from '../model/geometry';
-import type { Shape } from '../model/geometry';
+import type { Grid, Shape } from '../model/geometry';
 import type { LcarsChange } from '../model/doc';
 import type { Look } from '../model/look';
 import { sanitize } from '../model/panels';
@@ -17,6 +20,7 @@ import { presetFor } from '../model/presets';
 import { hasHeartSensor, needsHeartSensor } from '../model/watch';
 import { READOUTS } from './catalogue';
 import type { Readout } from './catalogue';
+import { layoutName } from './layouts';
 
 /** A tab over the palette: one for each shape, then Presets. */
 export type Tab = Shape | 'presets';
@@ -52,46 +56,23 @@ export const PLUGINS = 'Plugins';
 /** The chip holding every tile at a size. */
 export const ALL = 'All';
 
+/** A chip with the settings plugin's shared drawing for its kind, so it looks like every other face's. */
+function shared(name: GroupIconName): Group {
+  return { name, iconColor: GROUP_ICONS[name].iconColor, iconSvg: GROUP_ICONS[name].iconSvg };
+}
+
 /**
- * Each chip's drawing, drawn in the group's colour while not picked. The Health pulse is cut out of the
- * heart in the chip's own fill.
+ * Each chip's drawing, drawn in the group's colour while not picked. A kind every face has takes the shared
+ * drawing, and LCARS draws Calendar, Finance, and Music, which only it has, the same way.
  */
 export const GROUPS: Group[] = [
-  {
-    name: COMPLICATIONS,
-    iconColor: '#ffaa00',
-    iconSvg: '<path fill="currentColor" d="M10 2h4v6h8v4h-4v4h2v6h-5v-6h-6v6H4v-6h2v-4H2V8h8z"/>',
-  },
-  {
-    name: PLUGINS,
-    iconColor: '#99ccff',
-    iconSvg: '<path fill="currentColor" d="M9 2h2v5h2V2h2v5h2v5a5 5 0 0 1-4 4.9V22h-2v-5.1A5 5 0 0 1 7 12V7h2z"/>',
-  },
-  {
-    name: 'Health',
-    iconColor: '#ff7766',
-    iconSvg: '<path fill="currentColor" d="M12 21.2s-7.6-4.7-9.7-9.5C.8 8.3 2.9 4.3 6.7 4.3c2.2 0 3.7 1.2 4.6 2.6.9-1.4 2.4-2.6 4.6-2.6 3.8 0 5.9 4 4.4 7.4-2.1 4.8-8.3 9.5-8.3 9.5z"/><path fill="none" stroke="var(--pf-icon-cut)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2.6 12.2h4.3l1.6-3.2 2.6 6.2 2-4.1h8.3"/>',
-  },
-  {
-    name: 'Weather',
-    iconColor: '#99ccff',
-    iconSvg: '<circle fill="currentColor" cx="16.4" cy="7.4" r="3.6" opacity=".55"/><path fill="currentColor" d="M6.2 20.2a4.2 4.2 0 0 1-.6-8.4 5.6 5.6 0 0 1 10.6-1.6 4.9 4.9 0 0 1 2.2 9.9l-.4.1z"/>',
-  },
-  {
-    name: 'Sky',
-    iconColor: '#ffcc66',
-    iconSvg: '<path fill="currentColor" d="M5 15.4a7 7 0 0 1 14 0z"/><rect fill="currentColor" x="2" y="17.2" width="20" height="3.2" rx="1.6"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v3"/><path d="M5.2 6.2l2 2"/><path d="M18.8 6.2l-2 2"/><path d="M2.4 12.2h2.2"/><path d="M19.4 12.2h2.2"/></g>',
-  },
-  {
-    name: 'Clock',
-    iconColor: '#cc99cc',
-    iconSvg: '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 12V6.8M12 12l3.6 2.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  },
-  {
-    name: 'Date',
-    iconColor: '#ff9900',
-    iconSvg: '<rect fill="currentColor" x="2" y="5" width="4" height="6" rx="2" ry="2"/><rect fill="currentColor" x="7.4" y="5" width="3.4" height="6" rx="1"/><rect fill="currentColor" x="12.2" y="5" width="3.4" height="6" rx="1"/><rect fill="currentColor" x="17" y="5" width="5" height="6" rx="1" opacity=".35"/><rect fill="currentColor" x="2" y="13" width="4" height="6" rx="2" ry="2"/><rect fill="currentColor" x="7.4" y="13" width="3.4" height="6" rx="1"/><rect fill="currentColor" x="12.2" y="13" width="3.4" height="6" rx="1" opacity=".35"/><rect fill="currentColor" x="17" y="13" width="5" height="6" rx="1" opacity=".35"/>',
-  },
+  shared(COMPLICATIONS),
+  shared(PLUGINS),
+  shared('Health'),
+  shared('Weather'),
+  shared('Sky'),
+  shared('Clock'),
+  shared('Date'),
   {
     name: 'Calendar',
     iconColor: '#ffcc99',
@@ -107,16 +88,8 @@ export const GROUPS: Group[] = [
     iconColor: '#cc6699',
     iconSvg: '<rect fill="currentColor" x="7.8" y="5.6" width="2.4" height="11" rx="1.2"/><rect fill="currentColor" x="16.6" y="3.8" width="2.4" height="11" rx="1.2"/><path fill="currentColor" d="M7.8 5.6 19 3.8v3.4L7.8 9z"/><ellipse fill="currentColor" cx="6.4" cy="17" rx="3.4" ry="2.7"/><ellipse fill="currentColor" cx="15.2" cy="15.2" rx="3.4" ry="2.7"/>',
   },
-  {
-    name: 'Status',
-    iconColor: '#66ccaa',
-    iconSvg: '<rect x="2" y="7" width="17.4" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect fill="currentColor" x="20.2" y="9.8" width="2.2" height="4.4" rx="1.1"/><rect fill="currentColor" x="4.6" y="9.6" width="3.2" height="4.8" rx="1"/><rect fill="currentColor" x="8.6" y="9.6" width="3.2" height="4.8" rx="1"/><rect fill="currentColor" x="12.6" y="9.6" width="3.2" height="4.8" rx="1" opacity=".35"/>',
-  },
-  {
-    name: ALL,
-    iconColor: '#ffcc99',
-    iconSvg: '<rect fill="currentColor" x="3" y="3" width="8" height="8" rx="1.5"/><rect fill="currentColor" x="13" y="3" width="8" height="8" rx="1.5"/><rect fill="currentColor" x="3" y="13" width="8" height="8" rx="1.5"/><rect fill="currentColor" x="13" y="13" width="8" height="8" rx="1.5"/>',
-  },
+  shared('Status'),
+  shared(ALL),
 ];
 
 /** One tile: the readout it places, and why it cannot go on the open layout when it cannot. */
@@ -157,13 +130,39 @@ export function offeredAt(shape: Shape, platform: string): Readout[] {
  */
 export function reasonFor(look: Look, readout: Readout): string | undefined {
   const grid = gridFor(panelsOf(look.layout));
-  const span = spanOf(readout.shape);
 
   if (onceGroup(readout.id) >= 0 && !grid.placesClock) {
     return ONLY_TACTICAL;
   }
 
-  return span.cols > grid.cols || span.rows > grid.rows ? NO_ROOM : undefined;
+  return fitsGrid(grid, readout.shape) ? undefined : NO_ROOM;
+}
+
+/** Whether a shape fits inside a grid's columns and rows. */
+function fitsGrid(grid: Grid, shape: Shape): boolean {
+  const span = spanOf(shape);
+
+  return span.cols <= grid.cols && span.rows <= grid.rows;
+}
+
+/**
+ * The line over a size's tiles when the open layout's grid has no room for that size at all, worded as
+ * Gridlock's line for a size it never takes, such as "Engineering takes Single and Tall only."
+ *
+ * @param look The open setup's look.
+ * @param shape The size showing.
+ * @return The line, or null when the size fits the layout.
+ */
+export function noRoomLine(look: Look, shape: Shape): string | null {
+  const grid = gridFor(panelsOf(look.layout));
+
+  if (fitsGrid(grid, shape)) {
+    return null;
+  }
+
+  const fitting = SIZES.filter((tab) => tab.key !== PRESETS && fitsGrid(grid, tab.key)).map((tab) => tab.label);
+
+  return layoutName(look.layout) + ' takes ' + joinNames(fitting) + ' only.';
 }
 
 /**
@@ -194,15 +193,21 @@ export function defaultChip(shape: Shape, platform: string): string {
 }
 
 /**
- * The chip a size shows: the one picked for it while the size still offers it, or the size's own first.
+ * The chip a size shows: the one picked for it while the size still offers it, then Complications while the
+ * open setup lacks a picked complication it has room for, as on Gridlock, or else the size's own first.
  *
  * @param picked The chip picked for the size, or undefined for none yet.
  * @param shape The shape.
  * @param platform The watch the page opened from.
+ * @param waiting Whether picked complications wait for the open setup.
  * @return The chip's name.
  */
-export function chipFor(picked: string | undefined, shape: Shape, platform: string): string {
-  return picked && chipsAt(shape, platform).some((group) => group.name === picked) ? picked : defaultChip(shape, platform);
+export function chipFor(picked: string | undefined, shape: Shape, platform: string, waiting = false): string {
+  if (picked && chipsAt(shape, platform).some((group) => group.name === picked)) {
+    return picked;
+  }
+
+  return waiting ? COMPLICATIONS : defaultChip(shape, platform);
 }
 
 /**

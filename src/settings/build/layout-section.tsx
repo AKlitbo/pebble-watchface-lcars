@@ -35,7 +35,7 @@ export function LayoutSection() {
 
   return (
     <Section id="layout" title="Layout">
-      <div class="lb-cards" role="group" aria-label="Layout">
+      <div class={'lb-cards' + (round ? ' is-round' : '')} role="group" aria-label="Layout">
         {cardsFor(look, platform).map((card) => (
           <button
             key={card.layout}

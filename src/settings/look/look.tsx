@@ -1,7 +1,9 @@
 /**
- * The Look page: the open setup's Frame Style, its Frame Theme as a grid of pictures, and the Rail, where
- * Bar Labels belongs to the setup and the rest are settings the watch keeps once for every look. The style
- * comes first, since it decides which culture's themes lead the grid.
+ * The Look page, where LCARS opens: the open setup's Frame Style, its Layout, its Frame Theme as a grid of
+ * pictures, and its Rail's Bar Labels, then Frame Details, the settings the watch keeps once for every look.
+ * Each section's badge says whether it is the open setup's or every setup's, as Gridlock's Look does. The
+ * style comes first, since it decides which layouts the Layout section offers, which culture's themes lead
+ * the grid, and whether Bar Labels shows.
  *
  * Only the open layout's fifteen previews and the three style cards load, and a picture comes over the
  * bridge the first time a card draws it.
@@ -14,7 +16,9 @@ import { PictureCard } from '../../../paf/plugins/settings/app/components/pictur
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
 import { SettingsRows } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
 import type { LcarsChange, LcarsFace } from '../model/doc';
-import { barLabels, shownLayout, styleCards, watchOf } from './look.ts';
+import { setupName } from '../setups/setups';
+import { LayoutSection } from '../build/layout-section.tsx';
+import { barLabels, showsBarLabels, shownLayout, styleCards, watchOf } from './look.ts';
 import { themeGroups } from './names';
 import { themePreview } from '../data/pictures';
 import { railRows, railShown } from './rail';
@@ -22,6 +26,9 @@ import './look.scss';
 
 /** A square watch's pictures, 200 by 228. A round watch's are square and drawn as a circle. */
 const ASPECT = '200 / 228';
+
+/** The badge on a section whose settings the watch keeps once for every setup. */
+const EVERY_SETUP = 'Every Setup';
 
 interface Props {
   /** The setup open in the builder, which every change here lands in. */
@@ -31,8 +38,8 @@ interface Props {
 }
 
 /**
- * The Look page for the open setup. It stays mounted under Build once opened, so a drag on the builder
- * never redraws it.
+ * The Look page for the open setup. It stays mounted once opened, so a drag on the builder never redraws it
+ * past the Layout section, which reads the builder's state.
  *
  * @param props The open setup, and what opens the Setups sheet.
  * @return The page.
@@ -42,10 +49,11 @@ export const LookPage = memo(function Look({ open, openSetups }: Props) {
   const { page, platform, written } = useShell<LcarsFace, LcarsChange, unknown, never>();
   const setup = face.setups[open];
   const look = setup ? setup.look : null;
-  const badge = 'On Setup ' + (open + 1);
+  // the same name the Setups pill shows
+  const badge = 'On ' + setupName(face, open);
   const rail = useMemo(() => railRows(page), [page]);
   const labels = useMemo(() => barLabels(page), [page]);
-  const railSection = { id: 'look-rail-rows', title: 'Rail', rows: railShown(rail, written.values, look, platform) };
+  const railSection = { id: 'look-rail-rows', title: 'Frame Details', rows: railShown(rail, written.values, look, platform) };
   const watch = watchOf(platform);
   const round = watch === 'gabbro';
 
@@ -61,13 +69,15 @@ export const LookPage = memo(function Look({ open, openSetups }: Props) {
           )}
         </Section>
         {railSection.rows.length > 0 && (
-          <Section id="look-rail" title="Rail">
+          <Section id="look-details" title="Frame Details" status={EVERY_SETUP}>
             <SettingsRows section={railSection} />
           </Section>
         )}
       </div>
     );
   }
+
+  const labelsShown = showsBarLabels(look.layout);
 
   return (
     <div class="look">
@@ -80,7 +90,9 @@ export const LookPage = memo(function Look({ open, openSetups }: Props) {
         <p class="look-help">Every layout comes in all three styles, and every theme works with each.</p>
       </Section>
 
-      <Section id="look-theme" title="Frame Theme">
+      <LayoutSection />
+
+      <Section id="look-theme" title="Frame Theme" status={badge}>
         {themeGroups(look.layout).map((group) => (
           <div key={group.id} class="look-group" role="group" aria-labelledby={'look-group-' + group.id}>
             <h3 class="look-group-title" data-part="row-heading" id={'look-group-' + group.id}>
@@ -95,25 +107,32 @@ export const LookPage = memo(function Look({ open, openSetups }: Props) {
         ))}
       </Section>
 
-      <Section id="look-rail" title="Rail">
-        <div class="look-row">
-          <span class="look-row-line">
-            <span class="look-row-label" data-part="row-name" id="look-bar-labels">
-              {labels.label}
+      {labelsShown && (
+        <Section id="look-rail" title="Rail" status={badge}>
+          <div class="look-row">
+            <span class="look-row-line">
+              <span class="look-row-label" data-part="row-name" id="look-bar-labels">
+                {labels.label}
+              </span>
+              <span class="look-choices" role="group" aria-labelledby="look-bar-labels">
+                {/* a tap on the lit choice sends nothing, so it adds no undo step and no save */}
+                {labels.choices.map((choice) => (
+                  <button key={choice.value} type="button" class="look-choice" data-part="chip" aria-pressed={look.labels === choice.value} onClick={() => look.labels !== choice.value && change({ type: 'labels', setup: open, labels: choice.value })}>
+                    {choice.label}
+                  </button>
+                ))}
+              </span>
             </span>
-            <span class="look-choices" role="group" aria-labelledby="look-bar-labels">
-              {/* a tap on the lit choice sends nothing, so it adds no undo step and no save */}
-              {labels.choices.map((choice) => (
-                <button key={choice.value} type="button" class="look-choice" data-part="chip" aria-pressed={look.labels === choice.value} onClick={() => look.labels !== choice.value && change({ type: 'labels', setup: open, labels: choice.value })}>
-                  {choice.label}
-                </button>
-              ))}
-            </span>
-          </span>
-          {labels.help && <span class="look-row-help">{labels.help}</span>}
-        </div>
-        {railSection.rows.length > 0 && <SettingsRows section={railSection} />}
-      </Section>
+            {labels.help && <span class="look-row-help">{labels.help}</span>}
+          </div>
+        </Section>
+      )}
+
+      {railSection.rows.length > 0 && (
+        <Section id="look-details" title="Frame Details" status={EVERY_SETUP}>
+          <SettingsRows section={railSection} />
+        </Section>
+      )}
     </div>
   );
 });

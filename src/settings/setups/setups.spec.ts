@@ -17,6 +17,7 @@ import type { LcarsChange, LcarsFace } from '../model/doc';
 import { NONE } from '../model/library';
 import { lcarsModel } from '../model/model';
 import { codeOf } from '../model/write';
+import { NIGHT_MODE } from '../../../paf/ts/clay/night-schedule-rows';
 import { switcherOf } from '../../../paf/plugins/settings/app/library/role-library';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { rowsShown } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows';
@@ -25,7 +26,7 @@ import { makeShellReducer, startShell } from '../../../paf/plugins/settings/app/
 import type { ShellAction, ShellState, Toast } from '../../../paf/plugins/settings/app/store/shell';
 import { loadExport } from '../testing/fixtures';
 import type { OpenAction } from './open';
-import { DAY_NOT_CLEARED, FILL_FIRST, NOT_A_CODE, SETUP_NOUN, entriesOf, exportCode, pillLabel, readImport, setupName, setupRows, setupsView, STARTER_CHOICES } from './setups';
+import { NOT_A_CODE, SETUP_NOUN, entriesOf, exportCode, pillLabel, readImport, setupName, setupRows, setupsView, STARTER_CHOICES } from './setups';
 
 /** The everyday phone: Bridge on Setup 1 by day, the Classic Stardate on Setup 2 at night, the rest empty. */
 function daily(): LcarsFace {
@@ -100,7 +101,7 @@ describe('Replace With', () => {
     const face = applyChange(daily(), { type: 'layout', setup: 1, layout: LAYOUT_TACTICAL }).face;
     const { view } = viewOf(face, 1);
 
-    const result = view.starters;
+    const result = (view.starterGroups || []).flatMap((group) => group.starters);
 
     expect(result).toEqual([
       { id: 'starfleet', name: 'Starfleet Stardate' },
@@ -138,13 +139,16 @@ describe('the controls', () => {
     expect([changes, actions]).toEqual([[], [{ type: 'openSetup', setup: 2 }]]);
   });
 
-  /** The model refuses a job on an empty setup, so without a line the Night chip would look broken. */
-  test('says to fill an empty setup before giving it a job', () => {
-    const { view, changes, actions } = viewOf(daily(), 3);
+  /**
+   * The model refuses a name or a job on an empty setup and Clear on the Day one, so without the flag the sheet's
+   * Name, Night, and Clear would look live and then do nothing.
+   */
+  test('has the sheet hold back what an empty setup and the Day setup cannot take', () => {
+    const { view } = viewOf(daily(), 3);
 
-    view.setRole('night', 3);
+    const result = view.emptyHoldsNothing;
 
-    expect([changes, actions]).toEqual([[], [{ type: 'toast', text: FILL_FIRST }]]);
+    expect(result).toBe(true);
   });
 
   /** Taking Night off is a job given to none, which an empty open setup must not stand in the way of. */
@@ -154,15 +158,6 @@ describe('the controls', () => {
     view.setRole('night', NONE);
 
     expect(changes).toEqual([{ type: 'role', role: 'night', setup: NONE }]);
-  });
-
-  /** The watch always wears a Day setup, so Clear on it says how to move Day rather than doing nothing. */
-  test('says to move Day before clearing the Day setup', () => {
-    const { view, changes, actions } = viewOf(daily(), 0);
-
-    view.clear();
-
-    expect([changes, actions]).toEqual([[], [{ type: 'toast', text: DAY_NOT_CLEARED }]]);
   });
 
   /** The setup's sharing opens in the sheet's place and comes back to it, holding the open setup's code. */
@@ -247,15 +242,18 @@ describe('the rows under Use For', () => {
     expect(result).toEqual(['APPEARANCE_NIGHT_MODE', 'APPEARANCE_NIGHT_START', 'APPEARANCE_NIGHT_END']);
   });
 
-  /** The schedule means nothing with no Night setup, so it shows only once Night goes to a setup. */
-  test('shows the night schedule only while a setup does Night', () => {
+  /**
+   * The swap row always shows, as Gridlock's does, so a wearer sees when Night would come before picking a Night
+   * setup. It starts on Never, so the two times wait until the wearer picks when night comes.
+   */
+  test('always shows the swap row, and its times only once night comes', () => {
     const rows = setupRows(page().sections);
     const face = daily();
     const off = applyChange(face, { type: 'role', role: 'night', setup: NONE }).face;
-    const shownFor = (part: LcarsFace) => rowsShown(rows, writeDoc(lcarsModel(), { settings: {}, face: part }).values).length;
+    const shownFor = (part: LcarsFace, mode: number) => rowsShown(rows, writeDoc(lcarsModel(), { settings: { APPEARANCE_NIGHT_MODE: mode }, face: part }).values).length;
 
-    const result = [shownFor(face), shownFor(off)];
+    const result = [shownFor(face, NIGHT_MODE.never), shownFor(face, NIGHT_MODE.sun), shownFor(off, NIGHT_MODE.never), shownFor(off, NIGHT_MODE.sun)];
 
-    expect(result).toEqual([3, 0]);
+    expect(result).toEqual([1, 3, 1, 3]);
   });
 });

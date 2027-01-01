@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Changed the Romulan layouts to stand further apart from the Klingon ones. Each panel's tile now sits ahead of its name, the crown has the same coloured tiles as the foot, and Romulan Orbit has brackets round its date and a mark at each quarter hour.
 - Changed the words on the frame's blocks back to black in every theme. The darkest blocks in the Mono themes are now lighter, so they stay readable.
 - Changed the Starfleet and Romulan Engineering layouts on the Pebble Round 2 to line all of their panels up in one column.
+- Changed Night Comes to Swap Day & Night Setups, starting on Never with Night Starts at 21:00 and Night Ends at 07:00, as on Gridlock. A Night setup you already have keeps swapping on the schedule it had, and one you set up later waits until you pick when to swap.
 
 ### Fixed
 

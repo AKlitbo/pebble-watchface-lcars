@@ -1,38 +1,49 @@
 /**
  * The Add Panels section: the shared tile palette over LCARS's readouts, with the size tabs, the group
  * chips, and a Presets tab whose tiles each fill the whole layout. A layout with no panels on it also
- * offers its presets above the tabs, and Clear All sits in the section's header.
+ * offers its presets above the tabs, and Clear All sits in the section's header. As on Gridlock, a size the
+ * setup has no open slot for says so over its dimmed tiles, the Complications chip counts the picked
+ * complications the setup lacks and a size opens on it while any wait, and the Plugins chip offers a new
+ * plugin panel.
  */
 
-import { useContext } from 'preact/hooks';
+import { useContext, useEffect } from 'preact/hooks';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
 import { TilePalette } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
 import type { PaletteTileView } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
 import { spanOf } from '../model/geometry';
+import type { Shape } from '../model/geometry';
+import { firstOpenCell } from '../model/apply';
 import type { Look } from '../model/look';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
+import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins/page-state';
+import { newEditId } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
+import type { PickAt } from '../face';
+import { noRoomText } from '../model/apply';
+import { SHAPE_SIZES } from '../model/plugins';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import { PluginPicture } from '../plugins/plugin-picture';
 import { useBuild } from './build.tsx';
+import { tapTile } from './drop';
+import { waitingPicks } from '../plugins/tabs';
 import { measureId, panelTilesFor } from './plugin-tiles';
 import type { PanelTileView } from './plugin-tiles';
 import { readoutOf } from './catalogue';
 import { Layer } from './layer.tsx';
-import { ALL, ASPECTS, COMPLICATIONS, PLUGINS, PRESETS, SIZES, chipFor, chipsAt, isBlank, offeredAt, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
+import { ALL, ASPECTS, COMPLICATIONS, PLUGINS, PRESETS, SIZES, chipFor, chipsAt, isBlank, noRoomLine, offeredAt, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
 import type { Preset, Tile } from './palette';
 import { BuildPicturesContext } from './pictures';
 import { LookPicture } from './watch.tsx';
 
+/** One tile of the palette: one of the face's own readouts, or a complication or plugin panel from the library. */
+type Entry = { kind: 'readout'; tile: Tile } | { kind: 'panel'; tile: PanelTileView };
+
 /** What the start card says over an empty layout's presets. */
 export const START_TEXT = 'This layout is empty. Start from one of these, or tap a tile below.';
 
-/** What a chip with no tiles says. */
-function emptyText(chip: string): string {
-  if (chip === COMPLICATIONS) {
-    return 'No complications picked. Pick them in the Pebble app, under Watch Settings, Complications.';
-  }
-
-  return chip === PLUGINS ? 'No plugin panels at this size. Make one on the Plugins tab.' : 'Nothing here comes in this size.';
+/** What a chip with no tiles says, Gridlock's words for a wearer with no plugin panels of their own yet. */
+function emptyText(chip: string, ownPanels: boolean): string {
+  return chip === PLUGINS && !ownPanels ? 'No plugin panels yet.' : 'Nothing here comes in this size.';
 }
 
 /** What the Presets tab says along its foot. */
@@ -43,8 +54,13 @@ function panelCount(count: number): string {
   return count + (count === 1 ? ' panel' : ' panels');
 }
 
+/** Whether a setup has an open slot a panel of a shape fits. */
+function firstOpen(look: Look, shape: Shape): boolean {
+  return firstOpenCell(look, measureId(shape)) >= 0;
+}
+
 /** A tile's picture, from the same source as the watch's panels. */
-function TilePicture({ id, look, armed }: { id: number; look: Look; armed: boolean }) {
+function TilePicture({ id, look }: { id: number; look: Look }) {
   const build = useBuild();
   const pictures = useContext(BuildPicturesContext);
   const readout = readoutOf(id);
@@ -56,7 +72,7 @@ function TilePicture({ id, look, armed }: { id: number; look: Look; armed: boole
   ) : null;
 
   return (
-    <span class={'lb-tile-picture' + (armed ? ' is-armed' : '')}>
+    <span class="lb-tile-picture">
       {picture ? <Layer picture={picture} fallback={fallback} /> : fallback}
     </span>
   );
@@ -69,8 +85,18 @@ function TilePicture({ id, look, armed }: { id: number; look: Look; armed: boole
  */
 export function AddPanelsSection() {
   const build = useBuild();
-  const shell = useShell<LcarsFace, LcarsChange, unknown, never>();
-  const { look, platform, size, armed } = build;
+  const shell = useShell<LcarsFace, LcarsChange, unknown, PluginPageAction<number, PickAt>>();
+  const { look, platform, size } = build;
+  const shape = size === PRESETS ? null : size;
+  const waiting = waitingPicks(build.face, build.open, shell.catalogue);
+  const chip = shape ? chipFor(build.chips[shape], shape, platform, waiting.length > 0) : '';
+
+  // a size that opened on Complications keeps it, so placing the last pick never swaps the tiles under the finger
+  useEffect(() => {
+    if (shape && chip === COMPLICATIONS && !build.chips[shape]) {
+      build.pickChip(shape, COMPLICATIONS);
+    }
+  }, [shape, chip, shape ? build.chips[shape] : undefined]);
 
   if (!look) {
     return null;
@@ -90,10 +116,7 @@ export function AddPanelsSection() {
     sizes: SIZES,
     size,
     pickSize: (key: string) => build.pickSize(key as typeof size),
-    noRoom: null,
   };
-  // the size tab's chip, which decides between the face's own readouts and the library's panels
-  const shownChip = size === PRESETS ? '' : chipFor(build.chips[size], size, platform);
   let palette;
 
   if (size === PRESETS) {
@@ -115,6 +138,7 @@ export function AddPanelsSection() {
     palette = (
       <TilePalette<Preset>
         {...common}
+        noRoom={null}
         chips={[]}
         chip=""
         pickChip={() => undefined}
@@ -128,12 +152,16 @@ export function AddPanelsSection() {
         status={{ text: PRESETS_TEXT }}
       />
     );
-  } else if (shownChip === COMPLICATIONS || shownChip === PLUGINS) {
-    const shape = size;
-    const chip = chipFor(build.chips[shape], shape, platform);
-    const tiles = panelTilesFor({ face: build.face, look, catalogue: shell.catalogue, readings: shell.written.readings }, shape, chip);
-    const armedKey = armed && armed.kind === 'tile' && armed.tile ? JSON.stringify(armed.tile) : '';
-    // a tile held back starts no drag the model would turn away, and says why once it is tapped. the press
+  } else if (shape) {
+    const input = { face: build.face, look, catalogue: shell.catalogue, readings: shell.written.readings };
+    const libraryTiles = panelTilesFor(input, shape, ALL);
+    const readouts = chip === COMPLICATIONS || chip === PLUGINS ? [] : tilesFor(look, shape, chip, platform);
+    const panels = panelTilesFor(input, shape, chip);
+    const entries: Entry[] = [...readouts.map((tile): Entry => ({ kind: 'readout', tile })), ...panels.map((tile): Entry => ({ kind: 'panel', tile }))];
+    const total = offeredAt(shape, platform).length + libraryTiles.length;
+    // why nothing of this size goes on: a shape the layout's grid cannot hold, or a setup with no open slot for it
+    const noRoom = noRoomLine(look, shape) || (firstOpen(look, shape) ? null : noRoomText(shape));
+    // a panel tile held back starts no drag the model would turn away, and says why once it is tapped. the press
     // comes first on every touch, a scroll too, so only the tap says it
     const held = (tile: PanelTileView, tapped: boolean) => {
       if (tile.reason && tapped) {
@@ -142,71 +170,67 @@ export function AddPanelsSection() {
 
       return Boolean(tile.reason);
     };
-    const source = (tile: PanelTileView) => ({ kind: 'tile' as const, id: measureId(shape), tile: tile.tile });
-    const view = (tile: PanelTileView): PaletteTileView => ({
-      key: tile.key,
-      title: tile.title,
-      spoken: tile.title + (tile.line ? ', ' + tile.line : '') + (tile.placed ? ', on this setup' : '') + (tile.reason ? '. ' + tile.reason : ''),
-      picture: (
-        <span class={'lb-tile-picture' + (JSON.stringify(tile.tile) === armedKey ? ' is-armed' : '')}>
-          <PluginPicture panel={tile.panel} look={look} />
-        </span>
-      ),
-      placed: tile.placed,
-      reason: tile.reason,
-      noRoom: false,
-    });
+    const source = (entry: Entry) => (entry.kind === 'readout' ? { kind: 'tile' as const, id: entry.tile.readout.id } : { kind: 'tile' as const, id: measureId(shape), tile: entry.tile.tile });
+    // a tile with no slot to go to is dimmed under the no room line, unless a tap would still place it, as the
+    // clock's other size does by taking the place of the one there
+    const dimmed = (entry: Entry, placed: boolean, reason?: string) => Boolean(noRoom) && !placed && !reason && Boolean(tapTile(build.face, build.open, source(entry)).note);
+    const view = (entry: Entry): PaletteTileView => {
+      if (entry.kind === 'readout') {
+        const { readout, placed, reason } = entry.tile;
+        const away = dimmed(entry, placed, reason);
+
+        return {
+          key: 'tile-' + readout.id,
+          title: readout.name,
+          spoken: readout.label + (placed ? ', on this setup' : '') + (away ? '. ' + noRoom : '') + (reason ? '. ' + reason : ''),
+          picture: <TilePicture id={readout.id} look={look} />,
+          placed,
+          reason,
+          noRoom: away,
+        };
+      }
+
+      const tile = entry.tile;
+      const away = dimmed(entry, tile.placed, tile.reason);
+
+      return {
+        key: tile.key,
+        title: tile.title,
+        spoken: (tile.spoken || tile.title) + (tile.line ? ', ' + tile.line : '') + (tile.placed ? ', on this setup' : '') + (away ? '. ' + noRoom : '') + (tile.reason ? '. ' + tile.reason : ''),
+        picture: (
+          <span class="lb-tile-picture">
+            <PluginPicture panel={tile.panel} look={look} />
+          </span>
+        ),
+        placed: tile.placed,
+        reason: tile.reason,
+        noRoom: away,
+      };
+    };
 
     palette = (
-      <TilePalette<PanelTileView>
+      <TilePalette<Entry>
         {...common}
-        chips={chipsAt(shape, platform).map((group) => ({ name: group.name, label: group.name, iconSvg: group.iconSvg, iconColor: group.iconColor }))}
+        noRoom={noRoom}
+        chips={chipsAt(shape, platform).map((group) => ({
+          name: group.name,
+          label: group.name,
+          iconSvg: group.iconSvg,
+          iconColor: group.iconColor,
+          count: group.name === COMPLICATIONS ? { value: waiting.length, spoken: waiting.length + ' to place' } : undefined,
+        }))}
         chip={chip}
         pickChip={(name) => build.pickChip(shape, name)}
+        action={chip === PLUGINS ? { label: '+ New Plugin Panel', onClick: () => shell.dispatch({ type: 'edit', id: newEditId(SHAPE_SIZES[shape]) }) } : undefined}
         wide={spanOf(shape).cols === 2}
         aspect={ASPECTS[shape]}
-        tiles={tiles}
-        empty={emptyText(chip)}
+        tiles={entries}
+        empty={emptyText(chip, build.face.library.some((panel) => panel.complication === undefined && Boolean(panel.id)))}
         view={view}
-        onPress={(tile, event) => !held(tile, false) && build.start(source(tile), event)}
-        onActivate={(tile, event) => !held(tile, true) && build.activate(source(tile), event)}
+        onPress={(entry, event) => !(entry.kind === 'panel' && held(entry.tile, false)) && build.start(source(entry), event)}
+        onActivate={(entry, event) => !(entry.kind === 'panel' && held(entry.tile, true)) && build.activate(source(entry), event)}
         status={{
-          text: panelCount(tiles.length) + ' in ' + chip,
-          all: { label: <>Show All {offeredAt(shape, platform).length} Panels</>, onClick: () => build.pickChip(shape, ALL) },
-        }}
-      />
-    );
-  } else {
-    const shape = size;
-    const chip = chipFor(build.chips[shape], shape, platform);
-    const tiles = tilesFor(look, shape, chip, platform);
-    const total = offeredAt(shape, platform).length;
-    const armedId = armed && armed.kind === 'tile' ? armed.id : -1;
-    const view = ({ readout, placed, reason }: Tile): PaletteTileView => ({
-      key: 'tile-' + readout.id,
-      title: readout.name,
-      spoken: readout.label + (placed ? ', on this setup' : '') + (reason ? '. ' + reason : ''),
-      picture: <TilePicture id={readout.id} look={look} armed={readout.id === armedId} />,
-      placed,
-      reason,
-      noRoom: false,
-    });
-
-    palette = (
-      <TilePalette<Tile>
-        {...common}
-        chips={chipsAt(shape, platform).map((group) => ({ name: group.name, label: group.name, iconSvg: group.iconSvg, iconColor: group.iconColor }))}
-        chip={chip}
-        pickChip={(name) => build.pickChip(shape, name)}
-        wide={spanOf(shape).cols === 2}
-        aspect={ASPECTS[shape]}
-        tiles={tiles}
-        empty={emptyText(chip)}
-        view={view}
-        onPress={(tile, event) => build.start({ kind: 'tile', id: tile.readout.id }, event)}
-        onActivate={(tile, event) => build.activate({ kind: 'tile', id: tile.readout.id }, event)}
-        status={{
-          text: chip === ALL ? panelCount(total) : panelCount(tiles.length) + ' in ' + chip,
+          text: chip === ALL ? panelCount(total) : panelCount(entries.length) + ' in ' + chip,
           all: chip !== ALL ? { label: <>Show All {total} Panels</>, onClick: () => build.pickChip(shape, ALL) } : undefined,
         }}
       />

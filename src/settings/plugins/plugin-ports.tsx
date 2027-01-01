@@ -17,12 +17,13 @@ import type { PluginPorts, PluginStore } from '../../../paf/plugins/settings/app
 import type { PanelDef, PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsAction, LcarsState, PickAt } from '../face';
 import { MODEL } from '../face';
-import { KEEPS_SIZE, NO_OPEN_SLOT, firstOpenCell, setupLabel } from '../model/apply';
+import { KEEPS_SIZE, firstOpenCell, noRoomText, setupLabel } from '../model/apply';
 import type { LcarsChange, LcarsFace } from '../model/doc';
-import { LAYOUT_STARDATE } from '../model/geometry';
+import { LAYOUT_STARDATE, shapeOf } from '../model/geometry';
 import type { Family, Look } from '../model/look';
-import { layoutIds, placedIn, shapeOfSize, sparedFamilies } from '../model/plugins';
-import { panelBox } from './panel-colours';
+import { LCARS_CONTROLS, SHAPE_SIZES, layoutIds, placedIn, shapeOfSize, sparedFamilies } from '../model/plugins';
+import { SETUP_NOUN } from '../setups/setups';
+import { themeBox } from './panel-colours';
 import { SHAPE_BOX, captionRoomOf } from './panel-preview';
 import { pickChange, pickList, pickPicture } from './pick-list';
 import { LCARS_CHARS, PluginPicture } from './plugin-picture';
@@ -31,12 +32,16 @@ import { lookAt, shapeId, spotOver } from './spots';
 /** LCARS's answers, as the plugin pages type them. */
 export type LcarsPorts = PluginPorts<LcarsFace, LcarsChange, number, PickAt>;
 
-/** The four shapes as sizes, in the palette's order, with the names its size tabs give them. */
-export const LCARS_SIZES: { key: PanelSize; label: string }[] = [
-  { key: '1x2', label: 'Single' },
-  { key: '2x2', label: 'Tall' },
-  { key: '1x4', label: 'Wide' },
-  { key: '2x4', label: 'Full' },
+/**
+ * The four shapes as sizes, in the palette's order, with the names and spans its size tabs give them. The
+ * keys are the shared editor's grid, which counts a Single as 1x2, so each carries LCARS's own span for the
+ * editor to print in their place.
+ */
+export const LCARS_SIZES: { key: PanelSize; label: string; span: string }[] = [
+  { key: '1x2', label: 'Single', span: '1×1' },
+  { key: '2x2', label: 'Tall', span: '1×2' },
+  { key: '1x4', label: 'Wide', span: '2×1' },
+  { key: '2x4', label: 'Full', span: '2×2' },
 ];
 
 // the picker's spot while it is closed, which never changes so the rows it works out stay put
@@ -97,8 +102,10 @@ export function lcarsPorts(platform: string): LcarsPorts {
     round,
     chars: LCARS_CHARS,
     panelPx: (size) => SHAPE_BOX[shapeOfSize(size)],
+    controls: LCARS_CONTROLS,
     library: (face) => face.library,
     layouts: layoutIds,
+    noun: SETUP_NOUN,
     layoutName: listName,
     jobs: (face) => ({ day: face.day, night: face.night, quiet: face.quiet }),
     firstSpot: (face, layout, size) => {
@@ -117,7 +124,7 @@ export function lcarsPorts(platform: string): LcarsPorts {
 
       return Boolean(look && firstOpenCell(look, shapeId(size)) >= 0);
     },
-    noRoom: () => NO_OPEN_SLOT,
+    noRoom: (size) => noRoomText(shapeOfSize(size)),
     sizeNote: () => KEEPS_SIZE,
     apply: (face, change) => MODEL.apply(face, change, {}),
     write: (face, last = null) => {
@@ -135,21 +142,29 @@ export function lcarsPorts(platform: string): LcarsPorts {
     },
     deletePanel: (id) => ({ type: 'deletePanel', id }),
     duplicatePanel: (id) => ({ type: 'duplicatePanel', id }),
-    captionRoom: (view, size) => captionRoomOf(view, shapeOfSize(size)),
-    boxColours: (face, layout, colours) => {
+    captionRoom: (view, panel) => captionRoomOf(view, shapeOfSize(panel.size), panel.style === 'rows'),
+    // the watch draws every Plugin panel in the theme, whatever colours the panel names
+    boxColours: (face, layout) => {
       const look = themeLook(face, layout);
 
-      return panelBox(look ? look.theme : 0, look ? look.layout : LAYOUT_STARDATE, colours);
+      return themeBox(look ? look.theme : 0, look ? look.layout : LAYOUT_STARDATE);
     },
     Preview: LcarsPreview,
-    pickList: (face, layout, at, catalogue, written) => pickList({ face, platform, catalogue, written }, layout, at),
-    isSwap: () => false,
-    pickSize: (_face, _layout, _at, sizes) => sizes[0] || null,
-    pickChange: (at, layout, row) => pickChange(layout, row),
+    pickList: (face, layout, at, catalogue, written) => pickList({ face, platform, catalogue, written, readingsOf: (part) => MODEL.write(part, {}, null).readings }, layout, at),
+    isSwap: (at) => Boolean(at.swap),
+    // a swap opens on the swapped panel's own size when anything fits at it, and an open cell on the smallest
+    pickSize: (face, layout, at, sizes) => {
+      const look = lookAt(face, layout);
+      const own = at.swap && look ? SHAPE_SIZES[shapeOf(look.panels[at.cell])] : null;
+
+      return own && sizes.includes(own) ? own : sizes[0] || null;
+    },
+    pickChange: (at, layout, row) => pickChange(at, layout, row),
+    // a swap never offers New Plugin Panel Here, as on Gridlock
     pickSpot: (face, layout, at, size) => {
       const look = lookAt(face, layout);
 
-      return look && at.cell >= 0 && look.panels[at.cell] !== undefined ? spotOver(look, size, at.cell) : null;
+      return look && !at.swap && at.cell >= 0 && look.panels[at.cell] !== undefined ? spotOver(look, size, at.cell) : null;
     },
     pickPicture,
   };

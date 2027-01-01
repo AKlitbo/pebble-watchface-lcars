@@ -12,6 +12,7 @@
  */
 
 import { NO_SETUP, encodeSetup } from './codec';
+import { PIN_KEY } from './doc';
 import type { LcarsFace } from './doc';
 import { LIST_KEYS } from './convert';
 import { SLOT_KEYS } from './geometry';
@@ -87,6 +88,7 @@ export function writeFace(face: LcarsFace): Settings | null {
     APPEARANCE_NIGHT_SETUP: roleCodeOf(face, face.night),
     APPEARANCE_QUIET_SETUP: roleCodeOf(face, face.quiet),
     APPEARANCE_SETUPS: libraryText(face),
+    [PIN_KEY]: face.pin ? '1' : '0',
   };
 
   MIRROR_FAMILIES.forEach((family) => {

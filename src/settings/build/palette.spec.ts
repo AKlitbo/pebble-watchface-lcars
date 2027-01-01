@@ -11,9 +11,9 @@ import { describe, expect, test } from 'vitest';
 import { applyChange } from '../model/apply';
 import { convert } from '../model/convert';
 import type { Look } from '../model/look';
-import { ID_CLOCK, ID_EMPTY, ID_HEART, ID_HRV, ID_HUMIDITY, ID_WIDE_STEPS, LAYOUT_ENGINEERING, LAYOUT_TACTICAL } from '../model/geometry';
+import { ID_CLOCK, ID_EMPTY, ID_HEART, ID_HRV, ID_HUMIDITY, ID_WIDE_STEPS, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_TACTICAL } from '../model/geometry';
 import { loadExport } from '../testing/fixtures';
-import { ALL, COMPLICATIONS, NO_ROOM, ONLY_TACTICAL, PLUGINS, chipFor, chipsAt, defaultChip, isBlank, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
+import { ALL, COMPLICATIONS, NO_ROOM, ONLY_TACTICAL, PLUGINS, chipFor, chipsAt, defaultChip, isBlank, noRoomLine, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
 
 /** Setup 1's look on a fresh install, Stardate, or moved onto a layout. */
 function lookOn(layout?: number): Look {
@@ -71,6 +71,20 @@ describe('greyed tiles', () => {
     expect(result && result.reason).toBe(NO_ROOM);
   });
 
+  /** Every wide tile on Engineering is greyed, so without the line over them the wearer only learns why one tap at a time. */
+  test('names the sizes Engineering takes over its greyed Full tiles', () => {
+    const result = noRoomLine(lookOn(LAYOUT_KLINGON_ENGINEERING), 'full');
+
+    expect(result).toBe('Engineering takes Single and Tall only.');
+  });
+
+  /** A size that fits has nothing to explain, so no line pushes its tiles down. */
+  test('says nothing over a size the layout takes', () => {
+    const result = noRoomLine(lookOn(LAYOUT_ENGINEERING), 'tall');
+
+    expect(result).toBeNull();
+  });
+
   /** A tile the setup already wears is marked, so the wearer sees it is on the watch. */
   test('marks a tile the open setup wears', () => {
     const result = tilesFor(lookOn(), 'single', 'Health', 'emery').find((tile) => tile.readout.id === ID_HEART);
@@ -106,6 +120,13 @@ describe('the chips', () => {
     const result = chipFor('Music', 'single', 'emery');
 
     expect(result).toBe('Health');
+  });
+
+  /** A size opens on Complications while picks wait for the setup, as on Gridlock, or the wearer never sees what to place. */
+  test('opens a size on Complications while picked complications wait', () => {
+    const result = [chipFor(undefined, 'single', 'emery', true), chipFor('Weather', 'single', 'emery', true)];
+
+    expect(result).toEqual([COMPLICATIONS, 'Weather']);
   });
 });
 
