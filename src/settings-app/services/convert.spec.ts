@@ -15,7 +15,7 @@ import config from '../../pkjs/config';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { readSettings } from '../../../paf/plugins/settings/app/store/values';
 import { convert, readDayKeys, withClayNightSchedule } from './convert';
-import { KEPT_TYPES } from '../sections';
+import { KEPT_TYPES } from '../app.sections';
 import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
 import { loadExport, shown } from '../testing/fixtures';
 

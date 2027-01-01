@@ -17,7 +17,7 @@ import type { LcarsFace } from '../models/doc';
 import { PIN_KEY } from '../models/doc';
 import { MODEL_KEYS } from './model';
 import { KEPT_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
-import { FACE_SECTIONS } from '../sections';
+import { FACE_SECTIONS } from '../app.sections';
 import { SETUPS_SECTION, SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
 
 /** The key the five setups are saved under, whose codes name the library's panels by watch number. */

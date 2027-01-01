@@ -18,7 +18,7 @@ import { readSettings } from '../../../paf/plugins/settings/app/store/values';
 import { LOCAL_KEYS, SETUPS_GROUP, setupsLine } from './backup';
 import { MODEL } from '../face';
 import { MODEL_KEYS } from './model';
-import { KEPT_TYPES } from '../sections';
+import { KEPT_TYPES } from '../app.sections';
 import { hubPanel, loadExport, shown } from '../testing/fixtures';
 
 /** LCARS's backup with the face model's read and write filled in, as the backup card runs it. */
