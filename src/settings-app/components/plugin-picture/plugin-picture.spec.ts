@@ -11,7 +11,7 @@ import { describe, expect, test } from 'vitest';
 import type { PanelView } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import { hubPanel } from '../../testing/fixtures';
-import { barWord, dashed, headerPieces } from './plugin-picture';
+import { barWord, dashed, headerPieces } from './plugin-picture.component';
 
 /** A view with one field, named by its instance. */
 const VIEW = { header: 'LIVING ROOM', named: 'LIVING ROOM', fields: [{ label: 'TEMPERATURE', value: '20.5 C', unit: 'C', bar: null, note: [] }] } as PanelView;

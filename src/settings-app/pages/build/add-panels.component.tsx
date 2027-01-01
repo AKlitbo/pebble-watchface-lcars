@@ -25,17 +25,17 @@ import type { PickAt } from '../../face';
 import { noRoomText } from '../../services/apply';
 import { SHAPE_SIZES, shapeId } from '../../services/plugins';
 import type { LcarsChange, LcarsFace } from '../../models/doc';
-import { PluginPicture } from '../../components/plugin-picture/plugin-picture';
-import { useBuild } from './build.tsx';
+import { PluginPicture } from '../../components/plugin-picture/plugin-picture.component';
+import { useBuild } from './build.context.tsx';
 import { tapTile } from './drop';
 import { panelTilesFor } from './plugin-tiles';
 import type { PanelTileView } from './plugin-tiles';
 import { readoutOf } from '../../models/catalogue';
-import { Layer } from './layer.tsx';
+import { Layer } from './layer.component.tsx';
 import { ALL, ASPECTS, COMPLICATIONS, PLUGINS, PRESETS, SIZES, chipFor, chipsAt, isBlank, noRoomLine, offeredAt, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
 import type { Preset, Tile } from './palette';
 import { panelPicture } from './pictures';
-import { LookPicture } from './watch.tsx';
+import { LookPicture } from './watch.component.tsx';
 
 /** One tile of the palette: one of the face's own readouts, or a complication or plugin panel from the library. */
 type Entry = { kind: 'readout'; tile: Tile } | { kind: 'panel'; tile: PanelTileView };

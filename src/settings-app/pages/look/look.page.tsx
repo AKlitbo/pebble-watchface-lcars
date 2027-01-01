@@ -18,13 +18,13 @@ import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings
 import type { LcarsChange, LcarsFace } from '../../models/doc';
 import { setupName } from '../../../../paf/plugins/settings/app/library/setups';
 import { SETUP_RULES } from '../../services/apply';
-import { LayoutSection } from '../build/layout-section.tsx';
+import { LayoutSection } from '../build/layout-section.component.tsx';
 import { drawnLayout, pictureWatch } from '../../models/watch';
 import { barLabels, styleCards } from './look.ts';
 import { themeGroups } from './names';
 import { themePreview } from '../../data/pictures';
 import { railRows, railShown } from './rail';
-import './look.scss';
+import './look.page.scss';
 
 /** A square watch's pictures, 200 by 228. A round watch's are square and drawn as a circle. */
 const ASPECT = '200 / 228';

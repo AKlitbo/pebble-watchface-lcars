@@ -21,7 +21,7 @@ import { hubPanel, loadExport } from '../../testing/fixtures';
 import { ALL, COMPLICATIONS, NO_ROOM, PLUGINS } from '../build/palette';
 import { panelTilesFor } from '../build/plugin-tiles';
 import { css, themeBox } from '../../components/plugin-picture/panel-colours';
-import { captionRoomOf } from '../../components/plugin-picture/plugin-picture';
+import { captionRoomOf } from '../../components/plugin-picture/plugin-picture.component';
 import { pickChange, pickList } from './pick-list';
 import { lcarsPorts } from './plugin-ports';
 import { spotOver } from './spots';

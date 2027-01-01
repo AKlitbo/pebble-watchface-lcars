@@ -1,6 +1,6 @@
 /**
  * The Look page's logic: the layout its pictures show, the Frame Style cards, and the Bar Labels choices.
- * The view in look.tsx draws them.
+ * The view in look.page.tsx draws them.
  */
 
 import type { Page } from '../../../../paf/plugins/settings/app/rows/page';

@@ -16,7 +16,7 @@ import type { PickList, PickRow as ShownRow } from '../../../../paf/plugins/sett
 import type { Written } from '../../../../paf/plugins/settings/app/types';
 import type { PanelCatalogue, PanelSize } from '../../../../paf/ts/readings/plugin-panels';
 import { ALL, COMPLICATIONS, GROUPS, PLUGINS, offeredAt } from '../build/palette';
-import { PanelPicture } from '../build/watch.tsx';
+import { PanelPicture } from '../build/watch.component.tsx';
 import type { PickAt } from '../../face';
 import { SETUP_NOTES } from '../../services/apply';
 import type { LcarsChange, LcarsFace } from '../../models/doc';
@@ -24,7 +24,7 @@ import { ID_EMPTY, cellsFor, gridFor, owners, panelsOf } from '../../models/geom
 import type { Look } from '../../services/setup-look';
 import { PANELS, shapeOfSize } from '../../services/plugins';
 import { SETUP_NOUN } from '../../../../paf/plugins/settings/app/library/setups';
-import { PluginPicture, SHAPE_BOX } from '../../components/plugin-picture/plugin-picture';
+import { PluginPicture, SHAPE_BOX } from '../../components/plugin-picture/plugin-picture.component';
 import { spotOver, spotOverId } from './spots';
 
 /**

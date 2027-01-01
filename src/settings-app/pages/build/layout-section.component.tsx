@@ -6,9 +6,9 @@
 
 import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
 import { SelectRow, ToggleRow } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
-import { useBuild } from './build.tsx';
+import { useBuild } from './build.context.tsx';
 import { GAUGES, cardsFor, orbitLine, ownRows, rowChange } from './layouts';
-import { Layer } from './layer.tsx';
+import { Layer } from './layer.component.tsx';
 import { isRound } from '../../models/watch';
 import { cardPicture } from './pictures';
 

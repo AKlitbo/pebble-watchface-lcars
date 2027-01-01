@@ -15,10 +15,10 @@ import type { PickAt } from '../../face';
 import { shapeOf } from '../../models/geometry';
 import { LCARS_CONTROLS, PANELS } from '../../services/plugins';
 import { hasHeartSensor, needsHeartSensor } from '../../models/watch';
-import { useBuild } from './build.tsx';
+import { useBuild } from './build.context.tsx';
 import { readoutOf } from '../../models/catalogue';
 import { ASPECTS } from './palette';
-import { PanelPicture, drawnReadout } from './watch.tsx';
+import { PanelPicture, drawnReadout } from './watch.component.tsx';
 
 /**
  * The open panel's sheet, or nothing while none is open.

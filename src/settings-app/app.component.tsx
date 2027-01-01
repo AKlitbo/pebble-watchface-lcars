@@ -21,20 +21,20 @@ import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/setting
 import { SETUPS_SHEET, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
 import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
 import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
-import { BuildProvider } from './pages/build/build.tsx';
-import { BuildHome } from './pages/build/home.tsx';
-import { PanelSheet } from './pages/build/panel-sheet.tsx';
+import { BuildProvider } from './pages/build/build.context.tsx';
+import { BuildHome } from './pages/build/build.page.tsx';
+import { PanelSheet } from './pages/build/panel-sheet.component.tsx';
 import { pinnedNow } from './pages/build/pin';
-import { Ghost, WatchSection } from './pages/build/watch.tsx';
+import { Ghost, WatchSection } from './pages/build/watch.component.tsx';
 import { MODEL, NAME, OPENS_ON, UUID } from './face';
 import type { LcarsAction, LcarsState } from './face';
-import { LookPage } from './pages/look/look.tsx';
+import { LookPage } from './pages/look/look.page.tsx';
 import { SETUP_RULES } from './services/apply';
 import type { LcarsChange, LcarsFace } from './models/doc';
 import { pluginNotes, settingsSections } from './app.sections';
 import { LcarsPlugins, lcarsPorts } from './pages/plugins/plugin-ports.tsx';
 import { TABS } from './app.tabs';
-import './components/plugin-picture/plugin-picture.scss';
+import './components/plugin-picture/plugin-picture.component.scss';
 import './skin/skin.scss';
 
 /**

@@ -18,25 +18,25 @@ import { followLink, linkName } from '../../../../paf/plugins/settings/app/rows/
 import type { PanelTile } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LcarsChange, LcarsFace } from '../../models/doc';
 import { PANELS } from '../../services/plugins';
-import { PluginPicture } from '../../components/plugin-picture/plugin-picture';
+import { PluginPicture } from '../../components/plugin-picture/plugin-picture.component';
 import { ID_EMPTY, cellsFor, gridFor, panelsOf, placeOf } from '../../models/geometry';
 import type { Look } from '../../services/setup-look';
 import { hasHeartSensor, standInFor } from '../../models/watch';
-import { useBuild } from './build.tsx';
+import { useBuild } from './build.context.tsx';
 import { readoutOf } from '../../models/catalogue';
 import type { Readout } from '../../models/catalogue';
 import { pieceBox } from './cells';
 import type { Box, Screen } from './cells';
 import { ownerOf, sourceId } from './drop';
 import type { DragSource } from './drop';
-import { Layer } from './layer.tsx';
+import { Layer } from './layer.component.tsx';
 import { SETUPS_SHEET } from '../../../../paf/plugins/settings/app/library/setups';
 import { pinnedNow, watchWidth, withPin } from './pin';
 import { tilePicturePanel } from './plugin-tiles';
 import { tapTargets } from './targets';
 import { framePicture, panelPicture, underPicture } from './pictures';
 import type { PanelPlace } from './pictures';
-import './build.scss';
+import './build.page.scss';
 
 /**
  * The readout this watch draws for a pick, the stand-in on a watch with no heart rate sensor.

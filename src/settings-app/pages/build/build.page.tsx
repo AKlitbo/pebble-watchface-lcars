@@ -3,7 +3,7 @@
  * up onto it has no other card to cross. The layout is picked on Look with the frame style and the theme.
  */
 
-import { AddPanelsSection } from './add-panels.tsx';
+import { AddPanelsSection } from './add-panels.component.tsx';
 
 /**
  * The home page's cards, for under BuildProvider.

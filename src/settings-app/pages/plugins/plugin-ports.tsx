@@ -23,7 +23,7 @@ import { LCARS_CONTROLS, PANELS, SHAPE_SIZES, shapeId, shapeOfSize } from '../..
 import { SETUP_NOUN, fullSetupName } from '../../../../paf/plugins/settings/app/library/setups';
 import { themeBox } from '../../components/plugin-picture/panel-colours';
 import { pickChange, pickList, pickPicture } from './pick-list';
-import { LCARS_CHARS, PluginPicture, SHAPE_BOX, captionRoomOf } from '../../components/plugin-picture/plugin-picture';
+import { LCARS_CHARS, PluginPicture, SHAPE_BOX, captionRoomOf } from '../../components/plugin-picture/plugin-picture.component';
 import { lookAt, spotOver } from './spots';
 
 /** LCARS's answers, as the plugin pages type them. */
