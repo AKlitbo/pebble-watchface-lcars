@@ -17,18 +17,24 @@
  * rather than 31. It skips the heart rate and HRV panels, which it has no sensor for. It draws a stand-in in
  * their place, and the page asks for the stand-in's picture there.
  *
+ * Bar Labels set to Right moves each panel's word to the right end of its bar, and on Klingon and Romulan flips
+ * the whole header, so the pictures with a bar word are shot a second time that way, filed under the same names
+ * ending in `-labels-right`. That is every panel with a bar in every style, Starfleet's Stardate watch picture,
+ * whose STARDATE bar is the only word of its own a Starfleet layout's chrome draws with the labels, and every
+ * Klingon and Romulan watch picture, whose empty cells each draw a header with no word that flips too.
+ *
  * Each step is shot once under each value of the walk's `each`: three probe themes and six real themes. A
  * probe theme is a real theme the step's layout string names, which the dev build paints in that probe's
  * colours over the theme's own frame, as src/c/dev/dev_probes.c says.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { HEART_STAND_INS, ID_EMPTY, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, onceGroup, shapeOf } from '../../src/settings/model/geometry.ts';
+import { HEART_STAND_INS, ID_CLOCK, ID_CLOCK_COMPACT, ID_EMPTY, LAYOUT_STARDATE, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, onceGroup, shapeOf } from '../../src/settings/model/geometry.ts';
 import type { Shape } from '../../src/settings/model/geometry.ts';
 import type { Watch } from '../../src/settings/data/types.ts';
 import moduleMeta from '../../src/settings/build/module-meta.ts';
 import { BIG_PANELS, GAUGE_OPTIONS, OPS_OPTIONS } from '../../src/settings/build/readouts.ts';
-import { MASK_LAYOUTS, layoutName, type Style } from './layouts.ts';
+import { LABELS_RIGHT, MASK_LAYOUTS, layoutName, type Style } from './layouts.ts';
 
 export type { Style };
 
@@ -158,27 +164,45 @@ const PINNED = {
   CLOCK_DATE_FORMAT: '%Y.%m%d',
 };
 
+/** What a step pins with Bar Labels set to Right, over PINNED. */
+const LABELS_RIGHT_SETTINGS = { APPEARANCE_BAR_LABELS: 1 };
+
+/**
+ * Whether a layout's chrome draws something Bar Labels moves. Starfleet's Stardate draws STARDATE on a bar of
+ * its own on both watches, and every other Starfleet layout's empty cells carry a bar with no word, which reads
+ * the same either way. A Klingon or Romulan empty cell draws its header's rule and mark with no word, and those
+ * flip with the labels on the right.
+ */
+function movesWithLabels(number: number): boolean {
+  return number === LAYOUT_STARDATE || MASK_LAYOUTS[number].style !== 'starfleet';
+}
+
+/** The panels with no bar, the clock in both its sizes, which draw the same with the labels either way. */
+const BARE_PANELS = [ID_CLOCK, ID_CLOCK_COMPACT];
+
 /**
  * Every watch picture on a watch, one a layout and mirror, each its own screen.
  *
  * @param watch The watch.
+ * @param labelsRight Whether to shoot only the layouts whose chrome has a bar word, with Bar Labels set to Right.
  * @return The screens, in layout order with each mirrored one after its layout.
  */
-export function watchScreens(watch: Watch): Screen[] {
+export function watchScreens(watch: Watch, labelsRight = false): Screen[] {
   const screens: Screen[] = [];
   const { w, h } = SCREENS[watch];
 
   MASK_LAYOUTS.forEach((layout, number) => {
-    if (layout.round && watch !== 'gabbro') {
+    if ((layout.round && watch !== 'gabbro') || (labelsRight && !movesWithLabels(number))) {
       return;
     }
 
     for (const mirrored of layout.mirrors ? [false, true] : [false]) {
       const name = layoutName(number, mirrored);
+      const file = name + (labelsRight ? LABELS_RIGHT : '') + '.png';
 
       screens.push({
-        settings: { ...PINNED, ...EMPTY_CELLS, APPEARANCE_LAYOUT: number * 2 + (mirrored ? 1 : 0) },
-        pictures: [{ set: 'watch', file: name + '.png', style: layout.style, frame: name, box: { x: 0, y: 0, w, h } }],
+        settings: { ...PINNED, ...(labelsRight ? LABELS_RIGHT_SETTINGS : {}), ...EMPTY_CELLS, APPEARANCE_LAYOUT: number * 2 + (mirrored ? 1 : 0) },
+        pictures: [{ set: 'watch', file, style: layout.style, frame: name, box: { x: 0, y: 0, w, h } }],
       });
     }
   });
@@ -252,13 +276,16 @@ export const BOXES_JSON: Record<Watch, string> = {
  * @param watch The watch.
  * @param style The style.
  * @param boxes Where each shape sits, or null to leave the boxes empty for a first shoot.
+ * @param labelsRight Whether to shoot only the panels with a bar, with Bar Labels set to Right.
  * @return The screens.
  */
-export function panelScreens(watch: Watch, style: Style, boxes: PanelBoxes | null): Screen[] {
+export function panelScreens(watch: Watch, style: Style, boxes: PanelBoxes | null, labelsRight = false): Screen[] {
   const queue: Record<Shape, Panel[]> = { [SHAPE_FULL]: [], [SHAPE_TALL]: [], [SHAPE_WIDE]: [], [SHAPE_SINGLE]: [] };
 
   for (const panel of panels(watch)) {
-    queue[panel.shape].push(panel);
+    if (!labelsRight || !BARE_PANELS.includes(panel.id)) {
+      queue[panel.shape].push(panel);
+    }
   }
 
   const order: Shape[] = [SHAPE_FULL, SHAPE_TALL, SHAPE_WIDE, SHAPE_SINGLE];
@@ -295,7 +322,7 @@ export function panelScreens(watch: Watch, style: Style, boxes: PanelBoxes | nul
         cells[area * 4 + column * 2 + row] = panel.id;
         pictures.push({
           set: 'panel',
-          file: `${style}-${panel.slug}-${SIZE_OF[shape]}.png`,
+          file: `${style}-${panel.slug}-${SIZE_OF[shape]}${labelsRight ? LABELS_RIGHT : ''}.png`,
           style,
           frame: layoutName(TACTICAL_OF[style], false),
           box: boxes ? boxOf(boxes[style], shape, area, column, row) : { x: 0, y: 0, w: 0, h: 0 },
@@ -303,7 +330,10 @@ export function panelScreens(watch: Watch, style: Style, boxes: PanelBoxes | nul
       }
     }
 
-    screens.push({ settings: { ...PINNED, ...EMPTY_CELLS, APPEARANCE_LAYOUT: TACTICAL_OF[style] * 2, APPEARANCE_SLOTS_TACTICAL: cells.join(',') }, pictures });
+    screens.push({
+      settings: { ...PINNED, ...(labelsRight ? LABELS_RIGHT_SETTINGS : {}), ...EMPTY_CELLS, APPEARANCE_LAYOUT: TACTICAL_OF[style] * 2, APPEARANCE_SLOTS_TACTICAL: cells.join(',') },
+      pictures,
+    });
   }
 
   return screens;
@@ -331,8 +361,10 @@ export const MOST_STEPS = 40;
 
 /**
  * Every walk of the shoot on a watch: the watch pictures, then each style's panels and again in the two panel
- * extra themes, then the watch pictures again in the nine extra themes. The round watch's panel walks carry
- * `round` in their names, such as `masksroundklingon`, since each watch shoots its panels on its own Tactical.
+ * extra themes, then the watch pictures again in the nine extra themes. After them come the same walks for the
+ * pictures with Bar Labels set to Right, named with `right`, such as `masksrightemery` and `masksrightklingon`. The round
+ * watch's panel walks carry `round` in their names, such as `masksroundklingon`, since each watch shoots its
+ * panels on its own Tactical.
  *
  * @param watch The watch.
  * @return The walks, each under MOST_STEPS steps, named as paf.dev.config.json lists them.
@@ -352,6 +384,16 @@ export function walks(watch: Watch): Walk[] {
   }
 
   list.push({ name: `maskscheck${watch}`, watch, screens: watchScreens(watch), themes: EXTRA_THEMES, looks: EXTRA_NAMES, layout: PLAIN_LAYOUT });
+  list.push({ name: `masksright${watch}`, watch, screens: watchScreens(watch, true), ...shot });
+  list.push({ name: `masks${tag}rightstarfleet`, watch, screens: panelScreens(watch, 'starfleet', boxes, true), ...shot });
+  list.push({ name: `maskscheck${tag}rightstarfleet`, watch, screens: panelScreens(watch, 'starfleet', boxes, true), themes: PANEL_EXTRA_THEMES, looks: PANEL_EXTRA_NAMES, layout: PLAIN_LAYOUT });
+  list.push({ name: `maskscheckright${watch}`, watch, screens: watchScreens(watch, true), themes: EXTRA_THEMES, looks: EXTRA_NAMES, layout: PLAIN_LAYOUT });
+
+  // the Klingon and Romulan walks come after Starfleet's, so the walks already shot keep their names
+  for (const style of STYLES.filter((each) => each !== 'starfleet')) {
+    list.push({ name: `masks${tag}right${style}`, watch, screens: panelScreens(watch, style, boxes, true), ...shot });
+    list.push({ name: `maskscheck${tag}right${style}`, watch, screens: panelScreens(watch, style, boxes, true), themes: PANEL_EXTRA_THEMES, looks: PANEL_EXTRA_NAMES, layout: PLAIN_LAYOUT });
+  }
 
   for (const walk of list) {
     if (walk.screens.length > MOST_STEPS) {

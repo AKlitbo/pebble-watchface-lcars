@@ -301,18 +301,54 @@ static int mark_width(Culture culture)
 }
 
 /**
+ * @brief The room a Klingon or Romulan panel's word has in its bar: past Romulan's tile and short of
+ * Klingon's triangle. With Bar Labels on the right the header is a mirror of the left one, so the box is
+ * the left one flipped across the bar.
+ *
+ * @param bar The slot's bar.
+ * @param culture The layout's look.
+ * @param labels_right True when the word sits at the bar's right end.
+ * @return The word's box.
+ */
+static GRect word_box(GRect bar, Culture culture, bool labels_right)
+{
+    int w = bar.size.w - mark_width(culture) - 4;
+    int x = labels_right ? bar.origin.x + mark_width(culture) + 4 - word_inset(culture) : bar.origin.x + word_inset(culture);
+
+    return GRect(x, bar.origin.y - 1, w, bar.size.h + 2);
+}
+
+/**
+ * @brief The x of a piece of a header flipped across its bar, for the right-hand mirror of a left header.
+ *
+ * @param bar The slot's bar.
+ * @param x The piece's left edge in the left header.
+ * @param w The piece's width.
+ * @param labels_right True to flip it.
+ * @return The piece's left edge.
+ */
+static int mirrored_x(GRect bar, int x, int w, bool labels_right)
+{
+    return labels_right ? 2 * bar.origin.x + bar.size.w - x - w : x;
+}
+
+/**
  * @brief Draw one of the Klingon or Romulan layouts' panel headers in the layout's colours. Klingon's is
  * a thin rule from just past the word out to a triangle at the bar's right end. Romulan's is a small
- * slanted tile ahead of the word and a rule after it that turns down at the end, with a shorter one under it. The word itself is drawn
- * with the labels.
+ * slanted tile ahead of the word and a rule after it that turns down at the end, with a shorter one under
+ * it. With Bar Labels on the right the whole header is a mirror of that, the tile's slant too. The word
+ * itself is drawn with the labels.
+ *
+ * Each piece is laid out as the left header has it, then flipped across the bar for the right one.
  *
  * @param ctx The graphics context.
  * @param bar The slot's bar, stretched across both columns for a wide or full panel.
  * @param word The panel's word, so the rule starts clear of it.
  * @param culture The layout's look.
+ * @param labels_right True for the mirrored header, with the word at the bar's right end.
  * @param blink True to draw the rule and the mark in one colour, for the panel blink.
  */
-static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture, bool blink)
+static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture, bool labels_right, bool blink)
 {
     int right = bar.origin.x + bar.size.w;
     int word_w = word[0] ? graphics_text_layout_get_content_size(word, fonts_get(FONT_ANTONIO_10), GRect(0, 0, bar.size.w, 20),
@@ -337,23 +373,24 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
             int y = bar.origin.y + 3;
             int half = (right - rule_x) / 2;
 
-            graphics_fill_rect(ctx, GRect(rule_x, y, right - rule_x, 1), 0, GCornerNone);
-            graphics_fill_rect(ctx, GRect(right - 1, y, 1, ROMULAN_RULE_TURN), 0, GCornerNone);
+            graphics_fill_rect(ctx, GRect(mirrored_x(bar, rule_x, right - rule_x, labels_right), y, right - rule_x, 1), 0, GCornerNone);
+            graphics_fill_rect(ctx, GRect(mirrored_x(bar, right - 1, 1, labels_right), y, 1, ROMULAN_RULE_TURN), 0, GCornerNone);
 
             if (half >= ROMULAN_SHORT_RULE_MIN)
             {
-                graphics_fill_rect(ctx, GRect(right - 2 - half, y + 2, half, 1), 0, GCornerNone);
+                graphics_fill_rect(ctx, GRect(mirrored_x(bar, right - 2 - half, half, labels_right), y + 2, half, 1), 0, GCornerNone);
             }
         }
 
-        // the tile is six rows of six, each row's start shifted so its top leans right like the frame's tiles
+        // the tile is six rows of six, each row's start shifted so its top leans right like the frame's tiles,
+        // and left in the mirror
         static const int8_t shift[6] = {2, 2, 1, 1, 0, 0};
 
         graphics_context_set_fill_color(ctx, colours.mark);
 
         for (int row = 0; row < 6; row++)
         {
-            graphics_fill_rect(ctx, GRect(bar.origin.x + shift[row], bar.origin.y + 2 + row, 6, 1), 0, GCornerNone);
+            graphics_fill_rect(ctx, GRect(mirrored_x(bar, bar.origin.x + shift[row], 6, labels_right), bar.origin.y + 2 + row, 6, 1), 0, GCornerNone);
         }
 
         return;
@@ -363,18 +400,19 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
 
     if (rule_x < mark_x - 3)
     {
-        graphics_fill_rect(ctx, GRect(rule_x, bar.origin.y + 4, mark_x - 2 - rule_x, KLINGON_RULE_H), 0, GCornerNone);
+        graphics_fill_rect(ctx, GRect(mirrored_x(bar, rule_x, mark_x - 2 - rule_x, labels_right), bar.origin.y + 4, mark_x - 2 - rule_x, KLINGON_RULE_H), 0, GCornerNone);
     }
 
     // the triangle is a picture rather than a path, since its divots are a pixel or two across and a
-    // path drawn that small fills them back in. it is the crown's own triangle, cut the same way
+    // path drawn that small fills them back in. it is the crown's own triangle, cut the same way. its shape
+    // is the same both ways round, so the mirror only moves it, and a few half-shaded edge pixels stay as drawn
     GBitmap *mark = icon_get(RESOURCE_ID_IMAGE_KLINGON_MARK);
 
     if (mark)
     {
         icon_tint(mark, colours.mark);
         graphics_context_set_compositing_mode(ctx, GCompOpSet);
-        graphics_draw_bitmap_in_rect(ctx, mark, GRect(mark_x, bar.origin.y, KLINGON_MARK_W, gbitmap_get_bounds(mark).size.h));
+        graphics_draw_bitmap_in_rect(ctx, mark, GRect(mirrored_x(bar, mark_x, KLINGON_MARK_W, labels_right), bar.origin.y, KLINGON_MARK_W, gbitmap_get_bounds(mark).size.h));
         graphics_context_set_compositing_mode(ctx, GCompOpAssign);
     }
 }
@@ -389,7 +427,7 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
             if (slot_draws(chrome, slot))
             {
                 draw_angular_head(ctx, slot_bar(chrome, slot), chrome->label[slot], chrome->culture,
-                                  chrome->blink[slot]);
+                                  chrome->labels_right, chrome->blink[slot]);
             }
         }
 
@@ -434,11 +472,8 @@ void widgets_draw_labels(GContext *ctx, const OpsChrome *chrome)
         {
             if (slot_draws(chrome, slot))
             {
-                GRect bar = slot_bar(chrome, slot);
-                graphics_draw_text(ctx, chrome->label[slot], fonts_get(FONT_ANTONIO_10),
-                                   GRect(bar.origin.x + word_inset(chrome->culture), bar.origin.y - 1, bar.size.w - mark_width(chrome->culture) - 4,
-                                         bar.size.h + 2),
-                                   GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+                graphics_draw_text(ctx, chrome->label[slot], fonts_get(FONT_ANTONIO_10), word_box(slot_bar(chrome, slot), chrome->culture, chrome->labels_right),
+                                   GTextOverflowModeTrailingEllipsis, chrome->labels_right ? GTextAlignmentRight : GTextAlignmentLeft, NULL);
             }
         }
 

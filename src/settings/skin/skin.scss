@@ -280,22 +280,23 @@
     background: var(--sa-page);
   }
 
-  // the face's name, capped at both ends
+  // the face's name, capped at both ends, in a band as tall as Gridlock's title, with capitals about as tall as
+  // Gridlock's section headings
   [data-part='title-bar'] {
     gap: 3px;
-    min-height: 26px;
+    min-height: 20px;
 
     &::before {
-      @include bar-start(16px, 26px);
+      @include bar-start(12px, 20px);
     }
 
     &::after {
-      @include bar-run(28px, 26px);
+      @include bar-run(22px, 20px);
     }
   }
 
   [data-part='title-label'] {
-    @include bar-words(25px);
+    @include bar-words(16px);
 
     padding: 0 8px 0 5px;
     letter-spacing: 1.2px;
@@ -424,7 +425,7 @@
       left: 0;
       top: 0;
       width: 18px;
-      height: 30px;
+      height: 26px;
       background: radial-gradient(circle at 100% 100%, transparent 8px, var(--lcars-rail) 8.5px);
       border-top-left-radius: 18px;
     }
@@ -433,24 +434,25 @@
       content: '';
       position: absolute;
       left: 0;
-      top: 30px;
+      top: 26px;
       bottom: 0;
       width: 10px;
       background: var(--lcars-rail);
     }
   }
 
-  // the heading's bar picks up where the elbow's arm ends
+  // the heading's bar picks up where the elbow's arm ends. bar, words, and elbow are scaled together to about
+  // the height of Gridlock's section headings
   [data-part='section-head'] {
     gap: 3px;
     align-items: center;
-    min-height: 22px;
+    min-height: 18px;
     margin: 0 0 6px 13px;
     background: var(--sa-page);
-    border-radius: 0 11px 11px 0;
+    border-radius: 0 9px 9px 0;
 
     &::after {
-      @include bar-run(18px, 22px);
+      @include bar-run(15px, 18px);
 
       align-self: stretch;
     }
@@ -459,21 +461,21 @@
   // a header holding a button keeps the bar's height, so the run still meets the elbow's arm. this reaches
   // past the shell's own rule, which makes such a header a target tall
   [data-part='section'] [data-part='section-head'] {
-    min-height: 22px;
+    min-height: 18px;
   }
 
   [data-part='section-label'] {
-    @include bar-words(22px);
+    @include bar-words(17px);
   }
 
   // the badge rides the run on black, clear of the cap at its end
   [data-part='section-badge'] {
-    right: 24px;
+    right: 20px;
     padding: 0 6px;
     background: var(--sa-page);
     color: var(--sa-picked);
     font-family: var(--sa-font-display);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 1px;
     text-transform: uppercase;

@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Fixed Bar Labels doing nothing on the Klingon and Romulan frames. Right now flips each panel's header there too, with the word at its right end.
 - Fixed wide times such as 20:00 running into the frame on Romulan Transporter.
 - Fixed LINK and QUIET looking lit while off on Klingon Tactical, and on Klingon Stardate on the Pebble Round 2. The whole block now dims.
 - Fixed the longitude showing before the latitude on the mirrored Klingon and Romulan Engineering layouts on the Pebble Round 2.

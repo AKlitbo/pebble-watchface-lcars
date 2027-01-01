@@ -14,7 +14,7 @@ import type { Culture, Shape } from '../model/geometry';
 import { SHAPE_ROOM } from '../model/plugins';
 import type { ThemeBox } from './panel-colours';
 import { panelLayout } from './panel-layout';
-import { LABEL_SIZE, barLine, textWidth, wrapLines } from './panel-text';
+import { ELLIPSIS_W, LABEL_SIZE, barLine, textWidth, wrapLines } from './panel-text';
 import type { PanelWords } from './panel-layout';
 
 /** A shape's box on the watch, in its pixels, the size its pictures are cut at. */
@@ -197,46 +197,70 @@ function StarfleetBar({ word, width, box, right }: { word: string; width: number
 }
 
 /**
+ * Where a piece of a Klingon or Romulan header starts, flipped across the bar for Bar Labels on the right, as
+ * mirrored_x in widgets.c flips the watch's.
+ */
+function mirroredX(width: number, x: number, w: number, right: boolean): number {
+  return right ? width - x - w : x;
+}
+
+/**
+ * Where a Klingon or Romulan word starts in its box: at the box's left, or against its right end under Bar Labels
+ * on the right, as the watch right-aligns it in word_box. A word cut short counts its ellipsis.
+ */
+function wordX(word: string, boxX: number, room: number, right: boolean): number {
+  const line = barLine(word, room);
+  const drawn = textWidth(line.text, LABEL_SIZE) + (line.ellipsis ? ELLIPSIS_W : 0);
+
+  return right ? boxX + room - drawn : boxX;
+}
+
+/**
  * A Klingon bar as draw_angular_head draws it: the word at the bar's left on the black, a thin rule from just
  * past the word, and the mark at the bar's right end. The rule starts clear of the word's widest wrapped line.
+ * Under Bar Labels on the right the whole header is a mirror of that. The mark is the same both ways round in
+ * shape, so it only moves.
  */
-function KlingonBar({ word, width, box }: { word: string; width: number; box: ThemeBox }) {
+function KlingonBar({ word, width, box, right }: { word: string; width: number; box: ThemeBox; right: boolean }) {
   const ruleX = (word ? contentWidth(word, width) : 0) + 3;
   const markX = width - KLINGON_MARK_W;
+  const room = width - KLINGON_MARK_W - 4;
 
   return (
     <g>
-      {ruleX < markX - 3 && <rect x={ruleX} y={4} width={markX - 2 - ruleX} height={2} fill={box.bar} />}
-      <PixelPicture pixels={KLINGON_MARK} x={markX} y={0} fill={box.cap} />
-      <BarWord word={word} room={width - KLINGON_MARK_W - 4} x={0} foot={CULTURE_WORD_FOOT} fill={box.word} />
+      {ruleX < markX - 3 && <rect x={mirroredX(width, ruleX, markX - 2 - ruleX, right)} y={4} width={markX - 2 - ruleX} height={2} fill={box.bar} />}
+      <PixelPicture pixels={KLINGON_MARK} x={mirroredX(width, markX, KLINGON_MARK_W, right)} y={0} fill={box.cap} />
+      <BarWord word={word} room={room} x={wordX(word, right ? KLINGON_MARK_W + 4 : 0, room, right)} foot={CULTURE_WORD_FOOT} fill={box.word} />
     </g>
   );
 }
 
 /**
  * A Romulan bar as draw_angular_head draws it: a small leaning tile, the word after it, then a rule from just past
- * the word that turns down at the bar's end, with a shorter one under its right half.
+ * the word that turns down at the bar's end, with a shorter one under its right half. Under Bar Labels on the right
+ * the whole header is a mirror of that, the tile's lean too.
  */
-function RomulanBar({ word, width, box }: { word: string; width: number; box: ThemeBox }) {
+function RomulanBar({ word, width, box, right }: { word: string; width: number; box: ThemeBox; right: boolean }) {
   const inset = ROMULAN_MARK_W + 2;
   const ruleX = inset + (word ? contentWidth(word, width) : 0) + 3;
   const half = Math.trunc((width - ruleX) / 2);
+  const room = width - ROMULAN_MARK_W - 4;
 
   return (
     <g>
       {ruleX < width - ROMULAN_TURN && (
         <g fill={box.bar}>
-          <rect x={ruleX} y={3} width={width - ruleX} height={1} />
-          <rect x={width - 1} y={3} width={1} height={ROMULAN_TURN} />
-          {half >= ROMULAN_SHORT_MIN && <rect x={width - 2 - half} y={5} width={half} height={1} />}
+          <rect x={mirroredX(width, ruleX, width - ruleX, right)} y={3} width={width - ruleX} height={1} />
+          <rect x={mirroredX(width, width - 1, 1, right)} y={3} width={1} height={ROMULAN_TURN} />
+          {half >= ROMULAN_SHORT_MIN && <rect x={mirroredX(width, width - 2 - half, half, right)} y={5} width={half} height={1} />}
         </g>
       )}
       <g fill={box.cap}>
         {ROMULAN_TILE_SHIFT.map((shift, row) => (
-          <rect key={row} x={shift} y={2 + row} width={6} height={1} />
+          <rect key={row} x={mirroredX(width, shift, 6, right)} y={2 + row} width={6} height={1} />
         ))}
       </g>
-      <BarWord word={word} room={width - ROMULAN_MARK_W - 4} x={inset} foot={CULTURE_WORD_FOOT} fill={box.word} />
+      <BarWord word={word} room={room} x={wordX(word, right ? 2 : inset, room, right)} foot={CULTURE_WORD_FOOT} fill={box.word} />
     </g>
   );
 }
@@ -376,7 +400,7 @@ interface Props {
   word: string;
   /** Whether the first field has no reading to show, which draws its dash in the caption colour. */
   missing: boolean;
-  /** Whether the name sits at the right of the bar, under Bar Labels on the right, which only a Starfleet frame follows. */
+  /** Whether the name sits at the right of the bar, under Bar Labels on the right, which flips a Klingon or Romulan header. */
   labelsRight: boolean;
   /** Whether the watch is round, where a full panel keeps further in. */
   round: boolean;
@@ -437,7 +461,7 @@ export function PanelPreview({ view, shape, rows, box, culture, room, word, miss
       {!fit.onFrame && <rect x={0} y={0} width={width} height={height} fill="#000000" />}
       {/* the bar's pieces keep to whole pixels, as the watch's do, so the page's scaling never softens or splits them */}
       <g shape-rendering="crispEdges">
-        {culture === 'klingon' ? <KlingonBar word={word} width={fit.bar} box={box} /> : culture === 'romulan' ? <RomulanBar word={word} width={fit.bar} box={box} /> : <StarfleetBar word={word} width={fit.bar} box={box} right={labelsRight} />}
+        {culture === 'klingon' ? <KlingonBar word={word} width={fit.bar} box={box} right={labelsRight} /> : culture === 'romulan' ? <RomulanBar word={word} width={fit.bar} box={box} right={labelsRight} /> : <StarfleetBar word={word} width={fit.bar} box={box} right={labelsRight} />}
       </g>
       {layout.bars.map((bar, index) => (
         <Gauge key={'g' + index} x={bar.x} y={bar.y} span={bar.span} full={bar.full} box={box} culture={culture} />

@@ -10,7 +10,7 @@
 
 import { createContext } from 'preact';
 import type { Indexed } from '../../../paf/plugins/settings/app/pictures/indexed';
-import { layoutName } from '../../../tools/masks/layouts.ts';
+import { LABELS_RIGHT, layoutName } from '../../../tools/masks/layouts.ts';
 import { styleOf } from '../model/apply';
 import {
   ID_EMPTY,
@@ -186,6 +186,26 @@ export function frameName(look: Look, platform: string, mesh: boolean): string {
   return !mesh && hasNoMeshLayer(platform, name) ? name + '-no-mesh' : name;
 }
 
+/** The Bar Labels choice that puts each bar's word at its right end. */
+const LABELS_ON_RIGHT = 1;
+
+/**
+ * A picture's mask for a look, the one shot with Bar Labels set to Right when the look puts its words there.
+ * A picture with no word Bar Labels moves, such as Tactical's frame or the clock panel, has no picture of its
+ * own that way and keeps the one shot with the labels on the left.
+ *
+ * @param look The look.
+ * @param platform The watch.
+ * @param set `watch` or `panel`.
+ * @param name The picture's name without its `.png`.
+ * @return The mask, as maskOf gives it.
+ */
+export function lookMask(look: Look, platform: string, set: 'watch' | 'panel', name: string): ReturnType<typeof maskOf> {
+  const right = look.labels === LABELS_ON_RIGHT;
+
+  return (right && maskOf(platform, set, name + LABELS_RIGHT + '.png')) || maskOf(platform, set, name + '.png');
+}
+
 /** A frame layer's painter key: its name and its colours, so a theme sharing the art but not the colours paints again. */
 function layerKey(layer: { name: string; colours: number[] }): string {
   return layer.name + ':' + layer.colours.join(',');
@@ -219,7 +239,7 @@ function tileShot(name: string, shape: Shape, platform: string): WatchPicture {
 export const MASK_PICTURES: BuildPictures = {
   frame(look, platform, mesh) {
     const name = watchName(look, platform);
-    const mask = maskOf(platform, 'watch', name + '.png');
+    const mask = lookMask(look, platform, 'watch', name);
     const layer = frameLayerOf(platform, frameName(look, platform, mesh), look.theme);
 
     if (!mask || !layer) {
@@ -254,7 +274,7 @@ export const MASK_PICTURES: BuildPictures = {
 
     const style = styleOf(look.layout);
     const shape = shapeOf(id);
-    const mask = maskOf(platform, 'panel', `${style}-${readout.slug}-${SIZES[shape]}.png`);
+    const mask = lookMask(look, platform, 'panel', `${style}-${readout.slug}-${SIZES[shape]}`);
 
     if (!mask) {
       return null;

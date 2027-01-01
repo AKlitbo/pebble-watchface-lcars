@@ -3,8 +3,7 @@
  * page state and reducer the shell's store runs.
  *
  * The page state is the shell's with the open setup and the plugin pages' fields beside it. Opening a setup
- * is page state, so it takes no undo step, and an undo or a redo opens the setup it changed and the page
- * its change was made on.
+ * is page state, so it takes no undo step, and an undo or a redo opens the setup it changed.
  */
 
 import { displayName, uuid } from '../../pebble.appinfo.json';
@@ -13,7 +12,6 @@ import type { Doc } from '../../paf/plugins/settings/app/store/doc';
 import { editorGone, isPluginPageAction, pluginCanStep, pluginPageAfter, reducePluginPage, startPluginPage } from '../../paf/plugins/settings/app/plugins/page-state';
 import type { PluginPageAction, PluginPageState, PluginRules, PluginToast } from '../../paf/plugins/settings/app/plugins/page-state';
 import type { ShellChange } from '../../paf/plugins/settings/app/store/doc';
-import { UNDO_MAX } from '../../paf/plugins/settings/app/store/history';
 import { makeShellReducer, startShell } from '../../paf/plugins/settings/app/store/shell';
 import type { ShellAction, ShellState } from '../../paf/plugins/settings/app/store/shell';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
@@ -54,10 +52,6 @@ export type LcarsState = ShellState<LcarsFace, LcarsChange, LcarsToast> & OpenSt
    * back out makes a new one, so the Build page can tell one back out from the next.
    */
   swapBack: { cell: number } | null;
-  /** The page each step Undo can take back was made on, the last the latest, in step with the history. */
-  madeOn: (string | null)[];
-  /** The page each step Redo can put back was made on, the first the next. */
-  redoOn: (string | null)[];
 };
 
 /** The page's own actions beside the shell's, the plugin pages' among them. */
@@ -103,73 +97,13 @@ function pageAfter(next: LcarsState, before: LcarsState, action: ShellAction<Lca
   const plugin = pluginPageAfter(next, before, action, PLUGIN_RULES);
 
   // the one undo the open editor allows brings back a deleted variation, and the editor works on the open
-  // setup, so the setup and the page stay put under it
-  const stepped = before.editing !== null ? withMadeOn(plugin, before, action) : stepPage(openAfter(plugin, before, action), before, action);
+  // setup, so the setup stays put under it. an undo or a redo opens the setup it changed and stays on the
+  // page, as Gridlock's does
+  const stepped = before.editing !== null ? plugin : openAfter(plugin, before, action);
 
   // an undo or a redo that opens another setup lets go of a new panel's spot and the picker's cell, as
   // opening one from the pill does
   return stepped.open === before.open ? stepped : { ...stepped, editAt: null, pickAt: null };
-}
-
-/**
- * The pages the steps were made on, kept in step with the history. A change that pushes a step notes the page
- * it was made on and forgets what Redo held, as the history does. An undo moves the latest page across to
- * Redo, and a redo moves it back.
- */
-function withMadeOn(next: LcarsState, before: LcarsState, action: ShellAction<LcarsFace, LcarsChange>): LcarsState {
-  const moved = next.history.now !== before.history.now;
-
-  if (action.type === 'undo' && moved) {
-    return { ...next, madeOn: before.madeOn.slice(0, -1), redoOn: [before.madeOn[before.madeOn.length - 1] ?? null, ...before.redoOn] };
-  }
-
-  if (action.type === 'redo' && moved) {
-    return { ...next, madeOn: [...before.madeOn, before.redoOn[0] ?? null].slice(-UNDO_MAX), redoOn: before.redoOn.slice(1) };
-  }
-
-  // a step pushed the Doc it replaced, so the history's latest past is the Doc that stood before
-  const past = next.history.past;
-  const pushed = action.type !== 'undo' && action.type !== 'redo' && past.length > 0 && past[past.length - 1] === before.history.now;
-  // the editor opened from Build stands in the Plugins page's place and closes back to Build, so a save made in
-  // it belongs to Build
-  const page = before.editing !== null && before.editFrom === 'builder' ? null : before.page;
-
-  return pushed ? { ...next, madeOn: [...before.madeOn, page].slice(-UNDO_MAX), redoOn: [] } : next;
-}
-
-/**
- * The state on another page, as a tab tap leaves it: any sheet closed, with the picker's cell and a new panel's
- * spot let go, and the Plugins page's editor and tinted card gone once it closes.
- */
-function onPage(state: LcarsState, page: string | null): LcarsState {
-  if (page === state.page) {
-    return state;
-  }
-
-  const moved = { ...state, page, sheet: null, sheetBack: null, pickAt: null, editAt: null };
-
-  return pluginPageAfter(moved, state, { type: 'page', page }, PLUGIN_RULES);
-}
-
-/**
- * The pages kept in step with the history, and for an undo or a redo the page its step was made on, so a
- * layout picked on Look comes back on Look and a panel placed on Build comes back on Build, whichever page
- * the wearer taps Undo from.
- */
-function stepPage(next: LcarsState, before: LcarsState, action: ShellAction<LcarsFace, LcarsChange>): LcarsState {
-  const kept = withMadeOn(next, before, action);
-  const moved = next.history.now !== before.history.now;
-
-  // Build is the null page, so an empty list is told apart by its length rather than by the page it holds
-  if (action.type === 'undo' && moved && before.madeOn.length > 0) {
-    return onPage(kept, before.madeOn[before.madeOn.length - 1]);
-  }
-
-  if (action.type === 'redo' && moved && before.redoOn.length > 0) {
-    return onPage(kept, before.redoOn[0]);
-  }
-
-  return kept;
 }
 
 /**
@@ -206,5 +140,5 @@ export function reduce(state: LcarsState, action: ShellAction<LcarsFace, LcarsCh
  */
 export function startState(doc: Doc<LcarsFace>, toast: LcarsToast | null): LcarsState {
   // the frame opens on Look too, so the first draw pushes no history entry
-  return { ...startShell<LcarsFace, LcarsChange, LcarsToast>(doc, toast), page: OPENS_ON, ...startOpen(doc.face), ...startPluginPage<number, PickAt>(), swapBack: null, madeOn: [], redoOn: [] };
+  return { ...startShell<LcarsFace, LcarsChange, LcarsToast>(doc, toast), page: OPENS_ON, ...startOpen(doc.face), ...startPluginPage<number, PickAt>(), swapBack: null };
 }

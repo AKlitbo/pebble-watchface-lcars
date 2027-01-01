@@ -224,6 +224,15 @@
   &.is-round {
     grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   }
+
+  // wide, five to a row as the Look page's Frame Style and Frame Theme cards are, so all three sections'
+  // cards come out one size rather than four layouts stretching across the row
+  @include wide {
+    &,
+    &.is-round {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
 }
 
 // a layout card wears the picture card's parts, so it reads as the Look page's cards do: the picture with
@@ -289,7 +298,8 @@
   position: relative;
   min-height: 0;
   height: 32px;
-  margin: -5px 0 -5px 3px;
+  // it takes only the heading bar's 18 px of the row, so the bar still meets the elbow's arm
+  margin: -7px 0 -7px 3px;
   padding: 0 14px;
   font-size: 15px;
 
@@ -308,8 +318,10 @@
   display: flex;
   align-items: center;
   gap: $space-1;
-  min-height: $target;
-  margin: -7px 0 -7px 3px;
+  min-height: 0;
+  height: $target;
+  // a full target tall, it takes only the heading bar's 18 px of the row, so the bar still meets the elbow's arm
+  margin: -13px 0 -13px 3px;
   padding: 0 14px;
   font-size: 15px;
 

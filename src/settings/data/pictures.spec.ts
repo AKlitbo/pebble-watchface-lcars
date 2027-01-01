@@ -31,9 +31,9 @@ function served(): Set<string> {
   return new Set(Object.keys(pageAssetFiles(assets, 'lcars-stardate')));
 }
 
-/** A look on a layout in a theme with no panels. */
-function lookOn(layout: number, mirrored: boolean, theme: number): Look {
-  return { layout, mirrored, theme, labels: 0, gaugeLeft: 72, gaugeRight: 64, core: 72, panels: [] };
+/** A look on a layout in a theme with no panels, with Bar Labels on the left or the right. */
+function lookOn(layout: number, mirrored: boolean, theme: number, labels = 0): Look {
+  return { layout, mirrored, theme, labels, gaugeLeft: 72, gaugeRight: 64, core: 72, panels: [] };
 }
 
 /** The pictures a picture is painted from. */
@@ -43,7 +43,8 @@ function namesOf(picture: WatchPicture | null): string[] {
 
 /**
  * Every name the page can ask for on one watch: each layout's card and its preview in every theme, and the
- * Build watch's frame and every panel on it and on its own, in every theme, mirror, and clock mesh.
+ * Build watch's frame and every panel on it and on its own, in every theme, mirror, clock mesh, and side
+ * Bar Labels puts the words on.
  */
 function asked(platform: string): string[] {
   const names: (string | null)[] = [];
@@ -57,10 +58,12 @@ function asked(platform: string): string[] {
 
       for (const mirrored of [false, true]) {
         for (const mesh of [false, true]) {
-          const look = lookOn(layout, mirrored, theme);
+          for (const labels of [0, 1]) {
+            const look = lookOn(layout, mirrored, theme, labels);
 
-          names.push(...namesOf(MASK_PICTURES.frame(look, platform, mesh)));
-          names.push(...READOUTS.flatMap((readout) => namesOf(MASK_PICTURES.panel(readout.id, look, platform, { box, mesh }))));
+            names.push(...namesOf(MASK_PICTURES.frame(look, platform, mesh)));
+            names.push(...READOUTS.flatMap((readout) => namesOf(MASK_PICTURES.panel(readout.id, look, platform, { box, mesh }))));
+          }
         }
       }
     }
@@ -68,7 +71,9 @@ function asked(platform: string): string[] {
 
   for (const layout of [LAYOUT_TACTICAL, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_TACTICAL]) {
     for (let theme = 0; theme < THEME_COUNT; theme++) {
-      names.push(...READOUTS.flatMap((readout) => namesOf(MASK_PICTURES.panel(readout.id, lookOn(layout, false, theme), platform))));
+      for (const labels of [0, 1]) {
+        names.push(...READOUTS.flatMap((readout) => namesOf(MASK_PICTURES.panel(readout.id, lookOn(layout, false, theme, labels), platform))));
+      }
     }
   }
 

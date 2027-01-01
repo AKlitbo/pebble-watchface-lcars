@@ -6,7 +6,8 @@
  * mask and a layer of its own rather than the plain one turned over, the clock mesh off has its own layer, and
  * a square watch draws Orbit as Stardate. Gabbro paints its own panel masks, placed and on their own, over its
  * own frame, a picture with no mask shows its Classic shot, and a watch mask that will not load gives way to the
- * theme preview. Then the painting: a placed panel reaches a pixel past each side of its cell, reads the frame
+ * theme preview. A Starfleet look with Bar Labels set to Right paints from the masks shot that way, where the
+ * shoot took one. Then the painting: a placed panel reaches a pixel past each side of its cell, reads the frame
  * where it sits, and leaves the frame showing past its foot, and a tile is cut from a pixel in at the spot it
  * was shot. Last, turning Clock Mesh over changes only the mesh, so every box a panel can cover paints the same
  * with it on and off.
@@ -47,6 +48,11 @@ import { MASK_PICTURES, frameName } from './pictures';
 /** A look on a layout in a theme. */
 function lookOn(layout: number, mirrored = false, theme = 0): Look {
   return { layout, mirrored, theme, labels: 0, gaugeLeft: 72, gaugeRight: 64, core: 72, panels: [] };
+}
+
+/** A look on a layout with Bar Labels set to Right. */
+function rightOn(layout: number): Look {
+  return { ...lookOn(layout), labels: 1 };
 }
 
 /** An indexed picture of one index everywhere but where it is told. */
@@ -119,6 +125,41 @@ describe('MASK_PICTURES', () => {
     const result = maskIn(index, 'emery', 'panel', 'starfleet-agenda-full.png');
 
     expect(result).toEqual({ plain: 'masks-emery-classic-panel/starfleet-agenda-full.png' });
+  });
+
+  /** The watch moves STARDATE to its bar's right end with the labels on the right, so the page's Stardate has to. */
+  test('paints Starfleet\'s Stardate with the labels on the right from its own mask', () => {
+    const result = MASK_PICTURES.frame(rightOn(LAYOUT_STARDATE), 'emery', true);
+
+    expect(result.name).toBe('masks-emery-watch/starfleet-stardate-labels-right.png');
+  });
+
+  /** A Klingon empty cell's header flips with the labels on the right, so the page's frame has to come from its own mask. */
+  test('paints a Klingon frame with the labels on the right from its own mask', () => {
+    const result = MASK_PICTURES.frame(rightOn(LAYOUT_KLINGON_STARDATE), 'emery', true);
+
+    expect(result.name).toBe('masks-emery-watch/klingon-stardate-labels-right.png');
+  });
+
+  /** Tactical's chrome has no bar word, so it has no picture of its own with the labels on the right and keeps its one. */
+  test('keeps a frame with no bar word on its one mask with the labels on the right', () => {
+    const result = MASK_PICTURES.frame(rightOn(LAYOUT_TACTICAL), 'emery', true);
+
+    expect(result.name).toBe('masks-emery-watch/starfleet-tactical.png');
+  });
+
+  /** A built-in panel's word has to move right with a Plugin panel's beside it, or the page shows them at two ends. */
+  test.each(['emery', 'gabbro'])('places a Starfleet panel on %s from its mask with the labels on the right', (platform) => {
+    const result = MASK_PICTURES.panel(ID_HUMIDITY, rightOn(LAYOUT_TACTICAL), platform, { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
+
+    expect(result && result.name).toBe(`masks-${platform}-panel/starfleet-humidity-slot-labels-right.png`);
+  });
+
+  /** The watch flips a Klingon header with the labels on the right, triangle and all, so the page's panel has to come from its own mask. */
+  test.each(['emery', 'gabbro'])('places a Klingon panel on %s from its mask with the labels on the right', (platform) => {
+    const result = MASK_PICTURES.panel(ID_HUMIDITY, rightOn(LAYOUT_KLINGON_TACTICAL), platform, { box: { x: 52, y: 4, w: 69, h: 31 }, mesh: true });
+
+    expect(result && result.name).toBe(`masks-${platform}-panel/klingon-humidity-slot-labels-right.png`);
   });
 
   /** A cell's picture starts a pixel left of the cell and ends a pixel right of it, as the watch draws a panel. */

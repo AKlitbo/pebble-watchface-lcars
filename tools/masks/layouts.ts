@@ -4,6 +4,12 @@
  * a settings page can use it.
  */
 
+/**
+ * What a picture's name ends in when it is shot with Bar Labels set to Right, such as
+ * `starfleet-stardate-labels-right`. Only Starfleet moves its bar words, so only Starfleet pictures have one.
+ */
+export const LABELS_RIGHT = '-labels-right';
+
 /** A frame style, the culture a layout is drawn in. */
 export type Style = 'starfleet' | 'klingon' | 'romulan';
 

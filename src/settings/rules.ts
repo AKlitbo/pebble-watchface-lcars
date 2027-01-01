@@ -1,12 +1,12 @@
 /**
  * The rules for the Settings page's rows that read more than the row itself: the HRV rows, which follow the
- * panels on the looks the watch wears, the Distance Unit a wearer never saved, and the Weather section's rows.
+ * panels on the looks the watch wears, the Distance Unit a wearer never saved, and the Weather section's help.
  *
  * Each works on the page as the phone folds it, so config.ts stays the one list of rows and keys.
  */
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
-import { allItems, findRow } from '../../paf/ts/clay/rows';
+import { allItems } from '../../paf/ts/clay/rows';
 import type { Opened } from '../../paf/plugins/settings/app/host/host';
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
 import { openOn, unsavedDistanceUnit } from '../pkjs/distance-unit';
@@ -101,42 +101,7 @@ export function withDistanceUnit(opened: Opened): Opened {
   return { ...opened, page };
 }
 
-/** The Data Source's one provider of its own, worded as Gridlock's is. The phone adds the plugin choice beside it. */
-export const WEATHER_SOURCES = [{ 'label': 'Open-Meteo (Free, No Key)', 'value': 'openmeteo' }];
-
 /** What the Data Source says under it, the same as Gridlock's. */
 export const WEATHER_HELP =
   "Where the weather comes from. Pebble App: Preferred Source uses the first location in the Pebble app's weather settings. " +
   'For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Preferred Source.';
-
-/**
- * Lays the Weather section out as Gridlock's: the Data Source first, offering Open-Meteo with its help under
- * it, then the units. The face lists Open-Meteo and the plugin as its weather providers, so the phone
- * already narrows the framework's picker to those two and drops the API key row. Doing it on the face's
- * own page as well keeps the settings page in a browser the same as the phone's.
- *
- * The select also loses its plugin source mark. The phone finds the select by its key without it, and a
- * page that folds a marked select as both a plugin source and the weather's Data Source lists the plugin
- * choice twice.
- *
- * @param items The page's rows, changed in place.
- */
-export function weatherAsGridlock(items: ClayConfigItem[]): void {
-  const found = findRow(items, (item) => item.messageKey === 'WEATHER_PROVIDER');
-
-  if (!found) {
-    return;
-  }
-
-  const { row, list } = found;
-
-  row.options = WEATHER_SOURCES.slice();
-  row.description = WEATHER_HELP;
-  delete row.pluginSource;
-
-  const kept = list.filter((item) => item !== row && item.pluginSourceLead !== 'WEATHER_PROVIDER' && item.messageKey !== 'WEATHER_API_KEY');
-  const heading = kept.findIndex((item) => item.type === 'heading');
-
-  kept.splice(heading + 1, 0, row);
-  list.splice(0, list.length, ...kept);
-}

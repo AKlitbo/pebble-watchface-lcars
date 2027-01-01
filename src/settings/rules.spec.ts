@@ -9,7 +9,6 @@
 
 import { describe, expect, test } from 'vitest';
 import config from '../pkjs/config';
-import { findRow } from '../../paf/ts/clay/rows';
 import { readPage } from '../../paf/plugins/settings/app/rows/page';
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
 import { applyChange } from './model/apply';
@@ -18,7 +17,7 @@ import type { LcarsFace } from './model/doc';
 import { ID_HRV } from './model/geometry';
 import { loadExport } from './testing/fixtures';
 import { KEPT_TYPES, settingsSections } from './sections';
-import { HRV_KEYS, WEATHER_SOURCES, withDistanceUnit, withHrvRule } from './rules';
+import { HRV_KEYS, withDistanceUnit, withHrvRule } from './rules';
 
 /** The Settings page's sections on a watch, as the phone folds the face's page. */
 function sections(platform = 'emery'): Section[] {
@@ -114,18 +113,6 @@ describe('withDistanceUnit', () => {
 });
 
 describe('the Weather section', () => {
-  /**
-   * The browser's page folds a select marked as a plugin source and as the Data Source both ways, so the
-   * plugin choice showed twice, beside the two providers the phone drops for this face.
-   */
-  test('offers Open-Meteo alone on the face\'s own page, with no plugin source mark', () => {
-    const found = findRow(config, (item) => item.messageKey === 'WEATHER_PROVIDER');
-
-    const result = found ? { options: found.row.options, mark: found.row.pluginSource } : null;
-
-    expect(result).toEqual({ options: WEATHER_SOURCES, mark: undefined });
-  });
-
   /** Gridlock opens Weather on its Data Source with the help under it, so LCARS's units first read as a different page. */
   test('opens the section on the Data Source', () => {
     const weather = sections().find((section) => section.id === 'weather');

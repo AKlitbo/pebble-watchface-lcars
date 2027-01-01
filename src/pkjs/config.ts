@@ -15,7 +15,7 @@ import { hrvRows } from './hrv-rows';
 import { LOOK_DEFAULTS } from '../settings/model/defaults';
 import type { LookKey } from '../settings/model/defaults';
 import { GAUGE_OPTIONS } from '../settings/build/readouts';
-import { weatherAsGridlock } from '../settings/rules';
+import { WEATHER_HELP } from '../settings/rules';
 
 /**
  * A section of settings that only one layout has, titled and shown while one of the Layout picks
@@ -375,7 +375,7 @@ const config = buildConfig({
   date: { beats: true, default: '%Y.%m%d' },
   location: { gpsDefault: false },
   clock: { timeZone: true },
-  weather: {},
+  weather: { description: WEATHER_HELP },
   temperature: {},
   wind: {},
   // the watch's own vibration settings buzz when the phone drops, so Bluetooth offers only Vibrate on
@@ -513,7 +513,6 @@ function pluginLinks(items: ClayConfigItem[]): void {
 hideOffStardate(config);
 hrvRowsToHealth(config);
 glyphTogglesToRail(config);
-weatherAsGridlock(config);
 pluginLinks(config);
 
 export default config;

@@ -23,6 +23,7 @@ import type { Mask } from '../../paf/plugins/thumbnails/masks/scheme.ts';
 import type { Watch } from '../../src/settings/data/types.ts';
 import { FRAME_THEMES, drawFrames, frameIndexText, framePixels, joinLayers, layerPng, masksDir, readIndexedPng, type DrawnFrame, type FrameLayers } from './frame-layers.ts';
 import { LCARS_FORMULAS, parseFormula, readsFrame, themeLook } from './formulas.ts';
+import { LABELS_RIGHT } from './layouts.ts';
 import type { Style } from './plan.ts';
 
 /** Long enough for a slow machine to compile the frame tables and draw every frame, which takes a few seconds. */
@@ -72,7 +73,9 @@ describe.each(WATCHES)('%s', (watch) => {
     const watchMasks = Object.entries(index.files).filter(([file]) => file.startsWith('watch/'));
 
     for (const [file, at] of watchMasks) {
-      const name = path.basename(file, '.png');
+      // a mask shot with the labels on the right paints over the same frame as the one shot with them on the left
+      const shot = path.basename(file, '.png');
+      const name = shot.endsWith(LABELS_RIGHT) ? shot.slice(0, -LABELS_RIGHT.length) : shot;
       const style = name.split('-')[0] as Style;
       const mask: Mask = { ...readIndexedPng(path.join(masksDir(watch), file)), formulas: at.map((formula) => index.formulas[formula]) };
       const readers = new Set(mask.formulas.flatMap((text, place) => (readsFrame(parseFormula(text)) ? [place] : [])));
