@@ -76,12 +76,13 @@ function animationSection(): ClayConfigItem {
       'messageKey': 'ANIMATION_RAISE_DELAY',
       'visibleWhen': { 'key': 'ANIMATION_TRIGGER', 'in': [2] },
       'label': 'Raise Delay',
-      'description': 'How long the watch has to stay raised before the animations play. Short starts sooner. Long ignores more arm swings.',
+      'description': 'How long the watch has to stay raised before the animations play. Short starts sooner. Long ignores more arm swings. The watch checks for a raise twice a second, so the animations can start up to half a second after that.',
       'defaultValue': 1,
+      // the watch has to stay raised for 2, 3, or 5 readings at 10 a second, worded as Sketchbook Horizon's
       'options': [
-        { 'label': 'Short', 'value': 0 },
-        { 'label': 'Medium (Default)', 'value': 1 },
-        { 'label': 'Long', 'value': 2 },
+        { 'label': 'Short (0.2 s)', 'value': 0 },
+        { 'label': 'Medium (0.3 s)', 'value': 1 },
+        { 'label': 'Long (0.5 s)', 'value': 2 },
       ],
     },
     {
