@@ -17,7 +17,7 @@
 
 #include "draw/fonts.h"
 #include "draw/text.h"
-#include "draw/ring_words.h"
+#include "draw/ring_labels.h"
 #include "settings_schema.h"
 #include "ui/readouts.h"
 #include "theme/theme.h"
@@ -196,7 +196,7 @@ static void draw_hours_left(GContext *ctx, int from, GColor dim, bool faceted)
  * @brief Draws a block riding a ring, with its number turned along the ring in black.
  *
  * @param ctx The graphics context.
- * @param word Which number it is.
+ * @param label Which number it is.
  * @param text The number.
  * @param inner Its inner edge, from the middle of the screen.
  * @param outer Its outer edge.
@@ -206,7 +206,7 @@ static void draw_hours_left(GContext *ctx, int from, GColor dim, bool faceted)
  * @param colour Its colour.
  * @param faceted Whether its edges are Klingon's.
  */
-static void draw_block(GContext *ctx, RingWord word, const char *text, int inner, int outer, int cover, int at,
+static void draw_block(GContext *ctx, RingLabel label, const char *text, int inner, int outer, int cover, int at,
                        int half, GColor colour, bool faceted)
 {
     // a block past 12 starts below 0, so the whole of it moves on a turn
@@ -219,10 +219,10 @@ static void draw_block(GContext *ctx, RingWord word, const char *text, int inner
 
     // a digit is 86 hundredths of its size tall, so this leaves about 2 pixels of the block over and under it
     int size = (outer - inner - 4) * 100 / 86;
-    RingPlace place = {.degrees = (at / 10 + 270) % 360, .span = half / 5 - 2,
-                       .radius = ring_reach((inner + outer) * 5, at, faceted), .size = size, .smallest = 10};
+    RingLabelPlace place = {.degrees = (at / 10 + 270) % 360, .span = half / 5 - 2,
+                            .radius = ring_reach((inner + outer) * 5, at, faceted), .size = size, .smallest = 10};
 
-    ring_words_draw(ctx, word, text, place, true);
+    ring_labels_draw(ctx, label, text, place, true);
 }
 
 /**
@@ -289,11 +289,11 @@ static void draw_dial(GContext *ctx, int outer, int cover, GColor dim, GColor ho
 
     if (time.hour[0])
     {
-        draw_block(ctx, RING_WORD_HOUR, time.hour, ORBIT_HOUR_BLOCK_INNER, ORBIT_HOUR_BLOCK_OUTER,
+        draw_block(ctx, RING_LABEL_HOUR, time.hour, ORBIT_HOUR_BLOCK_INNER, ORBIT_HOUR_BLOCK_OUTER,
                    ORBIT_HOUR_BLOCK_OUTER + ORBIT_BLOCK_EDGE, time.hour_at, ORBIT_HOUR_BLOCK_HALF, hour, faceted);
     }
 
-    draw_block(ctx, RING_WORD_MINUTE, time.minute, ORBIT_MINUTE_BLOCK_INNER, outer, cover,
+    draw_block(ctx, RING_LABEL_MINUTE, time.minute, ORBIT_MINUTE_BLOCK_INNER, outer, cover,
                time.minute_at, ORBIT_MINUTE_BLOCK_HALF, minute, faceted);
 }
 

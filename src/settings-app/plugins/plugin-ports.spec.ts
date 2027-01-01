@@ -23,7 +23,7 @@ import { panelTilesFor } from '../build/plugin-tiles';
 import { css, themeBox } from './panel-colours';
 import { captionRoomOf } from './plugin-picture';
 import { pickChange, pickList } from './pick-list';
-import { lcarsPorts, listName } from './plugin-ports';
+import { lcarsPorts } from './plugin-ports';
 import { spotOver } from './spots';
 
 const PORTS = lcarsPorts('emery');
@@ -45,15 +45,6 @@ describe('the budget', () => {
     const result = [...budgetOf(part.library, PORTS.layouts(part), 0).placed];
 
     expect(result).toEqual(['p1']);
-  });
-
-  /** A panel left on a family the Day setup moved off still holds its record, so the page names where it is. */
-  test('names a family list the Day setup left', () => {
-    const part = face([{ type: 'layout', setup: 0, layout: LAYOUT_TACTICAL }], '1x2');
-
-    const result = listName(part, 5);
-
-    expect(result).toBe("the watch's Stardate panels");
   });
 });
 

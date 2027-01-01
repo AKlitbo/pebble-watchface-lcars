@@ -22,7 +22,7 @@
 #include "io/stores/system_store.h"
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
-#include "dev/dev.h"
+#include "dev/dev_hooks.h"
 #include "frame/draw_log.h"
 #include "layout.h"
 #include "look.h"
@@ -750,7 +750,6 @@ static void init(void)
         location_store_init((LocationConfig){.live = true,
                                              .persist_key = LOCATION_STORE_KEY}, NULL);
     }
-    lcars_dev_seed_stores();
 
     // health_store_init reads the totals without calling back, so the goals are checked once here,
     // after both the health and time stores are up. without it a relaunch close to a goal sees the
@@ -813,7 +812,6 @@ static void init(void)
 
     // dev mode only: force the theme then paint the fixture then subscribe the tap walk
     dev_start(dev_apply_look);
-    lcars_dev_start(dev_apply_look);
 
     FRAME_LOG("frames: heap %d free after launch", (int)heap_bytes_free());
 #if FRAME_LOG_ON
@@ -825,7 +823,6 @@ static void deinit(void)
 {
     anim_deinit();
     dev_stop();
-    lcars_dev_stop();
     system_store_deinit();
     // the watch keeps sampling beat gaps for an hour after the face closes unless it is told to stop
     health_store_deinit();

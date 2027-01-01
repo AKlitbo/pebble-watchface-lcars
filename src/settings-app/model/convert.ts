@@ -15,7 +15,7 @@ import { LABELS_COUNT, SETUP_COUNT, THEME_COUNT, decodeSetup } from './codec';
 import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_PICK, DEFAULT_SLOTS, DEFAULT_THEME, LOOK_DEFAULTS } from './defaults';
 import { PIN_KEY } from './doc';
 import type { LcarsFace, SavedSetup } from './doc';
-import { ID_COUNT, LAYOUT_COUNT, SLOT_KEYS, STARDATE_GRID, gridFor, layoutOfPick } from './geometry';
+import { ID_COUNT, ID_EMPTY, LAYOUT_COUNT, SLOT_KEYS, STARDATE_GRID, gridFor, isPluginId, layoutOfPick } from './geometry';
 import type { Family, Look, MirrorFamily } from './look';
 import { FAMILY_LAYOUT, MIRROR_KEYS, SETUP_CODES, familyOf, mirrorFamilyOf, sameLook } from './look';
 import { parseList, sanitize } from './panels';
@@ -179,6 +179,25 @@ export function readDayKeys(values: Record<string, unknown>): DayKeys {
 }
 
 /**
+ * Every family's panels with the Plugin panels taken off. The page keeps the family keys only to write them
+ * back, and a Plugin panel there would hold a watch number and count against the readings for a list the watch
+ * never draws. A big Plugin panel's covered cells are already empty, so emptying the cell it starts from is
+ * all it takes.
+ *
+ * @param families The panels as read.
+ * @return A copy holding the face's own readouts only.
+ */
+function withoutPluginPanels(families: Record<Family, number[]>): Record<Family, number[]> {
+  const out = { ...families };
+
+  (Object.keys(out) as Family[]).forEach((family) => {
+    out[family] = out[family].map((id) => (isPluginId(id) ? ID_EMPTY : id));
+  });
+
+  return out;
+}
+
+/**
  * The setup the day look goes into when no setup holds it: the first empty one, or else the last one
  * with no job.
  *
@@ -261,7 +280,7 @@ export function convert(values: Record<string, unknown>): Converted {
   }
 
   return {
-    face: { setups, day, night: library.night, quiet: library.quiet, families: keys.families, mirrors: keys.mirrors, rails: keys.rails, library: [], pin: readText(values, PIN_KEY, '0') === '1' },
+    face: { setups, day, night: library.night, quiet: library.quiet, families: withoutPluginPanels(keys.families), mirrors: keys.mirrors, rails: keys.rails, library: [], pin: readText(values, PIN_KEY, '0') === '1' },
     replaced,
   };
 }

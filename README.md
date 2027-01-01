@@ -285,10 +285,9 @@ You need [`paf`](https://github.com/AKlitbo/pebble-app-framework-cli#install) an
 ```sh
 paf sync                                     # populate paf/ from the tag in paf.config.json and install node_modules
 paf build lcars-stardate [--clean]           # build the .pbw into targets/lcars-stardate/build/ (run in WSL with Pebble SDK)
-paf gen lcars-stardate all                   # run all generators: Clay components, icons, thumbnails, and theme previews
-paf gen lcars-stardate <kind>                # run one generator: clay, icons, thumbnails, or theme-previews
+paf gen lcars-stardate all                   # run all generators: Clay components, icons, thumbnails, theme previews, and ring letters
+paf gen lcars-stardate <kind>                # run one generator: clay, icons, thumbnails, theme-previews, or ring-letters
 npm run gen:frames                           # pack frame tables from src/frames into resources/data (WSL)
-npm run gen:ring-letters                     # pack curved ring-letter glyphs for round frames
 paf tool lcars-stardate clay-preview         # open the Clay settings page in a browser (dev plugin)
 paf tool lcars-stardate tap-walk             # capture screenshots for every state of the dev walk (WSL)
 ```
@@ -300,13 +299,13 @@ paf test
 paf lint [--fix]                             # code style checks (code-style plugin)
 paf format --check                           # CSS, JSON, and YAML formatting
 paf typecheck
-paf check                                    # verify generated Clay components, icons, thumbnails, and theme previews are current
+paf check                                    # verify generated Clay components, icons, thumbnails, theme previews, and ring letters are current
 ```
 
 Use `paf pin lcars-stardate <tag>` to move the face to another framework release. It prints breaking changes between the two tags first.
 
 > [!NOTE]
-> Never edit `*.g.*` files by hand. Rerun the matching `paf gen lcars-stardate <kind>` command, and `paf check` reports any that are out of date. Files in `resources/data/` come from `npm run gen:frames` and `npm run gen:ring-letters`, and are verified by `paf test`.
+> Never edit `*.g.*` files by hand. Rerun the matching `paf gen lcars-stardate <kind>` command, and `paf check` reports any that are out of date. The frame tables in `resources/data/` come from `npm run gen:frames` and are verified by `paf test`.
 
 ### Project Structure
 
@@ -314,7 +313,6 @@ Use `paf pin lcars-stardate <tag>` to move the face to another framework release
 * **`src/`:** `src/c/` (watch code), `src/pkjs/` (phone-side JS and the list of settings), `src/settings-app/` (the settings page app), `src/data/` (starter layouts), and `src/frames/` (C shape tables organized into Starfleet, Klingon, and Romulan folders). Round frames live in `src/frames/round/`, with Orbit in its own folder.
 * **`resources/`:** Fonts, icons, Clay thumbnails, and `data/` (packed frame tables and ring letters).
 * **`tools/frame-render/`:** Packer invoked by `npm run gen:frames`, and the specs that check the packed runs.
-* **`tools/ring-letters/`:** Packer invoked by `npm run gen:ring-letters` that reads curved letter outlines from the font.
 * **`config/`:** Test and TypeScript configs. Linting comes from the framework's `code-style` plugin.
 * **`paf/`:** Shared [framework](https://github.com/AKlitbo/pebble-app-framework), populated by `paf sync` from `paf.config.json` and gitignored. `paf.config.json` also lists enabled plugins.
 * **`targets/<target>/`:** Generated waf build sandbox, gitignored.

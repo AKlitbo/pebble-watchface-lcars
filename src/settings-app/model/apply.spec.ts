@@ -148,20 +148,20 @@ describe('the panels', () => {
 });
 
 describe('the layout', () => {
-  /** Each family keeps its own panels, so a setup that goes to Tactical and back finds its Stardate panels. */
-  test('gives a setup its panels back when it moves to another family and back', () => {
+  /**
+   * A setup holds one family's panels at a time, as its code does, so a move back starts on the family's
+   * default panels. A page that kept the panels it left would bring back a list the watch never held.
+   */
+  test('starts a setup on the default panels when it moves to another family and back', () => {
     const face = applyChange(fresh(), { type: 'swap', setup: 0, from: SLOT_RT, to: SLOT_RB }).face;
     const tactical = applyChange(face, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL }).face;
 
     const result = applyChange(tactical, { type: 'layout', setup: 0, layout: LAYOUT_STARDATE });
 
-    expect(lookOf(result.face, 0).panels).toEqual([ID_SENSORS, ID_EMPTY, ID_STEPS, ID_HEART]);
+    expect(lookOf(result.face, 0).panels).toEqual([ID_SENSORS, ID_EMPTY, ID_HEART, ID_STEPS]);
   });
 
-  /**
-   * Each setup keeps its own panels for the families it leaves, so a setup that empties Tactical and leaves
-   * it never hands those panels to the next setup onto Tactical, or to the Tactical key.
-   */
+  /** A setup that empties Tactical and leaves it never hands those panels to the next setup onto Tactical, or to the Tactical key. */
   test('keeps one setup\'s panels away from another that moves after it', () => {
     const values = loadExport('synthetic-tactical-roles');
     const face = convert(values).face;
@@ -186,22 +186,25 @@ describe('the layout', () => {
     expect(lookOf(result.face, 1).panels).toEqual([84, 20, 20, 20, 23, 20, 0, 1, 85, 20, 20, 20]);
   });
 
-  /** The Day setup is what the watch's keys hold, so moving it onto a family brings back what the watch kept there. */
-  test('starts the Day setup on a new family\'s panels from the watch\'s key', () => {
+  /**
+   * The Day setup follows the same rule as the rest. The Tactical key holds what a Clay page last left there,
+   * which the wearer may not have looked at in months, so it is no better a start than the defaults.
+   */
+  test('starts the Day setup on a new family\'s default panels too', () => {
     const face = convert({ APPEARANCE_SLOTS_TACTICAL: WEATHER_TACTICAL }).face;
 
     const result = applyChange(face, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL });
 
-    expect(lookOf(result.face, 0).panels).toEqual([86, 21, 20, 22, 52, 20, 20, 20, 87, 9, 20, 10]);
+    expect(lookOf(result.face, 0).panels).toEqual([84, 20, 20, 20, 23, 20, 0, 1, 85, 20, 20, 20]);
   });
 
-  /** The Day setup's move is what the watch's keys follow, so the family it leaves keeps the panels it wore there. */
-  test('leaves the Day setup\'s panels on the key of the family it leaves', () => {
+  /** The watch only draws the Day setup's family, so the key it leaves goes out as it came in rather than as the panels it wore there. */
+  test('leaves the key of the family the Day setup leaves as it was read', () => {
     const face = applyChange(fresh(), { type: 'swap', setup: 0, from: SLOT_RT, to: SLOT_RB }).face;
 
     const result = applyChange(face, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL });
 
-    expect(result.face.families.stardate).toEqual([ID_SENSORS, ID_EMPTY, ID_STEPS, ID_HEART]);
+    expect(result.face.families.stardate).toEqual([ID_SENSORS, ID_EMPTY, ID_HEART, ID_STEPS]);
   });
 
   /**

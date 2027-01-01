@@ -21,12 +21,6 @@ export const PIN_KEY = 'LAYOUT_PIN';
 export interface SavedSetup {
   name: string;
   look: Look;
-  /**
-   * The panels this setup wore on each family it moved away from while the page is open, which it takes
-   * back on moving there again. Nothing writes them, so a setup opened afresh takes a family's panels
-   * from the watch's keys when it is the Day setup, and the family's default panels when it is not.
-   */
-  left?: Partial<Record<Family, number[]>>;
   /** The theme this setup wore before it moved onto a Klingon or Romulan layout, put back when it leaves. */
   themeBefore?: number;
 }
@@ -42,9 +36,9 @@ export interface LcarsFace {
   /** Which setup the watch wears in Quiet Time, ROLE_NONE for none. */
   quiet: number;
   /**
-   * The panels each family's watch key holds. The Day setup's own family is written from the Day setup, and
-   * the rest are what the Day setup last wore on them, which the Day setup takes on moving to one it has not
-   * left since the page opened.
+   * What each family's watch key held when the page opened, with any Plugin panel taken off. A save writes the
+   * Day setup's own family from the Day setup, and the rest back from here as they came in. The watch only draws
+   * the Day setup's family, so nothing on the page shows or edits these, and they hold no watch numbers.
    */
   families: Record<Family, number[]>;
   /** The three Mirrored switches as saved, for the families the Day setup is not on. */
@@ -107,7 +101,7 @@ export type LcarsChange =
   | { type: 'savePanel'; panel: LibraryPanel }
   /** Saves a new panel and places it on a cell, as one step. */
   | { type: 'savePlace'; panel: LibraryPanel; setup: number; cell: number }
-  /** Deletes a library panel, and takes it off every setup and family list. */
+  /** Deletes a library panel, and takes it off every setup. */
   | { type: 'deletePanel'; id: string }
   | { type: 'duplicatePanel'; id: string }
   /** Puts in a whole library, as an import of panels does. */

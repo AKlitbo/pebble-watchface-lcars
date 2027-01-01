@@ -16,9 +16,8 @@
 #include "ui/engine/engine.h"
 #include "anim/anim.h"
 #include "ui/zone.h"
-#include "dev/dev.h"
 #include "draw/fonts.h"
-#include "draw/ring_words.h"
+#include "draw/ring_labels.h"
 #include "ops/ops.h"
 #include "ops/ops_text.h"
 #include "ops/plugin_slots.h"
@@ -106,8 +105,7 @@ static void layout_engineering_meridiem_text(char *out, size_t size)
 
 // --- Ops cells ---
 // the pick is read fresh on every paint rather than cached, so a settings change lands on the
-// next rebuild with nothing to invalidate. dev_ops_pick hands back the saved value in any build
-// that is not running the screenshot walk
+// next rebuild with nothing to invalidate
 //
 // the Stardate layout has one grid of four cells, Tactical three, Engineering one column of six, and
 // Transporter two. each grid's cells run down each column in turn, so left top then left bottom then
@@ -288,7 +286,7 @@ static void resolve(uint8_t ids[CELLS_MAX], int8_t owner[CELLS_MAX])
 
     for (int cell = 0; cell < count; cell++)
     {
-        uint8_t id = dev_ops_pick(cell, stored_pick(cell));
+        uint8_t id = stored_pick(cell);
 
         if (once_group(id) >= 0 && !layout()->places_clock)
         {
@@ -1184,7 +1182,7 @@ uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
 
     if (s_was_spec != spec)
     {
-        ring_words_clear();
+        ring_labels_clear();
         s_was_spec = spec;
     }
 #endif
@@ -1223,7 +1221,7 @@ void stardate_teardown(void)
     s_frame = NULL;
 
 #ifdef PBL_ROUND
-    ring_words_clear();
+    ring_labels_clear();
 #endif
     fonts_unload_all();
     s_loaded_frame = FRAME_NONE;  // force a reload if the window is recreated

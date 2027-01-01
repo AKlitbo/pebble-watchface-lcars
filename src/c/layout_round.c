@@ -12,7 +12,7 @@
 #ifdef PBL_ROUND
 
 #include "draw/fonts.h"
-#include "draw/ring_words.h"
+#include "draw/ring_labels.h"
 #include "draw/text.h"
 #include "settings_schema.h"
 #include "ui/readouts.h"
@@ -203,7 +203,7 @@ static void draw_ring_cells(GContext *ctx, int from, int span, int lit, bool rig
 }
 
 /** @brief A place on the ring, moved to the other side of the screen when it is on the right. */
-static RingPlace on_side(RingPlace place, bool right)
+static RingLabelPlace on_side(RingLabelPlace place, bool right)
 {
     if (right)
     {
@@ -223,11 +223,11 @@ static RingPlace on_side(RingPlace place, bool right)
  */
 static void engineering_chrome(GContext *ctx)
 {
-    static const RingPlace date_place = {.degrees = 270, .span = 45, .radius = 1186, .size = 13, .smallest = 10};
-    static const RingPlace word_place = {.degrees = 227, .span = 13, .radius = 1193, .size = 16, .smallest = 11};
-    static const RingPlace reading_place = {.degrees = 133, .span = 13, .radius = 1193, .size = 14, .smallest = 10};
-    static const RingPlace link_place = {.degrees = 107, .span = 30, .radius = 1210, .size = 14, .smallest = 14};
-    static const RingPlace quiet_place = {.degrees = 73, .span = 30, .radius = 1210, .size = 14, .smallest = 14};
+    static const RingLabelPlace date_place = {.degrees = 270, .span = 45, .radius = 1186, .size = 13, .smallest = 10};
+    static const RingLabelPlace word_place = {.degrees = 227, .span = 13, .radius = 1193, .size = 16, .smallest = 11};
+    static const RingLabelPlace reading_place = {.degrees = 133, .span = 13, .radius = 1193, .size = 14, .smallest = 10};
+    static const RingLabelPlace link_place = {.degrees = 107, .span = 30, .radius = 1210, .size = 14, .smallest = 14};
+    static const RingLabelPlace quiet_place = {.degrees = 73, .span = 30, .radius = 1210, .size = 14, .smallest = 14};
 
     bool right = lcars_rail_right();
     bool link = system_store_bluetooth();
@@ -238,13 +238,13 @@ static void engineering_chrome(GContext *ctx)
 
     readout_date(date, sizeof(date));
     snprintf(title, sizeof(title), "STARDATE %s", date);
-    ring_words_draw(ctx, RING_WORD_DATE, title, date_place, true);
+    ring_labels_draw(ctx, RING_LABEL_DATE, title, date_place, true);
 
     panels_gauge(lcars_engineering_core(), true, &gauge);
     draw_ring_cells(ctx, ROUND_ENGINEERING_CELLS_FROM, ROUND_ENGINEERING_CELLS_SPAN,
                     widgets_lit_cells(gauge.pct, ROUND_CELLS), right);
-    ring_words_draw(ctx, RING_WORD_LEFT, gauge.word, on_side(word_place, right), true);
-    ring_words_draw(ctx, RING_WORD_LEFT_PCT, gauge.text, on_side(reading_place, right), true);
+    ring_labels_draw(ctx, RING_LABEL_LEFT, gauge.word, on_side(word_place, right), true);
+    ring_labels_draw(ctx, RING_LABEL_LEFT_PCT, gauge.text, on_side(reading_place, right), true);
 
     if (!link)
     {
@@ -256,8 +256,8 @@ static void engineering_chrome(GContext *ctx)
         draw_ring_off(ctx, ROUND_ENGINEERING_FOOT_INNER, ROUND_ENGINEERING_QUIET_FROM, ROUND_ENGINEERING_QUIET_TO);
     }
 
-    ring_words_draw(ctx, RING_WORD_LINK, "LINK", link_place, link);
-    ring_words_draw(ctx, RING_WORD_QUIET, "QUIET", quiet_place, quiet);
+    ring_labels_draw(ctx, RING_LABEL_LINK, "LINK", link_place, link);
+    ring_labels_draw(ctx, RING_LABEL_QUIET, "QUIET", quiet_place, quiet);
 }
 
 /**
@@ -269,16 +269,16 @@ static void engineering_chrome(GContext *ctx)
  */
 static void draw_transporter_gauge(GContext *ctx, uint8_t id, bool right)
 {
-    static const RingPlace word_place = {.degrees = 225, .span = 12, .radius = 1200, .size = 15, .smallest = 11};
-    static const RingPlace reading_place = {.degrees = 135, .span = 12, .radius = 1200, .size = 13, .smallest = 10};
+    static const RingLabelPlace word_place = {.degrees = 225, .span = 12, .radius = 1200, .size = 15, .smallest = 11};
+    static const RingLabelPlace reading_place = {.degrees = 135, .span = 12, .radius = 1200, .size = 13, .smallest = 10};
 
     PanelGauge gauge;
 
     panels_gauge(id, true, &gauge);
     draw_ring_cells(ctx, ROUND_TRANSPORTER_CELLS_FROM, ROUND_TRANSPORTER_CELLS_SPAN,
                     widgets_lit_cells(gauge.pct, ROUND_CELLS), right);
-    ring_words_draw(ctx, right ? RING_WORD_RIGHT : RING_WORD_LEFT, gauge.word, on_side(word_place, right), true);
-    ring_words_draw(ctx, right ? RING_WORD_RIGHT_PCT : RING_WORD_LEFT_PCT, gauge.text, on_side(reading_place, right), true);
+    ring_labels_draw(ctx, right ? RING_LABEL_RIGHT : RING_LABEL_LEFT, gauge.word, on_side(word_place, right), true);
+    ring_labels_draw(ctx, right ? RING_LABEL_RIGHT_PCT : RING_LABEL_LEFT_PCT, gauge.text, on_side(reading_place, right), true);
 }
 
 /**
@@ -289,8 +289,8 @@ static void draw_transporter_gauge(GContext *ctx, uint8_t id, bool right)
  */
 static void transporter_chrome(GContext *ctx)
 {
-    static const RingPlace link_place = {.degrees = 110, .span = 30, .radius = 1220, .size = 12, .smallest = 12};
-    static const RingPlace quiet_place = {.degrees = 70, .span = 30, .radius = 1220, .size = 12, .smallest = 12};
+    static const RingLabelPlace link_place = {.degrees = 110, .span = 30, .radius = 1220, .size = 12, .smallest = 12};
+    static const RingLabelPlace quiet_place = {.degrees = 70, .span = 30, .radius = 1220, .size = 12, .smallest = 12};
 
     bool link = system_store_bluetooth();
     bool quiet = quiet_time_is_active();
@@ -328,8 +328,8 @@ static void transporter_chrome(GContext *ctx)
         draw_ring_off(ctx, ROUND_TRANSPORTER_FOOT_INNER, ROUND_TRANSPORTER_QUIET_FROM, ROUND_TRANSPORTER_QUIET_TO);
     }
 
-    ring_words_draw(ctx, RING_WORD_LINK, "LINK", link_place, link);
-    ring_words_draw(ctx, RING_WORD_QUIET, "QUIET", quiet_place, quiet);
+    ring_labels_draw(ctx, RING_LABEL_LINK, "LINK", link_place, link);
+    ring_labels_draw(ctx, RING_LABEL_QUIET, "QUIET", quiet_place, quiet);
 }
 
 // --- Stardate and Tactical ---

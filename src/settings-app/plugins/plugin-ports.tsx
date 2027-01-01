@@ -2,10 +2,9 @@
  * LCARS's answers to the plugin pages: the plugin editor, the Plugins & Complications page, and the picker ask
  * these rather than reading the setups, the cells, or the panel pictures themselves.
  *
- * A look the plugin pages count is a saved list of cells: the five setups, then the family lists the Day setup
- * does not write, since each names its panels by number and holds their readings. A spot is a cell of the
- * open setup, the one a panel starts from, and the picker opens on an open cell a tap on the watch asked to
- * fill.
+ * A look the plugin pages count is one of the five setups, each a saved list of cells that names its panels by
+ * number and holds their readings. A spot is a cell of the open setup, the one a panel starts from, and the
+ * picker opens on an open cell a tap on the watch asked to fill.
  */
 
 import type { ComponentChildren } from 'preact';
@@ -19,8 +18,8 @@ import { MODEL } from '../face';
 import { KEEPS_SIZE, SETUP_RULES, firstOpenCell, noRoomText } from '../model/apply';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import { LAYOUT_STARDATE, shapeOf } from '../model/geometry';
-import type { Family, Look } from '../model/look';
-import { LCARS_CONTROLS, PANELS, SHAPE_SIZES, shapeId, shapeOfSize, sparedFamilies } from '../model/plugins';
+import type { Look } from '../model/look';
+import { LCARS_CONTROLS, PANELS, SHAPE_SIZES, shapeId, shapeOfSize } from '../model/plugins';
 import { SETUP_NOUN, fullSetupName } from '../../../paf/plugins/settings/app/library/setups';
 import { themeBox } from './panel-colours';
 import { pickChange, pickList, pickPicture } from './pick-list';
@@ -45,29 +44,10 @@ export const LCARS_SIZES: { key: PanelSize; label: string; span: string }[] = [
 // the picker's spot while it is closed, which never changes so the rows it works out stay put
 const NO_PICK: PickAt = { cell: -1 };
 
-/** The look a panel is drawn on: the setup's, or the Day setup's for a list past the setups. */
+/** The look a panel is drawn on: the open setup's, or the Day setup's while the open one is empty. */
 function themeLook(face: LcarsFace, layout: number): Look | null {
   return lookAt(face, layout) || lookAt(face, face.day);
 }
-
-/**
- * What a saved list is called: a setup's name, or for a family list past the setups, the panels the watch keeps
- * on that family's key, such as `the watch's Tactical panels`.
- *
- * @param face The part.
- * @param index The list, as the layouts port counts them.
- * @return The name.
- */
-export function listName(face: LcarsFace, index: number): string {
-  if (index < face.setups.length) {
-    return fullSetupName(SETUP_RULES, face, index);
-  }
-
-  return "the watch's " + FAMILY_NAMES[sparedFamilies(face)[index - face.setups.length]] + ' panels';
-}
-
-/** Each family's name, its own layout's. */
-const FAMILY_NAMES: Record<Family, string> = { stardate: 'Stardate', tactical: 'Tactical', engineering: 'Engineering', transporter: 'Transporter', klingonTransporter: 'Klingon Transporter' };
 
 /**
  * The plugin pages' Preview: a panel in the open setup's theme, at a size in px.
@@ -103,7 +83,7 @@ export function lcarsPorts(platform: string): LcarsPorts {
     library: (face) => face.library,
     layouts: PANELS.layoutIds,
     noun: SETUP_NOUN,
-    layoutName: listName,
+    layoutName: (face, index) => fullSetupName(SETUP_RULES, face, index),
     jobs: (face) => ({ day: face.day, night: face.night, quiet: face.quiet }),
     firstSpot: (face, layout, size) => {
       const look = lookAt(face, layout);

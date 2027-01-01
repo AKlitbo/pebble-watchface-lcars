@@ -151,13 +151,16 @@ describe('the save', () => {
     expect(result).toBe(1);
   });
 
-  /** A family list the Day setup left still holds its panels on the watch's key, so those keep their record too. */
-  test('counts a panel the Day setup left on another family', () => {
+  /**
+   * A Plugin panel the Day setup wore on a family it moved off is nowhere the watch draws, so it takes no reading
+   * and the family's key goes out as it came in.
+   */
+  test('counts no panel the Day setup left on another family', () => {
     const face = after(withLibrary(panel('p1')), { type: 'placePanel', setup: 0, tile: { kind: 'plugin', panel: 'p1' }, cell: SLOT_RT }, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL });
 
     const result = { readings: MODEL.write(face, {}, null).readings, stardate: written(face).APPEARANCE_SLOT_RIGHT_TOP };
 
-    expect(result).toEqual({ readings: 1, stardate: '108' });
+    expect(result).toEqual({ readings: 0, stardate: '0' });
   });
 
   /** Seventeen panels need seventeen numbers, and the watch has sixteen, so the save is refused rather than drop one. */
@@ -213,6 +216,19 @@ describe('reading the saved settings', () => {
     expect({ library: result.library, ids: PANELS.layoutIds(result).flat() }).toEqual({ library: [], ids: [] });
   });
 
+  /**
+   * A family key the Day setup does not use is only written back, and a Plugin panel left there would hold a watch
+   * number and a reading for a list the watch never draws.
+   */
+  test('reads a Plugin panel on another family\'s key as empty', () => {
+    const face = after(withLibrary(panel('p1')), { type: 'placePanel', setup: 0, tile: { kind: 'plugin', panel: 'p1' }, cell: SLOT_RT });
+    const values = { ...written(face), APPEARANCE_SLOTS_TACTICAL: '84,20,20,20,108,20,0,1,85,20,20,20' };
+
+    const result = MODEL.read(values, { sections: [], pluginKinds: {} } as never, 'emery', null).face;
+
+    expect({ tactical: result.families.tactical[4], readings: MODEL.write(result, {}, null).readings }).toEqual({ tactical: ID_EMPTY, readings: 1 });
+  });
+
   /** A number no library panel holds has no record on the watch, so the page shows the cell empty as the watch does. */
   test('reads a plugin id with no library panel as empty', () => {
     const values = { ...loadExport('synthetic-fresh-install'), APPEARANCE_SLOT_RIGHT_TOP: '108' };
@@ -238,12 +254,12 @@ describe('a library rebuilt from what the watch kept', () => {
 
 describe('deleting a library panel', () => {
   /** A deleted panel's number goes to the next panel placed, so a list still naming it would show that one instead. */
-  test('takes it off every setup and family list', () => {
+  test('takes it off every setup', () => {
     const face = after(withLibrary(panel('p1')), { type: 'placePanel', setup: 0, tile: { kind: 'plugin', panel: 'p1' }, cell: SLOT_RT }, { type: 'copySetup', setup: 1, from: 0 }, { type: 'layout', setup: 0, layout: LAYOUT_TACTICAL });
 
     const result = after(face, { type: 'deletePanel', id: 'p1' });
 
-    expect({ setup: cellsOf(result, 1)[SLOT_RT], family: result.families.stardate[SLOT_RT], code: codeOf((result.setups[1] as NonNullable<LcarsFace['setups'][1]>).look) }).toEqual({ setup: ID_EMPTY, family: ID_EMPTY, code: '0,0,0,72,64,72|23,20,20,1' });
+    expect({ setup: cellsOf(result, 1)[SLOT_RT], code: codeOf((result.setups[1] as NonNullable<LcarsFace['setups'][1]>).look) }).toEqual({ setup: ID_EMPTY, code: '0,0,0,72,64,72|23,20,20,1' });
   });
 });
 
@@ -255,16 +271,6 @@ describe('saving into the library', () => {
     const result = after(face, { type: 'savePanel', panel: { ...panel('p1'), name: 'Den' } });
 
     expect({ name: result.library[0].name, cell: cellsOf(result, 0)[SLOT_RT], ids: PANELS.layoutIds(result)[0] }).toEqual({ name: 'Den', cell: 108, ids: ['p1'] });
-  });
-
-  /** A setup that left a family takes its cells back on moving there, so a resized panel left there would come back at its old shape. */
-  test('takes a resized panel off a family a setup only remembers', () => {
-    const face = after(withLibrary(panel('p1')), { type: 'placePanel', setup: 0, tile: { kind: 'plugin', panel: 'p1' }, cell: SLOT_RT }, { type: 'copySetup', setup: 1, from: 0 }, { type: 'layout', setup: 1, layout: LAYOUT_TACTICAL }, { type: 'takeOff', setup: 0, panel: 'p1' });
-
-    const resized = after(face, { type: 'savePanel', panel: { ...panel('p1'), size: '1x4' } });
-    const result = cellsOf(after(resized, { type: 'layout', setup: 1, layout: 0 }), 1)[SLOT_RT];
-
-    expect(result).toBe(ID_EMPTY);
   });
 
   /** An imported panel's number belongs to the library it left, so taking it would put it on a placed panel's cells. */

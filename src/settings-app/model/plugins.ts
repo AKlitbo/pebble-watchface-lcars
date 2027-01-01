@@ -16,8 +16,6 @@ import type { PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsFace, SavedSetup } from './doc';
 import { ID_EMPTY, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, isPluginId, pluginId, pluginNumber, shapeOf } from './geometry';
 import type { Shape } from './geometry';
-import { FAMILIES, familyOf } from './look';
-import type { Family } from './look';
 
 /** The size a Plugin panel takes at each shape, the strings the library and the editor keep. */
 export const SHAPE_SIZES: Record<Shape, PanelSize> = {
@@ -76,32 +74,14 @@ export function shapeId(shape: Shape): number {
   return idOfNumber(shape, 1);
 }
 
-/**
- * The families whose watch key a save writes from the families list rather than from the Day setup: every
- * family but the Day setup's own, in the order the watch's keys list them.
- *
- * @param face The part.
- * @return The families.
- */
-export function sparedFamilies(face: LcarsFace): Family[] {
-  const day = face.setups[face.day];
-  const own = day ? familyOf(day.look.layout) : null;
-
-  return FAMILIES.filter((family) => family !== own);
-}
-
-/** A setup with its look's panels passed through a change, and with the families it left when `left` is given. */
-function setupWith(setup: SavedSetup, panels: number[], left: SavedSetup['left']): SavedSetup {
-  return { ...setup, look: { ...setup.look, panels }, ...(left ? { left } : {}) };
+/** A setup with its look's panels passed through a change. */
+function setupWith(setup: SavedSetup, panels: number[]): SavedSetup {
+  return { ...setup, look: { ...setup.look, panels } };
 }
 
 /**
- * Where LCARS's part keeps its lists of cells. The five setups' looks come first, in the plugin pages' order,
- * then every family's watch key, then what each setup left on other families while the page is open. A save
- * writes the setups and the families the Day setup does not write, and the rest only live while the page is
- * open: the families a setup left, and the Day setup's own family list, which the Day setup's panels stand in
- * for on the watch. A panel on a list a setup only remembers keeps its number, so moving back never brings in
- * another panel.
+ * Where LCARS's part keeps its lists of cells: the five setups' looks, in the plugin pages' order. The family
+ * keys the Day setup does not write hold no Plugin panels, so they are no list of these.
  */
 const LCARS_LISTS: PanelLists<LcarsFace> = {
   numberOf: (cell) => (isPluginId(cell) ? pluginNumber(cell) + 1 : null),
@@ -113,44 +93,9 @@ const LCARS_LISTS: PanelLists<LcarsFace> = {
   // the watch kept each panel's header, border, and colours, which LCARS draws in its own look, so a rebuilt
   // library comes back at the defaults the editor saves
   controls: LCARS_CONTROLS,
-  mapLists: (face, change) => {
-    const looks = face.setups.map((setup) => (setup ? change(setup.look.panels) : null));
-    const families = { ...face.families };
-
-    FAMILIES.forEach((family) => {
-      families[family] = change(face.families[family]);
-    });
-
-    const setups = face.setups.map((setup, index) => {
-      if (!setup) {
-        return null;
-      }
-
-      const before = setup.left;
-      const left: SavedSetup['left'] = before ? {} : undefined;
-
-      if (before && left) {
-        (Object.keys(before) as Family[]).forEach((family) => {
-          left[family] = change(before[family] || []);
-        });
-      }
-
-      return setupWith(setup, looks[index] as number[], left);
-    });
-
-    return { ...face, setups, families };
-  },
-  saved: (face) => ({ looks: face.setups.map((setup) => (setup ? setup.look.panels : [])), more: sparedFamilies(face).map((family) => face.families[family]) }),
-  mapSaved: (face, change) => {
-    const setups = face.setups.map((setup) => (setup ? setupWith(setup, change(setup.look.panels), undefined) : null));
-    const families = { ...face.families };
-
-    sparedFamilies(face).forEach((family) => {
-      families[family] = change(face.families[family]);
-    });
-
-    return { ...face, setups, families };
-  },
+  mapLists: (face, change) => ({ ...face, setups: face.setups.map((setup) => (setup ? setupWith(setup, change(setup.look.panels)) : null)) }),
+  saved: (face) => ({ looks: face.setups.map((setup) => (setup ? setup.look.panels : [])), more: [] }),
+  mapSaved: (face, change) => ({ ...face, setups: face.setups.map((setup) => (setup ? setupWith(setup, change(setup.look.panels)) : null)) }),
 };
 
 /** The numbered panel rules over LCARS's lists, which apply, the save, and the plugin pages share. */

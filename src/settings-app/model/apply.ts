@@ -151,7 +151,7 @@ function withSetup(face: LcarsFace, index: number, setup: SavedSetup | null): Lc
   return Object.assign({}, face, { setups });
 }
 
-/** The part with one setup's look changed, keeping its name and what it remembers. */
+/** The part with one setup's look changed, keeping its name and the theme it wore before a culture's layout. */
 function withLook(face: LcarsFace, index: number, look: Look): LcarsFace {
   const setup = face.setups[index];
 
@@ -162,38 +162,23 @@ function withLook(face: LcarsFace, index: number, look: Look): LcarsFace {
  * Moves a setup's look to another layout. Its theme follows the frame style, and its mirror goes on a
  * layout with no mirrored frame.
  *
- * A move to another panel family keeps the panels it leaves on the setup, and takes the new family's from
- * the setup's own memory. For a family it has not left since the page opened, the Day setup takes the
- * watch's key and any other setup the family's default panels. So going from Stardate to Tactical and back
- * loses nothing, and one setup's move never hands its panels to another. Only the Day setup's move changes
- * what a family's key holds, since the watch reads the keys for the Day setup alone. The Day setup's gauges
- * and power core follow the same rule through the rails.
+ * A move to another panel family starts the setup on that family's default panels, whichever setup it is.
+ * The panels it wore on the family it leaves go, since a setup holds one family's panels at a time, the same
+ * as its code. The Day setup's gauges and power core come from the rails, as below.
  */
 function moveTo(face: LcarsFace, index: number, setup: SavedSetup, layout: number): LcarsFace {
   const look = setup.look;
   const from = familyOf(look.layout);
   const to = familyOf(layout);
   const moved = copyLook(look);
-  const left = Object.assign({}, setup.left);
-  let families = face.families;
 
   if (from !== to) {
-    const back = left[to];
-    // the family's key holds what the Day setup wore there, so any other setup starts the family on its
-    // default panels rather than the Day setup's
-    const fresh = index === face.day ? face.families[to] : presetFor(FAMILY_LAYOUT[to], 'default') || face.families[to];
-
-    left[from] = look.panels.slice();
-    moved.panels = (back || fresh).slice();
-
-    if (index === face.day) {
-      families = Object.assign({}, face.families, { [from]: look.panels.slice() });
-    }
+    moved.panels = (presetFor(FAMILY_LAYOUT[to], 'default') || []).slice();
   }
 
   // the Day setup's gauges and core ride the ordinary keys, which hold what the watch shows for them on a
   // layout the Day setup does not draw them on. so it takes them from there on moving onto one that draws
-  // them, and leaves its own there on moving off one, as a family's panels do
+  // them, and leaves its own there on moving off one
   let rails = face.rails;
 
   if (index === face.day) {
@@ -218,7 +203,7 @@ function moveTo(face: LcarsFace, index: number, setup: SavedSetup, layout: numbe
   // the theme worn before moving onto a culture's layout is kept until the setup leaves the cultures
   const entering = ownTheme(look.layout) === null && ownTheme(layout) !== null;
   const leaving = ownTheme(look.layout) !== null && ownTheme(layout) === null;
-  const next: SavedSetup = { name: setup.name, look: moved, left };
+  const next: SavedSetup = { name: setup.name, look: moved };
 
   if (entering) {
     next.themeBefore = look.theme;
@@ -226,7 +211,7 @@ function moveTo(face: LcarsFace, index: number, setup: SavedSetup, layout: numbe
     next.themeBefore = setup.themeBefore;
   }
 
-  return withSetup(Object.assign({}, face, { families, rails }), index, next);
+  return withSetup(Object.assign({}, face, { rails }), index, next);
 }
 
 /** Whether a number is a whole one from 0 up to the count. */
@@ -617,21 +602,16 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
     }
 
     // the cells find their panel by the number the page holds, so a saved panel keeps the library's number
-    // whatever the editor's copy carries. a placed panel keeps its size while a saved list holds it, the same
-    // lists the plugin pages call placed, and a resized one comes off the lists the page only remembers, since
-    // a move back would give it cells laid out for its old size
+    // whatever the editor's copy carries. a placed panel keeps its size, as the plugin pages say
     case 'savePanel': {
       const panel = withPageNumber(face.library, change.panel);
-      const before = face.library.find((each) => each.id === panel.id);
       const saved = savePanel(face.library, PANELS.layoutIds(face), panel, sizeNote);
 
       if (!saved.library) {
         return { face, note: saved.note };
       }
 
-      const resized = before && before.size !== panel.size ? PANELS.offRemembered(face, panel.id as string) : face;
-
-      return { face: { ...resized, library: saved.library } };
+      return { face: { ...face, library: saved.library } };
     }
 
     case 'savePlace': {
