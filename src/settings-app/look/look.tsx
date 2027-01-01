@@ -16,7 +16,8 @@ import { PictureCard } from '../../../paf/plugins/settings/app/components/pictur
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
 import { SettingsRows } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
 import type { LcarsChange, LcarsFace } from '../model/doc';
-import { setupName } from '../setups/setups';
+import { setupName } from '../../../paf/plugins/settings/app/library/setups';
+import { SETUP_RULES } from '../model/apply';
 import { LayoutSection } from '../build/layout-section.tsx';
 import { drawnLayout, pictureWatch } from '../model/watch';
 import { barLabels, styleCards } from './look.ts';
@@ -51,7 +52,7 @@ export const LookPage = memo(function Look({ open, openSetups }: Props) {
   const setup = face.setups[open];
   const look = setup ? setup.look : null;
   // the same name the Setups pill shows
-  const badge = 'On ' + setupName(face, open);
+  const badge = 'On ' + setupName(SETUP_RULES, face, open);
   const rail = useMemo(() => railRows(page), [page]);
   const labels = useMemo(() => barLabels(page), [page]);
   const railSection = { id: 'look-rail-rows', title: 'Frame Details', rows: railShown(rail, written.values, look, platform) };

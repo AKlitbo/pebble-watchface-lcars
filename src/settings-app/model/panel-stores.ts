@@ -13,7 +13,7 @@ import type { PanelCatalogue, PanelDef, SlotAssignment } from '../../../paf/ts/r
 import type { LcarsFace } from './doc';
 import { FAMILIES } from './look';
 import { LCARS_CONTROLS, keptPlugins, layoutIds, listNumbered, lookNumbered, sizesByNumber, sparedFamilies } from './plugins';
-import { readText } from './values';
+import { readText } from '../../../paf/plugins/settings/app/store/values';
 import type { Settings } from './values';
 
 /** The library's key, which the watch never reads. */

@@ -12,6 +12,7 @@ import tacticalPresets from '../../data/tactical-presets.json';
 import engineeringPresets from '../../data/engineering-presets.json';
 import transporterPresets from '../../data/transporter-presets.json';
 import klingonTransporterPresets from '../../data/klingon-transporter-presets.json';
+import { NO_SETUP } from '../../../paf/plugins/settings/app/library/setup-library';
 
 /** The Layout pick the watch starts on, Stardate. */
 export const DEFAULT_PICK = 0;
@@ -34,9 +35,6 @@ export const DEFAULT_CORE = 72;
 /** The Stardate layout's four panels, the sensors block down the left with the heart rate over the steps. */
 export const DEFAULT_SLOTS: number[] = slotPresets.default;
 
-/** What a role key holds for no setup. */
-export const DEFAULT_ROLE_CODE = '0';
-
 /** Every key the look spans, with the value the Clay page saves for it before the wearer changes anything. */
 export const LOOK_DEFAULTS = {
   APPEARANCE_LAYOUT: DEFAULT_PICK,
@@ -56,8 +54,8 @@ export const LOOK_DEFAULTS = {
   APPEARANCE_SLOTS_ENGINEERING: engineeringPresets.default.join(','),
   APPEARANCE_SLOTS_TRANSPORTER: transporterPresets.default.join(','),
   APPEARANCE_SLOTS_KLINGON_TRANSPORTER: klingonTransporterPresets.default.join(','),
-  APPEARANCE_NIGHT_SETUP: DEFAULT_ROLE_CODE,
-  APPEARANCE_QUIET_SETUP: DEFAULT_ROLE_CODE,
+  APPEARANCE_NIGHT_SETUP: NO_SETUP,
+  APPEARANCE_QUIET_SETUP: NO_SETUP,
   APPEARANCE_SETUPS: '',
 };
 

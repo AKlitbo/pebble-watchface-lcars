@@ -18,22 +18,11 @@
  */
 
 /**
- * @brief Why a panel's first field has no reading to show, in the words its bar says.
- *
- * A complication with nothing picked in the Pebble app reads as unavailable, since only the Pebble app can
- * fix it. A plugin field with nothing in it yet has no reason, and shows its dash under its name.
- *
- * @param kind The field's reading, one of the READINGS_KIND_ values.
- * @param complication Whether the panel follows one of the Pebble app's complications.
- * @return The words, or NULL when the reading can show.
- */
-const char *plugin_word_reason(uint8_t kind, bool complication);
-
-/**
  * @brief The word on a Plugin panel's bar.
  *
- * A complication names its reading, since its instance is often a place. A plugin panel names its instance,
- * the name the phone writes into the first field, or the reading when it has none.
+ * A reading that cannot show says why, in readings_reason's words. Otherwise a complication names its
+ * reading, since its instance is often a place, and a plugin panel names its instance, the name the phone
+ * writes into the first field, or the reading when it has none.
  *
  * @param kind The first field's reading, one of the READINGS_KIND_ values.
  * @param complication Whether the panel follows one of the Pebble app's complications.

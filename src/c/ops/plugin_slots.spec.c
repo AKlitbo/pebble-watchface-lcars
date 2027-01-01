@@ -50,7 +50,7 @@ static void place(const uint8_t *ids, int count)
 }
 
 /** @brief Unpacks the records and works out the slots. */
-static PluginSlots slots_now(void)
+static ReadingsPanelSlots slots_now(void)
 {
     ReadingsPanels panels;
     readings_panels_read(s_text, &panels);
@@ -64,10 +64,10 @@ void test_tall_panel_shows_its_three_fields(void)
     const uint8_t ids[] = {124, 20};
     place(ids, 2);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0x0070, result.mask);
-    TEST_ASSERT_EQUAL_HEX16(0x0060, result.iconless);
+    TEST_ASSERT_EQUAL_HEX16(0x0060, readings_panel_slots_iconless(&result));
 }
 
 /** @brief A three field panel placed as a single shows its first field only, so the other two never ask the phone. */
@@ -77,10 +77,10 @@ void test_single_shows_only_its_first_field(void)
     const uint8_t ids[] = {111};
     place(ids, 1);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0x0004, result.mask);
-    TEST_ASSERT_EQUAL_HEX16(0x0000, result.iconless);
+    TEST_ASSERT_EQUAL_HEX16(0x0000, readings_panel_slots_iconless(&result));
 }
 
 /**
@@ -95,7 +95,7 @@ void test_number_on_two_looks_keeps_the_most_fields(void)
     place(day, 1);
     place(night, 1);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0x0007, result.mask);
 }
@@ -107,7 +107,7 @@ void test_unplaced_panel_shows_nothing(void)
     const uint8_t ids[] = {23, 0, 1};
     place(ids, 3);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0x0000, result.mask);
 }
@@ -118,7 +118,7 @@ void test_free_number_shows_nothing(void)
     const uint8_t ids[] = {108, 171};
     place(ids, 2);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0x0000, result.mask);
 }
@@ -131,7 +131,7 @@ void test_panels_on_one_complication_share_a_slot(void)
     const uint8_t ids[] = {108, 141};
     place(ids, 2);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0x0200, result.mask);
 }
@@ -143,10 +143,10 @@ void test_rows_style_big_panel_keeps_no_icon(void)
     const uint8_t ids[] = {163};
     place(ids, 1);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0xE000, result.mask);
-    TEST_ASSERT_EQUAL_HEX16(0xE000, result.iconless);
+    TEST_ASSERT_EQUAL_HEX16(0xE000, readings_panel_slots_iconless(&result));
 }
 
 /** @brief A wide panel in the Rows style keeps its icon beside its first field. */
@@ -156,10 +156,10 @@ void test_rows_style_wide_panel_keeps_its_icon(void)
     const uint8_t ids[] = {144};
     place(ids, 1);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0xC000, result.mask);
-    TEST_ASSERT_EQUAL_HEX16(0x8000, result.iconless);
+    TEST_ASSERT_EQUAL_HEX16(0x8000, readings_panel_slots_iconless(&result));
 }
 
 /**
@@ -174,10 +174,10 @@ void test_icon_kept_while_any_shape_draws_one(void)
     place(day, 1);
     place(night, 1);
 
-    PluginSlots result = slots_now();
+    ReadingsPanelSlots result = slots_now();
 
     TEST_ASSERT_EQUAL_HEX16(0x0007, result.mask);
-    TEST_ASSERT_EQUAL_HEX16(0x0006, result.iconless);
+    TEST_ASSERT_EQUAL_HEX16(0x0006, readings_panel_slots_iconless(&result));
 }
 
 int main(void)

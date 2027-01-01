@@ -19,7 +19,8 @@ import { ID_COUNT, LAYOUT_COUNT, SLOT_KEYS, STARDATE_GRID, gridFor, layoutOfPick
 import type { Family, Look, MirrorFamily } from './look';
 import { FAMILY_LAYOUT, MIRROR_KEYS, SETUP_CODES, familyOf, mirrorFamilyOf, sameLook } from './look';
 import { parseList, sanitize } from './panels';
-import { readChoice, readSwitch, readText, unwrap } from './values';
+import { readChoice, readText, unwrap } from '../../../paf/plugins/settings/app/store/values';
+import { readSwitch } from './values';
 
 /**
  * The night schedule a 2.1.1 watch runs when the wearer never set it: At Sunset & Sunrise, with 18:00 and

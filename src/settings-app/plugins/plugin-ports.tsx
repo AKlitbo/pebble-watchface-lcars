@@ -17,12 +17,12 @@ import type { PluginPorts, PluginStore } from '../../../paf/plugins/settings/app
 import type { PanelDef, PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsAction, LcarsState, PickAt } from '../face';
 import { MODEL } from '../face';
-import { KEEPS_SIZE, firstOpenCell, noRoomText, setupLabel } from '../model/apply';
+import { KEEPS_SIZE, SETUP_RULES, firstOpenCell, noRoomText } from '../model/apply';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import { LAYOUT_STARDATE, shapeOf } from '../model/geometry';
 import type { Family, Look } from '../model/look';
 import { LCARS_CONTROLS, SHAPE_SIZES, layoutIds, placedIn, shapeId, shapeOfSize, sparedFamilies } from '../model/plugins';
-import { SETUP_NOUN } from '../setups/setups';
+import { SETUP_NOUN, setupName } from '../../../paf/plugins/settings/app/library/setups';
 import { themeBox } from './panel-colours';
 import { pickChange, pickList, pickPicture } from './pick-list';
 import { LCARS_CHARS, PluginPicture, SHAPE_BOX, captionRoomOf } from './plugin-picture';
@@ -61,7 +61,7 @@ function themeLook(face: LcarsFace, layout: number): Look | null {
  */
 export function listName(face: LcarsFace, index: number): string {
   if (index < face.setups.length) {
-    return setupLabel(face, index);
+    return setupName(SETUP_RULES, face, index);
   }
 
   return "the watch's " + FAMILY_NAMES[sparedFamilies(face)[index - face.setups.length]] + ' panels';

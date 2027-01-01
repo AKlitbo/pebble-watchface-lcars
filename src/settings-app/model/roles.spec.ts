@@ -42,7 +42,7 @@ describe('the jobs', () => {
 
     const result = applyChange(face, { type: 'role', role: 'night', setup: ROLE_NONE });
 
-    expect(saved(result.face).APPEARANCE_NIGHT_SETUP).toBe('0');
+    expect(saved(result.face).APPEARANCE_NIGHT_SETUP).toBe('-');
   });
 
   /** An edit to the Night setup has to reach the Night key, or the watch keeps the look from before the edit. */

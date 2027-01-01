@@ -5,77 +5,12 @@
 #include "ops_hrv.h"
 
 #include <stdio.h>
-#include <time.h>
 
 #include "io/stores/health_store.h"
 #include "ops_quotes.h"
 #include "settings_schema.h"
 
 #define TREND_H 6 ///< The trend triangle's height, the same as a quote's
-
-void ops_hrv_age(char *out, size_t n, uint32_t at_min)
-{
-    uint32_t now_min = (uint32_t)time(NULL) / 60;
-    uint32_t age = now_min > at_min ? now_min - at_min : 0;
-
-    if (age < 1)
-    {
-        snprintf(out, n, "NOW");
-    }
-    else if (age < 60)
-    {
-        snprintf(out, n, "%luM", (unsigned long)age);
-    }
-    else
-    {
-        snprintf(out, n, "%luH", (unsigned long)(age / 60));
-    }
-}
-
-int ops_hrv_shown(char *after, size_t n)
-{
-    const HrvLog *log = health_store_hrv_log();
-    int ms = health_store_hrv_ms();
-    uint32_t at = 0;
-    uint8_t flags = 0;
-
-    snprintf(after, n, "MS");
-
-    if (ms >= 0)
-    {
-        return ms;
-    }
-
-    int counted_ms = -1;
-    uint32_t counted_at = 0;
-
-    for (int state = 0; state < HRV_STATE_COUNT; state++)
-    {
-        int state_ms = 0;
-        uint32_t state_at = 0;
-
-        if (hrv_log_counts((HrvState)state, (HrvCount)lcars_hrv_count()) &&
-            hrv_log_last(log, (HrvState)state, &state_ms, &state_at) && (counted_ms < 0 || state_at > counted_at))
-        {
-            counted_ms = state_ms;
-            counted_at = state_at;
-        }
-    }
-
-    if (counted_ms >= 0)
-    {
-        ops_hrv_age(after, n, counted_at);
-        return counted_ms;
-    }
-
-    if (hrv_log_get(log, 0, &ms, &at, &flags))
-    {
-        snprintf(after, n, "%s", (flags & HRV_LOG_STATE_MASK) == HRV_STATE_WALKING ? "WLK" : "BSY");
-        return ms;
-    }
-
-    return -1;
-}
 
 /** @brief Writes a reading with its unit, or two dashes for none. */
 static void write_ms(char *out, size_t n, int ms)
@@ -93,7 +28,7 @@ void ops_text_hrv(char *out, size_t n)
 {
     char after[8];
 
-    write_ms(out, n, ops_hrv_shown(after, sizeof(after)));
+    write_ms(out, n, health_store_hrv_shown((HrvCount)lcars_hrv_count(), after, sizeof(after)));
 }
 
 void ops_text_hrv_night(char *out, size_t n)

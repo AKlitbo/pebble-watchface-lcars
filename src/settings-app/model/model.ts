@@ -8,6 +8,7 @@ import { convert } from './convert';
 import { PIN_KEY } from './doc';
 import type { LcarsChange, LcarsFace } from './doc';
 import type { FaceModel } from '../../../paf/plugins/settings/app/types';
+import { SETUP_TAKES_AWAY } from '../../../paf/plugins/settings/app/library/setups';
 import { PANEL_KEYS, readHandout, readPanels, writePanels } from './panel-stores';
 import { writeFace } from './write';
 
@@ -38,7 +39,7 @@ export const MODEL_KEYS = [
 ];
 
 /** The changes whose toast offers Undo, the ones that take something away. */
-const OFFERS_UNDO: LcarsChange['type'][] = ['clear', 'preset', 'clearAll', 'start', 'copySetup', 'clearSetup', 'importSetup', 'takeOff', 'deletePanel', 'library', 'savePlace', 'addPanel', 'replace'];
+const OFFERS_UNDO: LcarsChange['type'][] = ['clear', 'preset', 'clearAll', ...SETUP_TAKES_AWAY, 'takeOff', 'deletePanel', 'library', 'savePlace', 'addPanel', 'replace'];
 
 /**
  * The line the page opens with when the day look had to go over a saved setup.
@@ -75,8 +76,5 @@ export function lcarsModel(): FaceModel<LcarsFace, LcarsChange> {
     },
     apply: (face, change) => applyChange(face, change),
     offersUndo: (change) => OFFERS_UNDO.includes(change.type),
-    givesWay: (change) => OFFERS_UNDO.includes(change.type),
-    // LCARS's opening line is a plain one that goes by itself, so there is no staying toast to keep
-    keepsToast: () => true,
   };
 }

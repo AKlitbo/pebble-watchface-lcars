@@ -22,13 +22,6 @@
  * @{
  */
 
-/** @brief The slots the readings store keeps for the placed Plugin panels. */
-typedef struct
-{
-    uint16_t mask;     ///< The slots a placed panel shows, bit 0 for the first
-    uint16_t iconless; ///< The slots in the mask whose panel draws no icon for them
-} PluginSlots;
-
 /**
  * @brief Marks the shapes a look places each Plugin panel at, so a table filled from every look holds every
  * shape each watch number is shown at anywhere.
@@ -41,17 +34,16 @@ typedef struct
 void plugin_slots_place(const uint8_t *ids, int count, uint8_t shapes[PLUGIN_IDS_NUMBERS]);
 
 /**
- * @brief The slots the placed Plugin panels show, and the ones among them that take no icon.
+ * @brief The slots the placed Plugin panels show, and the ones among them that draw an icon somewhere.
  *
- * A panel shows its fields up to the most room any of its shapes has, and a panel following a complication
- * shows one. Only a panel's first field draws an icon, and a tall or full panel in the Rows style draws none,
- * since each of its rows is a name and a value. A first field keeps its icon while any shape it is placed
- * at draws one.
+ * Each shape a panel is placed at goes in through readings_panel_slots_add, so a panel shows its fields up to
+ * the most room any of its shapes has, and a panel following a complication shows one. A tall or full panel
+ * in the Rows style draws no icon, since each of its rows is a name and a value.
  *
  * @param shapes The shapes each watch number is placed at on any look, as plugin_slots_place fills it.
  * @param panels The READINGS_PANELS records, unpacked.
- * @return The mask and the slots in it that keep no icon.
+ * @return The slots. readings_panel_slots_iconless gives the ones that keep no icon.
  */
-PluginSlots plugin_slots(const uint8_t shapes[PLUGIN_IDS_NUMBERS], const ReadingsPanels *panels);
+ReadingsPanelSlots plugin_slots(const uint8_t shapes[PLUGIN_IDS_NUMBERS], const ReadingsPanels *panels);
 
 /** @} */

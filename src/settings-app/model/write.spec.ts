@@ -5,7 +5,8 @@
  * converted part along with whatever the wearer changed. If writing a part read straight from a phone's
  * settings gives back anything else, that first unrelated toggle moves a panel, changes a look, or
  * changes a role's code on the wrist. So every saved settings file goes through read and write, and
- * every key the watch reads has to come back as it was. The role codes are compared as text.
+ * every key the watch reads has to come back as it was. The role codes are compared as text, with a saved
+ * "0" for no setup coming back as the "-" marker, which the watch reads the same.
  *
  * Settings the 2.1.1 Clay page could not have saved, such as a 1.x odd pick or a damaged list, are
  * written in the form the 2.1.1 page would save them in, and those are pinned as literal payloads.
@@ -48,6 +49,20 @@ function watchKeys(values: Record<string, unknown>): Record<string, unknown> {
   return picked;
 }
 
+/**
+ * The keys the watch reads, as a save sends them back: a "0" for no setup goes out as the "-" marker, which the
+ * watch reads as no setup too.
+ */
+function asSent(values: Record<string, unknown>): Record<string, unknown> {
+  const picked = watchKeys(values);
+
+  ['APPEARANCE_NIGHT_SETUP', 'APPEARANCE_QUIET_SETUP'].forEach((key) => {
+    picked[key] = picked[key] === '0' ? '-' : picked[key];
+  });
+
+  return picked;
+}
+
 /** What a phone saves on its first save after the migration, with no change made. */
 function firstSave(values: Record<string, unknown>): Settings {
   return writeFace(convert(values).face) as Settings;
@@ -82,8 +97,8 @@ const DEFAULTS = {
   APPEARANCE_SLOTS_ENGINEERING: '23,20,0,1,9,10',
   APPEARANCE_SLOTS_TRANSPORTER: '23,20,0,1,52,20,20,20',
   APPEARANCE_SLOTS_KLINGON_TRANSPORTER: '23,20,9,0,1,10',
-  APPEARANCE_NIGHT_SETUP: '0',
-  APPEARANCE_QUIET_SETUP: '0',
+  APPEARANCE_NIGHT_SETUP: '-',
+  APPEARANCE_QUIET_SETUP: '-',
 };
 
 describe('the round trip', () => {
@@ -95,7 +110,7 @@ describe('the round trip', () => {
 
     const result = firstSave(values);
 
-    expect(watchKeys(result)).toEqual(watchKeys(values));
+    expect(watchKeys(result)).toEqual(asSent(values));
   });
 
   /** A second open after the first save has to find the same setups and jobs, or each open would move Day again. */

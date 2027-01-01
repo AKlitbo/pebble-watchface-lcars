@@ -3,9 +3,9 @@
  * @brief Host tests for the word on a Plugin panel's bar.
  *
  * The bar is the only place a panel says why it has no reading, so a reason lost to the reading's name leaves
- * the wearer with a dash and no way to tell a missing plugin from one still waiting on a permission. Worth
- * pinning are the reasons, the complication that names its reading rather than a place, and the plugin panel
- * with no name of its own.
+ * the wearer with a dash and no way to tell a missing plugin from one on its way. The framework pins the words
+ * themselves. Worth pinning here are a reason winning over the name, the complication that names its reading
+ * rather than a place, and the plugin panel with no name of its own.
  *
  * Run from the repo root with `make spec`, which the Makefile there builds against the framework's Unity.
  */
@@ -19,23 +19,15 @@ void setUp(void) {}
 void tearDown(void) {}
 
 /** @brief A plugin the phone no longer has says so on its bar, rather than naming a reading that will never come. */
-void test_word_says_no_source_for_a_missing_plugin(void)
+void test_word_says_why_a_missing_plugin_has_no_reading(void)
 {
     const char *result = plugin_word(READINGS_KIND_NO_PLUGIN, false, "BATTERY LEVEL", "LIVING ROOM");
 
-    TEST_ASSERT_EQUAL_STRING("NO SOURCE", result);
+    TEST_ASSERT_EQUAL_STRING("NOT AVAILABLE", result);
 }
 
-/** @brief A pick waiting on a permission asks for it on its bar, so the wearer knows to open the Pebble app. */
-void test_word_asks_for_access_while_a_pick_waits(void)
-{
-    const char *result = plugin_word(READINGS_KIND_WAITING, false, "BATTERY LEVEL", "LIVING ROOM");
-
-    TEST_ASSERT_EQUAL_STRING("NEEDS ACCESS", result);
-}
-
-/** @brief A complication with nothing picked in the Pebble app reads as unavailable, since only that app can fix it. */
-void test_word_calls_an_empty_complication_unavailable(void)
+/** @brief A complication with nothing picked in the Pebble app says why, rather than naming a reading that is not coming. */
+void test_word_says_why_an_empty_complication_has_no_reading(void)
 {
     const char *result = plugin_word(READINGS_KIND_EMPTY, true, "TEMPERATURE", "");
 
@@ -69,9 +61,8 @@ void test_word_falls_back_to_the_reading_with_no_name(void)
 int main(void)
 {
     UNITY_BEGIN();
-    RUN_TEST(test_word_says_no_source_for_a_missing_plugin);
-    RUN_TEST(test_word_asks_for_access_while_a_pick_waits);
-    RUN_TEST(test_word_calls_an_empty_complication_unavailable);
+    RUN_TEST(test_word_says_why_a_missing_plugin_has_no_reading);
+    RUN_TEST(test_word_says_why_an_empty_complication_has_no_reading);
     RUN_TEST(test_word_names_an_empty_plugin_field);
     RUN_TEST(test_word_names_a_complications_reading);
     RUN_TEST(test_word_falls_back_to_the_reading_with_no_name);

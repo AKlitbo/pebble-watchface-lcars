@@ -103,10 +103,10 @@ static ReadingsConfig readings_cfg(void)
     ReadingsPanels panels;
     readings_panels_read(settings_plugin_panels(), &panels);
 
-    PluginSlots slots = plugin_slots(shapes, &panels);
+    ReadingsPanelSlots slots = plugin_slots(shapes, &panels);
 
     return (ReadingsConfig){.live = true, .mask = slots.mask, .icon_size = GSize(PLUGIN_ICON_SIDE, PLUGIN_ICON_SIDE),
-                            .iconless = slots.iconless};
+                            .iconless = readings_panel_slots_iconless(&slots)};
 }
 
 /**
@@ -353,19 +353,32 @@ static void reconfigure_time(void *data)
 }
 
 /**
+ * @brief Puts on the look night or Quiet Time calls for. A new look can be a new layout, panels, or
+ * clock, so it rebuilds the way a settings save does. The rebuild goes first, so the old layers and
+ * fonts are let go before the new frame is drawn.
+ *
+ * @return Whether the look on show changed.
+ */
+static bool put_on_look(void)
+{
+    if (!look_switch_sync())
+    {
+        return false;
+    }
+
+    engine_rebuild();
+    app_timer_register(0, reconfigure_time, NULL);
+    apply_hrv_rules();
+    return true;
+}
+
+/**
  * @brief Tick callback: put on the look night or Quiet Time calls for and repaint the slots.
  */
 static void on_time_tick(void)
 {
-    // night or Quiet Time can start or end with the minute, so put on its setup when it does. a new
-    // look can be a new layout, panels, or clock, so it rebuilds the way a settings save does. the
-    // rebuild goes first, so the old layers and fonts are let go before the new frame is drawn
-    if (look_switch_sync())
-    {
-        engine_rebuild();
-        app_timer_register(0, reconfigure_time, NULL);
-        apply_hrv_rules();
-    }
+    // night or Quiet Time can start or end with the minute, so put on its setup when it does
+    put_on_look();
 
     // a frame that could not be drawn, such as on a heap too short at a swap, is tried again every
     // tick. with the frame already drawn this does nothing. a new frame can turn a block under a word
@@ -473,9 +486,25 @@ static void on_health_changed(void)
     anim_blink(goals_just_met());
 }
 
-/** @brief Weather store callback: repaint the slots, and blink the weather panels for a reading that just landed. */
+/**
+ * @brief Weather store callback: put on the look the sun's new times call for, repaint the slots, and
+ * blink the weather panels for a reading that just landed.
+ */
 static void on_weather_changed(void)
 {
+    // a sunset that arrives in the evening can mean night has already begun, so the Night setup goes
+    // on now rather than at the next minute. a new frame can turn a block under a word from light to
+    // dark, so the face is built again for the words to read its colours, as on the tick
+    if (put_on_look())
+    {
+        if (stardate_apply_theme())
+        {
+            engine_rebuild();
+        }
+
+        anim_rebuilt();
+    }
+
     engine_mark_dirty();
 
     int age = weather_store_age_s();

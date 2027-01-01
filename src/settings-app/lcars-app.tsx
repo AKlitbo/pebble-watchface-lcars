@@ -8,20 +8,19 @@
 import { useMemo, useRef } from 'preact/hooks';
 import { AppFrame } from '../../paf/plugins/settings/app/app.tsx';
 import type { PageDef } from '../../paf/plugins/settings/app/app.tsx';
-import { BackupCard } from '../../paf/plugins/settings/app/backup/backup-card.tsx';
-import { Section } from '../../paf/plugins/settings/app/components/section/section.tsx';
 import type { LeaveCheck } from '../../paf/plugins/settings/app/components/page/page.ts';
 import { pluginCanStep } from '../../paf/plugins/settings/app/plugins/page-state';
 import { PickSheet } from '../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.tsx';
 import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
-import type { Section as PageSection } from '../../paf/plugins/settings/app/rows/page';
-import { SettingsRows } from '../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
-import { rowsShown } from '../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
+import { SettingsPage } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
+import type { ShellAction } from '../../paf/plugins/settings/app/store/shell';
 import { useWide } from '../../paf/plugins/settings/app/wide';
-import { BACKUP_BYTES_MAX } from '../../paf/plugins/settings/app/backup/backup';
+import { backupApp } from '../../paf/plugins/settings/app/backup/backup';
 import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
-import { backupApp } from './backup';
+import { SETUPS_SHEET } from '../../paf/plugins/settings/app/library/setups';
+import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
+import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
 import { BuildProvider } from './build/build.tsx';
 import { BuildHome } from './build/home.tsx';
 import { PanelSheet } from './build/panel-sheet.tsx';
@@ -30,16 +29,13 @@ import { Ghost, WatchSection } from './build/watch.tsx';
 import { MODEL, NAME, OPENS_ON, UUID } from './face';
 import type { LcarsAction, LcarsState } from './face';
 import { LookPage } from './look/look.tsx';
+import { SETUP_RULES } from './model/apply';
 import type { LcarsChange, LcarsFace } from './model/doc';
 import { withHrvRule } from './rules';
-import { settingsSections } from './sections';
-import { SETUP_SHEETS } from './setups/sheets.tsx';
-import { SetupsPill } from './setups/setups-pill.tsx';
-import { SETUPS_SHEET } from './setups/setups';
+import { pluginNotes, settingsSections } from './sections';
 import { PanelShare } from './plugins/panel-share.tsx';
-import { LcarsPlugins } from './plugins/plugin-ports.tsx';
-import { tabActions, tabsNow } from './plugins/tabs';
-import { pluginNotes } from './sections';
+import { LcarsPlugins, lcarsPorts } from './plugins/plugin-ports.tsx';
+import { TABS } from './plugins/tabs';
 import './plugins/plugins.scss';
 import './skin/skin.scss';
 
@@ -47,10 +43,18 @@ import './skin/skin.scss';
  * The sheets the app opens by id: the Setups sheet with its sharing, the backup's export, the picker, and the
  * plugin panels' import and export.
  */
-const SHEETS = { ...SETUP_SHEETS, [BACKUP_EXPORT_SHEET]: BackupShareSheet, pick: PickSheet, import: PanelShare, export: PanelShare };
+const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShareSheet, pick: PickSheet, import: PanelShare, export: PanelShare };
 
 /** What a save that left the setups out says, around its reason. */
 const REFUSED = { lead: 'Setups not saved.', tail: 'The watch keeps its last saved setups until then.' };
+
+/**
+ * What a tap on a tab does, the plugin pages' tap, which closes the plugin editor first. It types the editor's
+ * spot loosely, so its actions are read as LCARS's.
+ */
+function tabActions(state: LcarsState, to: string | null): (ShellAction<unknown, unknown> | LcarsAction)[] {
+  return pluginTabActions(state, to) as (ShellAction<unknown, unknown> | LcarsAction)[];
+}
 
 /** The app a backup belongs to. */
 const BACKUP_APP = backupApp(NAME, UUID);
@@ -69,6 +73,7 @@ export function App() {
   const notes = useMemo(() => pluginNotes(store.page.sections), [store.page]);
   const dispatch = useRef(store.dispatch);
   const wide = useWide();
+  const ports = useMemo(() => lcarsPorts(store.platform), [store.platform]);
 
   dispatch.current = store.dispatch;
 
@@ -77,7 +82,7 @@ export function App() {
   const pages: PageDef[] = [
     pluginsPage(notes),
     { id: 'look', title: 'Look', view: <LookPage open={state.open} openSetups={openSetups} /> },
-    { id: 'settings', title: 'Settings', view: <SettingsPage /> },
+    { id: 'settings', title: 'Settings', view: <LcarsSettings /> },
   ];
 
   return (
@@ -85,14 +90,14 @@ export function App() {
       <BuildProvider open={state.open}>
         <AppFrame<LcarsState, LcarsAction>
           name={NAME}
-          pill={<SetupsPill />}
+          pill={<SetupsPill rules={SETUP_RULES} />}
           refused={REFUSED}
           resting={state.editing !== null}
           undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
           watch={{ view: <WatchSection />, pinned: pinnedNow(store.doc.face.pin, wide), card }}
           home={<BuildHome />}
           opensOn={OPENS_ON}
-          tabs={tabsNow(store.doc.face, state.open, store.catalogue)}
+          tabs={withPluginsBadge(TABS, waitingPicks(ports, store.doc.face, state.open, store.catalogue).length)}
           pages={pages}
           cover={pluginEditorCover(state, store.doc.face.library, leave)}
           leave={leave}
@@ -112,33 +117,10 @@ export function App() {
  *
  * @return The page.
  */
-function SettingsPage() {
+function LcarsSettings() {
   const { page, platform, doc } = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
   const sections = useMemo(() => settingsSections(page.sections), [page]);
   const shown = useMemo(() => withHrvRule(sections, doc.face, platform), [sections, doc.face, platform]);
 
-  return (
-    <>
-      {shown.map((section) => (
-        <SettingsCard key={section.id} section={section} />
-      ))}
-      <BackupCard app={BACKUP_APP} backup={MODEL.backup} most={BACKUP_BYTES_MAX} />
-    </>
-  );
-}
-
-/** One section's card, drawn only while a row in it shows, so a card never stands with its header over nothing. */
-function SettingsCard({ section }: { section: PageSection }) {
-  const { written } = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
-
-  // the rows read the values the next save writes, the model's own keys included, as the rows inside do
-  if (rowsShown(section, written.values).length === 0) {
-    return null;
-  }
-
-  return (
-    <Section id={section.id} title={section.title}>
-      <SettingsRows section={section} />
-    </Section>
-  );
+  return <SettingsPage sections={shown} backup={{ app: BACKUP_APP, backup: MODEL.backup }} />;
 }

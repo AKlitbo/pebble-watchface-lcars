@@ -9,6 +9,7 @@
 #pragma once
 #include "anim/anim.h"
 #include "look.h"
+#include "system/role/role_switch.h"
 #include "system/settings/settings.h"
 
 /**
@@ -47,38 +48,24 @@ void lcars_set_look(const LcarsLook *look);
 uint8_t lcars_theme(void);
 
 /**
- * @brief When night comes for the Night setup, a NightSchedMode: never, at sunset and sunrise, or at the
- * set times.
+ * @brief When the Night setup comes on: never, at sunset and sunrise, or at the set times, which also
+ * stand in until the weather brings the sun's.
  *
- * @return NIGHT_SCHED_OFF, NIGHT_SCHED_SOLAR, or NIGHT_SCHED_FIXED.
+ * @return The schedule as saved.
  */
-int lcars_night_mode(void);
-
-/**
- * @brief When the Night setup comes on at the set times, and until the weather brings a sunset.
- *
- * @return Minutes past midnight, on the half hour.
- */
-int lcars_night_start_min(void);
-
-/**
- * @brief When the day look comes back at the set times, and until the weather brings a sunrise.
- *
- * @return Minutes past midnight, on the half hour.
- */
-int lcars_night_end_min(void);
+const RoleSchedule *lcars_night_schedule(void);
 
 /**
  * @brief The Night setup's code as the phone sent it.
  *
- * @return The code, or "0" for none.
+ * @return The code, or "-" for none.
  */
 const char *lcars_night_setup(void);
 
 /**
  * @brief The Quiet Time setup's code as the phone sent it.
  *
- * @return The code, or "0" for none.
+ * @return The code, or "-" for none.
  */
 const char *lcars_quiet_setup(void);
 

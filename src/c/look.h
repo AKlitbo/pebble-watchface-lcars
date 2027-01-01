@@ -36,7 +36,7 @@ typedef struct
  * The whole code is refused when anything in it is wrong, so a damaged one means no setup rather than
  * half a look.
  *
- * @param code The code, or "0" for no setup.
+ * @param code The code, or "-" for no setup.
  * @param out Receives the look. Left as it was when the code is refused.
  * @return True when the code held a whole look.
  */

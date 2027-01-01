@@ -33,8 +33,10 @@ export const SHAPE_BOX: Record<Shape, { width: number; height: number }> = {
   full: { width: 143, height: 61 },
 };
 
-/** What the watch writes on a panel's bar when its first field has no reading, as plugin_word.c says it. */
-export const NO_SOURCE = 'NO SOURCE';
+/**
+ * What the watch writes on a panel's bar when its plugin is missing or its complication has nothing picked, as
+ * readings_reason in the framework's readings_panels.c says it.
+ */
 export const NOT_AVAILABLE = 'NOT AVAILABLE';
 
 /**
@@ -44,7 +46,7 @@ export const NOT_AVAILABLE = 'NOT AVAILABLE';
  *
  * An empty catalogue reads the same before the phone has answered, in a browser, and on a phone with no plugins
  * at all, so it never gives a reason. Only the last would show one on the watch, and a name there costs less than
- * every panel reading NO SOURCE while the page waits.
+ * every panel reading NOT AVAILABLE while the page waits.
  *
  * @param panel The panel.
  * @param catalogue The phone's plugins and complications.
@@ -64,7 +66,7 @@ export function dashReason(panel: PanelDef, catalogue: PanelCatalogue): string |
   const uuid = String(panel.from.plugin.uuid).toLowerCase();
   const plugins = catalogue.plugins || [];
 
-  return plugins.length === 0 || plugins.some((plugin) => typeof plugin.uuid === 'string' && plugin.uuid.toLowerCase() === uuid) ? null : NO_SOURCE;
+  return plugins.length === 0 || plugins.some((plugin) => typeof plugin.uuid === 'string' && plugin.uuid.toLowerCase() === uuid) ? null : NOT_AVAILABLE;
 }
 
 /**

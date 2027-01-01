@@ -14,7 +14,7 @@ import { checkPageKeys } from '../../paf/plugins/settings/app/testing/page-keys'
 import { RAIL_KEYS } from './look/rail';
 import { MODEL_KEYS } from './model/model';
 import { KEPT_TYPES, settingsSections } from './sections';
-import { setupRows } from './setups/setups';
+import { setupRows } from '../../paf/plugins/settings/app/library/setups';
 
 /** Every keyed row on one watch's page, by where the app draws it. */
 function drawnIn(platform: string): Record<string, string[]> {

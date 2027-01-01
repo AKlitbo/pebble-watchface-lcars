@@ -78,8 +78,11 @@ describe('decodeSetup', () => {
     expect(result).toBeNull();
   });
 
-  /** The marker for no setup, and an empty store, both read as no setup. */
-  test.each([NO_SETUP, '', undefined])('reads %s as no setup', (code) => {
+  /**
+   * The marker for no setup and an empty store read as no setup. So does the "0" a phone already keeps for
+   * none, or the page would open on a Night or Quiet Time setup the watch never wore.
+   */
+  test.each([NO_SETUP, '0', '', undefined])('reads %s as no setup', (code) => {
     const result = decodeSetup(code);
 
     expect(result).toBeNull();

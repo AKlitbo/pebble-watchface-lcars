@@ -18,6 +18,8 @@ import type { Look } from '../model/look';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins/page-state';
 import { newEditId } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
+import { usePlugins } from '../../../paf/plugins/settings/app/plugins/ports';
+import { waitingPicks } from '../../../paf/plugins/settings/app/plugins/tabs';
 import type { PickAt } from '../face';
 import { noRoomText } from '../model/apply';
 import { SHAPE_SIZES, shapeId } from '../model/plugins';
@@ -25,7 +27,6 @@ import type { LcarsChange, LcarsFace } from '../model/doc';
 import { PluginPicture } from '../plugins/plugin-picture';
 import { useBuild } from './build.tsx';
 import { tapTile } from './drop';
-import { waitingPicks } from '../plugins/tabs';
 import { panelTilesFor } from './plugin-tiles';
 import type { PanelTileView } from './plugin-tiles';
 import { readoutOf } from './catalogue';
@@ -87,7 +88,8 @@ export function AddPanelsSection() {
   const shell = useShell<LcarsFace, LcarsChange, unknown, PluginPageAction<number, PickAt>>();
   const { look, platform, size } = build;
   const shape = size === PRESETS ? null : size;
-  const waiting = waitingPicks(build.face, build.open, shell.catalogue);
+  const { ports } = usePlugins();
+  const waiting = waitingPicks(ports, build.face, build.open, shell.catalogue);
   const chip = shape ? chipFor(build.chips[shape], shape, platform, waiting.length > 0) : '';
 
   // a size that opened on Complications keeps it, so placing the last pick never swaps the tiles under the finger

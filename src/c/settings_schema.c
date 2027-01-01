@@ -12,12 +12,13 @@
 #include "ops/ops.h"
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
-#include "clock/nightsched.h"
 #include "clock/zone_setting.h"
 #include "health/goals.h"
+#include "health/hrv_choices.h"
 #include "health/hrv_log.h"
 #include "layout/layout_string.h"
 #include "motion/raise_look.h"
+#include "system/role/role_switch.h"
 #include "units/wind.h"
 #include "persist_keys.h"
 
@@ -291,12 +292,10 @@ _Static_assert(LCARS_SETUP_LEN >= (2 + 1) * 2 + (1 + 1) + (3 + 1) * 3 + 12 * 3 +
  */
 typedef struct LcarsRoleSettings
 {
-    uint8_t version;                     ///< the roles blob's own version
-    uint8_t night_mode;                  ///< a NightSchedMode, never, at sunset and sunrise, or at the set times
-    uint8_t night_start;                 ///< when night starts at the set times, in half hours from midnight
-    uint8_t night_end;                   ///< when it ends, in half hours from midnight
-    char    night_setup[LCARS_SETUP_LEN]; ///< the Night setup's code, or "0"
-    char    quiet_setup[LCARS_SETUP_LEN]; ///< the Quiet Time setup's code, or "0"
+    uint8_t      version;                     ///< the roles blob's own version
+    RoleSchedule night;                       ///< when the Night setup comes on
+    char         night_setup[LCARS_SETUP_LEN]; ///< the Night setup's code, or "-"
+    char         quiet_setup[LCARS_SETUP_LEN]; ///< the Quiet Time setup's code, or "-"
 } LcarsRoleSettings;
 
 // the roles blob's first size. fields are append-only so this never changes
@@ -306,19 +305,14 @@ _Static_assert(sizeof(LcarsRoleSettings) == LCARS_ROLES_V1_SIZE, "lcars roles bl
 
 static LcarsRoleSettings s_roles;
 
-/// half hours in a day, the choices Night Starts and Night Ends offer
-#define HALF_HOURS 48
-
-// night never comes until the wearer says when, with nine to seven ready for when they do. a watch that
-// already saved this blob keeps the mode it holds, so a Night setup that swapped at sunset still does.
-// the codes start on "0" rather than empty, since the loader ignores an empty string sent for a field
-// whose default is not empty
+// night never comes until the wearer says when, with nine to seven ready for when they do, as the
+// settings page opens. a watch that already saved this blob keeps the mode it holds, so a Night setup that
+// swapped at sunset still does. the codes start on "-" rather than empty, since the loader ignores an
+// empty string sent for a field whose default is not empty. a "0" saved before reads as no setup too
 static const SettingField s_role_fields[] = {
-    FACE_ENUM(APPEARANCE_NIGHT_MODE, LcarsRoleSettings, night_mode, NIGHT_SCHED_COUNT, NIGHT_SCHED_OFF),
-    FACE_ENUM(APPEARANCE_NIGHT_START, LcarsRoleSettings, night_start, HALF_HOURS, 42),
-    FACE_ENUM(APPEARANCE_NIGHT_END, LcarsRoleSettings, night_end, HALF_HOURS, 14),
-    FACE_TEXT(APPEARANCE_NIGHT_SETUP, LcarsRoleSettings, night_setup, "0"),
-    FACE_TEXT(APPEARANCE_QUIET_SETUP, LcarsRoleSettings, quiet_setup, "0"),
+    ROLE_SCHEDULE_FIELDS(LcarsRoleSettings, night, APPEARANCE_NIGHT_MODE, APPEARANCE_NIGHT_START, APPEARANCE_NIGHT_END),
+    FACE_TEXT(APPEARANCE_NIGHT_SETUP, LcarsRoleSettings, night_setup, "-"),
+    FACE_TEXT(APPEARANCE_QUIET_SETUP, LcarsRoleSettings, quiet_setup, "-"),
 };
 
 static const SettingsSchema s_roles_schema = {
@@ -349,29 +343,17 @@ typedef struct LcarsGoalSettings
     char    goal_vibe[64];         ///< the Goal Met Vibration pick
     char    goal_vibe_custom[122]; ///< the Custom Vibration Pattern
     // --- added in v2 ---
-    uint8_t hrv_count;             ///< which HRV bursts count, an HrvCount
-    uint8_t hrv_still;             ///< an index into s_hrv_still_mg
-    uint8_t hrv_walk;              ///< an index into s_hrv_walk_steps
-    uint8_t hrv_settle;            ///< an index into s_hrv_settle_gaps
+    HrvSettings hrv;               ///< which HRV bursts count, and the three limits a burst is measured by
 } LcarsGoalSettings;
 
 // the goals blob's first size. fields are append-only so this never changes
 #define LCARS_GOALS_V1_SIZE 193
 
 _Static_assert(sizeof(LcarsGoalSettings) == 197, "lcars goals blob size is frozen at 197 bytes (v2)");
-_Static_assert(offsetof(LcarsGoalSettings, hrv_count) == LCARS_GOALS_V1_SIZE,
+_Static_assert(offsetof(LcarsGoalSettings, hrv) == LCARS_GOALS_V1_SIZE,
                "lcars goals v1 floor is frozen; the v2 fields must stay appended after it");
 
 static LcarsGoalSettings s_goals;
-
-// the page sends each HRV pick as its place in a list, so these have to match the lists in hrv-rows.ts,
-// which hrv-rows.spec.ts checks
-/// the most the wrist may move for a burst to be still, in milli-g a sample
-static const uint8_t s_hrv_still_mg[] = {30, 40, 50, 60, 80, 100, 150, 200};
-/// the steps through a burst that make it a walk
-static const uint8_t s_hrv_walk_steps[] = {5, 10, 15, 20, 30};
-/// the beat gaps a burst leaves out while the sensor settles
-static const uint8_t s_hrv_settle_gaps[] = {3, 5, 8, 10, 12, 15, 20};
 
 // the heart rate limit is left out, since no panel here draws a heart rate bar against it
 static const SettingField s_goal_fields[] = {
@@ -383,11 +365,7 @@ static const SettingField s_goal_fields[] = {
     KNOWN_DISTANCE_UNIT(offsetof(LcarsGoalSettings, distance_unit)),
     KNOWN_GOAL_VIBE(LcarsGoalSettings, goal_vibe),
     KNOWN_GOAL_VIBE_CUSTOM(LcarsGoalSettings, goal_vibe_custom),
-    // these start on the store's own defaults, 60 milli-g, 10 steps, and 10 gaps
-    FACE_ENUM(HEALTH_HRV_COUNT, LcarsGoalSettings, hrv_count, HRV_COUNT_ANY + 1, HRV_COUNT_NOT_WALKING),
-    FACE_ENUM(HEALTH_HRV_STILL, LcarsGoalSettings, hrv_still, ARRAY_LENGTH(s_hrv_still_mg), 3),
-    FACE_ENUM(HEALTH_HRV_WALK, LcarsGoalSettings, hrv_walk, ARRAY_LENGTH(s_hrv_walk_steps), 1),
-    FACE_ENUM(HEALTH_HRV_SETTLE, LcarsGoalSettings, hrv_settle, ARRAY_LENGTH(s_hrv_settle_gaps), 3),
+    HRV_SETTINGS_FIELDS(LcarsGoalSettings, hrv),
 };
 
 static const SettingsSchema s_goals_schema = {
@@ -451,19 +429,9 @@ uint8_t lcars_theme(void)
     return s_look ? s_look->theme : settings_u8(SETTING_THEME);
 }
 
-int lcars_night_mode(void)
+const RoleSchedule *lcars_night_schedule(void)
 {
-    return s_roles.night_mode;
-}
-
-int lcars_night_start_min(void)
-{
-    return s_roles.night_start * 30;
-}
-
-int lcars_night_end_min(void)
-{
-    return s_roles.night_end * 30;
+    return &s_roles.night;
 }
 
 const char *lcars_night_setup(void)
@@ -607,22 +575,22 @@ int lcars_wind(int kmh)
 
 uint8_t lcars_hrv_count(void)
 {
-    return s_goals.hrv_count;
+    return s_goals.hrv.count;
 }
 
 int lcars_hrv_still_mg(void)
 {
-    return s_hrv_still_mg[s_goals.hrv_still];
+    return hrv_choice_still_mg(s_goals.hrv.still);
 }
 
 int lcars_hrv_walk_steps(void)
 {
-    return s_hrv_walk_steps[s_goals.hrv_walk];
+    return hrv_choice_walk_steps(s_goals.hrv.walk);
 }
 
 int lcars_hrv_settle_gaps(void)
 {
-    return s_hrv_settle_gaps[s_goals.hrv_settle];
+    return hrv_choice_settle_gaps(s_goals.hrv.settle);
 }
 
 AnimConfig lcars_anim(void)

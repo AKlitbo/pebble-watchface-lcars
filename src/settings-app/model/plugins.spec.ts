@@ -12,7 +12,7 @@ import { describe, expect, test } from 'vitest';
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { PANEL_FIELDS } from '../../../paf/ts/readings/plugin-panels';
 import { readReadingsPanels } from '../../../paf/ts/pkjs/wire';
-import { exportCode } from '../setups/setups';
+import { exportCode } from './apply';
 import { hubPanel, loadExport } from '../testing/fixtures';
 import { applyChange } from './apply';
 import { convert } from './convert';

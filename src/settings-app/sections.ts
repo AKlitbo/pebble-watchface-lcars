@@ -8,8 +8,9 @@
  */
 
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
+import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.ts';
 import { withoutRail } from './look/rail';
-import { SETUPS_SECTION } from './setups/setups';
+import { SETUPS_SECTION } from '../../paf/plugins/settings/app/library/setups';
 
 /** The row types the app draws in its own way, so none gets a row: the theme picker, which the Look page draws. */
 export const KEPT_TYPES = ['themePreview'];
@@ -21,23 +22,9 @@ export const FACE_SECTIONS = ['appearance', 'stardate-settings', 'tactical-setti
 export const OPS_SECTION = 'ops-panels';
 
 /**
- * The Settings page's sections in the order it draws them, Gridlock's order: the clock, then each kind of
- * panel that needs a source, weather with the location under it, then Health and Bluetooth, whose
- * defaults work untouched. Animations is LCARS's own and sits with them, ahead of Bluetooth, which closes
- * the page as on Gridlock. A section not named here follows in page order.
- */
-const SETTINGS_ORDER = ['clock', 'weather', 'weather-location', 'calendar', 'stocks', 'health', 'animations', 'bluetooth'];
-
-/** A section's place in SETTINGS_ORDER, with the ones it does not name after all of those. */
-function placeOf(section: Section): number {
-  const place = SETTINGS_ORDER.indexOf(section.id);
-
-  return place < 0 ? SETTINGS_ORDER.length : place;
-}
-
-/**
  * The sections the Settings page draws: every section but the ones the face's own pages draw, with the Rail
- * rows and the empty plugin note marks taken out wherever they sit, in SETTINGS_ORDER.
+ * rows and the empty plugin note marks taken out wherever they sit, in the Settings page's order. Animations
+ * is LCARS's own, so it sits after Health and ahead of Bluetooth.
  *
  * @param sections The folded page's sections.
  * @return The Settings page's sections.
@@ -49,8 +36,7 @@ export function settingsSections(sections: Section[]): Section[] {
   // Stocks. a page read in a browser keeps the mark, which would draw as an empty row
   const worded = own.map((section) => ({ ...section, rows: section.rows.filter((row) => row.type !== 'text' || Boolean(row.value)) }));
 
-  // sort keeps the page's order between sections of one place
-  return worded.sort((one, other) => placeOf(one) - placeOf(other));
+  return inSettingsOrder(worded);
 }
 
 /**

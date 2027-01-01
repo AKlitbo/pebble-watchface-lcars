@@ -5,7 +5,8 @@
  * pinning is that the rows the framework builds elsewhere end up in the section of the page that draws
  * them, since nothing else notices a row left behind where it does nothing. The two glyph switches belong
  * to the Rail the Look page draws, and only the Stardate layout reads them. Bluetooth holds only Vibrate on
- * Connect, since the face asks buildConfig to leave Vibrate on Disconnect out.
+ * Connect, since the face asks buildConfig to leave Vibrate on Disconnect out. The framework's HRV rows go in
+ * Health, ahead of the goal buzz.
  */
 
 import { describe, test, expect } from 'vitest';
@@ -86,5 +87,15 @@ describe('the settings page', () => {
     const result = stocks.map((item) => item.pluginSourceRows || item.type);
 
     expect(result).toEqual(['heading', 'stocks', 'crypto']);
+  });
+
+  /** Placed one row off, the Goal Alerts subheading would end up over the HRV settings. */
+  test('puts the HRV rows in Health right ahead of the Goal Alerts subheading', () => {
+    const health = listHolding(config, (item) => item.messageKey === 'HEALTH_GOAL_VIBE') || [];
+    const from = health.findIndex((item) => item.id === 'hrv-heading');
+
+    const result = health.slice(from, from + 7).map((item) => item.messageKey || item.defaultValue);
+
+    expect(result).toEqual(['Heart Rate Variability', 'HEALTH_HRV_COUNT', 'HEALTH_HRV_STILL', 'HEALTH_HRV_WALK', 'HEALTH_HRV_SETTLE', 'Goal Alerts', 'HEALTH_GOAL_VIBE']);
   });
 });

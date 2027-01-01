@@ -23,7 +23,7 @@ import type { LcarsChange, LcarsFace } from '../model/doc';
 import { ID_EMPTY, cellsFor, gridFor, owners, panelsOf } from '../model/geometry';
 import type { Look } from '../model/look';
 import { layoutIds, panelOfId, placedIn, shapeOfSize } from '../model/plugins';
-import { SETUP_NOUN } from '../setups/setups';
+import { SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
 import { PluginPicture, SHAPE_BOX } from './plugin-picture';
 import { spotOver, spotOverId } from './spots';
 

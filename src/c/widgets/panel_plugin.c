@@ -19,9 +19,8 @@
 #include "io/stores/readings_store.h"
 #include "ops/plugin_ids.h"
 #include "ops/plugin_word.h"
-#include "system/settings/settings.h"
 #include "ui/icon_cache.h"
-#include "ui/readouts.h"
+#include "ui/readings_fields.h"
 #include "widgets/panel_parts.h"
 #include "wire/readings_panels.h"
 
@@ -33,7 +32,6 @@
  * @{
  */
 
-#define VALUE_LEN 24    ///< A value as the panel draws it, a moment the watch wrote out included
 #define LINE_LEN 32     ///< A caption line, which holds a field with its unit
 #define UNIT_GAP 2      ///< Between a value and its unit
 #define ICON_GAP 3      ///< Between an icon and the value beside it, the single readouts' gap
@@ -48,19 +46,6 @@ static const FontId s_big_fonts[] = {FONT_ANTONIO_20, FONT_ANTONIO_16, FONT_ANTO
 static const FontId s_line_fonts[] = {FONT_ANTONIO_16, FONT_ANTONIO_14, FONT_ANTONIO_12};
 static const FontId s_small_fonts[] = {FONT_ANTONIO_12, FONT_ANTONIO_10};
 
-/** @brief One field of a panel, read from its slot and ready to draw. */
-typedef struct
-{
-    uint8_t slot;            ///< The reading slot it reads
-    uint8_t kind;            ///< One of the READINGS_KIND_ values
-    char value[VALUE_LEN];   ///< The reading as text, a moment already written out, or "--"
-    const char *unit;        ///< The unit beside it, AM or PM beside a time, or NULL
-    int gauge;               ///< How far along its range or goal, 0 to 100, or -1 for no bar
-    char note[LINE_LEN];     ///< A goal's caption, its OF line and its word with a space between, or ""
-    const char *label;       ///< The field's name, such as BATTERY LEVEL
-    const char *name;        ///< The instance's name, or the wearer's own header text
-} Field;
-
 /** @brief The theme's colours a panel draws in. */
 typedef struct
 {
@@ -72,46 +57,13 @@ typedef struct
 /** @brief Everything one panel needs to draw, read once a paint. */
 typedef struct
 {
-    ReadingsPanelPlace place;                ///< Its record
-    Field field[READINGS_PANEL_FIELDS_MAX];  ///< The fields it shows, in order
-    int count;                               ///< How many of them
-    const char *reason;                      ///< Why the first field has no reading, or NULL
-    PluginColours colours;                   ///< The colours it draws in
+    ReadingsPanelPlace place;                       ///< Its record
+    ReadingsField field[READINGS_PANEL_FIELDS_MAX]; ///< The fields it shows, in order
+    int count;                                      ///< How many of them
+    char note[LINE_LEN];                            ///< The first field's goal caption on one line, or ""
+    const char *reason;                             ///< Why the first field has no reading, or NULL
+    PluginColours colours;                          ///< The colours it draws in
 } PluginPanel;
-
-static void read_place(uint8_t id, ReadingsPanelPlace *place)
-{
-    ReadingsPanels panels;
-    readings_panels_read(settings_plugin_panels(), &panels);
-    *place = panels.panel[plugin_id_number(id)];
-}
-
-static void read_field(uint8_t slot, Field *field)
-{
-    const ReadingSlot *reading = readings_store_slot(slot);
-    *field = (Field){
-        .slot = slot,
-        .kind = reading ? reading->kind : READINGS_KIND_EMPTY,
-        .gauge = -1,
-        .label = reading ? reading->label : "",
-        .name = reading ? reading->name : "",
-    };
-    field->unit = readout_reading(field->value, sizeof(field->value), slot);
-
-    bool with_unit = false;
-    if (reading && readings_slot_shows(reading, &with_unit) != READING_SHOWS_DASH && reading->gauge != READINGS_NO_GAUGE)
-    {
-        field->gauge = reading->gauge > 100 ? 100 : reading->gauge;
-    }
-
-    // the note is the OF line and its word either side of a break, and LCARS writes them as one line
-    snprintf(field->note, sizeof(field->note), "%s", readings_slot_note(slot));
-    char *split = strchr(field->note, READINGS_NOTE_BREAK);
-    if (split)
-    {
-        *split = split[1] ? ' ' : '\0';
-    }
-}
 
 /**
  * @brief Reads a panel's record and its fields, and works out its colours and why its reading is missing.
@@ -121,23 +73,17 @@ static void read_field(uint8_t slot, Field *field)
  */
 static void read_panel(uint8_t id, PluginPanel *panel)
 {
-    read_place(id, &panel->place);
-
-    const ReadingsPanelPlace *place = &panel->place;
-    int fields = place->complication ? 1 : place->fields;
-    int room = plugin_id_room(id);
-
-    panel->count = fields < room ? fields : room;
+    panel->count = readings_panel_fields(plugin_id_number(id), plugin_id_room(id), &panel->place, panel->field);
     panel->reason = NULL;
-
-    for (int index = 0; index < panel->count; index++)
-    {
-        read_field((uint8_t)(place->first_slot + index), &panel->field[index]);
-    }
+    panel->note[0] = '\0';
 
     if (panel->count > 0)
     {
-        panel->reason = plugin_word_reason(panel->field[0].kind, place->complication != 0);
+        const ReadingsField *first = &panel->field[0];
+
+        panel->reason = readings_reason(first->kind, panel->place.complication != 0);
+        // LCARS writes a goal's caption as one line, the OF line and its word with a space between
+        snprintf(panel->note, sizeof(panel->note), first->word[0] ? "%s %s" : "%s", first->of_line, first->word);
     }
 
     uint8_t theme = stardate_active_theme();
@@ -166,7 +112,7 @@ const char *panel_plugin_word(uint8_t id)
     }
 
     // the store owns the words, and they hold until its next strip, which comes after this paint
-    const Field *first = &panel.field[0];
+    const ReadingsField *first = &panel.field[0];
 
     return plugin_word(first->kind, panel.place.complication != 0, first->label, first->name);
 }
@@ -185,10 +131,10 @@ static FontId unit_font(FontId value)
  *
  * @return How wide the two drew.
  */
-static int put_value(GContext *ctx, const Field *field, const FontId *sizes, int count, GRect span, int foot,
+static int put_value(GContext *ctx, const ReadingsField *field, const FontId *sizes, int count, GRect span, int foot,
                      GTextAlignment align, const PluginColours *colours)
 {
-    char value[VALUE_LEN];
+    char value[READINGS_FIELD_VALUE_LEN];
     snprintf(value, sizeof(value), "%s", field->value);
 
     const char *unit = field->unit && field->unit[0] ? field->unit : NULL;
@@ -235,7 +181,7 @@ static int put_value(GContext *ctx, const Field *field, const FontId *sizes, int
 }
 
 /** @brief A field as one line of small text, its value and its unit. */
-static void field_line(const Field *field, char *out, size_t n)
+static void field_line(const ReadingsField *field, char *out, size_t n)
 {
     snprintf(out, n, field->unit && field->unit[0] ? "%s %s" : "%s", field->value, field->unit ? field->unit : "");
 }
@@ -304,9 +250,9 @@ static int caption_lines(const PluginPanel *panel, char lines[][LINE_LEN], int m
 {
     int count = 0;
 
-    if (panel->count > 0 && panel->field[0].note[0] && count < max)
+    if (panel->count > 0 && panel->note[0] && count < max)
     {
-        snprintf(lines[count++], LINE_LEN, "%s", panel->field[0].note);
+        snprintf(lines[count++], LINE_LEN, "%s", panel->note);
     }
 
     for (int index = 1; index < panel->count && count < max; index++)
@@ -321,7 +267,7 @@ static int caption_lines(const PluginPanel *panel, char lines[][LINE_LEN], int m
  * @brief One row of a Rows style panel: the field's name at the left, its value at the right, and a bar
  * between them for a reading with a range, where the row has room for one.
  */
-static void draw_row(GContext *ctx, const Field *field, GRect span, int foot, bool bar, const PluginColours *colours)
+static void draw_row(GContext *ctx, const ReadingsField *field, GRect span, int foot, bool bar, const PluginColours *colours)
 {
     int value_w = put_value(ctx, field, s_small_fonts, ARRAY_LENGTH(s_small_fonts), span, foot, GTextAlignmentRight,
                             colours);
@@ -371,7 +317,7 @@ static void draw_single(GContext *ctx, const OpsGrid *grid, int slot, const Plug
  */
 static void draw_wide(GContext *ctx, GRect body, const PluginPanel *panel)
 {
-    const Field *first = &panel->field[0];
+    const ReadingsField *first = &panel->field[0];
     int left = body.origin.x + 3;
     int right = body.origin.x + body.size.w - WIDE_RIGHT;
     int foot = body.origin.y - TEXT_LIFT + panels_cap_foot(FONT_ANTONIO_16);
@@ -434,7 +380,7 @@ static void draw_tall(GContext *ctx, GRect body, const PluginPanel *panel)
         return;
     }
 
-    const Field *first = &panel->field[0];
+    const ReadingsField *first = &panel->field[0];
 
     // the icon and the value are centred together, the way the tall panels centre a glyph and its reading
     bool tint = false;
@@ -445,7 +391,7 @@ static void draw_tall(GContext *ctx, GRect body, const PluginPanel *panel)
 
     if (has_icon)
     {
-        char measure[VALUE_LEN];
+        char measure[READINGS_FIELD_VALUE_LEN];
         snprintf(measure, sizeof(measure), "%s", first->value);
         int value_w = text_width(measure, panels_fit(measure, value_span.size.w, s_big_fonts, ARRAY_LENGTH(s_big_fonts)), 40);
         int start = span.origin.x + (span.size.w - icon_room - value_w) / 2;
@@ -502,7 +448,7 @@ static void draw_full(GContext *ctx, GRect body, const PluginPanel *panel)
         return;
     }
 
-    const Field *first = &panel->field[0];
+    const ReadingsField *first = &panel->field[0];
 
     // the other fields take the right hand column, so the first keeps to the left of it
     int stats_x = body.origin.x + STATS_X;
@@ -518,9 +464,9 @@ static void draw_full(GContext *ctx, GRect body, const PluginPanel *panel)
     put_value(ctx, first, s_big_fonts, ARRAY_LENGTH(s_big_fonts), GRect(value_x, 0, big_right - value_x, 0), foot,
               GTextAlignmentLeft, &panel->colours);
 
-    if (first->note[0])
+    if (panel->note[0])
     {
-        put_small(ctx, first->note, GRect(left, 0, big_right - left, 0), body.origin.y + TALL_SUB_FOOT, GTextAlignmentLeft,
+        put_small(ctx, panel->note, GRect(left, 0, big_right - left, 0), body.origin.y + TALL_SUB_FOOT, GTextAlignmentLeft,
                   panel->colours.subtitle);
     }
 
@@ -545,7 +491,7 @@ void panel_plugin_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
     if (panel.count == 0)
     {
         // a free number shows a dash, the way an empty reading does
-        panel.field[0] = (Field){.kind = READINGS_KIND_EMPTY, .gauge = -1, .label = "", .name = "", .value = "--"};
+        panel.field[0] = (ReadingsField){.kind = READINGS_KIND_EMPTY, .gauge = -1, .label = "", .name = "", .value = "--"};
         panel.count = 1;
     }
 

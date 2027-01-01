@@ -11,7 +11,7 @@ import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
 import { pluginPanelRows } from '../../paf/ts/readings/plugin-panels';
 import { nightScheduleItems } from './night-schedule';
-import { hrvRows } from './hrv-rows';
+import { hrvRows } from '../../paf/ts/pkjs/hrv-rows';
 import { LOOK_DEFAULTS } from '../settings-app/model/defaults';
 import type { LookKey } from '../settings-app/model/defaults';
 import { GAUGE_OPTIONS } from '../settings-app/build/readouts';
@@ -349,7 +349,7 @@ const config = buildConfig({
       'type': 'section',
       'items': [
         { 'type': 'heading', 'defaultValue': 'Saved Setups' },
-        // the Night and Quiet Time setups the watch wears, each a setup code or "0" for none, and the
+        // the Night and Quiet Time setups the watch wears, each a setup code or "-" for none, and the
         // library of five the phone keeps for itself. the Setups sheet draws the night schedule's rows
         store('APPEARANCE_NIGHT_SETUP'),
         store('APPEARANCE_QUIET_SETUP'),
@@ -435,7 +435,7 @@ function hrvRowsToHealth(items: ClayConfigItem[]): void {
   const found = findRow(items, (item) => item.messageKey === 'HEALTH_GOAL_VIBE');
 
   if (found) {
-    found.list.splice(found.list.indexOf(found.row) - 1, 0, ...hrvRows());
+    found.list.splice(found.list.indexOf(found.row) - 1, 0, ...hrvRows({ tuning: 'the HRV Tuning panel' }));
   }
 }
 

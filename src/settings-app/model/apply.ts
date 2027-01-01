@@ -7,14 +7,16 @@
 
 import { deletePanel, duplicatePanel, savePanel, savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
-import { ROLE_NONE, cleanName } from '../../../paf/plugins/settings/app/library/role-library';
+import { SETUP_NOUN, applySetupChange, isSetupChange, setupName } from '../../../paf/plugins/settings/app/library/setups';
+import type { SetupChange, SetupRules } from '../../../paf/plugins/settings/app/library/setups';
+import { displayName } from '../../../pebble.appinfo.json';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
 import { readoutOf } from '../build/catalogue';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import { LABELS_COUNT, NAME_MAX, SETUP_COUNT, THEME_COUNT, decodeSetup, nameFor } from './codec';
+import { LABELS_COUNT, SETUP_COUNT, THEME_COUNT, decodeSetup, nameFor } from './codec';
 import { KLINGON_THEME, ROMULAN_THEME } from '../data/theme-colours.g';
 import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_THEME } from './defaults';
-import type { LcarsChange, LcarsFace, Role, SavedSetup, Style } from './doc';
+import type { LcarsChange, LcarsFace, SavedSetup, Style } from './doc';
 import {
   ID_COUNT,
   ID_EMPTY,
@@ -45,7 +47,7 @@ import {
 } from './geometry';
 import type { Grid, Shape } from './geometry';
 import type { Look } from './look';
-import { FAMILY_LAYOUT, copyLook, familyOf, hasCore, hasGauges, lookOf, mirrorFamilyOf, setupOf } from './look';
+import { FAMILY_LAYOUT, SETUP_CODES, codeOf, copyLook, familyOf, hasCore, hasGauges, lookOf, mirrorFamilyOf, setupOf } from './look';
 import { moveUnique, sanitize } from './panels';
 import { tryPlace } from './place';
 import { idOfNumber, layoutIds, numbered, offEverywhere, offRemembered, panelOfId, placedIn, shapeOfSize, withoutPlugins } from './plugins';
@@ -234,6 +236,58 @@ function starterLook(style: Style): Look {
   };
 }
 
+/**
+ * A pasted setup code's look, corrected the way the watch would draw it, or null for a code that does not read.
+ * A pasted code can hold a big panel where the watch would not draw it, or a mirror on a layout with no mirrored
+ * frame. Its Plugin panels name another phone's numbers, so they read as empty here, and a rail can only hold the
+ * face's own readouts.
+ */
+function pastedLook(code: string): Look | null {
+  const decoded = decodeSetup(code);
+
+  if (!decoded) {
+    return null;
+  }
+
+  const imported = lookOf(decoded);
+
+  imported.panels = sanitize(withoutPlugins(imported.panels), gridOf(imported));
+  imported.gaugeLeft = isPluginId(imported.gaugeLeft) ? DEFAULT_GAUGE_LEFT : imported.gaugeLeft;
+  imported.gaugeRight = isPluginId(imported.gaugeRight) ? DEFAULT_GAUGE_RIGHT : imported.gaugeRight;
+  imported.core = isPluginId(imported.core) ? DEFAULT_CORE : imported.core;
+  imported.mirrored = imported.mirrored && mirrorFamilyOf(imported.layout) !== null;
+  return imported;
+}
+
+/**
+ * A look as the code its export hands over. Plugin panels are left out, since their numbers mean nothing on
+ * another phone, and each one's cells read empty, as the Clay page's export does.
+ *
+ * @param look The look.
+ * @return The setup code.
+ */
+export function exportCode(look: Look): string {
+  return codeOf({ ...copyLook(look), panels: withoutPlugins(look.panels) });
+}
+
+/**
+ * LCARS's setups as the settings plugin's Setups sheet and its changes read them. Replace With offers one whole
+ * look for each frame style, named for the layout and frame it starts from, such as Klingon Stardate, so the
+ * button says it replaces the whole setup rather than picking a frame style. The open layout's presets sit on
+ * the palette's Presets tab, since a preset changes only the panels.
+ */
+export const SETUP_RULES: SetupRules<Look> = {
+  ...SETUP_CODES,
+  faceName: displayName,
+  starters: STARTERS.map((starter) => ({ id: starter.id, name: starter.name + ' Stardate' })),
+  starterLook: (id) => (STARTERS.some((starter) => starter.id === id) ? starterLook(id as Style) : null),
+  copyLook,
+  nameOf: (look) => nameFor(setupOf(look)),
+  readPasted: pastedLook,
+  exportCode,
+  leavesPanels: true,
+};
+
 /** The panels after a change, corrected as the watch corrects them, or null to refuse it. */
 function panelsAfter(look: Look, change: LcarsChange): number[] | null {
   const grid = gridOf(look);
@@ -287,13 +341,13 @@ function panelsAfter(look: Look, change: LcarsChange): number[] | null {
 }
 
 /** The library's shared toast lines, worded for setups, so each names what changed as Gridlock's do. */
-export const SETUP_NOTES = libraryNotes({ one: 'Setup', many: 'Setups' });
+export const SETUP_NOTES = libraryNotes(SETUP_NOUN);
 
 /**
  * The line the toast shows for a change that takes something away, worked out from the part before it, which
  * still holds the panel or the setup the line names.
  */
-function noteFor(face: LcarsFace, change: Exclude<LcarsChange, PanelChange>): string | undefined {
+function noteFor(face: LcarsFace, change: LookChange): string | undefined {
   switch (change.type) {
     case 'clear': {
       const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
@@ -313,47 +367,16 @@ function noteFor(face: LcarsFace, change: Exclude<LcarsChange, PanelChange>): st
     case 'clearAll':
       return 'Panels cleared';
 
-    case 'start': {
-      const starter = STARTERS.find((each) => each.id === change.starter);
-
-      return starter ? SETUP_NOTES.started(starter.name + ' Stardate') : undefined;
-    }
-
-    case 'copySetup':
-      return SETUP_NOTES.copied(setupLabel(face, change.from));
-
-    case 'clearSetup':
-      return SETUP_NOTES.cleared;
-
-    case 'importSetup':
-      return SETUP_NOTES.took;
-
     default:
       return undefined;
   }
 }
 
-/**
- * Gives a job to a setup. Day always needs a setup that holds a look, so it can only be handed to
- * another one. Night and Quiet Time can be handed to none.
- */
-function giveRole(face: LcarsFace, role: Role, index: number): LcarsFace | null {
-  const holds = inRange(index, SETUP_COUNT) && face.setups[index] !== null;
-
-  // a job given to the setup that already does it changes nothing, so it takes no undo step
-  if (face[role] === index) {
-    return null;
-  }
-
-  if (role === 'day') {
-    return holds ? Object.assign({}, face, { day: index }) : null;
-  }
-
-  return holds || index === ROLE_NONE ? Object.assign({}, face, { [role]: index }) : null;
-}
-
 /** The changes to the Plugin panel library and the plugin panels on the setups, which panel changes make. */
 type PanelChange = Extract<LcarsChange, { type: 'placePanel' | 'addPanel' | 'replace' | 'takeOff' | 'savePanel' | 'savePlace' | 'deletePanel' | 'duplicatePanel' | 'library' }>;
+
+/** A change to one setup's look, which neither the Setups sheet nor the panel changes make. */
+type LookChange = Exclude<LcarsChange, PanelChange | SetupChange>;
 
 /** The panel changes by type, for telling one apart from the setup changes. */
 const PANEL_CHANGES: PanelChange['type'][] = ['placePanel', 'addPanel', 'replace', 'takeOff', 'savePanel', 'savePlace', 'deletePanel', 'duplicatePanel', 'library'];
@@ -379,23 +402,6 @@ export function noRoomText(shape: Shape): string {
 
 /** Why a placed plugin panel keeps its size, since its cells are laid out for it. */
 export const KEEPS_SIZE = 'A placed panel keeps its size. Take it off every setup to change it, or duplicate it.';
-
-/**
- * What a setup is called: its own name, or its look's.
- *
- * @param face The part.
- * @param index The setup.
- * @return The name, or Setup N for an empty one.
- */
-export function setupLabel(face: LcarsFace, index: number): string {
-  const setup = face.setups[index];
-
-  if (!setup) {
-    return 'Setup ' + (index + 1);
-  }
-
-  return setup.name || nameFor(setupOf(setup.look));
-}
 
 /**
  * The first cell of a setup's look a shape can start from with every cell it covers open.
@@ -612,7 +618,7 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
       const save = (part: LcarsFace) => applyPanel(part, { type: 'savePanel', panel: change.panel });
       const place = (saved: LcarsFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.cell);
 
-      return savePlace(face, save, place, placedLine(change.panel.name, setupLabel(face, change.setup)));
+      return savePlace(face, save, place, placedLine(change.panel.name, setupName(SETUP_RULES, face, change.setup)));
     }
 
     // the panel goes off every list while the library still holds its number, so its cells can be found
@@ -646,67 +652,8 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
 }
 
 /** The change made, or null when it is refused. */
-function changed(face: LcarsFace, change: Exclude<LcarsChange, PanelChange>): LcarsFace | null {
-  if (change.type === 'role') {
-    return giveRole(face, change.role, change.setup);
-  }
-
-  if (!inRange(change.setup, SETUP_COUNT)) {
-    return null;
-  }
-
-  const setup = face.setups[change.setup];
-
-  // a new look keeps the setup's own name, so a wearer who named it does not have to type it again
-  const kept = setup ? setup.name : '';
-
-  switch (change.type) {
-    case 'start':
-      return STARTERS.some((starter) => starter.id === change.starter) ? withSetup(face, change.setup, { name: kept, look: starterLook(change.starter as Style) }) : null;
-
-    case 'copySetup': {
-      const from = inRange(change.from, SETUP_COUNT) && change.from !== change.setup ? face.setups[change.from] : null;
-
-      return from ? withSetup(face, change.setup, { name: kept, look: copyLook(from.look) }) : null;
-    }
-
-    case 'importSetup': {
-      const decoded = decodeSetup(change.code.trim());
-
-      if (!decoded) {
-        return null;
-      }
-
-      // a pasted code can hold a big panel where the watch would not draw it, or a mirror on a layout
-      // with no mirrored frame, so it is corrected the way the watch would draw it
-      const imported = lookOf(decoded);
-
-      // a pasted code's Plugin panels name another phone's numbers, so they read as empty here, and a rail
-      // can only hold the face's own readouts
-      imported.panels = sanitize(withoutPlugins(imported.panels), gridOf(imported));
-      imported.gaugeLeft = isPluginId(imported.gaugeLeft) ? DEFAULT_GAUGE_LEFT : imported.gaugeLeft;
-      imported.gaugeRight = isPluginId(imported.gaugeRight) ? DEFAULT_GAUGE_RIGHT : imported.gaugeRight;
-      imported.core = isPluginId(imported.core) ? DEFAULT_CORE : imported.core;
-      imported.mirrored = imported.mirrored && mirrorFamilyOf(imported.layout) !== null;
-      return withSetup(face, change.setup, { name: kept, look: imported });
-    }
-
-    case 'clearSetup': {
-      // the watch always wears a Day setup, so it has to go to another one first
-      if (!setup || change.setup === face.day) {
-        return null;
-      }
-
-      const cleared = withSetup(face, change.setup, null);
-
-      cleared.night = face.night === change.setup ? ROLE_NONE : face.night;
-      cleared.quiet = face.quiet === change.setup ? ROLE_NONE : face.quiet;
-      return cleared;
-    }
-
-    default:
-      break;
-  }
+function changed(face: LcarsFace, change: LookChange): LcarsFace | null {
+  const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
 
   if (!setup) {
     return null;
@@ -715,13 +662,6 @@ function changed(face: LcarsFace, change: Exclude<LcarsChange, PanelChange>): Lc
   const look = setup.look;
 
   switch (change.type) {
-    case 'rename': {
-      const name = cleanName(change.name, NAME_MAX);
-
-      // a name that trims back to the one it has, such as a space typed on the end, takes no undo step
-      return name === setup.name ? null : withSetup(face, change.setup, Object.assign({}, setup, { name }));
-    }
-
     case 'layout':
       return inRange(change.layout, LAYOUT_COUNT) ? moveTo(face, change.setup, setup, change.layout) : null;
 
@@ -762,6 +702,10 @@ function changed(face: LcarsFace, change: Exclude<LcarsChange, PanelChange>): Lc
  * @return The new part, or the same one for a change that was refused, with the toast's line.
  */
 export function applyChange(face: LcarsFace, change: LcarsChange): Applied {
+  if (isSetupChange(change)) {
+    return applySetupChange<Look, SavedSetup, LcarsFace>(SETUP_RULES, face, change);
+  }
+
   if ((PANEL_CHANGES as string[]).includes(change.type)) {
     return applyPanel(face, change as PanelChange);
   }
@@ -770,13 +714,13 @@ export function applyChange(face: LcarsFace, change: LcarsChange): Applied {
     return { face, note: ALREADY_ON };
   }
 
-  const next = changed(face, change as Exclude<LcarsChange, PanelChange>);
+  const next = changed(face, change as LookChange);
 
   if (!next) {
     return { face };
   }
 
-  const note = noteFor(face, change as Exclude<LcarsChange, PanelChange>);
+  const note = noteFor(face, change as LookChange);
 
   return note ? { face: next, note } : { face: next };
 }

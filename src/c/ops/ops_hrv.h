@@ -9,20 +9,9 @@
 #include "health/hrv_log.h"
 
 /**
- * @brief The reading the panels show: the current one, else the newest that counts under the wearer's HRV
- * Readings pick, else the newest of any kind, so a panel is never blank once a burst has landed.
- *
- * @param after Receives what goes after it: "MS" for the current one, its age for an older one, and "WLK" or
- * "BSY" for one that doesn't count.
- * @param n The room in after.
- * @return The reading in ms, or -1 with none at all.
+ * @brief The reading in ms, or two dashes with none at all. It is the one health_store_hrv_shown picks
+ * under the wearer's HRV Readings setting, so a panel is never blank once a burst has landed.
  */
-int ops_hrv_shown(char *after, size_t n);
-
-/** @brief Writes how long ago a reading was taken, such as NOW, 8M, or 2H. */
-void ops_hrv_age(char *out, size_t n, uint32_t at_min);
-
-/** @brief The reading in ms, or two dashes with none at all. */
 void ops_text_hrv(char *out, size_t n);
 
 /** @brief Last night's average. */

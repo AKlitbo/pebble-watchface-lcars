@@ -7,6 +7,7 @@
  * wrist until the wearer changes something.
  */
 
+import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { Family, Look, MirrorFamily } from './look';
 
@@ -29,9 +30,6 @@ export interface SavedSetup {
   /** The theme this setup wore before it moved onto a Klingon or Romulan layout, put back when it leaves. */
   themeBefore?: number;
 }
-
-/** A job a setup can do on the watch. */
-export type Role = 'day' | 'night' | 'quiet';
 
 /** LCARS's part of the Doc. */
 export interface LcarsFace {
@@ -70,9 +68,10 @@ export type Style = 'starfleet' | 'klingon' | 'romulan';
 
 /**
  * One change to LCARS's part. Each names the setup it changes, which is the one open in the builder
- * for every edit on the Build and Look pages.
+ * for every edit on the Build and Look pages. The Setups sheet's changes are the settings plugin's.
  */
 export type LcarsChange =
+  | SetupChange
   /** Puts a setup on a layout, 0 to 14. */
   | { type: 'layout'; setup: number; layout: number }
   /** Moves a setup to the same layout in another frame style. */
@@ -90,14 +89,6 @@ export type LcarsChange =
   | { type: 'clear'; setup: number; cell: number }
   | { type: 'preset'; setup: number; preset: string }
   | { type: 'clearAll'; setup: number }
-  | { type: 'rename'; setup: number; name: string }
-  /** Gives a job to a setup, or ROLE_NONE to take Night or Quiet Time off every setup. */
-  | { type: 'role'; role: Role; setup: number }
-  /** Replaces a setup with a starter, one of STARTERS. */
-  | { type: 'start'; setup: number; starter: string }
-  | { type: 'copySetup'; setup: number; from: number }
-  | { type: 'clearSetup'; setup: number }
-  | { type: 'importSetup'; setup: number; code: string }
   /** Puts a plugin panel or a complication on a cell, making the complication's variation at the size when there is none. */
   | { type: 'placePanel'; setup: number; tile: PanelTile; cell: number }
   /**

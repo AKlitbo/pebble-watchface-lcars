@@ -11,7 +11,7 @@
  * writes the library, so setups that come without one are turned away.
  */
 
-import type { BackupApp, BackupModel } from '../../paf/plugins/settings/app/backup/backup';
+import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
 import { PANELS_NOT_A_BACKUP, backupHas, libraryError } from '../../paf/plugins/settings/app/backup/backup';
 import { PANELS_FORMAT } from '../../paf/ts/readings/plugin-panels';
 import { writeDoc } from '../../paf/plugins/settings/app/store/doc';
@@ -25,24 +25,13 @@ import { PIN_KEY } from './model/doc';
 import { MODEL_KEYS } from './model/model';
 import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from './model/panel-stores';
 import { FACE_SECTIONS } from './sections';
-import { SETUPS_SECTION, SETUP_NOUN } from './setups/setups';
+import { SETUPS_SECTION, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
 
 /** The key the five setups are saved under, whose codes name the library's panels by watch number. */
 const SETUPS_KEY = 'APPEARANCE_SETUPS';
 
 /** The Setups group's id. */
 export const SETUPS_GROUP = 'setups';
-
-/**
- * The face a backup belongs to.
- *
- * @param name The face's name.
- * @param uuid The face's uuid.
- * @return The app a backup carries.
- */
-export function backupApp(name: string, uuid: string): BackupApp {
-  return { uuid, name };
-}
 
 /**
  * The keys no backup carries: where each reading sits on this watch and the panels it keeps for a reinstall,

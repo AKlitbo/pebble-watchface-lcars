@@ -27,7 +27,7 @@ import type { Box, Screen } from './cells';
 import { ownerOf, sourceId } from './drop';
 import type { DragSource } from './drop';
 import { Layer } from './layer.tsx';
-import { SETUPS_SHEET } from '../setups/setups';
+import { SETUPS_SHEET } from '../../../paf/plugins/settings/app/library/setups';
 import { pinnedNow, watchWidth, withPin } from './pin';
 import { tilePicturePanel } from './plugin-tiles';
 import { MASK_PICTURES } from './pictures';

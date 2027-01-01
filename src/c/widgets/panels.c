@@ -25,6 +25,7 @@
 #include "widgets/widgets.h"
 #include "health/goals.h"
 #include "health/hr_day.h"
+#include "health/hrv_shown.h"
 #include "clock/moon.h"
 #include "clock/progress.h"
 #include "clock/solar.h"
@@ -2956,7 +2957,7 @@ static void draw_hrv_full(GContext *ctx, GRect body, uint8_t theme)
     write_number(text, sizeof(text), low);
     stat_row(ctx, body, 2, "LOW", text, label);
 
-    write_number(text, sizeof(text), ops_hrv_shown(after, sizeof(after)));
+    write_number(text, sizeof(text), health_store_hrv_shown((HrvCount)lcars_hrv_count(), after, sizeof(after)));
     stat_row(ctx, body, 3, strcmp(after, "MS") == 0 ? "NOW" : after, text, label);
 }
 
@@ -3053,7 +3054,7 @@ static void draw_tall_hrv(GContext *ctx, GRect body, uint8_t theme)
     int low;
     int avg;
     int high;
-    int ms = ops_hrv_shown(after, sizeof(after));
+    int ms = health_store_hrv_shown((HrvCount)lcars_hrv_count(), after, sizeof(after));
 
     write_number(text, sizeof(text), ms);
     tall_big(ctx, body, HRV_GLYPH, text, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
@@ -3103,7 +3104,7 @@ static void draw_tall_heart_hrv(GContext *ctx, GRect body, uint8_t theme)
     char after[8];
 
     readout_hr(bpm, sizeof(bpm));
-    write_number(hrv, sizeof(hrv), ops_hrv_shown(after, sizeof(after)));
+    write_number(hrv, sizeof(hrv), health_store_hrv_shown((HrvCount)lcars_hrv_count(), after, sizeof(after)));
 
     const char *values[2] = {bpm, hrv};
 
@@ -3141,7 +3142,7 @@ static void draw_tall_hrv_states(GContext *ctx, GRect body, uint8_t theme)
 
         if (hrv_log_last(health_store_hrv_log(), (HrvState)state, &ms, &at))
         {
-            ops_hrv_age(age, sizeof(age), at);
+            hrv_age_text(age, sizeof(age), at, (uint32_t)time(NULL) / 60);
         }
 
         write_number(text, sizeof(text), ms);

@@ -2,20 +2,17 @@
  * @file look.c
  * @brief Saved setups on the watch: reading the setup codes, and putting on the Night or Quiet Time look.
  *
- * The phone writes the codes in src/pkjs/clay/builder/ts/setups/codec.ts, and codec.spec.ts pins the
- * format with literal codes. This file has no host spec of its own, so any change to the format goes
- * through that spec first.
+ * The phone writes the codes in src/settings-app/model/codec.ts, and codec.spec.ts pins the format
+ * with literal codes. This file has no host spec of its own, so any change to the format goes through
+ * that spec first.
  *
  * @ingroup watchface-lcars
  */
 #include "look.h"
 #include "settings_schema.h"
 #include "ops/ops.h"
-#include "clock/nightsched.h"
-#include "layout/layout_string.h"
-#include "role/role.h"
-#include "io/stores/time_store.h"
-#include "io/stores/weather_store.h"
+#include "role/setup_code.h"
+#include "system/role/role_switch.h"
 
 /// how many numbers come before the bar: the pick, the theme, the labels, both gauges, and the core
 #define LOOK_HEAD 6
@@ -56,57 +53,20 @@ static uint8_t panels_for(uint8_t layout)
     return layout < LCARS_LAYOUT_COUNT ? counts[layout] : 0;
 }
 
-/**
- * @brief Reads one number and the separator after it.
- *
- * @param cursor The cursor, moved past the number and its separator.
- * @param limit The first value too big to take.
- * @param separator What has to follow the number: a comma, the bar, or the end of the code.
- * @param out Receives the number.
- * @return True when there was a number under the limit with the right separator after it.
- */
-static bool read_number(const char **cursor, int limit, char separator, uint8_t *out)
-{
-    if (**cursor < '0' || **cursor > '9')
-    {
-        return false;
-    }
-
-    int value = layout_parse_int(cursor);
-
-    if (value < 0 || value >= limit || **cursor != separator)
-    {
-        return false;
-    }
-
-    if (separator != '\0')
-    {
-        (*cursor)++;
-    }
-
-    *out = (uint8_t)value;
-    return true;
-}
-
 bool look_parse(const char *code, LcarsLook *out)
 {
     LcarsLook look = {0};
     const char *cursor = code;
     uint8_t head[LOOK_HEAD];
-    static const int limits[LOOK_HEAD] = {LCARS_LAYOUT_PICKS, LCARS_THEME_COUNT, LCARS_SIDE_COUNT,
-                                          OPS_COUNT, OPS_COUNT, OPS_COUNT};
+    static const int head_limits[LOOK_HEAD] = {LCARS_LAYOUT_PICKS, LCARS_THEME_COUNT, LCARS_SIDE_COUNT,
+                                               OPS_COUNT, OPS_COUNT, OPS_COUNT};
+    static const int panel_limits[LOOK_PANELS_MAX] = {OPS_COUNT, OPS_COUNT, OPS_COUNT, OPS_COUNT,
+                                                      OPS_COUNT, OPS_COUNT, OPS_COUNT, OPS_COUNT,
+                                                      OPS_COUNT, OPS_COUNT, OPS_COUNT, OPS_COUNT};
 
-    if (!code)
+    if (!setup_code_numbers(&cursor, head_limits, LOOK_HEAD, '|', head))
     {
         return false;
-    }
-
-    for (int index = 0; index < LOOK_HEAD; index++)
-    {
-        if (!read_number(&cursor, limits[index], index < LOOK_HEAD - 1 ? ',' : '|', &head[index]))
-        {
-            return false;
-        }
     }
 
     look.pick = head[0];
@@ -117,14 +77,9 @@ bool look_parse(const char *code, LcarsLook *out)
     look.core = head[5];
     look.panel_count = panels_for(look.pick / 2);
 
-    for (int cell = 0; cell < look.panel_count; cell++)
+    if (!setup_code_numbers(&cursor, panel_limits, look.panel_count, '\0', look.panels))
     {
-        char separator = cell < look.panel_count - 1 ? ',' : '\0';
-
-        if (!read_number(&cursor, OPS_COUNT, separator, &look.panels[cell]))
-        {
-            return false;
-        }
+        return false;
     }
 
     *out = look;
@@ -158,20 +113,10 @@ static const LcarsLook *look_for(Role role)
 
 bool look_switch_sync(void)
 {
-    const struct tm *now = time_store_tm();
-    int now_min = now->tm_hour * 60 + now->tm_min;
+    bool moved = role_switch_sync(lcars_night_schedule(), s_night_set, s_quiet_set);
 
-    // the fallback times stand in until the weather brings the sun's, and every day after when the
-    // wearer picked their own
-    bool night_on = night_schedule_active(lcars_night_mode(), now_min, weather_store_sunrise(),
-                                          weather_store_sunset(), lcars_night_start_min(),
-                                          lcars_night_end_min(), s_night_set);
-    Role role = role_pick(quiet_time_is_active(), s_quiet_set, night_on, s_night_set);
-    const LcarsLook *before = lcars_look();
-
-    lcars_set_look(look_for(role));
-
-    return lcars_look() != before;
+    lcars_set_look(look_for(role_switch_role()));
+    return moved;
 }
 
 void look_each(void (*visit)(void *data), void *data)

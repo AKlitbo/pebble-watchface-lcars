@@ -11,7 +11,7 @@ import { describe, expect, test } from 'vitest';
 import type { PanelView } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { hubPanel } from '../testing/fixtures';
-import { NOT_AVAILABLE, NO_SOURCE, barWord, dashReason, dashed, headerPieces } from './plugin-picture';
+import { NOT_AVAILABLE, barWord, dashReason, dashed, headerPieces } from './plugin-picture';
 
 const HOME = '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f';
 
@@ -45,16 +45,16 @@ describe('the bar\'s word', () => {
     expect(result).toBe('TEMPERATURE');
   });
 
-  /** A plugin the phone does not have shows NO SOURCE on the watch's bar, so the page has to say the same. */
-  test('says NO SOURCE for a plugin the phone does not have', () => {
+  /** A plugin the phone does not have shows NOT AVAILABLE on the watch's bar, so the page has to say the same. */
+  test('says NOT AVAILABLE for a plugin the phone does not have', () => {
     const panel = { ...hubPanel('p1'), from: { ...(hubPanel('p1').from as NonNullable<PanelDef['from']>), plugin: { uuid: '0f0f0f0f-1111-4222-8333-444455556666', name: 'Gone' } } };
 
     const result = dashReason(panel, CATALOGUE);
 
-    expect(result).toBe(NO_SOURCE);
+    expect(result).toBe(NOT_AVAILABLE);
   });
 
-  /** The catalogue is empty until the phone answers, and every panel read NO SOURCE meanwhile though the watch named each. */
+  /** The catalogue is empty until the phone answers, and every panel read NOT AVAILABLE meanwhile though the watch named each. */
   test('gives no reason while the catalogue is empty', () => {
     const result = [dashReason(hubPanel('p1'), { plugins: [], copy: {}, complications: [] }), dashReason({ ...hubPanel('c'), from: undefined, complication: 5 } as PanelDef, { plugins: [], copy: {}, complications: [] })];
 
