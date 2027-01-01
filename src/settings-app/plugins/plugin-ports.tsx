@@ -15,11 +15,11 @@ import type { PluginPorts, PluginStore } from '../../../paf/plugins/settings/app
 import type { PanelDef, PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsAction, LcarsState, PickAt } from '../face';
 import { MODEL } from '../face';
-import { KEEPS_SIZE, SETUP_RULES, firstOpenCell, noRoomText } from '../model/apply';
-import type { LcarsChange, LcarsFace } from '../model/doc';
-import { LAYOUT_STARDATE, shapeOf } from '../model/geometry';
-import type { Look } from '../model/look';
-import { LCARS_CONTROLS, PANELS, SHAPE_SIZES, shapeId, shapeOfSize } from '../model/plugins';
+import { KEEPS_SIZE, SETUP_RULES, firstOpenCell, noRoomText } from '../services/apply';
+import type { LcarsChange, LcarsFace } from '../models/doc';
+import { LAYOUT_STARDATE, shapeOf } from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { LCARS_CONTROLS, PANELS, SHAPE_SIZES, shapeId, shapeOfSize } from '../services/plugins';
 import { SETUP_NOUN, fullSetupName } from '../../../paf/plugins/settings/app/library/setups';
 import { themeBox } from './panel-colours';
 import { pickChange, pickList, pickPicture } from './pick-list';

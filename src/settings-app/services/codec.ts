@@ -9,7 +9,7 @@
  */
 
 import { KLINGON_THEME, ROMULAN_THEME, THEME_COUNT } from '../data/theme-colours.g';
-import { ID_COUNT, LAYOUT_COUNT, cellCount, cultureOf, gridFor, layoutOfPick, panelsOf, railRightOfPick } from './geometry';
+import { ID_COUNT, LAYOUT_COUNT, cellCount, cultureOf, gridFor, layoutOfPick, panelsOf, railRightOfPick } from '../models/geometry';
 
 /** How many setups the library keeps. */
 export const SETUP_COUNT = 5;

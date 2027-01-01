@@ -9,9 +9,9 @@
 
 import { describe, test, expect } from 'vitest';
 import { decodeSetup, encodeSetup } from './codec';
-import { familyOf, lookOf, mirrorFamilyOf, sameLook, setupOf } from './look';
-import type { Look } from './look';
-import { LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER } from './geometry';
+import { familyOf, lookOf, mirrorFamilyOf, sameLook, setupOf } from './setup-look';
+import type { Look } from './setup-look';
+import { LAYOUT_KLINGON_ORBIT, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_TRANSPORTER } from '../models/geometry';
 
 /** A look from its code. */
 function look(code: string): Look {

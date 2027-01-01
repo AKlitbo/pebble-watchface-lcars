@@ -10,7 +10,7 @@
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LibraryChange } from '../../../paf/plugins/settings/app/plugins/ports';
-import type { Family, Look, MirrorFamily } from './look';
+import type { Family, Look, MirrorFamily } from '../services/setup-look';
 
 /**
  * The key the watch pin is kept under, `1` for pinned, the same key Gridlock keeps its pin under. The phone keeps

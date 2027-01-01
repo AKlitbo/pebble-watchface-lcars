@@ -6,12 +6,12 @@
  * Chrome and as a name the phone hands over, through the settings plugin's picture source.
  */
 
-import type { Style } from '../model/doc';
-import { ownTheme } from '../model/apply';
-import { DEFAULT_THEME } from '../model/defaults';
-import { LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_STARDATE, LAYOUT_STARDATE } from '../model/geometry';
+import type { Style } from '../models/doc';
+import { ownTheme } from '../services/apply';
+import { DEFAULT_THEME } from '../models/defaults';
+import { LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_STARDATE, LAYOUT_STARDATE } from '../models/geometry';
 import data from './settings-data.g';
-import type { LayoutPictures, Watch } from './types';
+import type { LayoutPictures, Watch } from '../models/settings-data.models';
 
 /** The layout each frame style's card shows, its Stardate. */
 const STYLE_CARD_LAYOUT: Record<Style, number> = {

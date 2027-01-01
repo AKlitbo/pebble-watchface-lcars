@@ -8,7 +8,7 @@
 
 import { describe, test, expect } from 'vitest';
 import { themeGroups } from './names';
-import { LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_STARDATE } from '../model/geometry';
+import { LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_STARDATE } from '../models/geometry';
 
 /** Each group as its title and its themes' names, the way the grid reads top to bottom. */
 function shown(layout: number): string[] {

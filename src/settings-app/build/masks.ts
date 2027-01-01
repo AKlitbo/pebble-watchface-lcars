@@ -27,8 +27,8 @@ import { paintMask } from '../../../paf/plugins/thumbnails/masks/paint.ts';
 import { SHOT_COLOURS } from '../../../paf/plugins/thumbnails/masks/shot-colours.ts';
 import { LCARS_FORMULAS } from '../../../tools/masks/formulas.ts';
 import type { Look as MaskLook } from '../../../tools/masks/formulas.ts';
-import type { Shape } from '../model/geometry';
-import { pictureWatch } from '../model/watch';
+import type { Shape } from '../models/geometry';
+import { pictureWatch } from '../models/watch';
 import type { Box } from './cells';
 
 /** What masks.json holds: every formula once, the formula each index of a mask stands for, and the pictures that would not decode. */

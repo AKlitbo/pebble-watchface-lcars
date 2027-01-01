@@ -8,8 +8,8 @@ import { drawShell, startSettingsApp } from '../../paf/plugins/settings/app/star
 import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
 import { App } from './lcars-app.tsx';
-import { withClayNightSchedule } from './model/convert';
-import type { LcarsChange, LcarsFace } from './model/doc';
+import { withClayNightSchedule } from './services/convert';
+import type { LcarsChange, LcarsFace } from './models/doc';
 import { withDistanceUnit } from './rules';
 import { KEPT_TYPES } from './sections';
 

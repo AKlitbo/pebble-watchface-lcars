@@ -9,7 +9,7 @@
 import { describe, test, expect } from 'vitest';
 import { applyChange } from './apply';
 import { convert } from './convert';
-import type { LcarsFace } from './doc';
+import type { LcarsFace } from '../models/doc';
 import { writeFace } from './write';
 import type { Settings } from './values';
 import { loadExport } from '../testing/fixtures';

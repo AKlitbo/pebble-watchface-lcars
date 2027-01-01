@@ -18,11 +18,11 @@ import type { PanelCatalogue, PanelSize } from '../../../paf/ts/readings/plugin-
 import { ALL, COMPLICATIONS, GROUPS, PLUGINS, offeredAt } from '../build/palette';
 import { PanelPicture } from '../build/watch.tsx';
 import type { PickAt } from '../face';
-import { SETUP_NOTES } from '../model/apply';
-import type { LcarsChange, LcarsFace } from '../model/doc';
-import { ID_EMPTY, cellsFor, gridFor, owners, panelsOf } from '../model/geometry';
-import type { Look } from '../model/look';
-import { PANELS, shapeOfSize } from '../model/plugins';
+import { SETUP_NOTES } from '../services/apply';
+import type { LcarsChange, LcarsFace } from '../models/doc';
+import { ID_EMPTY, cellsFor, gridFor, owners, panelsOf } from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { PANELS, shapeOfSize } from '../services/plugins';
 import { SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
 import { PluginPicture, SHAPE_BOX } from './plugin-picture';
 import { spotOver, spotOverId } from './spots';

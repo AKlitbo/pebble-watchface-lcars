@@ -9,8 +9,8 @@
  * watch.
  */
 
-import { ID_COUNT, ID_EMPTY, ONCE_GROUPS, cellCount, onceGroup, owners } from './geometry';
-import type { Grid } from './geometry';
+import { ID_COUNT, ID_EMPTY, ONCE_GROUPS, cellCount, onceGroup, owners } from '../models/geometry';
+import type { Grid } from '../models/geometry';
 
 /**
  * A layout's picks out of the text the watch reads, a list of ids with commas between.

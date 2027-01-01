@@ -4,11 +4,11 @@
  */
 
 import type { PanelSize } from '../../../paf/ts/readings/plugin-panels';
-import { openAt } from '../model/apply';
-import type { LcarsFace } from '../model/doc';
-import { cellCount, cellsFor, gridFor, panelsOf } from '../model/geometry';
-import type { Look } from '../model/look';
-import { shapeId, shapeOfSize } from '../model/plugins';
+import { openAt } from '../services/apply';
+import type { LcarsFace } from '../models/doc';
+import { cellCount, cellsFor, gridFor, panelsOf } from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { shapeId, shapeOfSize } from '../services/plugins';
 
 /**
  * A setup's look.

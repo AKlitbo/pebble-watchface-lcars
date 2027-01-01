@@ -7,10 +7,10 @@
  * place. Empty is left out, since clearing a panel is what dragging it off the watch does.
  */
 
-import moduleMeta from './module-meta';
-import type { LcarsModuleMeta } from './module-meta';
-import { ID_EMPTY, shapeOf } from '../model/geometry';
-import type { Shape } from '../model/geometry';
+import moduleMeta from '../data/module-meta';
+import type { LcarsModuleMeta } from '../data/module-meta';
+import { ID_EMPTY, shapeOf } from './geometry';
+import type { Shape } from './geometry';
 import { BIG_PANELS, OPS_OPTIONS } from './readouts';
 
 /** A kind of data a readout can read from a Pebble app plugin. */

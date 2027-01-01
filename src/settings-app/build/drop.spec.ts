@@ -8,9 +8,9 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { ALREADY_ON, applyChange } from '../model/apply';
-import { convert } from '../model/convert';
-import type { LcarsChange, LcarsFace } from '../model/doc';
+import { ALREADY_ON, applyChange } from '../services/apply';
+import { convert } from '../services/convert';
+import type { LcarsChange, LcarsFace } from '../models/doc';
 import {
   ID_CLOCK,
   ID_CLOCK_COMPACT,
@@ -29,12 +29,12 @@ import {
   SLOT_LT,
   SLOT_RB,
   SLOT_RT,
-} from '../model/geometry';
-import { lcarsModel } from '../model/model';
+} from '../models/geometry';
+import { lcarsModel } from '../services/model';
 import { hubPanel, loadExport } from '../testing/fixtures';
 import { cellBoxes } from './cells';
 import type { Box } from './cells';
-import { NO_ROOM_ON_WATCH, PICK_SMALLER } from '../model/apply';
+import { NO_ROOM_ON_WATCH, PICK_SMALLER } from '../services/apply';
 import { dropChange, landingAt, landingCell, tapCell, tapTile } from './drop';
 
 /** A fresh install's part: Stardate with the sensors block, the heart rate, and the steps in Setup 1. */

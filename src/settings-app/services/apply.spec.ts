@@ -13,7 +13,7 @@ import { ALREADY_ON, applyChange } from './apply';
 import { convert } from './convert';
 import { writeFace } from './write';
 import type { Settings } from './values';
-import type { LcarsFace } from './doc';
+import type { LcarsFace } from '../models/doc';
 import {
   ID_CALORIES,
   ID_CLOCK,
@@ -33,7 +33,7 @@ import {
   SLOT_LT,
   SLOT_RB,
   SLOT_RT,
-} from './geometry';
+} from '../models/geometry';
 import { hubPanel, loadExport } from '../testing/fixtures';
 import { PANELS } from './plugins';
 

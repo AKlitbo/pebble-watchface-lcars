@@ -9,10 +9,10 @@
  */
 
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import { ALREADY_ON, alreadyOn, applyChange, firstOpenCell, noRoomText, openAt } from '../model/apply';
-import type { LcarsChange, LcarsFace } from '../model/doc';
-import { ID_EMPTY, ONCE_GROUPS, cellCount, cellsFor, gridFor, owners, panelsOf, shapeOf } from '../model/geometry';
-import type { Look } from '../model/look';
+import { ALREADY_ON, alreadyOn, applyChange, firstOpenCell, noRoomText, openAt } from '../services/apply';
+import type { LcarsChange, LcarsFace } from '../models/doc';
+import { ID_EMPTY, ONCE_GROUPS, cellCount, cellsFor, gridFor, owners, panelsOf, shapeOf } from '../models/geometry';
+import type { Look } from '../services/setup-look';
 import { lookAt } from '../plugins/spots';
 import { pieceBox } from './cells';
 import type { Box } from './cells';

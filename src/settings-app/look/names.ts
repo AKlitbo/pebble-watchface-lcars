@@ -6,9 +6,9 @@
  * which the watch keeps at Klingon Replica's or Romulan Replica's number, under the frame style's name.
  */
 
-import { ownTheme } from '../model/apply';
-import { themeName } from '../model/codec';
-import { cultureOf } from '../model/geometry';
+import { ownTheme } from '../services/apply';
+import { themeName } from '../services/codec';
+import { cultureOf } from '../models/geometry';
 
 /** One theme in the grid: its number and the name it shows under. */
 export interface ThemeCard {

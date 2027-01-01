@@ -34,7 +34,7 @@
  * src/data/mask-probes.json. Run `npm run gen:masks` after it, and shoot every mask again.
  */
 import type { FaceMasks, MaskRun, MaskScheme, MaskSet, ProbePalettes } from '../../paf/plugins/thumbnails/masks/scheme.ts';
-import type { Watch } from '../../src/settings-app/data/types.ts';
+import type { Watch } from '../../src/settings-app/models/settings-data.models.ts';
 import { framePixels, masksDir } from './frame-layers.ts';
 import { formatFormula, themeLook, type Formula, type Look, type PlainFormula } from './formulas.ts';
 import { EXTRA_NAMES, EXTRA_THEMES, PANEL_EXTRA_NAMES, findPicture, LOOK_NAMES, SHOT_THEMES, type Box, type Picture } from './plan.ts';

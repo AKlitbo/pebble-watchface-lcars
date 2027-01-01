@@ -9,8 +9,8 @@
 import { describe, test, expect } from 'vitest';
 import config from '../../pkjs/config';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
-import type { Look } from '../model/look';
-import { LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_STARDATE } from '../model/geometry';
+import type { Look } from '../services/setup-look';
+import { LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_STARDATE } from '../models/geometry';
 import { RAIL_KEYS, railRows, railShown, withoutRail } from './rail';
 
 /** A look on a layout, with nothing else about it mattering here. */

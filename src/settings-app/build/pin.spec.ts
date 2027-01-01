@@ -6,8 +6,8 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { convert } from '../model/convert';
-import { writeFace } from '../model/write';
+import { convert } from '../services/convert';
+import { writeFace } from '../services/write';
 import { withPin } from './pin';
 
 describe('the watch pin', () => {

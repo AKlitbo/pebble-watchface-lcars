@@ -17,7 +17,7 @@ import { convert } from './convert';
 import { MODEL_KEYS, lcarsModel } from './model';
 import { applyChange } from './apply';
 import { writeFace } from './write';
-import { PIN_KEY } from './doc';
+import { PIN_KEY } from '../models/doc';
 import type { Settings } from './values';
 import { exportNames, loadExport } from '../testing/fixtures';
 

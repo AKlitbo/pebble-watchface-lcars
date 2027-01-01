@@ -8,7 +8,7 @@
  * number, which picks the panel's record in READINGS_PANELS. So 108 is a single panel on watch number 0,
  * 124 a tall one on the same number, and 171 a full one on number 15.
  *
- * The settings page writes the same ids from src/settings-app/model/geometry.ts. Both sides save them, so the
+ * The settings page writes the same ids from src/settings-app/models/geometry.ts. Both sides save them, so the
  * numbers never move. This is plain C, so plugin_ids.spec.c pins the ids on the computer.
  *
  * @ingroup watchface-lcars

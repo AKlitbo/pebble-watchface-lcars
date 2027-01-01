@@ -5,17 +5,17 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { applyChange } from '../model/apply';
-import { convert } from '../model/convert';
-import type { LcarsFace } from '../model/doc';
+import { applyChange } from '../services/apply';
+import { convert } from '../services/convert';
+import type { LcarsFace } from '../models/doc';
 import {
   LAYOUT_KLINGON_ENGINEERING,
   LAYOUT_KLINGON_STARDATE,
   LAYOUT_KLINGON_TACTICAL,
   LAYOUT_KLINGON_TRANSPORTER,
   LAYOUT_ORBIT,
-} from '../model/geometry';
-import type { Look } from '../model/look';
+} from '../models/geometry';
+import type { Look } from '../services/setup-look';
 import { loadExport } from '../testing/fixtures';
 import { cardsFor } from './layouts';
 

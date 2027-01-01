@@ -2,6 +2,11 @@
 // imports from paf/. the settings app's pages are Preact, and tsconfig.settings.json checks them
 {
   "extends": "../paf/tsconfig.json",
-  "include": ["../src/pkjs/**/*.ts", "../src/settings-app/model/**/*.ts", "../paf/ts/**/*.d.ts"],
+  "include": [
+    "../src/pkjs/**/*.ts",
+    "../src/settings-app/models/**/*.ts",
+    "../src/settings-app/services/**/*.ts",
+    "../paf/ts/**/*.d.ts"
+  ],
   "exclude": ["../node_modules", "../targets", "../src/settings-app/testing/**", "../**/*.spec.ts"]
 }

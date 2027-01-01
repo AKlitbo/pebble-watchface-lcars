@@ -13,11 +13,11 @@ import type { KindState, PluginWarning, SuggestedPlugins } from '../../../paf/ts
 import { suggestedPlugin } from '../../../paf/ts/plugin-sources/page';
 import { servesItem } from '../../../paf/ts/plugin-sources/standard';
 import type { PluginSummary } from '../../../paf/ts/plugin-sources/types';
-import { ID_EMPTY } from '../model/geometry';
-import type { Look } from '../model/look';
-import { hasHeartSensor, standInFor } from '../model/watch';
-import { readoutOf } from './catalogue';
-import type { PluginKind } from './catalogue';
+import { ID_EMPTY } from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { hasHeartSensor, standInFor } from '../models/watch';
+import { readoutOf } from '../models/catalogue';
+import type { PluginKind } from '../models/catalogue';
 import { PLUGIN_TEXTS } from '../../pkjs/plugin-texts';
 
 /** The category and item each kind reads, as the Pebble app names them. */

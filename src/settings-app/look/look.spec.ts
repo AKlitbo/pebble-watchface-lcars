@@ -8,7 +8,7 @@
 import { describe, test, expect } from 'vitest';
 import config from '../../pkjs/config';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
-import { LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_TACTICAL } from '../model/geometry';
+import { LAYOUT_KLINGON_STARDATE, LAYOUT_ROMULAN_TACTICAL } from '../models/geometry';
 import { barLabels, styleCards } from './look.ts';
 
 describe('styleCards', () => {

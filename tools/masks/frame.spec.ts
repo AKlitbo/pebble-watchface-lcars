@@ -20,7 +20,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { paintMask } from '../../paf/plugins/thumbnails/masks/paint.ts';
 import type { Mask } from '../../paf/plugins/thumbnails/masks/scheme.ts';
-import type { Watch } from '../../src/settings-app/data/types.ts';
+import type { Watch } from '../../src/settings-app/models/settings-data.models.ts';
 import { FRAME_THEMES, drawFrames, frameIndexText, framePixels, joinLayers, layerPng, masksDir, readIndexedPng, type DrawnFrame, type FrameLayers } from './frame-layers.ts';
 import { LCARS_FORMULAS, parseFormula, readsFrame, themeLook } from './formulas.ts';
 import { LABELS_RIGHT } from './layouts.ts';

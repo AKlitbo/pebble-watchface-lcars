@@ -24,8 +24,8 @@ import {
   LAYOUT_STARDATE,
   LAYOUT_TACTICAL,
   LAYOUT_TRANSPORTER,
-} from '../model/geometry';
-import { drawnLayout, isRound } from '../model/watch';
+} from '../models/geometry';
+import { drawnLayout, isRound } from '../models/watch';
 
 /** A box on the watch's screen, in its pixels. */
 export interface Box {

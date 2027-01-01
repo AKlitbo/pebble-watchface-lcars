@@ -12,8 +12,8 @@
 import { shows } from '../../../paf/plugins/settings/app/rows/page';
 import type { Page, Row, Section } from '../../../paf/plugins/settings/app/rows/page';
 import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
-import type { Look } from '../model/look';
-import { pickOf } from '../model/look';
+import type { Look } from '../services/setup-look';
+import { pickOf } from '../services/setup-look';
 
 /** The Rail rows the page draws from the folded page, in the order they show. */
 export const RAIL_KEYS = ['APPEARANCE_CLOCK_MESH', 'CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON'];

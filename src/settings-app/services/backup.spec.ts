@@ -9,17 +9,17 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import config from '../pkjs/config';
-import { BACKUP_BYTES_MAX, PANELS_NOT_A_BACKUP, applyImport, backupApp, backupWith, exportBackup, makeBackup, planImport, readBackup, SETTINGS_GROUP, startTicked } from '../../paf/plugins/settings/app/backup/backup';
-import { exportPanels } from '../../paf/ts/readings/plugin-panels';
-import { readPage } from '../../paf/plugins/settings/app/rows/page';
-import { writeDoc } from '../../paf/plugins/settings/app/store/doc';
-import { readSettings } from '../../paf/plugins/settings/app/store/values';
+import config from '../../pkjs/config';
+import { BACKUP_BYTES_MAX, PANELS_NOT_A_BACKUP, applyImport, backupApp, backupWith, exportBackup, makeBackup, planImport, readBackup, SETTINGS_GROUP, startTicked } from '../../../paf/plugins/settings/app/backup/backup';
+import { exportPanels } from '../../../paf/ts/readings/plugin-panels';
+import { readPage } from '../../../paf/plugins/settings/app/rows/page';
+import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
+import { readSettings } from '../../../paf/plugins/settings/app/store/values';
 import { LOCAL_KEYS, SETUPS_GROUP, setupsLine } from './backup';
-import { MODEL } from './face';
-import { MODEL_KEYS } from './model/model';
-import { KEPT_TYPES } from './sections';
-import { hubPanel, loadExport, shown } from './testing/fixtures';
+import { MODEL } from '../face';
+import { MODEL_KEYS } from './model';
+import { KEPT_TYPES } from '../sections';
+import { hubPanel, loadExport, shown } from '../testing/fixtures';
 
 /** LCARS's backup with the face model's read and write filled in, as the backup card runs it. */
 const FULL = backupWith(MODEL.backup, MODEL);

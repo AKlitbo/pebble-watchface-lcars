@@ -13,11 +13,11 @@ import type { PanelView, ReadingChars, ShownField } from '../../../paf/plugins/s
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { PANEL_CHARS } from '../../pkjs/reading-chars';
 import type { LcarsAction, LcarsState } from '../face';
-import type { LcarsChange, LcarsFace } from '../model/doc';
-import { LAYOUT_STARDATE, cultureOf } from '../model/geometry';
-import type { Culture, Shape } from '../model/geometry';
-import type { Look } from '../model/look';
-import { SHAPE_ROOM, shapeOfSize } from '../model/plugins';
+import type { LcarsChange, LcarsFace } from '../models/doc';
+import { LAYOUT_STARDATE, cultureOf } from '../models/geometry';
+import type { Culture, Shape } from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { SHAPE_ROOM, shapeOfSize } from '../services/plugins';
 import type { PanelPlace } from '../build/pictures';
 import { themeBox } from './panel-colours';
 import type { ThemeBox } from './panel-colours';

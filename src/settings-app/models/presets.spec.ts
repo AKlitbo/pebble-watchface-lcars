@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, test, expect } from 'vitest';
 import { ENGINEERING_PRESETS, SLOT_PRESETS, TACTICAL_PRESETS, TRANSPORTER_PRESETS } from './presets';
-import { sanitize } from './panels';
+import { sanitize } from '../services/panels';
 import { ENGINEERING_GRID, STARDATE_GRID, SLOT_COUNT, TACTICAL_GRID, TRANSPORTER_GRID, cellCount, cellsFor } from './geometry';
 
 describe('SLOT_PRESETS', () => {

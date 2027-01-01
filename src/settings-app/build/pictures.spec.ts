@@ -15,7 +15,7 @@
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { readIndexedPng } from '../../../tools/masks/frame-layers.ts';
-import { THEME_COUNT } from '../model/codec';
+import { THEME_COUNT } from '../services/codec';
 import {
   ID_FULL_HEART,
   ID_HEART,
@@ -36,9 +36,9 @@ import {
   cellsFor,
   gridFor,
   panelsOf,
-} from '../model/geometry';
-import type { Look } from '../model/look';
-import { drawsMirrored } from '../model/look';
+} from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { drawsMirrored } from '../services/setup-look';
 import { cellBoxes, pieceBox } from './cells';
 import type { Box } from './cells';
 import { frameLayerOf, paintPlaced, paintTile, paintUnder } from './masks';

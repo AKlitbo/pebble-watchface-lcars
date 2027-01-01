@@ -10,8 +10,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import type { LcarsFace } from '../model/doc';
-import { codeOf } from '../model/look';
+import type { LcarsFace } from '../models/doc';
+import { codeOf } from '../services/setup-look';
 
 const EXPORTS = fileURLToPath(new URL('./exports/', import.meta.url));
 

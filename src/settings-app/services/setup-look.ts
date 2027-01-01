@@ -28,7 +28,7 @@ import {
   layoutOfPick,
   panelsOf,
   railRightOfPick,
-} from './geometry';
+} from '../models/geometry';
 
 /** One whole look, the same parts a setup code carries. */
 export interface Look {

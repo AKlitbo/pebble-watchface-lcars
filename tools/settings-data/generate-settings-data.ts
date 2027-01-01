@@ -19,8 +19,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
-import { LAYOUT_COUNT } from '../../src/settings-app/model/geometry.ts';
-import type { LayoutPictures, SettingsData, Watch } from '../../src/settings-app/data/types.ts';
+import { LAYOUT_COUNT } from '../../src/settings-app/models/geometry.ts';
+import type { LayoutPictures, SettingsData, Watch } from '../../src/settings-app/models/settings-data.models.ts';
 import { readManifest } from '../../paf/plugins/thumbnails/embed-theme-previews.ts';
 import type { PreviewEntry, PreviewMap } from '../../paf/plugins/thumbnails/embed-theme-previews.ts';
 import { LEVELS, buildThemeTable } from './theme-colours.ts';
@@ -251,7 +251,7 @@ export async function generate(): Promise<Generated> {
   }
 
   const data: SettingsData = { themeFiles, watches, assets: Object.fromEntries(Object.entries(assets).sort()) };
-  const dataText = await format([...BANNER, "import type { SettingsData } from './types';", '', `const data: SettingsData = ${JSON.stringify(data)};`, '', 'export default data;', ''].join('\n'));
+  const dataText = await format([...BANNER, "import type { SettingsData } from '../models/settings-data.models';", '', `const data: SettingsData = ${JSON.stringify(data)};`, '', 'export default data;', ''].join('\n'));
 
   return { colours: await coloursText(table), data: dataText };
 }

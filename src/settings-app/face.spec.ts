@@ -7,8 +7,8 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { convert } from './model/convert';
-import { LAYOUT_TACTICAL } from './model/geometry';
+import { convert } from './services/convert';
+import { LAYOUT_TACTICAL } from './models/geometry';
 import { loadExport } from './testing/fixtures';
 import { reduce, startState } from './face';
 

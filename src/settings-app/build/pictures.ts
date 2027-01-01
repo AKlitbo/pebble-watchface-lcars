@@ -9,20 +9,20 @@
 
 import type { Indexed } from '../../../paf/plugins/settings/app/pictures/indexed';
 import { LABELS_RIGHT, layoutName } from '../../../tools/masks/layouts.ts';
-import { styleOf } from '../model/apply';
+import { styleOf } from '../services/apply';
 import {
   ID_EMPTY,
   LAYOUT_KLINGON_TACTICAL,
   LAYOUT_ROMULAN_TACTICAL,
   LAYOUT_TACTICAL,
   shapeOf,
-} from '../model/geometry';
-import type { Shape } from '../model/geometry';
-import type { Style } from '../model/doc';
-import type { Look } from '../model/look';
-import { drawsMirrored } from '../model/look';
-import { drawnLayout } from '../model/watch';
-import { readoutOf } from './catalogue';
+} from '../models/geometry';
+import type { Shape } from '../models/geometry';
+import type { Style } from '../models/doc';
+import type { Look } from '../services/setup-look';
+import { drawsMirrored } from '../services/setup-look';
+import { drawnLayout } from '../models/watch';
+import { readoutOf } from '../models/catalogue';
 import type { Box } from './cells';
 import { frameLayerOf, hasNoMeshLayer, maskOf, paintPlaced, paintTile, paintUnder, paintWatch, panelMaskSize, tileSpot } from './masks';
 import { themeLook } from '../../../tools/masks/formulas.ts';

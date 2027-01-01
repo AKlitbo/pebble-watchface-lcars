@@ -9,7 +9,7 @@ import { SelectRow, ToggleRow } from '../../../paf/plugins/settings/app/rows/set
 import { useBuild } from './build.tsx';
 import { GAUGES, cardsFor, orbitLine, ownRows, rowChange } from './layouts';
 import { Layer } from './layer.tsx';
-import { isRound } from '../model/watch';
+import { isRound } from '../models/watch';
 import { cardPicture } from './pictures';
 
 interface Props {

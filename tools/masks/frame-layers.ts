@@ -22,7 +22,7 @@ import zlib from 'node:zlib';
 import * as prettier from 'prettier';
 import { buildFrameTool } from '../frame-render/pack-frames.ts';
 import { maskPng } from '../../paf/plugins/thumbnails/masks/mask-file.ts';
-import type { Watch } from '../../src/settings-app/data/types.ts';
+import type { Watch } from '../../src/settings-app/models/settings-data.models.ts';
 
 /** The face's root, two folders up from this file. */
 const ROOT = path.resolve(import.meta.dirname, '../..');

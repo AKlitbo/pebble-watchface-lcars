@@ -12,7 +12,7 @@ import config from '../pkjs/config';
 import { readPage } from '../../paf/plugins/settings/app/rows/page';
 import { checkPageKeys } from '../../paf/plugins/settings/app/testing/page-keys';
 import { RAIL_KEYS } from './look/rail';
-import { MODEL_KEYS } from './model/model';
+import { MODEL_KEYS } from './services/model';
 import { KEPT_TYPES, settingsSections } from './sections';
 import { setupRows } from '../../paf/plugins/settings/app/library/setups';
 import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-order';

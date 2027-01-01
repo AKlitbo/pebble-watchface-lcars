@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_ORBIT, LAYOUT_STARDATE, LAYOUT_TRANSPORTER } from '../model/geometry';
+import { LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_STARDATE, LAYOUT_ORBIT, LAYOUT_STARDATE, LAYOUT_TRANSPORTER } from '../models/geometry';
 import { cellAt, cellBoxes, pieceBox } from './cells';
 
 describe('cellBoxes', () => {

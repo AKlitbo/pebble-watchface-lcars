@@ -2,7 +2,7 @@
  * @file look.c
  * @brief Saved setups on the watch: reading the setup codes, and putting on the Night or Quiet Time look.
  *
- * The phone writes the codes in src/settings-app/model/codec.ts, and codec.spec.ts pins the format
+ * The phone writes the codes in src/settings-app/services/codec.ts, and codec.spec.ts pins the format
  * with literal codes. This file has no host spec of its own, so any change to the format goes through
  * that spec first.
  *

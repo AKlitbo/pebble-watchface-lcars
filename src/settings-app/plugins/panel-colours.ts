@@ -14,7 +14,7 @@
 import type { BoxColours } from '../../../paf/plugins/settings/app/plugins/ports';
 import { SHOT_COLOURS } from '../../../paf/plugins/thumbnails/masks/shot-colours.ts';
 import { themeColours } from '../data/colours';
-import { cultureOf } from '../model/geometry';
+import { cultureOf } from '../models/geometry';
 
 /** A colour from the theme table as css, the way a screenshot shows it. */
 export function css(colour: number): string {

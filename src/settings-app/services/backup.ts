@@ -11,14 +11,14 @@
  * writes the library, so setups that come without one are turned away.
  */
 
-import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
-import { backupHas } from '../../paf/plugins/settings/app/backup/backup';
-import type { LcarsFace } from './model/doc';
-import { PIN_KEY } from './model/doc';
-import { MODEL_KEYS } from './model/model';
-import { KEPT_KEY, PANELS_KEY } from '../../paf/plugins/settings/app/plugins/numbered-panels';
-import { FACE_SECTIONS } from './sections';
-import { SETUPS_SECTION, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
+import type { BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
+import { backupHas } from '../../../paf/plugins/settings/app/backup/backup';
+import type { LcarsFace } from '../models/doc';
+import { PIN_KEY } from '../models/doc';
+import { MODEL_KEYS } from './model';
+import { KEPT_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
+import { FACE_SECTIONS } from '../sections';
+import { SETUPS_SECTION, SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
 
 /** The key the five setups are saved under, whose codes name the library's panels by watch number. */
 const SETUPS_KEY = 'APPEARANCE_SETUPS';

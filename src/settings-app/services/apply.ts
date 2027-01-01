@@ -11,12 +11,12 @@ import { SETUP_NOUN, applySetupChange, fullSetupName, isSetupChange } from '../.
 import type { SetupChange, SetupRules } from '../../../paf/plugins/settings/app/library/setups';
 import { displayName } from '../../../pebble.appinfo.json';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
-import { readoutOf } from '../build/catalogue';
+import { readoutOf } from '../models/catalogue';
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { LABELS_COUNT, SETUP_COUNT, THEME_COUNT, decodeSetup, nameFor } from './codec';
 import { KLINGON_THEME, ROMULAN_THEME } from '../data/theme-colours.g';
-import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_THEME } from './defaults';
-import type { LcarsChange, LcarsFace, SavedSetup, Style } from './doc';
+import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_THEME } from '../models/defaults';
+import type { LcarsChange, LcarsFace, SavedSetup, Style } from '../models/doc';
 import {
   ID_COUNT,
   ID_EMPTY,
@@ -44,15 +44,15 @@ import {
   isPluginId,
   owners,
   panelsOf,
-} from './geometry';
-import type { Grid, Shape } from './geometry';
-import type { Look } from './look';
-import { FAMILY_LAYOUT, SETUP_CODES, codeOf, copyLook, familyOf, hasCore, hasGauges, lookOf, mirrorFamilyOf, setupOf } from './look';
+} from '../models/geometry';
+import type { Grid, Shape } from '../models/geometry';
+import type { Look } from './setup-look';
+import { FAMILY_LAYOUT, SETUP_CODES, codeOf, copyLook, familyOf, hasCore, hasGauges, lookOf, mirrorFamilyOf, setupOf } from './setup-look';
 import { moveUnique, sanitize } from './panels';
-import { tryPlace } from './place';
+import { tryPlace } from '../models/place';
 import { PANELS, idOfNumber, shapeOfSize } from './plugins';
-import { presetFor } from './presets';
-import { standInFor } from './watch';
+import { presetFor } from '../models/presets';
+import { standInFor } from '../models/watch';
 
 /** What one change did: the new part, and the toast's line, if any. */
 export interface Applied {

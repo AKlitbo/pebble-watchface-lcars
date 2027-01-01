@@ -12,9 +12,9 @@ import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
 import { pluginPanelRows } from '../../paf/ts/readings/plugin-panels';
 import { nightScheduleItems } from './night-schedule';
 import { hrvRows } from '../../paf/ts/pkjs/hrv-rows';
-import { LOOK_DEFAULTS } from '../settings-app/model/defaults';
-import type { LookKey } from '../settings-app/model/defaults';
-import { GAUGE_OPTIONS } from '../settings-app/build/readouts';
+import { LOOK_DEFAULTS } from '../settings-app/models/defaults';
+import type { LookKey } from '../settings-app/models/defaults';
+import { GAUGE_OPTIONS } from '../settings-app/models/readouts';
 
 /**
  * A section of settings that only one layout has, titled and shown while one of the Layout picks

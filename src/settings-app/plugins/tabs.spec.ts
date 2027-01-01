@@ -8,9 +8,9 @@
 
 import { describe, expect, test } from 'vitest';
 import { waitingPicks } from '../../../paf/plugins/settings/app/plugins/tabs';
-import { applyChange } from '../model/apply';
-import { convert } from '../model/convert';
-import { SLOT_RT } from '../model/geometry';
+import { applyChange } from '../services/apply';
+import { convert } from '../services/convert';
+import { SLOT_RT } from '../models/geometry';
 import { loadExport } from '../testing/fixtures';
 import { lcarsPorts } from './plugin-ports';
 

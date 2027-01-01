@@ -11,7 +11,7 @@ import {
   ID_HEART, ID_STEPS,
   ID_EMPTY, ID_SENSORS, ID_WIDE_DAYLIGHT, ID_FULL_HEART,
   ID_TALL_HEART, ID_TALL_BATTERY,
-} from './geometry';
+} from '../models/geometry';
 
 describe('sanitize', () => {
   /** A valid arrangement must come back untouched, or every read would quietly rewrite the user's face. */

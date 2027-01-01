@@ -12,12 +12,12 @@
  */
 
 import { jobCode, libraryText } from '../../../paf/plugins/settings/app/library/setup-library';
-import { PIN_KEY } from './doc';
-import type { LcarsFace } from './doc';
+import { PIN_KEY } from '../models/doc';
+import type { LcarsFace } from '../models/doc';
 import { LIST_KEYS } from './convert';
-import { SLOT_KEYS } from './geometry';
-import type { Family } from './look';
-import { MIRROR_FAMILIES, MIRROR_KEYS, SETUP_CODES, drawsMirrored, familyOf, hasCore, hasGauges, mirrorFamilyOf } from './look';
+import { SLOT_KEYS } from '../models/geometry';
+import type { Family } from './setup-look';
+import { MIRROR_FAMILIES, MIRROR_KEYS, SETUP_CODES, drawsMirrored, familyOf, hasCore, hasGauges, mirrorFamilyOf } from './setup-look';
 import { formatList } from './panels';
 import type { Settings } from './values';
 

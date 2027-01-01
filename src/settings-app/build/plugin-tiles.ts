@@ -10,11 +10,11 @@ import { complicationPanel, complicationReason, newComplicationPanel, tileReason
 import { ASSIGN_IT, complicationIs, isAssigned, stampedTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
-import type { LcarsFace } from '../model/doc';
-import { gridFor, panelsOf, spanOf } from '../model/geometry';
-import type { Shape } from '../model/geometry';
-import type { Look } from '../model/look';
-import { PANELS, SHAPE_SIZES } from '../model/plugins';
+import type { LcarsFace } from '../models/doc';
+import { gridFor, panelsOf, spanOf } from '../models/geometry';
+import type { Shape } from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { PANELS, SHAPE_SIZES } from '../services/plugins';
 import { ALL, COMPLICATIONS, NO_ROOM, PLUGINS } from './palette';
 
 /** One complication or plugin panel tile. */

@@ -8,11 +8,11 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { SETUP_RULES, applyChange, exportCode } from '../model/apply';
-import { LAYOUT_TACTICAL } from '../model/geometry';
-import { convert } from '../model/convert';
-import type { LcarsFace } from '../model/doc';
-import { codeOf } from '../model/look';
+import { SETUP_RULES, applyChange, exportCode } from './apply';
+import { LAYOUT_TACTICAL } from '../models/geometry';
+import { convert } from './convert';
+import type { LcarsFace } from '../models/doc';
+import { codeOf } from './setup-look';
 import { fullSetupName, setupName, setupsView } from '../../../paf/plugins/settings/app/library/setups';
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';

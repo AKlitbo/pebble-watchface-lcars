@@ -8,10 +8,10 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { applyChange } from '../model/apply';
-import { convert } from '../model/convert';
-import type { Look } from '../model/look';
-import { ID_CLOCK, ID_EMPTY, ID_HEART, ID_HRV, ID_HUMIDITY, ID_WIDE_STEPS, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_TACTICAL } from '../model/geometry';
+import { applyChange } from '../services/apply';
+import { convert } from '../services/convert';
+import type { Look } from '../services/setup-look';
+import { ID_CLOCK, ID_EMPTY, ID_HEART, ID_HRV, ID_HUMIDITY, ID_WIDE_STEPS, LAYOUT_ENGINEERING, LAYOUT_KLINGON_ENGINEERING, LAYOUT_TACTICAL } from '../models/geometry';
 import { loadExport } from '../testing/fixtures';
 import { ALL, COMPLICATIONS, NO_ROOM, ONLY_TACTICAL, PLUGINS, chipFor, chipsAt, defaultChip, isBlank, noRoomLine, presetPick, presetsFor, tilesFor, wearsPreset } from './palette';
 

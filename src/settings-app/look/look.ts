@@ -4,9 +4,9 @@
  */
 
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
-import { STARTERS } from '../model/apply';
-import type { Style } from '../model/doc';
-import { cultureOf } from '../model/geometry';
+import { STARTERS } from '../services/apply';
+import type { Style } from '../models/doc';
+import { cultureOf } from '../models/geometry';
 import { styleCard } from '../data/pictures';
 
 /** One Frame Style card. */

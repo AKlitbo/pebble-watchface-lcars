@@ -15,10 +15,10 @@ import { setupsPage } from '../../paf/plugins/settings/app/plugins/setups-page';
 import type { SetupsPageAction, SetupsPageState } from '../../paf/plugins/settings/app/plugins/setups-page';
 import type { ShellAction } from '../../paf/plugins/settings/app/store/shell';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
-import { LCARS_BACKUP } from './backup';
-import { SETUP_COUNT } from './model/codec';
-import type { LcarsChange, LcarsFace } from './model/doc';
-import { lcarsModel } from './model/model';
+import { LCARS_BACKUP } from './services/backup';
+import { SETUP_COUNT } from './services/codec';
+import type { LcarsChange, LcarsFace } from './models/doc';
+import { lcarsModel } from './services/model';
 
 /** The face's name, for the title bar, the page's title, and a backup. */
 export const NAME: string = displayName;

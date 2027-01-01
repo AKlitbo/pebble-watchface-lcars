@@ -5,7 +5,7 @@
  * page, and a phone on its side scrolls the watch with the page.
  */
 
-import type { LcarsFace } from '../model/doc';
+import type { LcarsFace } from '../models/doc';
 import type { Screen } from './cells';
 
 // the square watch at one and a half times keeps a watch pixel a whole number of phone pixels on most

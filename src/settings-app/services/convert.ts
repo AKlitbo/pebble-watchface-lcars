@@ -11,12 +11,12 @@
 
 import { LIBRARY_VERSION_DAY, NO_SETUP, placeDayLook, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
 import { LABELS_COUNT, THEME_COUNT, decodeSetup } from './codec';
-import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_PICK, DEFAULT_SLOTS, DEFAULT_THEME, LOOK_DEFAULTS } from './defaults';
-import { PIN_KEY } from './doc';
-import type { LcarsFace } from './doc';
-import { ID_COUNT, ID_EMPTY, LAYOUT_COUNT, SLOT_KEYS, STARDATE_GRID, gridFor, isPluginId, layoutOfPick } from './geometry';
-import type { Family, Look, MirrorFamily } from './look';
-import { FAMILY_LAYOUT, MIRROR_KEYS, SETUP_CODES, familyOf, mirrorFamilyOf, sameLook } from './look';
+import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_PICK, DEFAULT_SLOTS, DEFAULT_THEME, LOOK_DEFAULTS } from '../models/defaults';
+import { PIN_KEY } from '../models/doc';
+import type { LcarsFace } from '../models/doc';
+import { ID_COUNT, ID_EMPTY, LAYOUT_COUNT, SLOT_KEYS, STARDATE_GRID, gridFor, isPluginId, layoutOfPick } from '../models/geometry';
+import type { Family, Look, MirrorFamily } from './setup-look';
+import { FAMILY_LAYOUT, MIRROR_KEYS, SETUP_CODES, familyOf, mirrorFamilyOf, sameLook } from './setup-look';
 import { parseList, sanitize } from './panels';
 import { readChoice, readText, unwrap } from '../../../paf/plugins/settings/app/store/values';
 import { readSwitch } from './values';

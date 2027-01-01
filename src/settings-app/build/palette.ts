@@ -11,16 +11,16 @@
 import { joinNames } from '../../../paf/plugins/settings/app/words';
 import { GROUP_ICONS } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import type { GroupIconName } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
-import { ID_EMPTY, cellCount, gridFor, onceGroup, panelsOf, spanOf } from '../model/geometry';
-import type { Grid, Shape } from '../model/geometry';
-import type { LcarsChange } from '../model/doc';
-import type { Look } from '../model/look';
-import { sanitize } from '../model/panels';
-import { presetFor } from '../model/presets';
-import { hasHeartSensor, needsHeartSensor } from '../model/watch';
-import { READOUTS } from './catalogue';
-import type { Readout } from './catalogue';
-import { layoutName } from '../model/apply';
+import { ID_EMPTY, cellCount, gridFor, onceGroup, panelsOf, spanOf } from '../models/geometry';
+import type { Grid, Shape } from '../models/geometry';
+import type { LcarsChange } from '../models/doc';
+import type { Look } from '../services/setup-look';
+import { sanitize } from '../services/panels';
+import { presetFor } from '../models/presets';
+import { hasHeartSensor, needsHeartSensor } from '../models/watch';
+import { READOUTS } from '../models/catalogue';
+import type { Readout } from '../models/catalogue';
+import { layoutName } from '../services/apply';
 
 /** A tab over the palette: one for each shape, then Presets. */
 export type Tab = Shape | 'presets';

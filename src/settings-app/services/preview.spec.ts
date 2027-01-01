@@ -10,10 +10,10 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { convert } from '../model/convert';
-import type { LcarsFace } from '../model/doc';
-import { lcarsModel } from '../model/model';
-import { applyChange } from '../model/apply';
+import { convert } from './convert';
+import type { LcarsFace } from '../models/doc';
+import { lcarsModel } from './model';
+import { applyChange } from './apply';
 import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
 import { loadExport } from '../testing/fixtures';
 

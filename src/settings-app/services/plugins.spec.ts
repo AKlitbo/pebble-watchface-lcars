@@ -17,12 +17,12 @@ import { exportCode } from './apply';
 import { hubPanel, loadExport } from '../testing/fixtures';
 import { applyChange } from './apply';
 import { convert } from './convert';
-import type { LcarsChange, LcarsFace } from './doc';
-import { ID_EMPTY, ID_HEART, ID_STEPS, LAYOUT_TACTICAL, SLOT_LB, SLOT_LT, SLOT_RT } from './geometry';
-import type { Shape } from './geometry';
+import type { LcarsChange, LcarsFace } from '../models/doc';
+import { ID_EMPTY, ID_HEART, ID_STEPS, LAYOUT_TACTICAL, SLOT_LB, SLOT_LT, SLOT_RT } from '../models/geometry';
+import type { Shape } from '../models/geometry';
 import { lcarsModel } from './model';
 import { PANELS, SHAPE_ROOM, SHAPE_SIZES } from './plugins';
-import { codeOf } from './look';
+import { codeOf } from './setup-look';
 
 const MODEL = lcarsModel();
 

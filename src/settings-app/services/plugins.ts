@@ -13,10 +13,10 @@ import { numberedPanels } from '../../../paf/plugins/settings/app/plugins/number
 import type { PanelLists } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import type { PanelControls } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { PanelSize } from '../../../paf/ts/readings/plugin-panels';
-import type { LcarsFace, SavedSetup } from './doc';
-import { ID_EMPTY, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, isPluginId, pluginId, pluginNumber, shapeOf } from './geometry';
-import type { Shape } from './geometry';
-import type { Family } from './look';
+import type { LcarsFace, SavedSetup } from '../models/doc';
+import { ID_EMPTY, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, isPluginId, pluginId, pluginNumber, shapeOf } from '../models/geometry';
+import type { Shape } from '../models/geometry';
+import type { Family } from './setup-look';
 
 /** The size a Plugin panel takes at each shape, the strings the library and the editor keep. */
 export const SHAPE_SIZES: Record<Shape, PanelSize> = {

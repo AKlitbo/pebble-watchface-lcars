@@ -8,13 +8,13 @@
  * from a square watch keeps its pick, lights no card, and the line says what this watch draws for it.
  */
 
-import { STYLE_LAYOUTS, layoutName, styleOf } from '../model/apply';
-import type { LcarsChange } from '../model/doc';
-import { LAYOUT_KLINGON_ORBIT, LAYOUT_ORBIT, LAYOUT_ROMULAN_ORBIT } from '../model/geometry';
-import type { Look } from '../model/look';
-import { hasCore, hasGauges, mirrorFamilyOf } from '../model/look';
-import { isRound } from '../model/watch';
-import { GAUGE_OPTIONS } from './readouts';
+import { STYLE_LAYOUTS, layoutName, styleOf } from '../services/apply';
+import type { LcarsChange } from '../models/doc';
+import { LAYOUT_KLINGON_ORBIT, LAYOUT_ORBIT, LAYOUT_ROMULAN_ORBIT } from '../models/geometry';
+import type { Look } from '../services/setup-look';
+import { hasCore, hasGauges, mirrorFamilyOf } from '../services/setup-look';
+import { isRound } from '../models/watch';
+import { GAUGE_OPTIONS } from '../models/readouts';
 
 /** One layout card. */
 export interface LayoutCard {
