@@ -5,7 +5,7 @@
  * settings_schema.c, so the lists here and the tables there have to match.
  *
  * The rows only matter while an HRV panel is on the face, and that changes as the wearer drags panels, so
- * slot-layout-fn.ts shows and hides them. It finds the subheading by HRV_HEADING_ID.
+ * the settings app shows and hides them, with the rule in src/settings/rules.ts.
  */
 
 // TODO: these rows and the watch's tables are copied from the mosaic family's core/pkjs/health-section.ts.

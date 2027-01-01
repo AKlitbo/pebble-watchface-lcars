@@ -48,9 +48,9 @@
 #define HRV_PERIOD_S 300
 
 // the inbox the phone's messages land in. a save sends every key on the settings page, at 7 bytes a key
-// plus its value: 80 keys come to about 560 bytes, and the longest values are the saved setups library
-// at about 600, the goal buzz patterns at 186, and the panel lists and the two setup codes at about 280.
-// that comes to about 2 KB, so 4096 leaves room to spare
+// plus its value: 80 keys come to about 560 bytes, and the longest values are the goal buzz patterns at
+// 186 and the panel lists and the two setup codes at about 280. the saved setups library stays on the
+// phone. that comes to about 1.5 KB, so 4096 leaves room to spare
 #define INBOX_SIZE 4096
 
 static Window *s_window;

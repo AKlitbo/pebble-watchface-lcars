@@ -1,0 +1,93 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// the theme groups each under a small heading, the first close under the section's bar
+.look-group + .look-group {
+  margin-top: $space-4;
+}
+
+.look-group-title {
+  margin: 0 0 $space-2;
+  color: $ink-2;
+  font-size: $text-help;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+// four themes a row on a phone and five on a wide screen. the three styles share a row
+.look-cards {
+  display: grid;
+  gap: $space-3 $space-2;
+
+  &.is-themes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    @include wide {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  // wide, the styles keep the themes' column width rather than filling the row at three times the size
+  &.is-styles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @include wide {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
+
+.look-help {
+  @include help;
+
+  margin: $space-3 0 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.look-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  margin-top: $space-3;
+}
+
+// Bar Labels, laid out as the settings rows under it are, with the same rule between them
+.look-row {
+  display: flex;
+  flex-direction: column;
+  padding: $space-2 0;
+
+  & + .settings-rows {
+    border-top: 1px solid $line;
+  }
+}
+
+.look-row-line {
+  @include row-head;
+}
+
+.look-row-label {
+  @include row-title;
+}
+
+.look-row-help {
+  @include row-line;
+
+  padding-bottom: $space-2;
+}
+
+.look-choices {
+  display: flex;
+  gap: 6px;
+}
+
+.look-choice {
+  @include chip;
+  @include focus-ring;
+
+  min-width: 4.5em;
+}

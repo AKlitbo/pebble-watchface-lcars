@@ -1,0 +1,34 @@
+{
+  "APPEARANCE_LAYOUT": {
+    "value": "6"
+  },
+  "APPEARANCE_THEME": {
+    "value": 9
+  },
+  "APPEARANCE_BAR_LABELS": 1,
+  "APPEARANCE_GAUGE_LEFT": {
+    "value": "69"
+  },
+  "APPEARANCE_GAUGE_RIGHT": 65,
+  "APPEARANCE_ENGINEERING_CORE": "72",
+  "APPEARANCE_MIRROR_STARDATE": {
+    "value": true
+  },
+  "APPEARANCE_MIRROR_TACTICAL": 0,
+  "APPEARANCE_MIRROR_ENGINEERING": "false",
+  "APPEARANCE_SLOT_LEFT_TOP": 23,
+  "APPEARANCE_SLOT_LEFT_BOTTOM": {
+    "value": 20
+  },
+  "APPEARANCE_SLOT_RIGHT_TOP": 0,
+  "APPEARANCE_SLOT_RIGHT_BOTTOM": "1",
+  "APPEARANCE_SLOTS_TRANSPORTER": {
+    "value": "23,20,0,1,53,20,20,20"
+  },
+  "APPEARANCE_NIGHT_SETUP": {
+    "value": "0"
+  },
+  "APPEARANCE_SETUPS": {
+    "value": "{\"v\":1,\"setups\":[null,null,null,null,null],\"night\":-1,\"quiet\":-1}"
+  }
+}

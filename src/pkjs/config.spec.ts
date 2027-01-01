@@ -2,9 +2,10 @@
  * Specs for the face's settings page layout.
  *
  * Each layout's own settings sit in a section that shows only while that layout is picked. Worth
- * pinning is that the rows the framework builds elsewhere, which only one layout uses, end up in that
- * layout's section, since nothing else notices a row left behind where it does nothing. Bluetooth
- * holds only Vibrate on Connect, since the face asks buildConfig to leave Vibrate on Disconnect out.
+ * pinning is that the rows the framework builds elsewhere end up in the section of the page that draws
+ * them, since nothing else notices a row left behind where it does nothing. The two glyph switches belong
+ * to the Rail the Look page draws, and only the Stardate layout reads them. Bluetooth holds only Vibrate on
+ * Connect, since the face asks buildConfig to leave Vibrate on Disconnect out.
  */
 
 import { describe, test, expect } from 'vitest';
@@ -12,24 +13,23 @@ import config from './config';
 import { listHolding } from '../../paf/ts/clay/rows';
 
 describe('the settings page', () => {
-  /** Only the Stardate layout draws the connection and Quiet Time glyphs, so their switches left in Bluetooth and Appearance would sit there doing nothing on the other layouts' pages. */
-  test('puts the two glyph switches in Stardate Settings', () => {
-    const stardate = listHolding(config, (item) => item.messageKey === 'APPEARANCE_MIRROR_STARDATE');
+  /** The Look page draws the Rail section's rows, so the glyph switches left in Bluetooth or Appearance would never be drawn. */
+  test('puts the two glyph switches in the Rail section under Clock Mesh', () => {
+    const rail = listHolding(config, (item) => item.messageKey === 'APPEARANCE_CLOCK_MESH');
 
-    const result = (stardate || []).map((item) => item.messageKey || item.type);
+    const result = (rail || []).map((item) => item.messageKey || item.type);
 
-    expect(result).toEqual(['heading', 'APPEARANCE_MIRROR_STARDATE', 'CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON']);
+    expect(result).toEqual(['heading', 'APPEARANCE_CLOCK_MESH', 'CONNECTION_BLUETOOTH_ICON', 'APPEARANCE_QUIET_TIME_ICON']);
   });
 
   /**
-   * Klingon Stardate and Romulan Stardate share the Stardate layout's Mirrored switch, so Stardate
-   * Settings has to show for them. Their foot draws LINK and QUIET in place of the glyphs, so the two
-   * glyph switches stay hidden there.
+   * Klingon Stardate and Romulan Stardate share the Stardate layout's Mirrored switch, so it shows for
+   * them. Their foot draws LINK and QUIET in place of the glyphs, so the two glyph switches stay hidden there.
    */
-  test('shows the Stardate Mirrored switch on Klingon and Romulan Stardate without the glyph switches', () => {
-    const stardate = listHolding(config, (item) => item.messageKey === 'APPEARANCE_MIRROR_STARDATE') || [];
+  test('shows the Stardate Mirrored switch on Klingon and Romulan Stardate and the glyph switches on Stardate alone', () => {
+    const rows = [...(listHolding(config, (item) => item.messageKey === 'APPEARANCE_MIRROR_STARDATE') || []), ...(listHolding(config, (item) => item.messageKey === 'APPEARANCE_CLOCK_MESH') || [])];
     const shownOn = (key: string): unknown => {
-      const row = stardate.filter((item) => item.messageKey === key)[0];
+      const row = rows.filter((item) => item.messageKey === key)[0];
 
       return row ? row.visibleWhen : undefined;
     };
@@ -50,7 +50,7 @@ describe('the settings page', () => {
   /**
    * The face declares no key for Vibrate on Disconnect and passes bluetooth.disconnectVibe false, so a
    * row built for it would stop the build. Vibrate on Connect has to stay, since the watch has no buzz
-   * for a reconnect. The connection icon switch moves to Stardate Settings, which leaves it alone here.
+   * for a reconnect. The connection icon switch moves to the Rail, which leaves it alone here.
    */
   test('keeps Vibrate on Connect alone in Bluetooth', () => {
     const bluetooth = listHolding(config, (item) => item.messageKey === 'CONNECTION_VIBE_CONNECT');
@@ -74,5 +74,17 @@ describe('the settings page', () => {
     const result = heading ? heading.visibleWhen : undefined;
 
     expect(result).toEqual({ 'key': 'APPEARANCE_LAYOUT', 'in': picks });
+  });
+
+  /**
+   * The Stocks section reads as Gridlock's one line, but the crypto panels read a kind of their own. With
+   * no mark of its own, the phone would put a crypto warning in a card at the foot of the page.
+   */
+  test('marks a place for the crypto notes under the stocks line', () => {
+    const stocks = listHolding(config, (item) => item.pluginSourceRows === 'stocks') || [];
+
+    const result = stocks.map((item) => item.pluginSourceRows || item.type);
+
+    expect(result).toEqual(['heading', 'stocks', 'crypto']);
   });
 });

@@ -1,0 +1,704 @@
+// the LCARS skin over the settings shell: black, with each section a small LCARS panel whose elbow turns into
+// the watch's bar, headings in Chrome Yellow words on black, pill controls with the picked one in Chrome
+// Yellow, lit switches reading On or Off, the save line as the watch's LINK lamp, and four square colour
+// blocks along the foot. it is fixed in the Classic theme's colours, and it styles only the shell's tokens
+// and its data-part pieces
+
+@use 'tokens' as *;
+
+:root {
+  --sa-page: #000000;
+  --sa-card: #0b0b11;
+  --sa-panel: #14141c;
+  --sa-inset: #16161e;
+  --sa-raise: #14141c;
+  --sa-raise-press: #20202c;
+  --sa-line: #1e1e28;
+  // the edge of a pill. 3.6:1 or better on every fill it sits on
+  --sa-line-control: #6c6c8c;
+  --sa-ink: #ffffff;
+  --sa-ink-2: #e0e0ee;
+  --sa-ink-muted: #b9b9c9;
+  --sa-ink-off: #8a8aa4;
+  --sa-accent: #ffaa00;
+  --sa-accent-press: #ffaa55;
+  --sa-accent-tint: rgba(255, 170, 0, 0.2);
+  --sa-on-accent: #000000;
+  --sa-picked: #ffaa55;
+  --sa-danger-line: #ff5500;
+  --sa-danger-ink: #ff5555;
+  --sa-warn: #ffaa00;
+  --sa-warn-tint: rgba(255, 170, 0, 0.1);
+  --sa-backdrop: none;
+  --sa-font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  // Antonio is the watch's own lettering, loaded through the skin's fonts. the condensed system faces stand
+  // in until it lands
+  --sa-font-display:
+    'Antonio', 'Bahnschrift Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --sa-radius-card: 18px;
+  --sa-radius-control: 23px;
+  --sa-radius-chip: 22px;
+  --sa-head-case: uppercase;
+  // the bottom bar: a 52 px block row inside 8 px over it, 10 px under it, and its 2 px top edge, with 4 px
+  // of black between the blocks
+  --sa-tab-bar-height: 72px;
+  --sa-tab-gap: 4px;
+
+  // the frame's own colours, which the bars, the rails, and the tab blocks take
+  --lcars-cap: #aa55ff;
+  --lcars-body: #aaaaff;
+  --lcars-frame: #55aaff;
+  --lcars-peach: #ffaa55;
+  --lcars-melon: #ffaaaa;
+  --lcars-block: #ff5500;
+  --lcars-edge: #15151d;
+  // Undo and Redo while there is nothing to take back, and their mark
+  --lcars-rest: #20202c;
+  --lcars-rest-ink: #62627a;
+
+  // the four tab blocks in order, the picked one, and the words on them. the skin spec checks each pair
+  --lcars-tab-1: #aaaaff;
+  --lcars-tab-2: #aa55ff;
+  --lcars-tab-3: #ffaaaa;
+  --lcars-tab-4: #55aaff;
+  --lcars-tab-on: #ffaa00;
+  --lcars-tab-ink: #000000;
+}
+
+// a bar's run to the right edge: the body colour, a gap of black, then a rounded cap
+@mixin bar-run($cap: 18px, $height: 22px) {
+  content: '';
+  flex: 1;
+  min-width: $cap + 8px;
+  background: linear-gradient(
+    90deg,
+    var(--lcars-body) calc(100% - #{$cap + 3px}),
+    transparent calc(100% - #{$cap + 3px}) calc(100% - #{$cap}),
+    var(--lcars-cap) calc(100% - #{$cap})
+  );
+  border-radius: 0 $height * 0.5 $height * 0.5 0;
+}
+
+// a bar's rounded start, in the cap colour
+@mixin bar-start($width, $height) {
+  content: '';
+  flex: none;
+  width: $width;
+  background: var(--lcars-cap);
+  border-radius: $height * 0.5 0 0 $height * 0.5;
+}
+
+// a heading's words: Chrome Yellow on the black between a bar's start and its run, never a solid block
+@mixin bar-words($size) {
+  padding: 0 6px 0 4px;
+  background: none;
+  color: var(--sa-accent);
+  font-family: var(--sa-font-display);
+  font-size: $size;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+// a pill's words, in the display face in capitals
+@mixin pill-words($size: 17px) {
+  font-family: var(--sa-font-display);
+  font-size: $size;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+// a round block in the frame's blue with a black mark, a target tall to the finger but drawn the LINK lamp's
+// height, so the top row reads as one run of pills
+@mixin lamp-block {
+  position: relative;
+  width: $target;
+  height: $target;
+  border: 0;
+  background: none;
+  color: var(--sa-on-accent);
+  font-size: 20px;
+  font-weight: 700;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4px 0;
+    border-radius: 18px;
+    background: var(--lcars-body);
+    z-index: -1;
+  }
+
+  // the shell's own press fill would show as a square round the pill
+  &:active:not(:disabled) {
+    background: none;
+  }
+
+  &:active:not(:disabled)::before {
+    background: var(--lcars-tab-4);
+  }
+
+  &:disabled {
+    opacity: 1;
+    color: var(--lcars-rest-ink);
+
+    &::before {
+      background: var(--lcars-rest);
+    }
+  }
+}
+
+// every rule sits under :root, so a skin rule outweighs the shell's own one class rules wherever the bundle
+// puts this stylesheet
+:root {
+  // the title strip is black, with room over it so the bar never sits on the window's top edge
+  [data-part='title-area'] {
+    padding: 12px 12px 0;
+    background: var(--sa-page);
+  }
+
+  // the face's name, capped at both ends
+  [data-part='title-bar'] {
+    gap: 3px;
+    min-height: 26px;
+
+    &::before {
+      @include bar-start(16px, 26px);
+    }
+
+    &::after {
+      @include bar-run(28px, 26px);
+    }
+  }
+
+  [data-part='title-label'] {
+    @include bar-words(25px);
+
+    padding: 0 8px 0 5px;
+    letter-spacing: 1.2px;
+  }
+
+  [data-part='status-bar'] {
+    gap: 4px;
+    height: auto;
+    min-height: 64px;
+    padding: 10px 12px 12px;
+    background: var(--sa-page);
+    border-bottom: 2px solid var(--lcars-edge);
+    // the round blocks draw behind their marks, so the bar is the layer they sit on
+    isolation: isolate;
+  }
+
+  // the open setup's name over its jobs, with a Rajah caret. the name takes what room the row has left, and
+  // a long one runs onto a second line rather than losing its theme to the cut
+  [data-part='library-pill'] {
+    gap: 8px;
+    height: auto;
+    min-height: 52px;
+    padding: 4px 12px 4px 16px;
+    border: 2px solid #34344a;
+    border-radius: 26px;
+    background: var(--sa-panel);
+  }
+
+  [data-part='library-name'] {
+    @include pill-words(18px);
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--sa-ink);
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  [data-part='library-jobs'] {
+    @include pill-words(14px);
+
+    color: var(--sa-picked);
+    line-height: 1.2;
+  }
+
+  [data-part='library-caret'] {
+    padding-left: 0;
+    color: var(--sa-picked);
+  }
+
+  [data-part='undo'],
+  [data-part='redo'] {
+    @include lamp-block;
+  }
+
+  // the watch's LINK lamp, resting in the frame's blue. its edge follows the words, so the lamp turns amber
+  // or red with the save
+  [data-part='save-state'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 36px;
+    margin-left: 0;
+    padding: 0 12px;
+    border: 2px solid currentColor;
+    border-radius: 18px;
+    color: var(--lcars-body);
+    font-family: var(--sa-font-display);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    &[data-tone='warning'] {
+      color: var(--sa-warn);
+    }
+
+    &[data-tone='danger'] {
+      color: var(--sa-danger-ink);
+    }
+  }
+
+  // a section is a small LCARS panel. the rail runs down its left side and turns into the heading's bar
+  // through an elbow, and the rail colour steps through the frame's colours from one section to the next
+  [data-part='section'] {
+    --lcars-rail: var(--lcars-frame);
+
+    position: relative;
+    margin: 0 0 16px;
+    padding: 0 2px 12px 8px;
+    border: 0;
+    border-radius: 18px 18px 18px 0;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &:nth-of-type(6n + 2) {
+      --lcars-rail: var(--lcars-cap);
+    }
+
+    &:nth-of-type(6n + 3) {
+      --lcars-rail: var(--lcars-peach);
+    }
+
+    &:nth-of-type(6n + 4) {
+      --lcars-rail: var(--lcars-melon);
+    }
+
+    &:nth-of-type(6n + 5) {
+      --lcars-rail: var(--lcars-body);
+    }
+
+    &:nth-of-type(6n) {
+      --lcars-rail: var(--lcars-block);
+    }
+
+    // the elbow: a block the rail's width plus its curve, with the inner corner cut round
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 18px;
+      height: 30px;
+      background: radial-gradient(circle at 100% 100%, transparent 8px, var(--lcars-rail) 8.5px);
+      border-top-left-radius: 18px;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 30px;
+      bottom: 0;
+      width: 10px;
+      background: var(--lcars-rail);
+    }
+  }
+
+  // the heading's bar picks up where the elbow's arm ends
+  [data-part='section-head'] {
+    gap: 3px;
+    align-items: center;
+    min-height: 22px;
+    margin: 0 0 10px 13px;
+    background: var(--sa-page);
+    border-radius: 0 11px 11px 0;
+
+    &::after {
+      @include bar-run(18px, 22px);
+
+      align-self: stretch;
+    }
+  }
+
+  // a header holding a button keeps the bar's height, so the run still meets the elbow's arm. this reaches
+  // past the shell's own rule, which makes such a header a target tall
+  [data-part='section'] [data-part='section-head'] {
+    min-height: 22px;
+  }
+
+  [data-part='section-label'] {
+    @include bar-words(22px);
+  }
+
+  // the badge rides the run on black, clear of the cap at its end
+  [data-part='section-badge'] {
+    right: 24px;
+    padding: 0 6px;
+    background: var(--sa-page);
+    color: var(--sa-picked);
+    font-family: var(--sa-font-display);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  [data-part='page-head'] {
+    gap: 3px;
+    align-items: center;
+
+    &::after {
+      @include bar-run(22px, $target);
+
+      align-self: stretch;
+    }
+  }
+
+  [data-part='page-label'] {
+    @include bar-words(25px);
+  }
+
+  // a row's name in Rajah, as the watch letters its labels, and a group's heading in Chrome Yellow
+  [data-part='row-name'] {
+    @include pill-words(18px);
+
+    color: var(--sa-picked);
+    letter-spacing: 0.6px;
+  }
+
+  [data-part='row-heading'] {
+    @include pill-words(16px);
+
+    color: var(--sa-accent);
+    letter-spacing: 1px;
+  }
+
+  // pill controls: the shell's buttons and chips with the display face in capitals. only the edge's width
+  // is set, so the shell's disabled and hover edges still show
+  [data-part='button'],
+  [data-part='button-primary'],
+  [data-part='reset-button'],
+  [data-part='search-button'] {
+    @include pill-words(17px);
+
+    border-width: 2px;
+    border-radius: 23px;
+    letter-spacing: 0.8px;
+  }
+
+  [data-part='chip'] {
+    padding: 0 16px;
+    box-shadow: inset 0 0 0 2px var(--sa-line-control);
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+
+    &[aria-pressed='true'],
+    &[aria-checked='true'] {
+      box-shadow: inset 0 0 0 2px var(--sa-accent);
+    }
+  }
+
+  // a select is a pill with its choice in Rajah and a Rajah caret. its choice keeps the case it is written
+  // in, since Chrome can size a select from its choices before they are uppercased, which cut a long
+  // choice short, as OFF (DEFAU...
+  [data-part='select'] {
+    @include pill-words(17px);
+
+    height: 46px;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 0 40px 0 20px;
+    border-width: 2px;
+    border-radius: 23px;
+    background: var(--sa-inset)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23ffaa55'/%3E%3C/svg%3E")
+      no-repeat right 18px center / 12px 8px;
+  }
+
+  // a text box is a pill too, in the body face, since what is typed is the wearer's own words
+  [data-part='text-field'] {
+    height: 46px;
+    padding: 0 18px;
+    border-width: 2px;
+    border-radius: 23px;
+  }
+
+  [data-part='colour-swatch'] {
+    border-width: 2px;
+    border-radius: 23px;
+  }
+
+  // a switch is a pill reading On or Off, lit Chrome Yellow when on. the shell's sliding track is not drawn
+  [data-part='switch'] {
+    width: 76px;
+    border: 2px solid var(--sa-line-control);
+    border-radius: 22px;
+    background: var(--sa-card);
+
+    &[aria-checked='true'] {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent);
+    }
+
+    // the lit word is black on Chrome Yellow, as the picked tab and the yellow buttons are
+    &[aria-checked='true'] > [data-part='switch-word'] {
+      color: var(--sa-on-accent);
+    }
+  }
+
+  [data-part='switch-track'] {
+    display: none;
+  }
+
+  [data-part='switch-word'] {
+    display: block;
+    color: var(--sa-ink-muted);
+    font-family: var(--sa-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  [data-part='card'] {
+    border-radius: 18px;
+  }
+
+  // the size tabs are a row of pills, the picked one lit Chrome Yellow. the span under a size's name takes
+  // the pill's ink, so it reads black on the lit one
+  [data-part='size-tab'] {
+    @include pill-words(17px);
+
+    border: 2px solid #3a3a52;
+    border-radius: 22px;
+    box-shadow: none;
+
+    > * {
+      color: inherit;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent);
+      color: var(--sa-on-accent);
+    }
+  }
+
+  // the tile's name takes the display face in capitals from the tile itself
+  [data-part='tile'] {
+    border-radius: 12px;
+    background: var(--sa-page);
+    font-family: var(--sa-font-display);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  [data-part='tile-picked'] {
+    color: var(--sa-accent);
+  }
+
+  // a picture card: the shot on black with its name in capitals under it, both lit Chrome Yellow while picked
+  [data-part='picture-card'] {
+    border-radius: 12px;
+    background: var(--sa-page);
+
+    &[aria-pressed='true'] [data-part='picture-card-shot'] {
+      outline: 3px solid var(--sa-accent);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'] [data-part='picture-card-name'] {
+      color: var(--sa-accent);
+    }
+  }
+
+  [data-part='picture-card-name'] {
+    font-family: var(--sa-font-display);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    overflow-wrap: normal;
+  }
+
+  // a sheet rises with round top corners under its Chrome Yellow line, and its head is a capped bar whose
+  // far end is the close button
+  [data-part='sheet'] {
+    border-radius: 26px 26px 0 0;
+  }
+
+  [data-part='sheet-head'] {
+    gap: 3px;
+    align-items: center;
+
+    &::before {
+      @include bar-start(20px, $target);
+
+      align-self: stretch;
+    }
+
+    // the run sits between the words and the close button, which closes the bar as its cap
+    &::after {
+      content: '';
+      order: 1;
+      flex: 1;
+      align-self: stretch;
+      background: var(--lcars-body);
+    }
+  }
+
+  [data-part='sheet-label'] {
+    @include bar-words(27px);
+
+    padding: 0 8px 0 6px;
+  }
+
+  // the button sits in the bar's row rather than over its end, so the run stops at it and no square corner
+  // of the run shows round the cap's curve
+  [data-part='sheet-close'] {
+    position: static;
+    flex: none;
+    order: 2;
+    width: 56px;
+    height: $target;
+    border: 0;
+    border-radius: 0 22px 22px 0;
+    background: var(--sa-accent);
+    color: var(--sa-on-accent);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  [data-part='toast'] {
+    min-height: 54px;
+    padding: 4px 4px 4px 20px;
+    border: 2px solid var(--lcars-body);
+    border-radius: 27px;
+    background: var(--sa-panel);
+    font-family: var(--sa-font-display);
+    font-size: 17px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  // the toast's Undo ends it as a Chrome Yellow pill
+  [data-part='toast-button'] {
+    @include pill-words(17px);
+
+    min-height: $target;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--sa-accent);
+    color: var(--sa-on-accent);
+    letter-spacing: 0.8px;
+  }
+
+  // the tab bar: four square colour blocks across the whole bar, each with its number at the top left and
+  // its name at the bottom right in black
+  [data-part='tab-bar'] {
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--sa-page);
+    border-top: 2px solid var(--lcars-edge);
+  }
+
+  // each block is painted as an inset shadow rather than a fill, since the shell's hover and press fills
+  // land on the background and would grey a block out under the pointer
+  [data-part='tab'] {
+    --lcars-tab: var(--lcars-tab-1);
+
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0;
+    min-height: 52px;
+    padding: 0 10px 7px;
+    border: 0;
+    box-shadow: inset 0 0 0 999px var(--lcars-tab);
+    color: var(--lcars-tab-ink);
+    font-family: var(--sa-font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    line-height: 1;
+    text-transform: uppercase;
+
+    &:nth-of-type(4n + 2) {
+      --lcars-tab: var(--lcars-tab-2);
+    }
+
+    &:nth-of-type(4n + 3) {
+      --lcars-tab: var(--lcars-tab-3);
+    }
+
+    &:nth-of-type(4n) {
+      --lcars-tab: var(--lcars-tab-4);
+    }
+
+    &[aria-current='page'] {
+      --lcars-tab: var(--lcars-tab-on);
+
+      box-shadow: inset 0 0 0 999px var(--lcars-tab);
+      color: var(--lcars-tab-ink);
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    &:active {
+      filter: brightness(0.85);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--lcars-tab-ink);
+      outline-offset: -6px;
+    }
+  }
+
+  // the number reads 01 to 04, as the watch's own block numbers do
+  [data-part='tab-number'] {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: 12px;
+    letter-spacing: 1px;
+
+    &::before {
+      content: '0';
+    }
+  }
+
+  [data-part='tab-icon'] {
+    display: none;
+  }
+}
+
+// the wide rules sit under body, so they outweigh the shell's own wide rules, which carry a class more
+body {
+  // a sheet opens as a dialog ringed in Chrome Yellow. the ring is an outline, since a short sheet wears
+  // the shell's own drop shadow
+  [data-part='sheet'] {
+    @include wide {
+      border: 0;
+      border-radius: 26px;
+      outline: 3px solid var(--sa-accent);
+    }
+  }
+}

@@ -36,8 +36,13 @@ export function unsavedDistanceUnit(saved: Record<string, unknown>, defaults: Re
   return stepsMode === STEPS_MODE_MILES ? DISTANCE_UNIT_MILES : DISTANCE_UNIT_KM;
 }
 
-/** Sets the Distance Unit row's opening value, wherever on the page it sits. */
-function openOn(items: ClayConfigItem[], unit: number): void {
+/**
+ * Sets the Distance Unit row's opening value, wherever on the page it sits.
+ *
+ * @param items The page's rows, changed in place.
+ * @param unit The unit it opens on.
+ */
+export function openOn(items: ClayConfigItem[], unit: number): void {
   items.forEach((item) => {
     if (item.messageKey === 'HEALTH_DISTANCE_UNIT') {
       item.defaultValue = unit;

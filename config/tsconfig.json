@@ -1,6 +1,7 @@
-// typechecks the face's phone code against the framework's runtime, which it imports from paf/
+// typechecks the face's phone code and its settings model against the framework's runtime, which it
+// imports from paf/. the settings app's pages are Preact, and tsconfig.settings.json checks them
 {
   "extends": "../paf/tsconfig.json",
-  "include": ["../src/pkjs/**/*.ts", "../paf/ts/**/*.d.ts"],
-  "exclude": ["../node_modules", "../targets", "../src/pkjs/clay/builder/**", "../**/*.spec.ts"]
+  "include": ["../src/pkjs/**/*.ts", "../src/settings/model/**/*.ts", "../paf/ts/**/*.d.ts"],
+  "exclude": ["../node_modules", "../targets", "../src/settings/testing/**", "../**/*.spec.ts"]
 }

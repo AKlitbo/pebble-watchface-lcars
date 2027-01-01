@@ -18,7 +18,9 @@
     "test:watch": "vitest --config config/vitest.config.ts",
     "test:coverage": "vitest run --config config/vitest.config.ts --coverage",
     "gen:frames": "node tools/frame-render/pack-frames.ts",
-    "gen:ring-letters": "node tools/ring-letters/pack-ring-letters.ts"
+    "gen:ring-letters": "node tools/ring-letters/pack-ring-letters.ts",
+    "gen:settings-data": "node tools/settings-data/generate-settings-data.ts",
+    "settings:site": "paf tool lcars-stardate settings-site"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

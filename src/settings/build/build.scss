@@ -1,0 +1,326 @@
+@use 'tokens' as *;
+
+// the Build page's own pieces. the skin styles the shell's parts these carry, such as the picture card and
+// the button, so here they only get their layout and a plain look of their own
+
+// the watch fills its card, so a cell on a phone is a finger wide and at least a target tall
+.lb-watch {
+  display: flex;
+  justify-content: center;
+  padding: $space-2 0;
+}
+
+.lb-screen {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  background: #000;
+  image-rendering: pixelated;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  .is-round & {
+    border-radius: 50%;
+  }
+}
+
+.lb-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+
+  &.is-flipped {
+    transform: scaleX(-1);
+  }
+}
+
+.lb-cell {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 1px;
+  }
+
+  // the panel's own picture, laid over the frame's
+  > .lb-layer,
+  > .lb-stand-in {
+    position: absolute;
+    inset: 0;
+  }
+
+  // an open slot covers whatever the frame's shot shows in the cell, with a plus where a panel can go
+  &.is-open {
+    background: #000;
+    box-shadow: inset 0 0 0 1px $accent;
+    cursor: pointer;
+  }
+
+  &.is-waiting {
+    outline: 2px dashed $accent;
+    outline-offset: 1px;
+  }
+
+  &.is-lifted {
+    opacity: 0.35;
+  }
+}
+
+.lb-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: $accent;
+  font-size: $text-large;
+  font-weight: 700;
+}
+
+.lb-landing {
+  position: absolute;
+  box-shadow: inset 0 0 0 2px $accent;
+  background: color-mix(in srgb, $accent 25%, transparent);
+  pointer-events: none;
+
+  &.is-refused {
+    box-shadow: inset 0 0 0 2px $danger-ink;
+    background: color-mix(in srgb, $danger-ink 25%, transparent);
+  }
+}
+
+// a panel with no picture yet shows its tint and emoji
+.lb-stand-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: $text-body;
+}
+
+.lb-empty,
+.lb-hint {
+  @include help;
+
+  margin: $space-2 0;
+}
+
+.lb-warnings {
+  margin-top: $space-2;
+}
+
+.lb-warning {
+  margin: 0 0 $space-2;
+  padding: $space-2 $space-3;
+  border-left: 3px solid $warn;
+  background: $warn-tint;
+  color: $ink;
+  font-size: $text-help;
+  line-height: 1.4;
+}
+
+.lb-warning-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.lb-ghost {
+  position: fixed;
+  z-index: 30;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  image-rendering: pixelated;
+
+  > .lb-layer,
+  > .lb-stand-in {
+    position: absolute;
+    inset: 0;
+  }
+
+  &.is-leaving {
+    opacity: 0.6;
+  }
+}
+
+.lb-ghost-hint {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: $space-1;
+  padding: 2px $space-2;
+  transform: translateX(-50%);
+  background: $card;
+  color: $ink;
+  font-size: $text-small;
+  white-space: nowrap;
+}
+
+// the cards run four across, and five on a round watch where Orbit joins them
+.lb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+  gap: $space-2;
+  margin: $space-2 0;
+}
+
+// a layout card wears the picture card's parts, so it reads as the Look page's cards do: the picture with
+// its name under it, lit by an edge round the picture while picked
+.lb-card {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  min-height: $target;
+  padding: $space-1 2px 6px;
+  text-align: center;
+
+  &[aria-pressed='true'] .lb-card-picture {
+    outline: 3px solid $picked;
+    outline-offset: 2px;
+  }
+}
+
+.lb-card-picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 200 / 228;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+
+  // a round watch's card is a square with its corners outside the screen
+  &.is-round {
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  // the card is cut at the watch's full size and always shows smaller, so it is shrunk smoothly. kept
+  // square, the shrink would drop some of the frame's one pixel lines and double others
+  > .lb-layer {
+    image-rendering: auto;
+  }
+}
+
+.lb-card-name {
+  color: $ink-2;
+  font-size: $text-help;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+
+  [aria-pressed='true'] > & {
+    color: $ink;
+  }
+}
+
+// Clear All rides at the end of the Add Panels bar, drawn shorter than the bar's row so the header keeps
+// the bar's height. a clear strip over and under it keeps the target a full 44 px
+.lb-clear-all {
+  @include secondary-button;
+  @include focus-ring;
+
+  position: relative;
+  min-height: 0;
+  height: 32px;
+  margin: -5px 0 -5px 3px;
+  padding: 0 14px;
+  font-size: 15px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+
+.lb-sheet-picture {
+  position: relative;
+  width: 100%;
+  margin: 0 auto $space-3;
+  background: #000;
+  image-rendering: pixelated;
+
+  > .lb-layer,
+  > .lb-stand-in {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.lb-sheet-note {
+  @include help;
+}
+
+.lb-sheet-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: 1;
+}
+
+.lb-tile-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+
+  > .lb-layer,
+  > .lb-stand-in {
+    position: absolute;
+    inset: 0;
+  }
+
+  &.is-armed {
+    outline: 3px solid $accent;
+    outline-offset: -3px;
+  }
+}
+
+// a preset's tile: the open setup's frame with the preset's panels over it, shrunk to the tile
+.lb-look {
+  position: relative;
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #000;
+
+  &.is-round {
+    border-radius: 50%;
+  }
+
+  // the frame and the panels are full size shots shrunk into a small tile, so they are shrunk smoothly
+  // as a layout card is. kept square, the shrink would drop some one pixel lines and double others
+  .lb-layer {
+    image-rendering: auto;
+  }
+}
+
+.lb-look-panel {
+  position: absolute;
+
+  > .lb-layer,
+  > .lb-stand-in {
+    position: absolute;
+    inset: 0;
+  }
+}

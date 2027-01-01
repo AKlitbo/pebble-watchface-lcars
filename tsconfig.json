@@ -5,8 +5,8 @@
   "files": [],
   "references": [
     { "path": "./config/tsconfig.json" },
-    { "path": "./config/tsconfig.builder.json" },
     { "path": "./config/tsconfig.spec.json" },
-    { "path": "./config/tsconfig.tools.json" }
+    { "path": "./config/tsconfig.tools.json" },
+    { "path": "./config/tsconfig.settings.json" }
   ]
 }

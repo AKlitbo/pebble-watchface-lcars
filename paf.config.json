@@ -3,13 +3,9 @@
     "icons": {
       "sources": "vendor"
     },
-    "thumbnails": {
-      "sets": {
-        "klingon": "resources/thumbnails/klingon",
-        "romulan": "resources/thumbnails/romulan"
-      }
-    },
+    "thumbnails": {},
     "dev": {},
+    "settings": {},
     "code-style": {
       "prettier": true
     }

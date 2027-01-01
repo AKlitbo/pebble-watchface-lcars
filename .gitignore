@@ -25,3 +25,6 @@ Thumbs.db
 # the third-party icon source SVGs and the TheLCARS.com template, which are not ours to share
 # please download the template from https://www.thelcars.com/ and support the creator
 vendor/
+
+# the incremental typecheck records tsc -b leaves beside each config
+config/*.tsbuildinfo
