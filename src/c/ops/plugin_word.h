@@ -20,10 +20,10 @@
 /**
  * @brief The word on a Plugin panel's bar.
  *
- * A reading that cannot show says why, in readings_reason's words, but for a complication with nothing picked
- * in the Pebble app, which says UNASSIGNED as the plugin pages do. Otherwise a complication names its
- * reading, since its instance is often a place, and a plugin panel names its instance, the name the phone
- * writes into the first field, or the reading when it has none.
+ * A reading that cannot show says why, in readings_reason's words, such as UNASSIGNED for a complication with
+ * nothing picked in the Pebble app. Otherwise a complication names its reading, since its instance is often a
+ * place, and a plugin panel names its instance, the name the phone writes into the first field, or the reading
+ * when it has none.
  *
  * @param kind The first field's reading, one of the READINGS_KIND_ values.
  * @param complication Whether the panel follows one of the Pebble app's complications.

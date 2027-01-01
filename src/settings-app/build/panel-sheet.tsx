@@ -1,18 +1,19 @@
 /**
  * The sheet a tapped panel opens: its name and its picture, with Gridlock's foot. A plugin panel or a
  * complication leads with the way into the plugin editor at the full width, then Swap Panel opens the picker in
- * the panel's place and Remove takes it off with Undo on the toast. A complication says which one it follows
- * and where to pick what it shows. On a watch with no heart rate sensor a heart rate panel says what the watch
- * draws in its place, and keeps the pick for a watch that has one.
+ * the panel's place and Remove takes it off with Undo on the toast. The framework's card under the picture says
+ * which complication it follows and where to pick what it shows, or what the plugin editor sets. On a watch with
+ * no heart rate sensor a heart rate panel says what the watch draws in its place, and keeps the pick for a watch
+ * that has one.
  */
 
 import { Sheet } from '../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins/page-state';
-import { complicationIs } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import { FollowsCard, editWords } from '../../../paf/plugins/settings/app/plugins/follows-card/follows-card.tsx';
 import type { PickAt } from '../face';
 import { shapeOf } from '../model/geometry';
-import { PANELS } from '../model/plugins';
+import { LCARS_CONTROLS, PANELS } from '../model/plugins';
 import { hasHeartSensor, needsHeartSensor } from '../model/watch';
 import { useBuild } from './build.tsx';
 import { readoutOf } from './catalogue';
@@ -39,7 +40,6 @@ export function PanelSheet() {
   const drawn = drawnReadout(id, build.platform);
   const swapped = Boolean(readout) && !hasHeartSensor(build.platform) && needsHeartSensor(id) && drawn;
   const shape = readout ? readout.shape : shapeOf(id);
-  const complication = plugin && plugin.complication !== undefined ? plugin.complication : null;
 
   return (
     <Sheet
@@ -58,7 +58,7 @@ export function PanelSheet() {
                 shell.dispatch({ type: 'edit', id: plugin.id as string });
               }}
             >
-              {complication !== null ? 'Edit Complication' : 'Edit This Plugin Panel'}
+              {editWords(plugin)}
             </button>
           )}
           <button type="button" class="lb-sheet-button" data-part="button" onClick={() => build.swapFrom(sheet)}>
@@ -90,19 +90,7 @@ export function PanelSheet() {
       >
         <PanelPicture id={id} look={look} />
       </div>
-      {complication !== null && (
-        <div class="lb-sheet-card">
-          <p class="lb-sheet-line">
-            Follows Complication {complication} · {complicationIs(shell.catalogue, complication)}
-          </p>
-          <p class="lb-sheet-note">Pick what it shows in the Pebble app, under Settings, Plugins, Complications.</p>
-        </div>
-      )}
-      {plugin && complication === null && (
-        <div class="lb-sheet-card">
-          <p class="lb-sheet-line">A plugin panel. Its reading and header text are set in the plugin editor.</p>
-        </div>
-      )}
+      {plugin && <FollowsCard panel={plugin} catalogue={shell.catalogue} controls={LCARS_CONTROLS} />}
       {swapped && drawn && readout && (
         <p class="lb-sheet-note">
           This watch has no heart rate sensor, so it shows {drawn.name} here. A watch with one shows {readout.name}.

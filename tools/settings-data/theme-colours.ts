@@ -3,15 +3,14 @@
  * page paints in exactly what the watch draws in, with nothing copied out of the C by hand.
  *
  * src/c/theme/theme.c only needs pebble.h for GColor and the colour names, and settings_schema.h for the
- * theme count. Both are swapped for small headers written into a folder of their own: the colour names
- * come from src/frames/frame_colours.h, which holds the SDK's values, and the count is read out of the
- * real settings_schema.h. The printer is written from theme.h too, one line for each lookup it declares
+ * theme count. Both are swapped for small headers the framework's host program builds with: the colour
+ * names come from its gcolor.h, which holds the SDK's values, and the count is read out of the real
+ * settings_schema.h. The printer is written from theme.h too, one line for each lookup it declares
  * and each field of CultureColours, so a new role there reaches the table with no edit here.
  */
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { runHostProgram } from '../../paf/tools/c-spec/host-program.ts';
 
 /** The face's root, two folders up from this file. */
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -20,9 +19,8 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const THEME_H = 'src/c/theme/theme.h';
 const THEME_C = 'src/c/theme/theme.c';
 
-/** Where the theme count is kept, and the SDK's colour values. */
+/** Where the theme count is kept. */
 const SCHEMA_H = 'src/c/settings_schema.h';
-const FRAME_COLOURS_H = 'src/frames/frame_colours.h';
 
 /** The charge levels a level lookup is printed at. The watch hears its battery in steps of 10. */
 export const LEVELS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -98,27 +96,10 @@ export function readThemeHeader(text: string): ThemeHeader {
 }
 
 /**
- * The pebble.h the theme code builds against on the computer: GColor as the one byte the SDK keeps it in,
- * and a name for each of the 64 colours, each the SDK's own value from frame_colours.h.
- *
- * @param frameColours frame_colours.h's text.
- * @return The header's text.
+ * The pebble.h the theme code builds against on the computer: the framework's host gcolor.h, which holds
+ * GColor as the one byte the SDK keeps it in and the SDK's value for each of the 64 colours.
  */
-export function pebbleShim(frameColours: string): string {
-  const names = [...frameColours.matchAll(/^#define\s+(GColor\w+)ARGB8\s/gm)].map((match) => match[1]);
-
-  return [
-    '#pragma once',
-    '#include <stdbool.h>',
-    '#include <stdint.h>',
-    '#include "frame_colours.h"',
-    'typedef union { uint8_t argb; } GColor8;',
-    'typedef GColor8 GColor;',
-    'static inline bool gcolor_equal(GColor8 one, GColor8 other) { return one.argb == other.argb; }',
-    ...names.map((name) => `#define ${name} ((GColor8){.argb = ${name}ARGB8})`),
-    '',
-  ].join('\n');
-}
+export const pebbleShim = '#pragma once\n#include "gcolor.h"\n';
 
 /**
  * The settings_schema.h the theme code builds against, holding only the theme count read from the real one.
@@ -218,34 +199,22 @@ export function readPrinted(output: string, header: ThemeHeader): { count: numbe
 }
 
 /**
- * Builds theme.c with the printer in a folder of its own, using the computer's C compiler, and reads back
- * every colour it gives each theme.
+ * Builds theme.c with the printer through the framework's host program, using the computer's C compiler,
+ * and reads back every colour it gives each theme.
  *
  * @return The header's roles, the theme count, and each theme's colours.
  */
 export function buildThemeTable(): ThemeTable {
   const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
   const header = readThemeHeader(read(THEME_H));
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-colours-'));
+  // the stand-ins come first on the path, so theme.c's settings_schema.h is the small one, and src/c stays off it
+  const output = runHostProgram({
+    root: ROOT,
+    files: { 'pebble.h': pebbleShim, 'settings_schema.h': schemaShim(read(SCHEMA_H)), 'print.c': printerSource(header) },
+    sources: ['print.c', THEME_C],
+    includes: ['src/c/theme'],
+    flags: ['-O2'],
+  });
 
-  try {
-    const printer = path.join(dir, 'print');
-
-    fs.writeFileSync(path.join(dir, 'pebble.h'), pebbleShim(read(FRAME_COLOURS_H)));
-    fs.writeFileSync(path.join(dir, 'settings_schema.h'), schemaShim(read(SCHEMA_H)));
-    fs.writeFileSync(path.join(dir, 'print.c'), printerSource(header));
-
-    // the shims come first on the path, so theme.c's settings_schema.h is the small one, and src/c stays off it
-    execFileSync(
-      'cc',
-      ['-std=c11', '-Wall', '-Wextra', '-Werror', '-O2', `-I${dir}`, '-Isrc/c/theme', '-Isrc/frames', path.join(dir, 'print.c'), THEME_C, '-o', printer],
-      { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] }
-    );
-
-    const output = execFileSync(printer, { encoding: 'utf8', maxBuffer: 1 << 22 });
-
-    return { header, ...readPrinted(output, header) };
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+  return { header, ...readPrinted(output, header) };
 }

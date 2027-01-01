@@ -8,9 +8,9 @@
 
 import type { JSX } from 'preact';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
-import { panelView } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import { panelReason, panelView } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelView, ReadingChars, ShownField } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
+import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { PANEL_CHARS } from '../../pkjs/reading-chars';
 import type { LcarsAction, LcarsState } from '../face';
 import type { LcarsChange, LcarsFace } from '../model/doc';
@@ -32,42 +32,6 @@ export const SHAPE_BOX: Record<Shape, { width: number; height: number }> = {
   wide: { width: 143, height: 30 },
   full: { width: 143, height: 61 },
 };
-
-/** What the watch writes on a panel's bar when its plugin is missing, as readings_reason in the framework's readings_panels.c says it. */
-export const NOT_AVAILABLE = 'NOT AVAILABLE';
-
-/** What the watch writes on a complication's bar when the Pebble app has nothing picked for it, as plugin_word.c says it. */
-export const UNASSIGNED = 'UNASSIGNED';
-
-/**
- * Why the watch shows a panel's first field as a dash, as far as the page can tell: a plugin panel whose plugin
- * the phone does not have, or a complication the Pebble app has nothing picked for. A reading still waiting on a
- * permission only the phone knows about, so the page never says it.
- *
- * An empty catalogue reads the same before the phone has answered, in a browser, and on a phone with no plugins
- * at all, so it never gives a reason. Only the last would show one on the watch, and a name there costs less than
- * every panel reading NOT AVAILABLE while the page waits.
- *
- * @param panel The panel.
- * @param catalogue The phone's plugins and complications.
- * @return The bar's words, or null when the reading can show.
- */
-export function dashReason(panel: PanelDef, catalogue: PanelCatalogue): string | null {
-  if (panel.complication !== undefined) {
-    const entry = catalogue.complications.find((each) => each.number === panel.complication);
-
-    return !entry || entry.pick || entry.value ? null : UNASSIGNED;
-  }
-
-  if (!panel.from) {
-    return null;
-  }
-
-  const uuid = String(panel.from.plugin.uuid).toLowerCase();
-  const plugins = catalogue.plugins || [];
-
-  return plugins.length === 0 || plugins.some((plugin) => typeof plugin.uuid === 'string' && plugin.uuid.toLowerCase() === uuid) ? null : NOT_AVAILABLE;
-}
 
 /**
  * The word on a panel's bar, as the watch writes it whatever header the panel names: why its reading is missing,
@@ -211,7 +175,7 @@ export function PluginPicture({ panel, look, place }: { panel: PanelDef; look: L
   const { catalogue } = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
   const layout = look ? look.layout : LAYOUT_STARDATE;
   const shape = shapeOfSize(panel.size);
-  const reason = dashReason(panel, catalogue);
+  const reason = panelReason(panel, catalogue);
   const seen = panelView(panel, catalogue, LCARS_CHARS);
   const view = reason ? dashed(seen) : seen;
   const rowsStyle = panel.style === 'rows';

@@ -9,12 +9,11 @@
  * Day setup is the look they hold, whatever the library says.
  */
 
-import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
-import { LIBRARY_VERSION_DAY, NO_SETUP, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
-import { LABELS_COUNT, SETUP_COUNT, THEME_COUNT, decodeSetup } from './codec';
+import { LIBRARY_VERSION_DAY, NO_SETUP, placeDayLook, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
+import { LABELS_COUNT, THEME_COUNT, decodeSetup } from './codec';
 import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_PICK, DEFAULT_SLOTS, DEFAULT_THEME, LOOK_DEFAULTS } from './defaults';
 import { PIN_KEY } from './doc';
-import type { LcarsFace, SavedSetup } from './doc';
+import type { LcarsFace } from './doc';
 import { ID_COUNT, ID_EMPTY, LAYOUT_COUNT, SLOT_KEYS, STARDATE_GRID, gridFor, isPluginId, layoutOfPick } from './geometry';
 import type { Family, Look, MirrorFamily } from './look';
 import { FAMILY_LAYOUT, MIRROR_KEYS, SETUP_CODES, familyOf, mirrorFamilyOf, sameLook } from './look';
@@ -198,43 +197,11 @@ function withoutPluginPanels(families: Record<Family, number[]>): Record<Family,
 }
 
 /**
- * The setup the day look goes into when no setup holds it: the first empty one, or else the last one
- * with no job.
- *
- * Five setups and two other jobs always leave one with no job, so the last setup is only the answer
- * when every setup holds one.
- *
- * @param setups The setups.
- * @param night The Night setup.
- * @param quiet The Quiet Time setup.
- * @return The setup to use, and whether it held a look the day look goes over.
- */
-function roomFor(setups: (SavedSetup | null)[], night: number, quiet: number): { index: number; over: boolean } {
-  const empty = setups.indexOf(null);
-
-  if (empty >= 0) {
-    return { index: empty, over: false };
-  }
-
-  for (let index = SETUP_COUNT - 1; index >= 0; index--) {
-    if (index !== night && index !== quiet) {
-      return { index, over: true };
-    }
-  }
-
-  return { index: SETUP_COUNT - 1, over: true };
-}
-
-/**
  * Reads LCARS's part of the Doc from the saved settings, converting a Clay page's library on the way.
  *
- * The Day setup is found by comparing each setup with the day look as looks, so a mirror saved as a
- * switch matches one saved in the pick. The first that matches takes Day, and a setup can hold Day and
- * Night at once. A version 2 library keeps its Day setup while that setup still matches. When nothing
- * matches, the day look goes into the first empty setup. A version 2 Day setup with no other job takes
- * the day look in its own place, since the ordinary keys are what the watch is wearing. With every setup
- * full, it goes over the last one with no job, so a saved look is the one thing that can be lost and
- * the watch's day look never is.
+ * placeDayLook finds the Day setup, comparing each setup with the day look as looks, so a mirror saved
+ * as a switch matches one saved in the pick. With every setup full, the day look goes over the last one
+ * with no job, so a saved look is the one thing that can be lost and the watch's day look never is.
  *
  * Night and Quiet Time stay on the setups the library names, and each keeps its code, so the role keys
  * the next save writes are the text the watch already holds.
@@ -246,40 +213,10 @@ export function convert(values: Record<string, unknown>): Converted {
   const keys = readDayKeys(values);
   const raw = readText(values, 'APPEARANCE_SETUPS', '');
   const read = readSetups(raw, readText(values, 'APPEARANCE_NIGHT_SETUP', NO_SETUP), readText(values, 'APPEARANCE_QUIET_SETUP', NO_SETUP), SETUP_CODES);
-  const savedDay = read.day;
-  const setups: (SavedSetup | null)[] = read.setups;
-  const holdsDay = (index: number): boolean => {
-    const setup = index === ROLE_NONE ? null : setups[index];
-
-    return Boolean(setup && sameLook(setup.look, keys.look));
-  };
-  // a library brought back from the role codes was empty, so it never names a Day setup
-  let day = holdsDay(savedDay) ? savedDay : ROLE_NONE;
-  let replaced = ROLE_NONE;
-
-  if (day === ROLE_NONE) {
-    day = setups.findIndex((setup, index) => holdsDay(index));
-  }
-
-  if (day === ROLE_NONE && savedDay !== ROLE_NONE && savedDay !== read.night && savedDay !== read.quiet) {
-    // a version 2 Day setup that went out of step with the ordinary keys, as after a backup that brought
-    // only some of them, takes their look in its own place
-    const kept = setups[savedDay];
-
-    setups[savedDay] = { name: kept ? kept.name : '', look: keys.look };
-    day = savedDay;
-  }
-
-  if (day === ROLE_NONE) {
-    const room = roomFor(setups, read.night, read.quiet);
-
-    setups[room.index] = { name: '', look: keys.look };
-    day = room.index;
-    replaced = room.over ? room.index : ROLE_NONE;
-  }
+  const placed = placeDayLook(read, keys.look, sameLook);
 
   return {
-    face: { setups, day, night: read.night, quiet: read.quiet, families: withoutPluginPanels(keys.families), mirrors: keys.mirrors, rails: keys.rails, library: [], pin: readText(values, PIN_KEY, '0') === '1' },
-    replaced,
+    face: { setups: placed.setups, day: placed.day, night: placed.night, quiet: placed.quiet, families: withoutPluginPanels(keys.families), mirrors: keys.mirrors, rails: keys.rails, library: [], pin: readText(values, PIN_KEY, '0') === '1' },
+    replaced: placed.replaced,
   };
 }

@@ -15,7 +15,6 @@ import { hrvRows } from '../../paf/ts/pkjs/hrv-rows';
 import { LOOK_DEFAULTS } from '../settings-app/model/defaults';
 import type { LookKey } from '../settings-app/model/defaults';
 import { GAUGE_OPTIONS } from '../settings-app/build/readouts';
-import { WEATHER_HELP } from '../settings-app/rules';
 
 /**
  * A section of settings that only one layout has, titled and shown while one of the Layout picks
@@ -365,7 +364,7 @@ const config = buildConfig({
   date: { beats: true, default: '%Y.%m%d' },
   location: { gpsDefault: true },
   clock: { timeZone: true },
-  weather: { description: WEATHER_HELP },
+  weather: {},
   temperature: {},
   wind: {},
   // the watch's own vibration settings buzz when the phone drops, so Bluetooth offers only Vibrate on
@@ -481,20 +480,10 @@ function hrvRowsToHealth(items: ClayConfigItem[]): void {
   }
 }
 
-/** A row with a button under it to one of our plugins' store pages. The settings app draws it, and Clay ignores it. */
-type LinkedItem = ClayConfigItem & { link: { label: string; url: string } };
-
-/** Our plugins' store pages, the same listings the other faces link. */
-const STORE = {
-  weather: 'https://apps.repebble.com/weather-enhanced_f62c8e74dd3c4157abf09a49',
-  calendar: 'https://apps.repebble.com/calendar-ical_22c2e12ca01244bfac7e2660',
-  stocks: 'https://apps.repebble.com/stocks-crypto_aabbca2fe4f441deb2b5ace7',
-};
-
 /**
- * The Calendar and Stocks sections, each with a line naming the panels made for it and a button to our
- * plugin for it, worded as Gridlock's. The page adds where the data comes from, or how to get a plugin,
- * under each marked line.
+ * The Calendar and Stocks sections, each with a line naming the panels made for it, worded as Gridlock's.
+ * The page adds where the data comes from, or how to get a plugin, under each marked line, and a button to
+ * the plugin the kind suggests in plugin-texts.ts.
  */
 const PLUGIN_SECTIONS: ClayConfigItem[] = [
   {
@@ -505,8 +494,7 @@ const PLUGIN_SECTIONS: ClayConfigItem[] = [
         'type': 'text',
         'defaultValue': 'Next Event and Agenda are panels made for your calendar. They show events from a calendar plugin in the Pebble app. Calendar Enhanced + iCal adds your own iCal feeds.',
         'pluginSourceRows': 'calendar',
-        'link': { 'label': 'Get Our Calendar Enhanced + iCal Plugin', 'url': STORE.calendar },
-      } as LinkedItem,
+      },
     ],
   },
   {
@@ -517,8 +505,7 @@ const PLUGIN_SECTIONS: ClayConfigItem[] = [
         'type': 'text',
         'defaultValue': "Stock and Watchlist are panels made for your stocks. They show the first four tickers on a stock plugin's watchlist. Stocks + Crypto adds crypto, market status, and your own API key.",
         'pluginSourceRows': 'stocks',
-        'link': { 'label': 'Get Our Stocks + Crypto Plugin', 'url': STORE.stocks },
-      } as LinkedItem,
+      },
       // the crypto panels read their own kind, so the page puts its notes under this mark. it shows no
       // words of its own, and the page takes it off when there is nothing to say
       { 'type': 'text', 'pluginSourceRows': 'crypto' },
@@ -527,19 +514,13 @@ const PLUGIN_SECTIONS: ClayConfigItem[] = [
 ];
 
 /**
- * Links Weather Enhanced under the Data Source, and puts the Calendar and Stocks sections after
- * Weather Location, so each kind of panel that needs a plugin is set up beside the weather. The settings
- * app's Settings page draws them after Weather.
+ * Puts the Calendar and Stocks sections after Weather Location, so each kind of panel that needs a plugin
+ * is set up beside the weather. The settings app's Settings page draws them after Weather.
  *
  * @param items The page, changed in place.
  */
 function pluginLinks(items: ClayConfigItem[]): void {
-  const source = findRow(items, (item) => item.messageKey === 'WEATHER_PROVIDER');
   const location = items.findIndex((item) => item.type === 'section' && allItems(item.items || []).some((row) => row.messageKey === 'LOCATION_USE_GPS'));
-
-  if (source) {
-    (source.row as LinkedItem).link = { 'label': 'Get Our Weather Enhanced Plugin', 'url': STORE.weather };
-  }
 
   items.splice(location >= 0 ? location + 1 : items.length - 1, 0, ...PLUGIN_SECTIONS);
 }

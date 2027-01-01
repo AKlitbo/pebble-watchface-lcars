@@ -3,12 +3,10 @@
  * opens with, the model, and the app under the shell's store.
  */
 
-import { ShellProvider } from '../../paf/plugins/settings/app/context.tsx';
 import type { Host } from '../../paf/plugins/settings/app/host/host';
-import { startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
+import { drawShell, startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
 import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
-import type { LcarsToast } from './face';
 import { App } from './lcars-app.tsx';
 import { withClayNightSchedule } from './model/convert';
 import type { LcarsChange, LcarsFace } from './model/doc';
@@ -44,21 +42,7 @@ export function startLcars(host: Host, root: HTMLElement): Promise<void> {
       skin: { fonts: [{ family: 'Antonio', asset: 'antonio.woff2', weight: 700 }] },
       keptTypes: KEPT_TYPES,
       model: () => MODEL,
-      draw: (opened) => (
-        <ShellProvider
-          model={MODEL}
-          reduce={reduce}
-          start={() => startState(opened.doc, opened.toast as LcarsToast | null)}
-          host={ruled}
-          platform={opened.platform}
-          page={opened.page}
-          notKept={opened.notKept}
-          assignment={opened.handout}
-          catalogue={opened.catalogue}
-        >
-          <App />
-        </ShellProvider>
-      ),
+      draw: drawShell({ model: MODEL, reduce, start: startState, host: ruled, App }),
     },
     ruled,
     root

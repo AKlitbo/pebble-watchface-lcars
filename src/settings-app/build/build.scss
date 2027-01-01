@@ -347,8 +347,8 @@
   }
 }
 
-// Clear All rides at the end of the Add Panels bar
-.lb-clear-all {
+// the framework's Clear All rides at the end of the Add Panels bar, drawn as the pin is
+.section-action .section-clear-all {
   @include head-button;
 }
 
@@ -391,25 +391,6 @@
 
 .lb-sheet-note {
   @include help;
-}
-
-// a complication's or a plugin panel's line over its help, set in as Gridlock's sheet sets it
-.lb-sheet-card {
-  margin-top: $space-2;
-  padding: $space-2 $space-3;
-  border: 1px solid $line;
-  background: $panel;
-}
-
-.lb-sheet-line {
-  margin: 0;
-  color: $ink;
-  font-size: $text-body;
-  font-weight: 600;
-}
-
-.lb-sheet-card .lb-sheet-note {
-  margin: $space-2 0 0;
 }
 
 // Swap Panel and Remove side by side, under the way into a plugin or complication panel's editor at the full

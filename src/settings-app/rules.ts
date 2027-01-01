@@ -1,8 +1,8 @@
 /**
- * The rules for the Settings page's rows that read more than the row itself: the Distance Unit a wearer never
- * saved, and the Weather section's help.
+ * The rule for the Settings page's Distance Unit row, which reads more than the row itself while a wearer
+ * has never saved one.
  *
- * Each works on the page as the phone folds it, so config.ts stays the one list of rows and keys.
+ * It works on the page as the phone folds it, so config.ts stays the one list of rows and keys.
  */
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
@@ -32,8 +32,3 @@ export function withDistanceUnit(opened: Opened): Opened {
 
   return { ...opened, page };
 }
-
-/** What the Data Source says under it, the same as Gridlock's. */
-export const WEATHER_HELP =
-  "Where the weather comes from. Pebble App: Preferred Source uses the first location in the Pebble app's weather settings. " +
-  'For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Preferred Source.';

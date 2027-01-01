@@ -689,6 +689,21 @@
     border-radius: 18px;
   }
 
+  // the card under a placed panel's picture in its sheet is a square LCARS box, its first line in bold over
+  // the help. the line has no part of its own, so it is found as the card's first paragraph, and the picture
+  // is LCARS's own, which keeps the Setups sheet's cards round
+  .lb-sheet-picture ~ [data-part='card'] {
+    margin-top: $space-2;
+    padding: $space-2 $space-3;
+    border-radius: 0;
+
+    > p:first-child {
+      color: var(--sa-ink);
+      font-size: $text-body;
+      font-weight: 600;
+    }
+  }
+
   // the size tabs are a row of square blocks like the tab bar's, the picked one Chrome Yellow, with the size's
   // span small at the top left. the span has no part of its own, so it is found as the tab's span
   [data-part='palette-sizes'] {

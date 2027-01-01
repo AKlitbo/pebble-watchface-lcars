@@ -8,6 +8,7 @@
  */
 
 import { useEffect } from 'preact/hooks';
+import { ClearAll } from '../../../paf/plugins/settings/app/components/section/clear-all.tsx';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
 import { TilePalette } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
 import type { PaletteTileView } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
@@ -242,11 +243,7 @@ export function AddPanelsSection() {
     <Section
       id="add"
       title="Add Panels"
-      action={
-        <button type="button" class="lb-clear-all" data-part="button" disabled={blank} onClick={() => build.change({ type: 'clearAll', setup: build.open })}>
-          Clear All
-        </button>
-      }
+      action={<ClearAll disabled={blank} onClear={() => build.change({ type: 'clearAll', setup: build.open })} />}
     >
       {palette}
     </Section>

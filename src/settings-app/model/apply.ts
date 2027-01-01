@@ -5,14 +5,14 @@
  * hands back the same part, so the page adds no undo step for it.
  */
 
-import { deletePanel, duplicatePanel, savePanel, savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
+import { savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
 import { SETUP_NOUN, applySetupChange, fullSetupName, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { SetupChange, SetupRules } from '../../../paf/plugins/settings/app/library/setups';
 import { displayName } from '../../../pebble.appinfo.json';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
 import { readoutOf } from '../build/catalogue';
-import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { LABELS_COUNT, SETUP_COUNT, THEME_COUNT, decodeSetup, nameFor } from './codec';
 import { KLINGON_THEME, ROMULAN_THEME } from '../data/theme-colours.g';
 import { DEFAULT_CORE, DEFAULT_GAUGE_LEFT, DEFAULT_GAUGE_RIGHT, DEFAULT_LABELS, DEFAULT_THEME } from './defaults';
@@ -377,7 +377,7 @@ function noteFor(face: LcarsFace, change: LookChange): string | undefined {
       return 'Preset placed';
 
     case 'clearAll':
-      return 'Cleared every panel';
+      return SETUP_NOTES.clearedAll;
 
     default:
       return undefined;
@@ -539,24 +539,6 @@ export function sizeNote(): string {
   return KEEPS_SIZE;
 }
 
-/** A panel with the number the library holds for its id, or none for a panel the library does not hold yet. */
-function withPageNumber(library: readonly LibraryPanel[], panel: LibraryPanel): LibraryPanel {
-  const held = library.find((each) => each.id === panel.id);
-  const kept: LibraryPanel = { ...panel };
-
-  delete kept.number;
-  return held && held.number !== undefined ? { ...kept, number: held.number } : kept;
-}
-
-/**
- * A whole new library with every panel's number as the page holds it. A panel the page already has keeps its
- * number, and one new to it comes in with none, so a number brought in from another library never lands on a
- * number a placed panel holds.
- */
-function keptNumbers(before: readonly LibraryPanel[], after: readonly LibraryPanel[]): LibraryPanel[] {
-  return after.map((panel) => withPageNumber(before, panel));
-}
-
 /** Makes one change to the Plugin panel library or the plugin panels on a setup. */
 function applyPanel(face: LcarsFace, change: PanelChange): Applied {
   switch (change.type) {
@@ -597,69 +579,28 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
 
     case 'takeOff': {
       const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
-      const panel = face.library.find((each) => each.id === change.panel);
+      const off = setup ? PANELS.takeOff(face.library, setup.look.panels, change.panel) : null;
 
-      if (!setup || !panel || !setup.look.panels.some((id) => PANELS.panelOf(face.library, id) === panel)) {
+      if (!setup || !off) {
         return { face };
       }
 
-      const panels = setup.look.panels.map((id) => (PANELS.panelOf(face.library, id) === panel ? ID_EMPTY : id));
-
-      return { face: withLook(face, change.setup, Object.assign(copyLook(setup.look), { panels })), note: SETUP_NOTES.removed(panel.name) };
-    }
-
-    // the cells find their panel by the number the page holds, so a saved panel keeps the library's number
-    // whatever the editor's copy carries. a placed panel keeps its size, as the plugin pages say, and a resized
-    // one comes off the families a setup only keeps for the visit, since a move back would give it cells laid
-    // out for its old size
-    case 'savePanel': {
-      const panel = withPageNumber(face.library, change.panel);
-      const before = face.library.find((each) => each.id === panel.id);
-      const saved = savePanel(face.library, PANELS.layoutIds(face), panel, sizeNote);
-
-      if (!saved.library) {
-        return { face, note: saved.note };
-      }
-
-      const resized = before && before.size !== panel.size ? PANELS.offRemembered(face, panel.id as string) : face;
-
-      return { face: { ...resized, library: saved.library } };
+      return { face: withLook(face, change.setup, Object.assign(copyLook(setup.look), { panels: off.cells })), note: SETUP_NOTES.removed(off.panel.name) };
     }
 
     case 'savePlace': {
-      const save = (part: LcarsFace) => applyPanel(part, { type: 'savePanel', panel: change.panel });
+      const save = (part: LcarsFace) => PANELS.applyLibrary(part, { type: 'savePanel', panel: change.panel }, sizeNote);
       const place = (saved: LcarsFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.cell);
 
       return savePlace(face, save, place, placedLine(change.panel.name, fullSetupName(SETUP_RULES, face, change.setup)));
     }
 
-    // the panel goes off every list while the library still holds its number, so its cells can be found
-    case 'deletePanel': {
-      const deleted = deletePanel(face.library, change.id);
-
-      if (!deleted.library) {
-        return { face };
-      }
-
-      return { face: { ...PANELS.offEverywhere(face, change.id), library: deleted.library as LibraryPanel[] }, note: deleted.note };
-    }
-
-    case 'duplicatePanel': {
-      const copied = duplicatePanel(face.library, change.id);
-
-      return copied.library ? { face: { ...face, library: copied.library }, note: copied.note } : { face, note: copied.note };
-    }
-
-    // a panel the new library leaves out comes off every list first, while its number still finds its cells.
-    // one it brings back at another size comes off the families a setup only keeps for the visit, as a save does
-    case 'library': {
-      const gone = face.library.filter((panel) => panel.id && !change.library.some((each) => each.id === panel.id));
-      const resized = face.library.filter((panel) => panel.id && change.library.some((each) => each.id === panel.id && each.size !== panel.size));
-      const off = gone.reduce((part, panel) => PANELS.offEverywhere(part, panel.id as string), face);
-      const kept = resized.reduce((part, panel) => PANELS.offRemembered(part, panel.id as string), off);
-
-      return { face: { ...kept, library: keptNumbers(face.library, change.library) }, note: change.note };
-    }
+    // a placed panel keeps its size, as the plugin pages say, and every list's cells stay on the panel they name
+    case 'savePanel':
+    case 'deletePanel':
+    case 'duplicatePanel':
+    case 'library':
+      return PANELS.applyLibrary(face, change, sizeNote);
 
     default:
       return { face };

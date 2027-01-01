@@ -26,17 +26,6 @@ void test_word_says_why_a_missing_plugin_has_no_reading(void)
     TEST_ASSERT_EQUAL_STRING("NOT AVAILABLE", result);
 }
 
-/**
- * @brief A complication with nothing picked in the Pebble app says UNASSIGNED, as the plugin pages call it, rather
- * than naming a reading that is not coming.
- */
-void test_word_says_an_empty_complication_is_unassigned(void)
-{
-    const char *result = plugin_word(READINGS_KIND_EMPTY, true, "TEMPERATURE", "");
-
-    TEST_ASSERT_EQUAL_STRING("UNASSIGNED", result);
-}
-
 /** @brief A plugin field with nothing in it yet keeps its name over its dash, since a reading is on its way. */
 void test_word_names_an_empty_plugin_field(void)
 {
@@ -65,7 +54,6 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_word_says_why_a_missing_plugin_has_no_reading);
-    RUN_TEST(test_word_says_an_empty_complication_is_unassigned);
     RUN_TEST(test_word_names_an_empty_plugin_field);
     RUN_TEST(test_word_names_a_complications_reading);
     RUN_TEST(test_word_falls_back_to_the_reading_with_no_name);

@@ -37,18 +37,11 @@ import { TABS } from './plugins/tabs';
 import './plugins/plugins.scss';
 import './skin/skin.scss';
 
-/** What the plugin panels' sharing sheet says. */
-const WORDS = {
-  name: 'Plugin Panels',
-  out: 'Copy this to keep these panels or share them. Import Panels on the Plugins tab brings them in, here or on another phone.',
-  in: 'Paste plugin panels someone exported. They join your panels unplaced, and Undo takes them back out.',
-};
-
 /**
  * The plugin panels' import or export sheet. An import takes only the sizes LCARS draws, at the look controls
  * LCARS leaves out, and leaves the panels unplaced.
  */
-const PanelShare = panelShare<LcarsChange>({ name: NAME, words: WORDS, libraryChange: (library, note) => ({ type: 'library', library, note }) });
+const PanelShare = panelShare<LcarsChange>({ name: NAME, libraryChange: (library, note) => ({ type: 'library', library, note }) });
 
 /**
  * The sheets the app opens by id: the Setups sheet with its sharing, the backup's export, the picker, and the
