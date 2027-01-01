@@ -29,28 +29,19 @@ FrameRuns *frame_runs_create(int16_t width, int16_t height)
     return runs;
 }
 
-/** @brief Frees the blocks and forgets every row. */
-static void empty(FrameRuns *runs)
+void frame_runs_destroy(FrameRuns *runs)
 {
+    if (!runs)
+    {
+        return;
+    }
+
     for (int block = 0; block < runs->block_count; block++)
     {
         free(runs->blocks[block]);
-        runs->blocks[block] = NULL;
     }
 
-    runs->block_count = 0;
-    runs->used = 0;
-    runs->last_length = 0;
-    runs->failed = false;
-}
-
-void frame_runs_destroy(FrameRuns *runs)
-{
-    if (runs)
-    {
-        empty(runs);
-        free(runs);
-    }
+    free(runs);
 }
 
 /** @brief How long the run starting at a column is, up to what one entry can hold. */
@@ -101,11 +92,6 @@ static bool add_block(FrameRuns *runs)
 void frame_runs_add_row(void *out, int row, const uint8_t *indexes)
 {
     FrameRuns *runs = out;
-
-    if (row == 0)
-    {
-        empty(runs);
-    }
 
     if (runs->failed)
     {

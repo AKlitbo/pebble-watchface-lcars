@@ -186,24 +186,37 @@ extern OpsGrid layout_tactical_grids[AREAS_MAX];
 /// the same three on a round watch, placed by layout_round_place_grids
 extern OpsGrid layout_round_tactical_grids[AREAS_MAX];
 
+// a full clock's AM/PM and a full date, measured from the left edge and the first bar of the grid they sit
+// in. on a round watch the date sits 6 rows nearer its bar, which keeps it clear of the strip under
+// Stardate's
+#ifdef PBL_ROUND
+#define FULL_MERIDIEM_X 96
+#define FULL_MERIDIEM_Y 0
+#define FULL_DATE_Y 9
+#else
+#define FULL_MERIDIEM_X 98
+#define FULL_MERIDIEM_Y (-3)
+#define FULL_DATE_Y 15
+#endif
+
 /**
- * @brief Puts round Tactical's clock and date in the cells that hold them, at the size each pick asks for.
+ * @brief Puts the date under its bar in the big banner size, stepping down from Antonio 36 to 24 to fit a
+ * long format.
+ *
+ * @param left The left edge of the grid it sits over, as place_grids put it.
+ * @param y The bar's top row.
+ */
+void layout_place_full_date(int left, int y);
+
+/**
+ * @brief Puts Tactical's clock and date in the cells that hold them, at the size each pick asks for.
+ *
  * Klingon and Romulan Tactical start from this and then recolour both.
  *
  * @param clock_cell The cell the clock fills, or -1.
  * @param date_cell The cell the date fills, or -1.
  */
-void layout_round_place_clock_and_date(int clock_cell, int date_cell);
-
-/**
- * @brief Puts Tactical's clock and date in the cells that hold them, at the size each pick asks for, and
- * Tactical's coordinates on its bottom frame's rail. Klingon and Romulan Tactical start from this and then
- * recolour the clock and the date.
- *
- * @param clock_cell The cell the clock fills, or -1.
- * @param date_cell The cell the date fills, or -1.
- */
-void layout_place_tactical(int clock_cell, int date_cell);
+void layout_place_clock_and_date(int clock_cell, int date_cell);
 
 /**
  * @brief The text slots of the Stardate layout and the Tacticals: the clock and the date where they show,
@@ -232,6 +245,27 @@ void layout_klingon_place_grids(void);
 void layout_romulan_place_grids(void);
 
 // --- The Stacked Clock ---
+
+/** @brief Where a layout's stacked clock sits, with the rail on the left. */
+typedef struct
+{
+    GRect hours;      ///< the hours, in the layout's big font
+    GRect meridiem;   ///< the AM or PM between the two
+    GRect minutes;    ///< the minutes, in the same font
+    GRect beats;      ///< a .beats reading, which stands alone in Antonio 62
+    GRect beats_word; ///< the .BEATS under it
+} StackedClock;
+
+/**
+ * @brief Puts the stacked clock in its boxes: the hours over the minutes with the AM or PM between them, or a
+ * .beats reading alone across the middle with .BEATS under it.
+ *
+ * The minutes take the theme's word colour. On a Klingon or Romulan layout the hours and the AM or PM take
+ * its clock colour too, where the LCARS ones leave both white.
+ *
+ * @param boxes Its boxes.
+ */
+void layout_place_stacked_clock(const StackedClock *boxes);
 
 /**
  * @brief The clock's hours, or the whole reading when it has no colon to split at, as .beats does.
@@ -281,14 +315,6 @@ int layout_cell_bar_y(int cell);
  * @return An OpsId.
  */
 uint8_t layout_pick(int cell);
-
-/**
- * @brief What a Stardate cell is saved as showing. Its four cells each have their own setting.
- *
- * @param cell The cell, 0 to 3.
- * @return An OpsId.
- */
-uint8_t layout_stardate_pick(int cell);
 
 /**
  * @brief Whether Engineering's core is set to a pick.
@@ -346,6 +372,26 @@ uint8_t layout_build_stacked(EngineSlot *out, uint8_t i, bool clock, bool date);
 // what the two cultures draw the same way, in layout_culture.c. their places are in layout_culture.h
 
 /**
+ * @brief Draws LINK or QUIET the Klingon way: a triangle and its word on one of the frame's blocks.
+ *
+ * While the state is on, the triangle is lit in the culture's top colour inside a black outline, and the
+ * word is black. While it is off, the block dims, the triangle is all black, and the word takes the
+ * culture's word colour.
+ *
+ * @param ctx The graphics context.
+ * @param block A box round the block with the rail on the left, holding nothing else of its colour.
+ * @param side Where the block starts on a row, for one that follows a slanted border, or NULL for one that
+ * starts at its box's edge.
+ * @param middle The triangle's middle column with the rail on the left.
+ * @param up True for a triangle pointing up, false for one pointing down.
+ * @param word The word, which the triangle shares its rows with.
+ * @param word_box Where the word goes with the rail on the left, whose middle is on the block.
+ * @param on Whether the state is on.
+ */
+void layout_culture_draw_lamp(GContext *ctx, GRect block, int (*side)(int row), int middle, bool up, const char *word,
+                              GRect word_box, bool on);
+
+/**
  * @brief Draw a LINK or QUIET block at the end of the foot: filled in the theme's block colour with a
  * black word while its state is on, and an outline with a dim word while it is off. Either end can be
  * slanted, with its top shifted toward the right, and the word sits in the middle of the block's slanted
@@ -361,6 +407,58 @@ uint8_t layout_build_stacked(EngineSlot *out, uint8_t i, bool clock, bool date);
  */
 void layout_culture_draw_state(GContext *ctx, GRect box, bool slant_left, bool slant_right, int drop, const char *word,
                                bool on);
+
+/** @brief Where a slat gauge down the left sits. */
+typedef struct
+{
+    GRect word;     ///< its word's place, over the slats
+    GRect reading;  ///< its reading's place, under them
+    int16_t top;    ///< the row its slats start on
+    int16_t bottom; ///< the row they end on
+} SlatGauge;
+
+/** @brief What sets one culture's Transporter and Engineering apart from the other's on emery. */
+typedef struct
+{
+    GRect date;             ///< the date's place beside the crown
+    bool date_tile;         ///< whether the date is centred on a tile, in black, with the latitude centred too, rather than both set against the crown
+    GRect link;             ///< Transporter's LINK block at the foot
+    GRect quiet;            ///< its QUIET block
+    bool foot_slants;       ///< whether LINK's and QUIET's outer ends slant as well as their inner ones
+    uint8_t word_drop;      ///< how far those words sit below the tops of their blocks
+    uint8_t slat_lean;      ///< how many rows a gauge takes to move a pixel toward the face, or 0 for a straight one
+    SlatGauge transporter;  ///< Transporter's gauges, the right one flipped
+    SlatGauge engineering;  ///< Engineering's power core
+    uint8_t engineering_foot_drop; ///< how many rows lower than Transporter's its foot sits
+} SquareCulture;
+
+/**
+ * @brief Draw a culture's foot: the phone link and Quiet Time in blocks at each end of it.
+ *
+ * @param ctx The graphics context.
+ * @param culture What sets the culture apart.
+ * @param drop How many rows lower than Transporter's the layout's foot sits.
+ */
+void layout_culture_draw_foot(GContext *ctx, const SquareCulture *culture, int drop);
+
+/**
+ * @brief Transporter's chrome: the date and the latitude either side of the crown, a slat gauge down each
+ * side, the AM/PM above the colon, and the foot. The frame image carries the rest.
+ *
+ * @param ctx The graphics context.
+ * @param culture What sets the culture apart.
+ */
+void layout_culture_transporter_chrome(GContext *ctx, const SquareCulture *culture);
+
+/**
+ * @brief Engineering's chrome: the date and the latitude either side of the crown, the power core as a slat
+ * gauge down the left, or the right when mirrored, the AM/PM's box, and the foot. The frame image carries the
+ * rest.
+ *
+ * @param ctx The graphics context.
+ * @param culture What sets the culture apart.
+ */
+void layout_culture_engineering_chrome(GContext *ctx, const SquareCulture *culture);
 
 /**
  * @brief Draw the latitude beside the crown, small and in the theme's reading colour. A mirrored frame
@@ -382,22 +480,6 @@ void layout_culture_draw_lat(GContext *ctx, bool centred);
  * @param colour Its colour.
  */
 void layout_culture_draw_date(GContext *ctx, GRect box, GTextAlignment align, GColor colour);
-
-/**
- * @brief Draw a slat gauge: its word over the top, its slats lit from the bottom, and its reading under
- * them.
- *
- * @param ctx The graphics context.
- * @param id The OpsId the gauge is set to.
- * @param word Where its word goes.
- * @param reading Where its reading goes.
- * @param top The row its slats start on.
- * @param bottom The row they end on.
- * @param right Whether it is down the right side, so its slats lean the other way.
- * @param lean How many rows the column takes to move a pixel toward the face, or 0 for a straight column.
- */
-void layout_culture_draw_gauge(GContext *ctx, uint8_t id, GRect word, GRect reading, int top, int bottom, bool right,
-                               int lean);
 
 /**
  * @brief Draw the AM/PM over the clock's colon, in a black tab that breaks the clock shape's top edge,
@@ -460,14 +542,21 @@ void layout_culture_draw_ladder(GContext *ctx, const LadderSpec *ladder);
 void layout_culture_place_clock(GRect time, GRect meridiem);
 
 /**
- * @brief Put the stacked clock in the tall shape: the hours over the minutes with the AM or PM between
- * them, the hours in the theme's clock colour and the minutes in its word colour. A .beats reading stands
- * alone across the middle with .BEATS under it.
+ * @brief Transporter's places: the clock in the wide shape. The AM or PM, the date, the latitude, and the
+ * gauges are drawn with its chrome.
+ *
+ * @param clock_cell Unused, since its clock has its own place.
+ * @param date_cell Unused, since its date is drawn with its chrome.
+ */
+void layout_culture_place_transporter(int clock_cell, int date_cell);
+
+/**
+ * @brief Engineering's places: the stacked clock in the tall shape.
  *
  * @param clock_cell Unused, since the stacked clock has its own place.
  * @param date_cell Unused, since its date is drawn with the chrome.
  */
-void layout_culture_place_stacked_clock(int clock_cell, int date_cell);
+void layout_culture_place_engineering(int clock_cell, int date_cell);
 
 /**
  * @brief The text slots of a layout with the date over the clock: the date, then the clock and the cells
@@ -482,8 +571,8 @@ void layout_culture_place_stacked_clock(int clock_cell, int date_cell);
 uint8_t layout_culture_build_stardate(EngineSlot *out, uint8_t i, bool clock, bool date);
 
 /**
- * @brief Klingon and Romulan Tactical's places: Tactical's clock and date, in the cells that hold them,
- * in the culture's clock and reading colours.
+ * @brief Klingon and Romulan Tactical's places, on either watch: Tactical's clock and date, in the cells that
+ * hold them, in the culture's clock and reading colours.
  *
  * @param clock_cell The cell the clock fills, or -1.
  * @param date_cell The cell the date fills, or -1.

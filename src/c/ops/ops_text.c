@@ -48,6 +48,25 @@ static void no_data(char *out, size_t n)
 }
 
 /**
+ * @brief Write a reading that is never below zero, or the no-reading marker for one that is.
+ *
+ * @param out Output buffer.
+ * @param n Buffer size.
+ * @param value The reading, or below zero for none.
+ * @param format How to write it, with one %d in it.
+ */
+static void write_reading(char *out, size_t n, int value, const char *format)
+{
+    if (value < 0)
+    {
+        no_data(out, n);
+        return;
+    }
+
+    snprintf(out, n, format, value);
+}
+
+/**
  * @brief Write a length of time as "13H 43M".
  *
  * Every duration in the catalogue goes through here, so only a real clock reading ever comes out
@@ -190,14 +209,7 @@ void ops_text_alarm_until(char *out, size_t n)
 
 void ops_text_calories(char *out, size_t n)
 {
-    int kcal = health_store_calories();
-    if (kcal < 0)
-    {
-        no_data(out, n);
-        return;
-    }
-
-    snprintf(out, n, "%d", kcal);
+    write_reading(out, n, health_store_calories(), "%d");
 }
 
 void ops_text_sleep(char *out, size_t n)
@@ -214,14 +226,7 @@ void ops_text_sleep(char *out, size_t n)
 
 void ops_text_active(char *out, size_t n)
 {
-    int minutes = health_store_active_min();
-    if (minutes < 0)
-    {
-        no_data(out, n);
-        return;
-    }
-
-    snprintf(out, n, "%d", minutes);
+    write_reading(out, n, health_store_active_min(), "%d");
 }
 
 // --- moon ---
@@ -498,14 +503,7 @@ static void write_temp(char *out, size_t n, int temp)
 
 void ops_text_humidity(char *out, size_t n)
 {
-    int pct = weather_store_humidity();
-    if (pct < 0)
-    {
-        no_data(out, n);
-        return;
-    }
-
-    snprintf(out, n, "%d%%", pct);
+    write_reading(out, n, weather_store_humidity(), "%d%%");
 }
 
 void ops_text_wind(char *out, size_t n)
@@ -578,14 +576,7 @@ void ops_text_hilo(char *out, size_t n)
 
 void ops_text_precip(char *out, size_t n)
 {
-    int pct = weather_store_precip_chance();
-    if (pct < 0)
-    {
-        no_data(out, n);
-        return;
-    }
-
-    snprintf(out, n, "%d%%", pct);
+    write_reading(out, n, weather_store_precip_chance(), "%d%%");
 }
 
 void ops_text_feels_like(char *out, size_t n)
@@ -595,14 +586,7 @@ void ops_text_feels_like(char *out, size_t n)
 
 void ops_text_pressure(char *out, size_t n)
 {
-    int hpa = weather_store_pressure();
-    if (hpa < 0)
-    {
-        no_data(out, n);
-        return;
-    }
-
-    snprintf(out, n, "%d HPA", hpa);
+    write_reading(out, n, weather_store_pressure(), "%d HPA");
 }
 
 void ops_text_dew_point(char *out, size_t n)

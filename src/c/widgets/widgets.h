@@ -11,6 +11,7 @@
 
 #include "ops/ops.h"
 #include "theme/theme.h"
+#include "ui/fonts.h"
 
 /**
  * @addtogroup watchface-lcars
@@ -45,12 +46,6 @@ typedef struct
  * @param box The area to centre it in.
  */
 void widgets_draw_glyph(GContext *ctx, uint32_t res, GRect box);
-
-/** @brief Load the label font. */
-void widgets_load(void);
-
-/** @brief Free the label font. */
-void widgets_unload(void);
 
 /**
  * @brief Draw the LCARS header bars in the current theme's colours.
@@ -107,7 +102,7 @@ static inline int widgets_lit_cells(int pct, int cells)
  * @param font The word's font.
  * @param right Whether the box starts from the area's right end rather than its left.
  */
-void widgets_draw_word(GContext *ctx, GRect area, const char *text, GFont font, bool right);
+void widgets_draw_word(GContext *ctx, GRect area, const char *text, FontId font, bool right);
 
 /**
  * @brief Draw a word on a block or pill of the rail, lit while its state is on and dark while it is off.
@@ -125,7 +120,7 @@ void widgets_draw_word(GContext *ctx, GRect area, const char *text, GFont font, 
  * @param radius The corners' radius, 0 for a block and half the height for a pill.
  * @param lit Whether the state the box shows is on.
  */
-void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, GFont font, int drop, int radius,
+void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, FontId font, int drop, int radius,
                             bool lit);
 
 /**

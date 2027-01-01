@@ -264,17 +264,20 @@ typedef void (*OpsGlyph)(GContext *ctx, GRect box, GColor color);
  * The two _for hooks are for readouts whose word or glyph moves with the reading, like the sun
  * countdown flipping between DAWN IN and DUSK IN. An entry sets the plain field or the hook,
  * never both. A glyph drawn in code takes the place of both icon fields.
+ *
+ * The small fields sit together at the end, which keeps a row to 24 bytes on the watch.
  */
 typedef struct
 {
     const char *label;                      ///< Fixed holder-box word, or NULL when label_for supplies it
     const char *(*label_for)(void);         ///< Word that moves with the reading, or NULL
-    uint32_t    icon;                       ///< Fixed resource id, 0 for no glyph
     uint32_t  (*icon_for)(void);            ///< Glyph that moves with the reading, or NULL
     OpsGlyph    glyph;                      ///< Glyph drawn in code, or NULL for one from a resource or none
     void      (*text)(char *out, size_t n); ///< Value formatter, or NULL to leave the slot blank
-    OpsShape    shape;                      ///< How much of the grid it fills. Anything past one slot is drawn by the face, not the table
-    bool        bare;                       ///< Draws no bar of its own, as the clock has none
+    uint16_t    icon;                       ///< Fixed resource id, 0 for no glyph
+    uint8_t     source;                     ///< The AnimSource whose news blinks its bar, and whose feed it needs, or 0 for none
+    uint8_t     shape : 2;                  ///< An OpsShape, how much of the grid it fills. Anything past one slot is drawn by the face, not the table
+    uint8_t     bare : 1;                   ///< Draws no bar of its own, as the clock has none
 } OpsReadout;
 
 /**

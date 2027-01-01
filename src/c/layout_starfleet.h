@@ -15,11 +15,6 @@
 
 // --- Text Slots ---
 #define SLOT_TIME GRect(53, 92, 142, 74)       // centred time box (Antonio 62)
-// the date and its fallbacks under the STARDATE bar, the same places a Tactical date takes under its bar
-#define SLOT_BANNER TACTICAL_DATE(STARDATE_BAR_Y)         // Antonio 36
-#define SLOT_BANNER_SM TACTICAL_DATE_SM(STARDATE_BAR_Y)   // a wide date, Antonio 32
-#define SLOT_BANNER_XS TACTICAL_DATE_XS(STARDATE_BAR_Y)   // a wider date, Antonio 28
-#define SLOT_BANNER_XXS TACTICAL_DATE_XXS(STARDATE_BAR_Y) // the widest, fits the .beats formats, Antonio 24
 #define SLOT_MERIDIEM GRect(150, 95, 45, 14)   // AM/PM top-right of clock and right-aligned (Antonio 10)
 
 // the two columns and the two rows they each hold. the rail block's edge, the gap between the two
@@ -67,30 +62,11 @@
 #define TACTICAL_ROW_BOTTOM 166  // the bottom frame's grid, rows 166 to 228, where the Stardate layout's sits
 #define TACTICAL_ROW_H      31   // one grid row, its bar and its reading
 
-// the clock and the date as panels, measured from the first bar of the grid they sit in. the
-// clock's digits sit 8 rows into their box, so these put them on rows 2 to 57 of the grid. in the
-// top grid that leaves room under them for Voyager's frost line on rows 64 to 66. the date keeps the
-// Stardate layout's place 15 rows under its bar, and its smaller fallbacks step down with it
-#define TACTICAL_TIME(y)      GRect(53, (y) - 6, 142, 74)
-#define TACTICAL_MERIDIEM(y)  GRect(150, (y) - 3, 45, 14)
-#define TACTICAL_DATE(y)      GRect(53, (y) + 15, 142, 44)
-#define TACTICAL_DATE_SM(y)   GRect(53, (y) + 18, 142, 43)
-#define TACTICAL_DATE_XS(y)   GRect(53, (y) + 20, 142, 42)
-#define TACTICAL_DATE_XXS(y)  GRect(53, (y) + 22, 142, 40)
-
 // the coordinates sit on the bottom frame's two lower rail blocks, rows 176 to 200 and 203 to 226,
 // right-aligned like the Stardate layout's. Antonio 12's digits sit 2 rows into their box, so these
 // centre them in each block
 #define TACTICAL_LAT GRect(0, 181, 43, 22)
 #define TACTICAL_LON GRect(0, 208, 43, 22)
-
-// the compact clock and date fill a row a grid wide, measured from that row's bar. the clock has no
-// bar, so Antonio 32 has the whole row, and its AM/PM sits top right as on the full one. the date
-// sits under its STARDATE bar like any reading, a row's width and centred, stepping down through
-// Antonio 14 and 12 for a long format
-#define TACTICAL_TIME_COMPACT(y)      GRect(53, (y) - 3, 142, 36)
-#define TACTICAL_MERIDIEM_COMPACT(y)  GRect(150, (y) - 1, 45, 14)
-#define TACTICAL_DATE_COMPACT(y, dy)  GRect(55, (y) + 11 + (dy), 140, 18)
 
 // the pills run rows 88 to 110 and 119 to 141, from x=2 to the rail's edge, and light for the phone
 // link and Quiet Time in place of the glyphs the Stardate layout draws. Antonio 12's capitals are 10

@@ -451,6 +451,15 @@ const config = buildConfig({
         { 'label': 'Right', 'value': 1 },
       ],
     },
+    {
+      'type': 'toggle',
+      'messageKey': 'APPEARANCE_CLOCK_MESH',
+      'label': 'Clock Mesh',
+      'description': 'Shows the pattern of lines behind the clock on the Klingon and Romulan layouts.',
+      'defaultValue': true,
+      // Tactical and Orbit have no mesh behind their clocks
+      'visibleWhen': { 'key': 'APPEARANCE_LAYOUT', 'in': [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] },
+    },
   ],
   layoutSections: [
     // Klingon Stardate and Romulan Stardate share the Stardate layout's settings, its Mirrored switch

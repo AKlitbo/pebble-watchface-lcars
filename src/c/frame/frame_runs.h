@@ -60,8 +60,7 @@ FrameRuns *frame_runs_create(int16_t width, int16_t height);
 void frame_runs_destroy(FrameRuns *runs);
 
 /**
- * @brief Packs one row. Rows go in from the top, and row 0 starts the frame again from empty, which is
- * how the rasterizer redraws a frame that came out with too many colours.
+ * @brief Packs one row. Rows go in once each, from the top.
  *
  * A row the same as the one above it shares its runs. It has the shape of the rasterizer's row callback.
  *

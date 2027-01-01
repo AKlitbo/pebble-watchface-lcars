@@ -63,12 +63,6 @@ static bool s_phone_live;
 static bool s_stock_live;
 static bool s_crypto_live;
 
-/** @brief Whether a panel that shows the calendar is placed. */
-static bool calendar_shown(void)
-{
-    return stardate_ops_placed(OPS_FULL_AGENDA) || stardate_ops_placed(OPS_WIDE_EVENT) || stardate_ops_placed(OPS_TALL_EVENT);
-}
-
 /** @brief Whether a panel that shows what is playing is placed. */
 static bool music_shown(void)
 {
@@ -79,20 +73,6 @@ static bool music_shown(void)
 static bool phone_shown(void)
 {
     return stardate_ops_placed(OPS_PHONE_BATTERY) || stardate_gauge_placed(OPS_PHONE_BATTERY);
-}
-
-/** @brief Whether a panel that shows the stock watchlist is placed. */
-static bool stock_shown(void)
-{
-    return stardate_ops_placed(OPS_STOCK) || stardate_ops_placed(OPS_TALL_STOCK) ||
-           stardate_ops_placed(OPS_WIDE_STOCK) || stardate_ops_placed(OPS_FULL_STOCK);
-}
-
-/** @brief Whether a panel that shows the crypto pairs is placed. */
-static bool crypto_shown(void)
-{
-    return stardate_ops_placed(OPS_CRYPTO) || stardate_ops_placed(OPS_TALL_CRYPTO) ||
-           stardate_ops_placed(OPS_WIDE_CRYPTO) || stardate_ops_placed(OPS_FULL_CRYPTO);
 }
 
 /**
@@ -119,7 +99,7 @@ static void apply_phone_feeds(bool first)
         return;
     }
 
-    bool calendar_live = calendar_shown();
+    bool calendar_live = stardate_source_placed(ANIM_SOURCE_CALENDAR);
     if (first || calendar_live != s_calendar_live)
     {
         s_calendar_live = calendar_live;
@@ -141,7 +121,7 @@ static void apply_phone_feeds(bool first)
         phone_store_init((PhoneConfig){.live = phone_live}, NULL);
     }
 
-    bool stock_live = stock_shown();
+    bool stock_live = stardate_source_placed(ANIM_SOURCE_STOCKS);
     if (first || stock_live != s_stock_live)
     {
         s_stock_live = stock_live;
@@ -149,7 +129,7 @@ static void apply_phone_feeds(bool first)
                                        .persist_key = STOCK_STORE_KEY}, NULL);
     }
 
-    bool crypto_live = crypto_shown();
+    bool crypto_live = stardate_source_placed(ANIM_SOURCE_CRYPTO);
     if (first || crypto_live != s_crypto_live)
     {
         s_crypto_live = crypto_live;

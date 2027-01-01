@@ -149,6 +149,14 @@ bool stardate_gauge_shows(uint8_t id);
 bool stardate_ops_placed(uint8_t id);
 
 /**
+ * @brief Whether any look the watch can wear shows a panel that reads from a source, the same way.
+ *
+ * @param source The AnimSource, such as ANIM_SOURCE_CALENDAR for the panels that show the calendar.
+ * @return True when any of them shows one.
+ */
+bool stardate_source_placed(uint8_t source);
+
+/**
  * @brief Whether a rail gauge of any look the watch can wear is set to a pick, the same way.
  *
  * @param id The OpsId.
@@ -211,15 +219,6 @@ uint8_t stardate_clock_changed(AnimClockBox boxes[ANIM_CLOCK_BOXES], bool measur
  * @return The colour as an argb value, or 0 when no frame is drawn there.
  */
 uint8_t stardate_frame_colour(int x, int y);
-
-/**
- * @brief The colour a word takes on one of the frame's blocks, going by the frame's colour under the
- * middle of its box.
- *
- * @param box The word's box on the screen.
- * @return Black, or white on a dark block.
- */
-GColor stardate_ink_over(GRect box);
 
 /**
  * @brief The theme's accent: the bars' end cap colour on a Starfleet layout, or the mark colour on a

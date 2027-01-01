@@ -13,6 +13,7 @@
 
 #include "draw/fonts.h"
 #include "draw/ring_words.h"
+#include "draw/text.h"
 #include "settings_schema.h"
 #include "ui/readouts.h"
 #include "theme/theme.h"
@@ -99,12 +100,6 @@ void layout_round_place_grids(void)
     }
 
     layout_place_column(&s_engineering_grid, ROUND_ENGINEERING_COL, ROUND_ENGINEERING_COL + ROUND_BAR_W);
-
-    // the middle two rows step out toward whichever side the rim is on
-    int step = lcars_rail_right() ? -ROUND_ENGINEERING_STEP : ROUND_ENGINEERING_STEP;
-
-    s_engineering_grid.row_step[2] = step;
-    s_engineering_grid.row_step[3] = step;
 }
 
 // --- Rail Blocks ---
@@ -132,12 +127,11 @@ static void draw_state_block(GContext *ctx, GRect block, const char *word, bool 
         graphics_draw_rect(ctx, layout_on_rail(outline));
     }
 
-    GRect room = GRect(block.origin.x, block.origin.y + ROUND_BLOCK_WORD_DROP, block.size.w - ROUND_BLOCK_WORD_GAP,
-                       block.size.h);
+    GRect room = layout_on_rail(GRect(block.origin.x, block.origin.y + ROUND_BLOCK_WORD_DROP,
+                                      block.size.w - ROUND_BLOCK_WORD_GAP, block.size.h));
 
-    graphics_context_set_text_color(ctx, on ? stardate_ink_over(layout_on_rail(room)) : GColorDarkGray);
-    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_12), layout_on_rail(room), GTextOverflowModeFill,
-                       lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
+    text_put(ctx, word, FONT_ANTONIO_12, room, lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight,
+             on ? GColorBlack : GColorDarkGray);
 }
 
 /** @brief Puts the coordinates on the far rail, set against its inner edge. */
@@ -309,11 +303,9 @@ static void transporter_chrome(GContext *ctx)
     snprintf(title, sizeof(title), "STARDATE %s", date);
 
     GRect bar = ROUND_TRANSPORTER_DATE;
-    GFont font = fonts_get(FONT_ANTONIO_12);
-    int width = graphics_text_layout_get_content_size(title, font, GRect(0, 0, 200, 20), GTextOverflowModeFill,
-                                                      GTextAlignmentLeft).w;
+    int width = text_width(title, FONT_ANTONIO_12, 20);
 
-    widgets_draw_word(ctx, bar, title, width + 6 <= bar.size.w ? font : fonts_get(FONT_ANTONIO_10), true);
+    widgets_draw_word(ctx, bar, title, width + 6 <= bar.size.w ? FONT_ANTONIO_12 : FONT_ANTONIO_10, true);
 
     readout_meridiem(meridiem, sizeof(meridiem));
 
@@ -360,23 +352,6 @@ static void tactical_chrome(GContext *ctx)
 }
 
 /**
- * @brief Puts a full date under its bar, stepping down for a long format the way emery's does. It sits 6
- * rows nearer its bar than emery's, which keeps it clear of the strip under Stardate's.
- */
-static void place_full_date(int x, int y)
-{
-    static const FontId fonts[4] = {FONT_ANTONIO_36, FONT_ANTONIO_32, FONT_ANTONIO_28, FONT_ANTONIO_24};
-    const GRect dates[4] = {
-        with_grid(GRect(x + 1, y + 9, 142, 44), x),
-        with_grid(GRect(x + 1, y + 12, 142, 43), x),
-        with_grid(GRect(x + 1, y + 14, 142, 42), x),
-        with_grid(GRect(x + 1, y + 16, 142, 40), x),
-    };
-
-    layout_set_date(fonts, dates);
-}
-
-/**
  * @brief Stardate's places.
  *
  * @param clock_cell Unused, since its clock has its own place.
@@ -386,53 +361,8 @@ static void place_stardate(int clock_cell, int date_cell)
 {
     layout_set_clock(with_grid(ROUND_STARDATE_TIME, ROUND_STARDATE_X), FONT_ANTONIO_62,
                      with_grid(ROUND_STARDATE_MERIDIEM, ROUND_STARDATE_X));
-    place_full_date(ROUND_STARDATE_X, ROUND_STARDATE_BAR_Y);
+    layout_place_full_date(s_stardate_grid.col_x[0], ROUND_STARDATE_BAR_Y);
     place_coordinates(ROUND_STARDATE_LAT, ROUND_STARDATE_LON);
-}
-
-void layout_round_place_clock_and_date(int clock_cell, int date_cell)
-{
-    int x = ROUND_TACTICAL_X;
-
-    // each box sits where emery's does from the first bar of its row
-    if (clock_cell >= 0)
-    {
-        int y = layout_cell_bar_y(clock_cell);
-
-        if (layout_pick(clock_cell) == OPS_CLOCK_COMPACT)
-        {
-            layout_set_clock(with_grid(GRect(x + 1, y - 3, 142, 36), x), FONT_ANTONIO_32,
-                             with_grid(GRect(x + 98, y - 1, 45, 14), x));
-        }
-        else
-        {
-            layout_set_clock(with_grid(GRect(x + 1, y - 6, 142, 74), x), FONT_ANTONIO_62,
-                             with_grid(GRect(x + 96, y, 45, 14), x));
-        }
-    }
-
-    if (date_cell >= 0)
-    {
-        int y = layout_cell_bar_y(date_cell);
-
-        if (layout_pick(date_cell) == OPS_STARDATE_COMPACT)
-        {
-            // the same three steps down a reading takes. the fourth's place is zero-sized, which skips it
-            static const FontId compact_fonts[4] = {FONT_ANTONIO_16, FONT_ANTONIO_14, FONT_ANTONIO_12, FONT_ANTONIO_12};
-            const GRect dates[4] = {
-                with_grid(GRect(x + 3, y + 11, 140, 18), x),
-                with_grid(GRect(x + 3, y + 11 + OPS_DY_FB, 140, 18), x),
-                with_grid(GRect(x + 3, y + 11 + OPS_DY_FB2, 140, 18), x),
-                GRectZero,
-            };
-
-            layout_set_date(compact_fonts, dates);
-        }
-        else
-        {
-            place_full_date(x, y);
-        }
-    }
 }
 
 /**
@@ -444,7 +374,7 @@ void layout_round_place_clock_and_date(int clock_cell, int date_cell)
  */
 static void place_tactical(int clock_cell, int date_cell)
 {
-    layout_round_place_clock_and_date(clock_cell, date_cell);
+    layout_place_clock_and_date(clock_cell, date_cell);
     place_coordinates(ROUND_TACTICAL_LAT, ROUND_TACTICAL_LON);
 }
 
@@ -465,22 +395,12 @@ static uint8_t build_framed(EngineSlot *out, uint8_t i, bool clock, bool date)
  */
 static void place_engineering(int clock_cell, int date_cell)
 {
-    layout_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_12;
-    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    static const StackedClock boxes = {
+        .hours = ROUND_ENGINEERING_HOURS, .meridiem = ROUND_ENGINEERING_MERIDIEM, .minutes = ROUND_ENGINEERING_MINUTES,
+        .beats = ROUND_ENGINEERING_BEATS, .beats_word = ROUND_ENGINEERING_BEATS_WORD,
+    };
 
-    if (layout_clock_is_beats())
-    {
-        layout_set_clock(layout_on_rail(ROUND_ENGINEERING_BEATS), FONT_ANTONIO_62,
-                         layout_on_rail(ROUND_ENGINEERING_BEATS_WORD));
-    }
-    else
-    {
-        layout_set_clock(layout_on_rail(ROUND_ENGINEERING_HOURS), FONT_ANTONIO_100,
-                         layout_on_rail(ROUND_ENGINEERING_MERIDIEM));
-    }
-
-    layout_zones[ZONE_MINUTES].rect = layout_on_rail(ROUND_ENGINEERING_MINUTES);
-    layout_zones[ZONE_MINUTES].color = label_color_for_theme(stardate_active_theme());
+    layout_place_stacked_clock(&boxes);
 }
 
 /**
@@ -491,13 +411,13 @@ static void place_engineering(int clock_cell, int date_cell)
  */
 static void place_transporter(int clock_cell, int date_cell)
 {
-    layout_zones[ZONE_MERIDIEM].color = stardate_ink_over(ROUND_TRANSPORTER_MERIDIEM);
+    layout_zones[ZONE_MERIDIEM].color = GColorBlack;
     layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
     layout_set_clock(ROUND_TRANSPORTER_TIME, FONT_ANTONIO_62, ROUND_TRANSPORTER_MERIDIEM);
 }
 
 const LayoutSpec layout_round_stardate = {
-    .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick,
+    .grids = &s_stardate_grid, .areas = 1, .pick = lcars_slot_stardate,
     .chrome = stardate_chrome, .place = place_stardate, .build = build_framed,
 };
 

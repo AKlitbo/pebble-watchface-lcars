@@ -14,6 +14,7 @@
 #include "layout.h"
 #include "settings_schema.h"
 #include "draw/fonts.h"
+#include "draw/text.h"
 #include "ops/ops.h"
 #include "ops/ops_quotes.h"
 #include "ops/ops_text.h"
@@ -285,13 +286,6 @@ static void draw_tiles_in(GContext *ctx, int x0, int y, int span, int segments, 
     }
 }
 
-/** @brief Draw text in a box in one colour. */
-static void put_text(GContext *ctx, const char *text, FontId font, GRect box, GTextAlignment align, GColor color)
-{
-    graphics_context_set_text_color(ctx, color);
-    graphics_draw_text(ctx, text, fonts_get(font), box, GTextOverflowModeFill, align, NULL);
-}
-
 /**
  * @brief Whether the layout draws in colours made for a culture's own theme, rather than ones the theme
  * brings from the LCARS layouts. The Klingon theme has them on the Romulan layouts too.
@@ -371,12 +365,10 @@ static GColor past_hours(uint8_t theme)
 }
 
 /** @brief How wide a line of text draws in a font. */
-static int text_width(const char *text, FontId font)
+static int line_width(const char *text, FontId font)
 {
-    // the box is tall enough for the biggest font a panel draws, since a line that does not fit the
-    // box's height measures as nothing
-    return graphics_text_layout_get_content_size(text, fonts_get(font), GRect(0, 0, 200, 40), GTextOverflowModeFill,
-                                                 GTextAlignmentLeft).w;
+    // the box is tall enough for the biggest font a panel draws, and for a long title to wrap in
+    return text_width(text, font, 40);
 }
 
 /**
@@ -392,7 +384,7 @@ static FontId fit_from(const char *text, int width, const FontId *sizes, int cou
 {
     for (int i = 0; i < count - 1; i++)
     {
-        if (text_width(text, sizes[i]) <= width)
+        if (line_width(text, sizes[i]) <= width)
         {
             return sizes[i];
         }
@@ -481,9 +473,9 @@ static void stat_row(GContext *ctx, GRect body, int row, const char *label, cons
     int y = body.origin.y - TEXT_LIFT + row * STATS_ROW_H;
     int w = body.size.w - STATS_X;
 
-    put_text(ctx, label, FONT_ANTONIO_10, GRect(x, y + STATS_LABEL_DROP, w, 14), GTextAlignmentLeft, label_color);
+    text_put(ctx, label, FONT_ANTONIO_10, GRect(x, y + STATS_LABEL_DROP, w, 14), GTextAlignmentLeft, label_color);
     // Antonio 12 rather than 14, since four lines of the bigger size touch at this spacing
-    put_text(ctx, value, FONT_ANTONIO_12, GRect(x, y + 1, w - VALUE_RIGHT, 16), GTextAlignmentRight, reading_colour());
+    text_put(ctx, value, FONT_ANTONIO_12, GRect(x, y + 1, w - VALUE_RIGHT, 16), GTextAlignmentRight, reading_colour());
 }
 
 /** @brief Write a number, or two dashes for no reading. */
@@ -539,9 +531,9 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
     ops_text_sunset(set, sizeof(set));
 
     int text_y = body.origin.y - TEXT_LIFT;
-    put_text(ctx, rise, FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, SUN_TEXT_W, 18), GTextAlignmentLeft,
+    text_put(ctx, rise, FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, SUN_TEXT_W, 18), GTextAlignmentLeft,
              reading_colour());
-    put_text(ctx, set, FONT_ANTONIO_16, GRect(body.origin.x + body.size.w - WIDE_RIGHT - SUN_TEXT_W, text_y, SUN_TEXT_W, 18),
+    text_put(ctx, set, FONT_ANTONIO_16, GRect(body.origin.x + body.size.w - WIDE_RIGHT - SUN_TEXT_W, text_y, SUN_TEXT_W, 18),
              GTextAlignmentRight, reading_colour());
 
     GColor lit_color;
@@ -551,11 +543,8 @@ static void draw_daylight(GContext *ctx, GRect body, uint8_t theme)
     // the bar is centred in the room between the two times as drawn, not in the body, so it keeps an
     // even gap either side whichever of the two is the wider
     int bar_w = SUN_SEGMENTS * (SUN_SEG_W + 1) - 1;
-    GRect measure = GRect(0, 0, 200, 20);
-    int rise_w = graphics_text_layout_get_content_size(rise, fonts_get(FONT_ANTONIO_16), measure, GTextOverflowModeFill,
-                                                       GTextAlignmentLeft).w;
-    int set_w = graphics_text_layout_get_content_size(set, fonts_get(FONT_ANTONIO_16), measure, GTextOverflowModeFill,
-                                                      GTextAlignmentLeft).w;
+    int rise_w = text_width(rise, FONT_ANTONIO_16, 20);
+    int set_w = text_width(set, FONT_ANTONIO_16, 20);
     int rise_right = body.origin.x + 3 + rise_w;
     int set_left = body.origin.x + body.size.w - WIDE_RIGHT - set_w;
     // the measured widths take in each glyph's side spacing, which leaves more empty room after the
@@ -693,11 +682,21 @@ static void draw_segment_bar(GContext *ctx, GRect body, uint8_t theme, const cha
 {
     int x0 = body.origin.x + body.size.w - WIDE_RIGHT - (PROGRESS_SPAN - 1);
     int text_w = x0 - body.origin.x - 3 - 4;
-    put_text(ctx, text, fit_font(text, text_w), GRect(body.origin.x + 3, body.origin.y - TEXT_LIFT, text_w, 18),
+    text_put(ctx, text, fit_font(text, text_w), GRect(body.origin.x + 3, body.origin.y - TEXT_LIFT, text_w, 18),
              GTextAlignmentLeft, reading_colour());
 
     draw_segments(ctx, x0, body.origin.y + 4, PROGRESS_SPAN, theme, segments, lit);
 }
+
+// each run of progress panels follows OpsPeriod, so a panel's place in its run is its period
+_Static_assert(OPS_WIDE_DAY_PROGRESS - OPS_WIDE_HOUR_PROGRESS == OPS_PERIOD_DAY &&
+                   OPS_WIDE_WEEK_PROGRESS - OPS_WIDE_HOUR_PROGRESS == OPS_PERIOD_WEEK &&
+                   OPS_WIDE_YEAR_PROGRESS - OPS_WIDE_HOUR_PROGRESS == OPS_PERIOD_YEAR,
+               "the wide progress panels have to follow OpsPeriod");
+_Static_assert(OPS_TALL_DAY_PROGRESS - OPS_TALL_HOUR_PROGRESS == OPS_PERIOD_DAY &&
+                   OPS_TALL_WEEK_PROGRESS - OPS_TALL_HOUR_PROGRESS == OPS_PERIOD_WEEK &&
+                   OPS_TALL_YEAR_PROGRESS - OPS_TALL_HOUR_PROGRESS == OPS_PERIOD_YEAR,
+               "the tall progress panels have to follow OpsPeriod");
 
 /**
  * @brief The percent on the left, and a segmented bar with a segment for each of the period's own
@@ -711,10 +710,12 @@ static void draw_segment_bar(GContext *ctx, GRect body, uint8_t theme, const cha
  * @param body The panel's body.
  * @param theme The active theme.
  * @param period Which period.
- * @param segments How many segments, such as 12 for the five minute steps of an hour.
  */
-static void draw_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeriod period, int segments)
+static void draw_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeriod period)
 {
+    // each bar takes its period's own units: five minutes, an hour, a day, and a month
+    static const uint8_t units[] = {12, 24, 7, 12};
+    int segments = units[period];
     int pct = ops_progress_pct(period);
 
     char text[8];
@@ -728,6 +729,19 @@ static void draw_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeriod pe
 #define BEATS_SEGMENTS 10 ///< The beat bar's segments, a hundred beats each
 
 /**
+ * @brief How many steps of the UV scale the index reaches. No reading yet lights nothing, and anything past
+ * the scale fills it.
+ *
+ * @return The steps, 0 to UV_SEGMENTS.
+ */
+static int uv_steps(void)
+{
+    int uv = weather_store_uv();
+
+    return uv < 0 ? 0 : (uv > UV_SEGMENTS ? UV_SEGMENTS : uv);
+}
+
+/**
  * @brief The UV index and its risk on the left, and a bar with a segment for each step up to 11+.
  *
  * @param ctx The graphics context.
@@ -739,10 +753,7 @@ static void draw_uv(GContext *ctx, GRect body, uint8_t theme)
     char text[16];
     ops_text_uv(text, sizeof(text));
 
-    // no reading yet lights nothing, and anything past the scale fills it
-    int uv = weather_store_uv();
-    int steps = uv < 0 ? 0 : (uv > UV_SEGMENTS ? UV_SEGMENTS : uv);
-    draw_segment_bar(ctx, body, theme, text, UV_SEGMENTS, steps * 100);
+    draw_segment_bar(ctx, body, theme, text, UV_SEGMENTS, uv_steps() * 100);
 }
 
 /**
@@ -789,18 +800,18 @@ static void draw_noted_bar(GContext *ctx, GRect body, uint8_t theme, const char 
     int text_x = body.origin.x + 3;
     int text_y = body.origin.y - TEXT_LIFT;
     int room = x0 - 4 - text_x;
-    int note_w = note[0] != '\0' ? text_width(note, FONT_ANTONIO_12) : 0;
+    int note_w = note[0] != '\0' ? line_width(note, FONT_ANTONIO_12) : 0;
 
     int text_w = note_w > 0 ? room - note_w - NOTE_GAP : room;
     FontId font = fit_font(text, text_w);
-    put_text(ctx, text, font, GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, reading_colour());
+    text_put(ctx, text, font, GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, reading_colour());
 
     if (note_w > 0)
     {
         // the note follows the reading as drawn, so a short reading keeps the two together
-        int drawn_w = text_width(text, font);
+        int drawn_w = line_width(text, font);
         int note_x = text_x + (drawn_w < text_w ? drawn_w : text_w) + NOTE_GAP;
-        put_text(ctx, note, FONT_ANTONIO_12, GRect(note_x, text_y + NOTE_DROP, note_w + 2, 16), GTextAlignmentLeft,
+        text_put(ctx, note, FONT_ANTONIO_12, GRect(note_x, text_y + NOTE_DROP, note_w + 2, 16), GTextAlignmentLeft,
                  label_colour(theme));
     }
 
@@ -1012,7 +1023,7 @@ static void draw_weekdays(GContext *ctx, const OpsGrid *grid, int slot, uint8_t 
         bool is_today = place == today;
 
         char letter[2] = {weekday_short(wday)[0], '\0'};
-        put_text(ctx, letter, FONT_ANTONIO_10, GRect(left, box.origin.y, WEEKDAY_SEG_W, 12), GTextAlignmentCenter,
+        text_put(ctx, letter, FONT_ANTONIO_10, GRect(left, box.origin.y, WEEKDAY_SEG_W, 12), GTextAlignmentCenter,
                  is_today ? today_letter : label);
 
         draw_weekday_mark(ctx, left, box.origin.y + WEEKDAY_SEG_Y, place, is_today ? lit : unlit);
@@ -1110,7 +1121,7 @@ static int daily_cols(ForecastCol *cols, int max)
 /** @brief The words a forecast panel shows before the first forecast lands. */
 static void no_forecast(GContext *ctx, GRect body, FontId font, GColor label)
 {
-    put_text(ctx, "NO FORECAST", font, GRect(body.origin.x + 3, body.origin.y - TEXT_LIFT + 1, body.size.w - 3, 18),
+    text_put(ctx, "NO FORECAST", font, GRect(body.origin.x + 3, body.origin.y - TEXT_LIFT + 1, body.size.w - 3, 18),
              GTextAlignmentLeft, label);
 }
 
@@ -1144,9 +1155,9 @@ static void draw_forecast_full(GContext *ctx, GRect body, uint8_t theme, const F
         int x = body.origin.x + i * body.size.w / slots;
         int col_w = body.origin.x + (i + 1) * body.size.w / slots - x;
 
-        put_text(ctx, cols[i].when, FONT_ANTONIO_12, GRect(x, top - TEXT_LIFT, col_w, 14), GTextAlignmentCenter, label);
+        text_put(ctx, cols[i].when, FONT_ANTONIO_12, GRect(x, top - TEXT_LIFT, col_w, 14), GTextAlignmentCenter, label);
         widgets_draw_glyph(ctx, cols[i].glyph, GRect(x, top + 15, col_w, 14));
-        put_text(ctx, cols[i].temp, temp_font, GRect(x, top + 30, col_w, 18), GTextAlignmentCenter, reading_colour());
+        text_put(ctx, cols[i].temp, temp_font, GRect(x, top + 30, col_w, 18), GTextAlignmentCenter, reading_colour());
     }
 }
 
@@ -1200,7 +1211,7 @@ static void draw_steps_wide(GContext *ctx, GRect body, uint8_t theme)
     int text_x = body.origin.x + 20;
     int chart_w = CHART_HOURS * CHART_PITCH;
     int text_w = body.size.w - chart_w - 20 - WIDE_CHART_RIGHT;
-    put_text(ctx, steps, fit_font(steps, text_w), GRect(text_x, body.origin.y - TEXT_LIFT, text_w, 18),
+    text_put(ctx, steps, fit_font(steps, text_w), GRect(text_x, body.origin.y - TEXT_LIFT, text_w, 18),
              GTextAlignmentLeft, reading_colour());
 
     int tall = body.size.h - 4;
@@ -1285,7 +1296,7 @@ static void draw_heart_wide(GContext *ctx, GRect body, uint8_t theme)
 
     int chart_w = CHART_HOURS * CHART_PITCH;
     int text_w = body.size.w - chart_w - 20 - WIDE_CHART_RIGHT;
-    put_text(ctx, hr, FONT_ANTONIO_16, GRect(body.origin.x + 20, body.origin.y - TEXT_LIFT + 1, text_w, 18),
+    text_put(ctx, hr, FONT_ANTONIO_16, GRect(body.origin.x + 20, body.origin.y - TEXT_LIFT + 1, text_w, 18),
              GTextAlignmentLeft, reading_colour());
 
     int tall = body.size.h - 4;
@@ -1393,7 +1404,7 @@ static void draw_music_wide(GContext *ctx, GRect body, uint8_t theme)
 
     if (gap)
     {
-        put_text(ctx, gap, FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, body.size.w - 3, 18), GTextAlignmentLeft,
+        text_put(ctx, gap, FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, body.size.w - 3, 18), GTextAlignmentLeft,
                  label);
         return;
     }
@@ -1406,7 +1417,7 @@ static void draw_music_wide(GContext *ctx, GRect body, uint8_t theme)
 
     int text_x = body.origin.x + 16;
     int text_w = body.size.w - 16 - WIDE_RIGHT;
-    put_text(ctx, title, fit_font(title, text_w), GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft,
+    text_put(ctx, title, fit_font(title, text_w), GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft,
              reading_colour());
 }
 
@@ -1455,19 +1466,19 @@ static void draw_music_full(GContext *ctx, GRect body, uint8_t theme)
     if (gap)
     {
         int art_mid = art_y + MUSIC_ART / 2;
-        put_text(ctx, gap, FONT_ANTONIO_14, GRect(text_x, art_mid - 8, text_w, 18), GTextAlignmentLeft, label);
+        text_put(ctx, gap, FONT_ANTONIO_14, GRect(text_x, art_mid - 8, text_w, 18), GTextAlignmentLeft, label);
         return;
     }
 
     char text[48];
     shout(text, sizeof(text), music_store_title());
-    put_text(ctx, text, FONT_ANTONIO_14, GRect(text_x, body.origin.y - TEXT_LIFT + 1, text_w, 34), GTextAlignmentLeft,
+    text_put(ctx, text, FONT_ANTONIO_14, GRect(text_x, body.origin.y - TEXT_LIFT + 1, text_w, 34), GTextAlignmentLeft,
              reading_colour());
 
     draw_play_mark(ctx, GPoint(text_x, body.origin.y + 37), 9, label, music_store_playing());
 
     shout(text, sizeof(text), music_store_artist());
-    put_text(ctx, text, FONT_ANTONIO_12, GRect(text_x + 9, body.origin.y + 34, text_w - 9, 16), GTextAlignmentLeft,
+    text_put(ctx, text, FONT_ANTONIO_12, GRect(text_x + 9, body.origin.y + 34, text_w - 9, 16), GTextAlignmentLeft,
              label);
 }
 
@@ -1562,22 +1573,22 @@ static void draw_event_wide(GContext *ctx, GRect body, uint8_t theme)
 
     if (upcoming(next, 1, now) == 0)
     {
-        put_text(ctx, "NO EVENTS", FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, body.size.w - 3, 18),
+        text_put(ctx, "NO EVENTS", FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, body.size.w - 3, 18),
                  GTextAlignmentLeft, label);
         return;
     }
 
     char when[12];
     event_when(next[0], now, when, sizeof(when));
-    int when_w = text_width(when, FONT_ANTONIO_16);
-    put_text(ctx, when, FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, when_w + 2, 18), GTextAlignmentLeft, label);
+    int when_w = line_width(when, FONT_ANTONIO_16);
+    text_put(ctx, when, FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, when_w + 2, 18), GTextAlignmentLeft, label);
 
     char title[48];
     shout(title, sizeof(title), next[0]->title);
 
     int text_x = body.origin.x + 3 + when_w + WHEN_GAP;
     int text_w = body.size.w - (text_x - body.origin.x) - WIDE_RIGHT;
-    put_text(ctx, title, fit_font(title, text_w), GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, reading_colour());
+    text_put(ctx, title, fit_font(title, text_w), GRect(text_x, text_y, text_w, 18), GTextAlignmentLeft, reading_colour());
 }
 
 /** @brief The next few events, a line each: when it is, then its title. */
@@ -1590,7 +1601,7 @@ static void draw_agenda_full(GContext *ctx, GRect body, uint8_t theme)
 
     if (count == 0)
     {
-        put_text(ctx, "NO EVENTS", FONT_ANTONIO_14, GRect(body.origin.x + CHART_LEFT, body.origin.y - TEXT_LIFT + 1,
+        text_put(ctx, "NO EVENTS", FONT_ANTONIO_14, GRect(body.origin.x + CHART_LEFT, body.origin.y - TEXT_LIFT + 1,
                                                           body.size.w - CHART_LEFT, 18), GTextAlignmentLeft, label);
         return;
     }
@@ -1603,7 +1614,7 @@ static void draw_agenda_full(GContext *ctx, GRect body, uint8_t theme)
     {
         event_when(events[row], now, when[row], sizeof(when[row]));
 
-        int width = text_width(when[row], FONT_ANTONIO_14);
+        int width = line_width(when[row], FONT_ANTONIO_14);
         if (width > when_w)
         {
             when_w = width;
@@ -1619,10 +1630,10 @@ static void draw_agenda_full(GContext *ctx, GRect body, uint8_t theme)
         int y = body.origin.y - TEXT_LIFT + 1 + row * AGENDA_ROW_H;
         char text[48];
 
-        put_text(ctx, when[row], FONT_ANTONIO_14, GRect(when_x, y, when_w + 2, 18), GTextAlignmentLeft, label);
+        text_put(ctx, when[row], FONT_ANTONIO_14, GRect(when_x, y, when_w + 2, 18), GTextAlignmentLeft, label);
 
         shout(text, sizeof(text), events[row]->title);
-        put_text(ctx, text, FONT_ANTONIO_14, GRect(title_x, y, title_w, 18), GTextAlignmentLeft, reading_colour());
+        text_put(ctx, text, FONT_ANTONIO_14, GRect(title_x, y, title_w, 18), GTextAlignmentLeft, reading_colour());
     }
 }
 
@@ -1642,15 +1653,15 @@ static void draw_agenda_full(GContext *ctx, GRect body, uint8_t theme)
  */
 static void draw_pair(GContext *ctx, GRect body, uint8_t theme, uint32_t glyph, const char *left, const char *right)
 {
-    int right_w = text_width(right, FONT_ANTONIO_16);
+    int right_w = line_width(right, FONT_ANTONIO_16);
     int right_x = body.origin.x + body.size.w - WIDE_RIGHT - right_w;
     int text_x = OPS_TEXT_X(body.origin.x);
     int left_w = right_x - 4 - text_x;
 
     widgets_draw_glyph(ctx, glyph, GRect(body.origin.x + OPS_GLYPH_W, body.origin.y + 2, 14, 14));
-    put_text(ctx, left, fit_font(left, left_w), GRect(text_x, body.origin.y - TEXT_LIFT, left_w, 18),
+    text_put(ctx, left, fit_font(left, left_w), GRect(text_x, body.origin.y - TEXT_LIFT, left_w, 18),
              GTextAlignmentLeft, reading_colour());
-    put_text(ctx, right, FONT_ANTONIO_16, GRect(right_x, body.origin.y - TEXT_LIFT, right_w + 2, 18),
+    text_put(ctx, right, FONT_ANTONIO_16, GRect(right_x, body.origin.y - TEXT_LIFT, right_w + 2, 18),
              GTextAlignmentLeft, label_colour(theme));
 }
 
@@ -1858,7 +1869,7 @@ static void cut_to(char *text, FontId font, int width)
 {
     size_t length = strlen(text);
 
-    while (length > 0 && text_width(text, font) > width)
+    while (length > 0 && line_width(text, font) > width)
     {
         text[--length] = '\0';
     }
@@ -1868,7 +1879,7 @@ static void cut_to(char *text, FontId font, int width)
 static void put_on_line(GContext *ctx, const char *text, FontId font, GRect span, int foot, GTextAlignment align,
                         GColor color)
 {
-    put_text(ctx, text, font, GRect(span.origin.x, foot - cap_foot(font), span.size.w, 32), align, color);
+    text_put(ctx, text, font, GRect(span.origin.x, foot - cap_foot(font), span.size.w, 32), align, color);
 }
 
 /**
@@ -1920,7 +1931,7 @@ static void tall_big(GContext *ctx, GRect body, uint32_t glyph, const char *text
     int room = span.size.w - glyph_room;
 
     FontId font = fit_big(text, room, most);
-    int drawn = text_width(text, font);
+    int drawn = line_width(text, font);
     if (drawn > room)
     {
         drawn = room;
@@ -2165,55 +2176,38 @@ static void draw_tall_beats(GContext *ctx, GRect body, uint8_t theme)
 }
 
 /**
- * @brief The countdown to the next sunrise or sunset, the two times, and the daylight bar.
+ * @brief The countdown to the next sunrise or sunset or the day's length, the two times under it, and the
+ * daylight bar.
  *
- * The bar's word says which of the two is next, so the countdown needs no word of its own.
- *
- * @param ctx The graphics context.
- * @param body The panel's body.
- * @param theme The active theme.
- */
-static void draw_tall_sun_next(GContext *ctx, GRect body, uint8_t theme)
-{
-    char until[16];
-    char rise[8];
-    char set[8];
-
-    ops_text_sun_next(until, sizeof(until));
-    ops_text_sunrise(rise, sizeof(rise));
-    ops_text_sunset(set, sizeof(set));
-
-    tall_big(ctx, body, ops_sun_next_icon(), until, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
-
-    char times[20];
-    snprintf(times, sizeof(times), "%s - %s", rise, set);
-    tall_note(ctx, body, theme, times, body.origin.y + TALL_SUB_FOOT);
-
-    GColor lit_color;
-    int lit = daylight_lit(theme, SUN_SEGMENTS, &lit_color);
-    tall_bar(ctx, body, SUN_SEGMENTS, lit * 100, lit_color);
-}
-
-/**
- * @brief The day's length, the sunrise and sunset under it, and the daylight bar.
+ * The countdown's word on its bar says which of the two is next, so it needs no word of its own.
  *
  * @param ctx The graphics context.
  * @param body The panel's body.
  * @param theme The active theme.
+ * @param countdown True for the countdown beside its glyph, false for the day's length.
  */
-static void draw_tall_daylight(GContext *ctx, GRect body, uint8_t theme)
+static void draw_tall_sun(GContext *ctx, GRect body, uint8_t theme, bool countdown)
 {
-    char length[16];
+    char big[16];
     char rise[8];
     char set[8];
     char times[20];
 
-    ops_text_daylight(length, sizeof(length));
+    if (countdown)
+    {
+        ops_text_sun_next(big, sizeof(big));
+    }
+    else
+    {
+        ops_text_daylight(big, sizeof(big));
+    }
+
     ops_text_sunrise(rise, sizeof(rise));
     ops_text_sunset(set, sizeof(set));
     snprintf(times, sizeof(times), "%s - %s", rise, set);
 
-    tall_big(ctx, body, 0, length, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
+    tall_big(ctx, body, countdown ? ops_sun_next_icon() : 0, big, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24,
+             reading_colour());
     tall_note(ctx, body, theme, times, body.origin.y + TALL_SUB_FOOT);
 
     GColor lit_color;
@@ -2254,10 +2248,7 @@ static void draw_tall_uv(GContext *ctx, GRect body, uint8_t theme)
     char text[16];
     ops_text_uv(text, sizeof(text));
 
-    // no reading yet lights nothing, and anything past the scale fills it
-    int uv = weather_store_uv();
-    int steps = uv < 0 ? 0 : (uv > UV_SEGMENTS ? UV_SEGMENTS : uv);
-    draw_tall(ctx, body, theme, 0, text, "OF 11+", UV_SEGMENTS, steps * 100);
+    draw_tall(ctx, body, theme, 0, text, "OF 11+", UV_SEGMENTS, uv_steps() * 100);
 }
 
 /**
@@ -2268,10 +2259,13 @@ static void draw_tall_uv(GContext *ctx, GRect body, uint8_t theme)
  * @param body The panel's body.
  * @param theme The active theme.
  * @param period Which period.
- * @param segments How many segments, such as 12 for the five minute steps of an hour.
  */
-static void draw_tall_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeriod period, int segments)
+static void draw_tall_progress(GContext *ctx, GRect body, uint8_t theme, OpsPeriod period)
 {
+    // the hour, the week, and the year keep their own units. a day's 24 hours would leave a
+    // column's segments a pixel or two wide, so its bar takes a segment each two hours
+    static const uint8_t units[] = {12, 12, 7, 12};
+    int segments = units[period];
     int pct = ops_progress_pct(period);
 
     char text[8];
@@ -2332,7 +2326,7 @@ static void draw_tall_event(GContext *ctx, GRect body, uint8_t theme)
         room.size.h = used.h + EVENT_TITLE_FOOT;
     }
 
-    put_text(ctx, title, FONT_ANTONIO_12, room, GTextAlignmentCenter, label);
+    text_put(ctx, title, FONT_ANTONIO_12, room, GTextAlignmentCenter, label);
 }
 
 // --- the stock and crypto quotes ---
@@ -2354,7 +2348,7 @@ static void draw_tall_event(GContext *ctx, GRect body, uint8_t theme)
  */
 static int change_width(const char *change)
 {
-    return QUOTE_TREND_W + QUOTE_TREND_GAP + text_width(change, FONT_ANTONIO_12);
+    return QUOTE_TREND_W + QUOTE_TREND_GAP + line_width(change, FONT_ANTONIO_12);
 }
 
 /**
@@ -2430,7 +2424,7 @@ static void draw_quote_tall(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
 
     GRect span = tall_span(body);
     put_change(ctx, slot, change, span.origin.x + (span.size.w - change_width(change)) / 2,
-               text_width(change, FONT_ANTONIO_12),
+               line_width(change, FONT_ANTONIO_12),
                body.origin.y + change_foot);
 }
 
@@ -2462,7 +2456,7 @@ static void draw_quote_line(GContext *ctx, const StockSlot *slot, int left, int 
         return;
     }
 
-    int symbol_w = text_width(symbol, FONT_ANTONIO_12);
+    int symbol_w = line_width(symbol, FONT_ANTONIO_12);
     put_on_line(ctx, symbol, FONT_ANTONIO_12, GRect(left, 0, symbol_w + 2, 0), foot, GTextAlignmentLeft, label);
 
     char price[OPS_QUOTE_TEXT_LEN];
@@ -2479,22 +2473,22 @@ static void draw_quote_line(GContext *ctx, const StockSlot *slot, int left, int 
     bool under_dollar = strncmp(price, "0.", 2) == 0;
 
     for (size_t width = strlen(price) - 1;
-         !under_dollar && width > 0 && text_width(price, FONT_ANTONIO_12) > room - QUOTE_TREND_W; width--)
+         !under_dollar && width > 0 && line_width(price, FONT_ANTONIO_12) > room - QUOTE_TREND_W; width--)
     {
         ops_quote_price(slot, price, sizeof(price), width);
     }
 
-    bool with_trend = text_width(price, FONT_ANTONIO_12) <= room - QUOTE_TREND_W;
-    bool with_percent = text_width(price, FONT_ANTONIO_14) + change_width(change) <= room;
+    bool with_trend = line_width(price, FONT_ANTONIO_12) <= room - QUOTE_TREND_W;
+    bool with_percent = line_width(price, FONT_ANTONIO_14) + change_width(change) <= room;
     FontId font = fit_font(price, room - (with_percent ? change_width(change) : (with_trend ? QUOTE_TREND_W : 0)));
-    int price_w = text_width(price, font);
+    int price_w = line_width(price, font);
     int trend_x = price_x + price_w + QUOTE_GAP;
 
     put_on_line(ctx, price, font, GRect(price_x, 0, price_w + 2, 0), foot, GTextAlignmentLeft, reading_colour());
 
     if (with_percent)
     {
-        put_change(ctx, slot, change, trend_x, text_width(change, FONT_ANTONIO_12), foot);
+        put_change(ctx, slot, change, trend_x, line_width(change, FONT_ANTONIO_12), foot);
         return;
     }
 
@@ -2522,7 +2516,7 @@ static void draw_quote_wide(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
 
     if (!ops_quote_slot(quotes, 0))
     {
-        put_text(ctx, "--", FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, body.size.w - 3, 18), GTextAlignmentLeft,
+        text_put(ctx, "--", FONT_ANTONIO_16, GRect(body.origin.x + 3, text_y, body.size.w - 3, 18), GTextAlignmentLeft,
                  reading_colour());
         return;
     }
@@ -2575,7 +2569,7 @@ static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
 
     if (count == 0)
     {
-        put_text(ctx, "--", FONT_ANTONIO_14, GRect(body.origin.x + CHART_LEFT, body.origin.y - TEXT_LIFT + 1,
+        text_put(ctx, "--", FONT_ANTONIO_14, GRect(body.origin.x + CHART_LEFT, body.origin.y - TEXT_LIFT + 1,
                                                    body.size.w - CHART_LEFT, 18), GTextAlignmentLeft, reading_colour());
         return;
     }
@@ -2599,12 +2593,12 @@ static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
             continue;
         }
 
-        int width = text_width(symbols[row], FONT_ANTONIO_12);
+        int width = line_width(symbols[row], FONT_ANTONIO_12);
         symbol_w = width > symbol_w ? width : symbol_w;
         width = change_width(changes[row]);
         change_w = width > change_w ? width : change_w;
         ops_quote_price_short(slots[row], price, sizeof(price));
-        width = text_width(price, FONT_ANTONIO_12);
+        width = line_width(price, FONT_ANTONIO_12);
         short_w = width > short_w ? width : short_w;
     }
 
@@ -2658,7 +2652,7 @@ static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
         char price[OPS_QUOTE_TEXT_LEN];
         ops_quote_price(slot, price, sizeof(price), QUOTE_BIG_W);
 
-        if (text_width(price, FONT_ANTONIO_12) > price_w)
+        if (line_width(price, FONT_ANTONIO_12) > price_w)
         {
             ops_quote_price_short(slot, price, sizeof(price));
         }
@@ -2674,16 +2668,22 @@ static void draw_quote_full(GContext *ctx, GRect body, uint8_t theme, OpsQuotes 
 // --- the rail gauges ---
 
 /**
- * @brief Write a gauge's percent short enough for its rail. On a narrow rail a full gauge drops its
- * percent sign, since 100% is wider than the rail.
+ * @brief Write a gauge's percent short enough for its rail, or two dashes for no reading. On a narrow rail a
+ * full gauge drops its percent sign, since 100% is wider than the rail.
  *
  * @param out The buffer.
  * @param n Its size.
- * @param pct The percent, 0 to 100.
+ * @param pct The percent, 0 to 100, or below zero for no reading.
  * @param narrow Whether the rail is too narrow for 100%.
  */
 static void write_gauge_pct(char *out, size_t n, int pct, bool narrow)
 {
+    if (pct < 0)
+    {
+        snprintf(out, n, "--");
+        return;
+    }
+
     snprintf(out, n, narrow && pct >= 100 ? "%d" : "%d%%", pct);
 }
 
@@ -2738,16 +2738,7 @@ static void gauge_reading(uint8_t id, bool narrow, PanelGauge *out)
             goal_reading(id, &goal);
             out->word = words[id - OPS_TALL_STEP_GOAL];
             out->pct = pct_of(goal.value, goal.goal);
-
-            if (goal.value < 0)
-            {
-                snprintf(out->text, sizeof(out->text), "--");
-            }
-            else
-            {
-                write_gauge_pct(out->text, sizeof(out->text), out->pct, narrow);
-            }
-
+            write_gauge_pct(out->text, sizeof(out->text), goal.value < 0 ? -1 : out->pct, narrow);
             return;
         }
         case OPS_TALL_HOUR_PROGRESS:
@@ -2756,11 +2747,10 @@ static void gauge_reading(uint8_t id, bool narrow, PanelGauge *out)
         case OPS_TALL_YEAR_PROGRESS:
         {
             static const char *const words[] = {"HOUR", "DAY", "WEEK", "YEAR"};
-            static const OpsPeriod periods[] = {OPS_PERIOD_HOUR, OPS_PERIOD_DAY, OPS_PERIOD_WEEK, OPS_PERIOD_YEAR};
-            int index = id - OPS_TALL_HOUR_PROGRESS;
+            OpsPeriod period = (OpsPeriod)(id - OPS_TALL_HOUR_PROGRESS);
 
-            out->word = words[index];
-            out->pct = ops_progress_pct(periods[index]);
+            out->word = words[period];
+            out->pct = ops_progress_pct(period);
             write_gauge_pct(out->text, sizeof(out->text), out->pct, narrow);
             return;
         }
@@ -2771,20 +2761,12 @@ static void gauge_reading(uint8_t id, bool narrow, PanelGauge *out)
             int now = hour_now() * 60 + time_store_tm()->tm_min;
             int rise = weather_store_sunrise();
             int set = weather_store_sunset();
-            bool day = rise < 0 || set < 0 || solar_day_progress(rise, set, now) >= 0;
+            bool known = rise >= 0 && set >= 0;
+            bool day = !known || solar_day_progress(rise, set, now) >= 0;
 
             out->word = day ? "SUN" : "DARK";
             out->pct = daylight_lit(stardate_active_theme(), 100, &unused);
-
-            if (weather_store_sunrise() < 0 || weather_store_sunset() < 0)
-            {
-                snprintf(out->text, sizeof(out->text), "--");
-            }
-            else
-            {
-                write_gauge_pct(out->text, sizeof(out->text), out->pct, narrow);
-            }
-
+            write_gauge_pct(out->text, sizeof(out->text), known ? out->pct : -1, narrow);
             return;
         }
         case OPS_TALL_MOON:
@@ -2793,15 +2775,10 @@ static void gauge_reading(uint8_t id, bool narrow, PanelGauge *out)
             write_gauge_pct(out->text, sizeof(out->text), out->pct, narrow);
             return;
         case OPS_TALL_UV:
-        {
-            int uv = weather_store_uv();
-            int steps = uv < 0 ? 0 : (uv > UV_SEGMENTS ? UV_SEGMENTS : uv);
-
             out->word = "UV";
-            out->pct = steps * 100 / UV_SEGMENTS;
-            write_number(out->text, sizeof(out->text), uv);
+            out->pct = uv_steps() * 100 / UV_SEGMENTS;
+            write_number(out->text, sizeof(out->text), weather_store_uv());
             return;
-        }
         case OPS_TALL_BEATS:
         {
             // a thousand beats to the day, so ten beats is a percent. read once, so the fill and the
@@ -2830,13 +2807,9 @@ static void gauge_reading(uint8_t id, bool narrow, PanelGauge *out)
             {
                 snprintf(out->text, sizeof(out->text), "OFF");
             }
-            else if (level < 0)
-            {
-                snprintf(out->text, sizeof(out->text), "--");
-            }
             else
             {
-                write_gauge_pct(out->text, sizeof(out->text), out->pct, narrow);
+                write_gauge_pct(out->text, sizeof(out->text), level, narrow);
             }
 
             return;
@@ -2909,18 +2882,11 @@ void panels_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
         case OPS_FULL_AGENDA:
             draw_agenda_full(ctx, body, theme);
             break;
-        // each bar takes its period's own units: five minutes, an hour, a day, and a month
         case OPS_WIDE_HOUR_PROGRESS:
-            draw_progress(ctx, body, theme, OPS_PERIOD_HOUR, 12);
-            break;
         case OPS_WIDE_DAY_PROGRESS:
-            draw_progress(ctx, body, theme, OPS_PERIOD_DAY, 24);
-            break;
         case OPS_WIDE_WEEK_PROGRESS:
-            draw_progress(ctx, body, theme, OPS_PERIOD_WEEK, 7);
-            break;
         case OPS_WIDE_YEAR_PROGRESS:
-            draw_progress(ctx, body, theme, OPS_PERIOD_YEAR, 12);
+            draw_progress(ctx, body, theme, (OpsPeriod)(id - OPS_WIDE_HOUR_PROGRESS));
             break;
         case OPS_FULL_FORECAST_HOURLY:
             draw_forecast_full(ctx, body, theme, cols, hourly_cols(cols, FORECAST_HOURLY_COLS), FORECAST_HOURLY_COLS,
@@ -2981,10 +2947,10 @@ void panels_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
             draw_tall_beats(ctx, body, theme);
             break;
         case OPS_TALL_SUN_NEXT:
-            draw_tall_sun_next(ctx, body, theme);
+            draw_tall_sun(ctx, body, theme, true);
             break;
         case OPS_TALL_DAYLIGHT:
-            draw_tall_daylight(ctx, body, theme);
+            draw_tall_sun(ctx, body, theme, false);
             break;
         case OPS_TALL_MOON:
             draw_tall_moon(ctx, body, theme);
@@ -2992,19 +2958,11 @@ void panels_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
         case OPS_TALL_UV:
             draw_tall_uv(ctx, body, theme);
             break;
-        // the hour, the week, and the year keep their own units. a day's 24 hours would leave a
-        // column's segments a pixel or two wide, so its tall bar takes a segment each two hours
         case OPS_TALL_HOUR_PROGRESS:
-            draw_tall_progress(ctx, body, theme, OPS_PERIOD_HOUR, 12);
-            break;
         case OPS_TALL_DAY_PROGRESS:
-            draw_tall_progress(ctx, body, theme, OPS_PERIOD_DAY, 12);
-            break;
         case OPS_TALL_WEEK_PROGRESS:
-            draw_tall_progress(ctx, body, theme, OPS_PERIOD_WEEK, 7);
-            break;
         case OPS_TALL_YEAR_PROGRESS:
-            draw_tall_progress(ctx, body, theme, OPS_PERIOD_YEAR, 12);
+            draw_tall_progress(ctx, body, theme, (OpsPeriod)(id - OPS_TALL_HOUR_PROGRESS));
             break;
         case OPS_TALL_EVENT:
             draw_tall_event(ctx, body, theme);

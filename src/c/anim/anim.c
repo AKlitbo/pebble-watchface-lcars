@@ -1041,66 +1041,9 @@ void anim_blink(uint8_t sources)
     repaint();
 }
 
-/**
- * @brief What a readout belongs to, for the blink.
- *
- * @param id The OpsId.
- * @return One AnimSource bit, or ANIM_SOURCE_NONE for a readout that never blinks.
- */
-static uint8_t source_of(uint8_t id)
-{
-    switch (id)
-    {
-        case OPS_WEATHER_TEMP:
-        case OPS_WEATHER_COND:
-        case OPS_SENSORS:
-        case OPS_HUMIDITY:
-        case OPS_WIND:
-        case OPS_UV:
-        case OPS_HILO:
-        case OPS_PRECIP:
-        case OPS_FEELS_LIKE:
-        case OPS_PRESSURE:
-        case OPS_DEW_POINT:
-        case OPS_FULL_FORECAST_HOURLY:
-        case OPS_FULL_FORECAST_DAILY:
-        case OPS_WIDE_UV:
-        case OPS_TALL_UV:
-            return ANIM_SOURCE_WEATHER;
-        case OPS_FULL_AGENDA:
-        case OPS_WIDE_EVENT:
-        case OPS_TALL_EVENT:
-            return ANIM_SOURCE_CALENDAR;
-        case OPS_WIDE_STEP_GOAL:
-        case OPS_TALL_STEP_GOAL:
-            return ANIM_SOURCE_STEP_GOAL;
-        case OPS_WIDE_DISTANCE_GOAL:
-        case OPS_TALL_DISTANCE_GOAL:
-            return ANIM_SOURCE_DISTANCE_GOAL;
-        case OPS_WIDE_CALORIE_GOAL:
-        case OPS_TALL_CALORIE_GOAL:
-            return ANIM_SOURCE_CALORIE_GOAL;
-        case OPS_WIDE_ACTIVE_GOAL:
-        case OPS_TALL_ACTIVE_GOAL:
-            return ANIM_SOURCE_ACTIVE_GOAL;
-        case OPS_STOCK:
-        case OPS_TALL_STOCK:
-        case OPS_WIDE_STOCK:
-        case OPS_FULL_STOCK:
-            return ANIM_SOURCE_STOCKS;
-        case OPS_CRYPTO:
-        case OPS_TALL_CRYPTO:
-        case OPS_WIDE_CRYPTO:
-        case OPS_FULL_CRYPTO:
-            return ANIM_SOURCE_CRYPTO;
-        default:
-            return ANIM_SOURCE_NONE;
-    }
-}
-
 bool anim_blink_lit(uint8_t id)
 {
-    return s_blink_timer && s_blink_phase % 2 == 0 && (s_blink_sources & source_of(id));
+    return s_blink_timer && s_blink_phase % 2 == 0 && (s_blink_sources & ops_entry(id)->source);
 }
 
 // --- the minute change ---

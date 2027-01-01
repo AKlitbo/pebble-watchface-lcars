@@ -32,8 +32,8 @@ export const FRAME_PACKS: FramePack[] = [
 ];
 
 /**
- * The C the packer is built from: the packer, then every table in src/frames and the folder each culture
- * keeps there, so a new table file needs no edit here.
+ * The C the packer is built from: the packer, the watch's own frame drawing it checks each look with, then
+ * every table in src/frames and the folder each culture keeps there, so a new table file needs no edit here.
  */
 function sources(round: boolean): string[] {
   const tables = fs
@@ -43,7 +43,7 @@ function sources(round: boolean): string[] {
     .map((name) => `src/frames/${name}`)
     .sort();
 
-  return ['tools/frame-render/pack.c', ...tables];
+  return ['tools/frame-render/pack.c', 'src/c/frame/frame_raster.c', ...tables];
 }
 
 /**

@@ -12,6 +12,7 @@
 #ifdef PBL_ROUND
 
 #include "draw/fonts.h"
+#include "draw/text.h"
 #include "settings_schema.h"
 #include "theme/theme.h"
 #include "io/stores/system_store.h"
@@ -28,53 +29,29 @@ void layout_round_klingon_place_grids(void)
 
 // --- The Lamps and the Coordinates ---
 
-/**
- * @brief Lights a lamp inside the black cut the frame leaves for it, a row at a time, so it stays even on
- * either side.
- *
- * @param ctx The graphics context.
- * @param top Its first row.
- * @param up True for one pointing up, false for one pointing down.
- */
-static void light_lamp(GContext *ctx, int top, bool up)
+/** @brief Where Tactical's blocks start, which is the border's own column, since they sit flush against it. */
+static int tactical_side(int row)
 {
-    graphics_context_set_fill_color(ctx, layout_colours().top);
-
-    for (int row = 0; row < ROUND_KLINGON_LAMP_ROWS; row++)
-    {
-        int reach = (up ? row : ROUND_KLINGON_LAMP_ROWS - 1 - row) / 2;
-
-        graphics_fill_rect(ctx, layout_on_rail(GRect(ROUND_KLINGON_LAMP_X - reach, top + row, 2 * reach + 1, 1)), 0,
-                           GCornerNone);
-    }
+    return ROUND_KLINGON_TACTICAL_BLOCK_X;
 }
 
 /**
- * @brief Draws the lamps and the coordinates either side of the panels: LINK's lamp over QUIET's, each lit
- * while its state is on, and the latitude over the longitude.
+ * @brief Draws the lamps and the coordinates either side of the panels: LINK's lamp over QUIET's, and the
+ * latitude over the longitude.
  *
  * @param ctx The graphics context.
  * @param y The first block's top row.
+ * @param side Where the lamps' blocks start on each row.
  * @param coords_x Where the coordinates start with the rail on the left.
  */
-static void draw_sides(GContext *ctx, int y, int coords_x)
+static void draw_sides(GContext *ctx, int y, int (*side)(int row), int coords_x)
 {
     GTextAlignment far = lcars_rail_right() ? GTextAlignmentRight : GTextAlignmentLeft;
-    GRect link = layout_on_rail(ROUND_KLINGON_LINK_WORD(y));
-    GRect quiet = layout_on_rail(ROUND_KLINGON_QUIET_WORD(y));
 
-    if (system_store_bluetooth())
-    {
-        light_lamp(ctx, y + ROUND_KLINGON_LINK_LAMP_DROP, true);
-    }
-
-    if (quiet_time_is_active())
-    {
-        light_lamp(ctx, y + ROUND_KLINGON_QUIET_LAMP_DROP, false);
-    }
-
-    layout_round_draw_small(ctx, "LINK", link, GTextAlignmentCenter, stardate_ink_over(link));
-    layout_round_draw_small(ctx, "QUIET", quiet, GTextAlignmentCenter, stardate_ink_over(quiet));
+    layout_culture_draw_lamp(ctx, ROUND_KLINGON_LINK_BLOCK(y), side, ROUND_KLINGON_LAMP_X, true, "LINK",
+                             ROUND_KLINGON_LINK_WORD(y), system_store_bluetooth());
+    layout_culture_draw_lamp(ctx, ROUND_KLINGON_QUIET_BLOCK(y), side, ROUND_KLINGON_LAMP_X, false, "QUIET",
+                             ROUND_KLINGON_QUIET_WORD(y), quiet_time_is_active());
     layout_round_draw_coordinate(ctx, true, layout_on_rail(ROUND_KLINGON_LAT(coords_x, y)), far);
     layout_round_draw_coordinate(ctx, false, layout_on_rail(ROUND_KLINGON_LON(coords_x, y)), far);
 }
@@ -103,7 +80,7 @@ static void stardate_chrome(GContext *ctx)
 {
     layout_culture_draw_ladder(ctx, &s_stardate_ladder);
     layout_culture_draw_meridiem_tab(ctx, ROUND_KLINGON_STARDATE_TIME);
-    draw_sides(ctx, ROUND_KLINGON_STARDATE_LAMPS, ROUND_KLINGON_STARDATE_COORDS_X);
+    draw_sides(ctx, ROUND_KLINGON_STARDATE_LAMPS, layout_round_culture_side, ROUND_KLINGON_STARDATE_COORDS_X);
 }
 
 /**
@@ -147,7 +124,7 @@ static const LadderSpec s_tactical_ladder = {
 static void tactical_chrome(GContext *ctx)
 {
     layout_culture_draw_ladder(ctx, &s_tactical_ladder);
-    draw_sides(ctx, ROUND_KLINGON_TACTICAL_LAMPS, ROUND_KLINGON_TACTICAL_COORDS_X);
+    draw_sides(ctx, ROUND_KLINGON_TACTICAL_LAMPS, tactical_side, ROUND_KLINGON_TACTICAL_COORDS_X);
 }
 
 // --- Engineering and Transporter ---
@@ -173,13 +150,13 @@ static void transporter_chrome(GContext *ctx)
 }
 
 const LayoutSpec layout_round_klingon_stardate = {
-    .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_KLINGON,
+    .grids = &s_stardate_grid, .areas = 1, .pick = lcars_slot_stardate, .culture = CULTURE_KLINGON,
     .chrome = stardate_chrome, .place = place_stardate, .build = layout_culture_build_stardate,
 };
 
 const LayoutSpec layout_round_klingon_tactical = {
     .grids = layout_round_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
-    .culture = CULTURE_KLINGON, .chrome = tactical_chrome, .place = layout_round_culture_place_tactical,
+    .culture = CULTURE_KLINGON, .chrome = tactical_chrome, .place = layout_culture_place_tactical,
     .build = layout_culture_build_tactical,
 };
 

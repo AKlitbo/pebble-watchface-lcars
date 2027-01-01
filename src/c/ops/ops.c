@@ -8,6 +8,7 @@
  */
 #include "ops/ops.h"
 
+#include "anim/anim.h"
 #include "ops/ops_quotes.h"
 #include "ops/ops_text.h"
 #include "pebble/io/stores/health_store.h"
@@ -35,12 +36,12 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_SUN_NEXT]    = {.label_for = ops_sun_next_label,
                          .icon_for = ops_sun_next_icon,                              .text = ops_text_sun_next},
 
-    [OPS_HUMIDITY]    = {.label = "ATMOS",     .icon = RESOURCE_ID_ICON_HUMIDITY,    .text = ops_text_humidity},
-    [OPS_WIND]        = {.label = "AIRFLOW",   .icon = RESOURCE_ID_ICON_WIND,        .text = ops_text_wind},
-    [OPS_UV]          = {.label = "UV INDEX",  .icon = RESOURCE_ID_ICON_UV,          .text = ops_text_uv},
+    [OPS_HUMIDITY]    = {.label = "ATMOS",     .icon = RESOURCE_ID_ICON_HUMIDITY,    .text = ops_text_humidity, .source = ANIM_SOURCE_WEATHER},
+    [OPS_WIND]        = {.label = "AIRFLOW",   .icon = RESOURCE_ID_ICON_WIND,        .text = ops_text_wind, .source = ANIM_SOURCE_WEATHER},
+    [OPS_UV]          = {.label = "UV INDEX",  .icon = RESOURCE_ID_ICON_UV,          .text = ops_text_uv, .source = ANIM_SOURCE_WEATHER},
     // the weather block's thermometer is cut 13x17 for its own taller box, so this row takes a
     // shorter one that fits the 14x14 ops glyph without losing its bulb
-    [OPS_HILO]        = {.label = "RANGE",     .icon = RESOURCE_ID_ICON_THERMOMETER_SM, .text = ops_text_hilo},
+    [OPS_HILO]        = {.label = "RANGE",     .icon = RESOURCE_ID_ICON_THERMOMETER_SM, .text = ops_text_hilo, .source = ANIM_SOURCE_WEATHER},
 
     // the three calendar counts share one glyph. they are all a way of numbering a day
     [OPS_JULIAN]      = {.label = "JULIAN",    .icon = RESOURCE_ID_ICON_CALENDAR,    .text = ops_text_julian},
@@ -52,14 +53,14 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
 
     // the same two readings the SENSORS block shows but sized to fit an ops row
     [OPS_WEATHER_TEMP] = {.label = "THERMAL", .icon = RESOURCE_ID_ICON_THERMOMETER_SM,
-                          .text = readout_weather_temp},
+                          .text = readout_weather_temp, .source = ANIM_SOURCE_WEATHER},
     [OPS_WEATHER_COND] = {.label = "SKY",     .icon_for = ops_wx_icon,
-                          .text = readout_weather_cond},
+                          .text = readout_weather_cond, .source = ANIM_SOURCE_WEATHER},
 
     // the tall weather block. one bar over a big condition glyph and a large
     // temperature filling both rows of its column
     // the row here carries only the word, and widgets/panels.c draws the rest
-    [OPS_SENSORS]      = {.label = "SENSORS", .shape = OPS_SHAPE_TALL},
+    [OPS_SENSORS]      = {.label = "SENSORS", .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_WEATHER},
 
     // three other ways of saying what time it is
     // epoch takes no glyph on purpose: ten digits only fit once the row hands its icon space
@@ -82,8 +83,8 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_WIDE_HEART]    = {.label = "VITALS",    .shape = OPS_SHAPE_WIDE},
     [OPS_WIDE_MUSIC]    = {.label = "AUDIO",     .shape = OPS_SHAPE_WIDE},
     [OPS_FULL_MUSIC]    = {.label = "AUDIO",     .shape = OPS_SHAPE_FULL},
-    [OPS_FULL_AGENDA]   = {.label = "SCHEDULE",  .shape = OPS_SHAPE_FULL},
-    [OPS_WIDE_EVENT]    = {.label = "SCHEDULE",  .shape = OPS_SHAPE_WIDE},
+    [OPS_FULL_AGENDA]   = {.label = "SCHEDULE",  .shape = OPS_SHAPE_FULL, .source = ANIM_SOURCE_CALENDAR},
+    [OPS_WIDE_EVENT]    = {.label = "SCHEDULE",  .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_CALENDAR},
 
     // how far through each period the clock is. the hour and the day take a clock face, and the week
     // and the year the calendar
@@ -101,13 +102,13 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_WIDE_YEAR_PROGRESS] = {.label = "YEAR",  .shape = OPS_SHAPE_WIDE},
 
     [OPS_PRECIP]        = {.label = "PRECIP",    .icon = RESOURCE_ID_ICON_WX_SM_RAIN,
-                           .text = ops_text_precip},
+                           .text = ops_text_precip, .source = ANIM_SOURCE_WEATHER},
     [OPS_FEELS_LIKE]    = {.label = "FEELS LIKE", .icon = RESOURCE_ID_ICON_THERMOMETER_SM,
-                           .text = ops_text_feels_like},
+                           .text = ops_text_feels_like, .source = ANIM_SOURCE_WEATHER},
     // no glyph, so a four digit reading and its unit get the glyph's room
-    [OPS_PRESSURE]      = {.label = "PRESSURE",  .text = ops_text_pressure},
+    [OPS_PRESSURE]      = {.label = "PRESSURE",  .text = ops_text_pressure, .source = ANIM_SOURCE_WEATHER},
     [OPS_DEW_POINT]     = {.label = "DEW POINT",  .icon = RESOURCE_ID_ICON_HUMIDITY,
-                           .text = ops_text_dew_point},
+                           .text = ops_text_dew_point, .source = ANIM_SOURCE_WEATHER},
     [OPS_DAYS_LEFT]     = {.label = "DAYS LEFT", .icon = RESOURCE_ID_ICON_CALENDAR,
                            .text = ops_text_days_left},
     [OPS_WEEKS_LEFT]    = {.label = "WEEKS LEFT", .icon = RESOURCE_ID_ICON_CALENDAR,
@@ -115,20 +116,20 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     // a single slot that widgets/panels.c paints, since the days are drawn rather than written
     [OPS_WEEKDAYS]      = {.label = "WEEKDAY"},
 
-    [OPS_FULL_FORECAST_HOURLY] = {.label = "HOURLY", .shape = OPS_SHAPE_FULL},
-    [OPS_FULL_FORECAST_DAILY]  = {.label = "4-DAY",  .shape = OPS_SHAPE_FULL},
+    [OPS_FULL_FORECAST_HOURLY] = {.label = "HOURLY", .shape = OPS_SHAPE_FULL, .source = ANIM_SOURCE_WEATHER},
+    [OPS_FULL_FORECAST_DAILY]  = {.label = "4-DAY",  .shape = OPS_SHAPE_FULL, .source = ANIM_SOURCE_WEATHER},
 
-    [OPS_WIDE_UV]    = {.label = "UV INDEX", .shape = OPS_SHAPE_WIDE},
+    [OPS_WIDE_UV]    = {.label = "UV INDEX", .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_WEATHER},
     [OPS_WIDE_MOON]  = {.label = "LUNAR",    .shape = OPS_SHAPE_WIDE},
     [OPS_WIDE_ALARM] = {.label = "ALARM",    .shape = OPS_SHAPE_WIDE},
     [OPS_WIDE_BEATS] = {.label = "BEATS",    .shape = OPS_SHAPE_WIDE},
 
     // the goal bars keep the words the single health readouts use, except distance, since RANGE
     // already names the temperature panel
-    [OPS_WIDE_STEP_GOAL]     = {.label = "TRAVERSAL GOAL", .shape = OPS_SHAPE_WIDE},
-    [OPS_WIDE_DISTANCE_GOAL] = {.label = "DISTANCE GOAL",  .shape = OPS_SHAPE_WIDE},
-    [OPS_WIDE_CALORIE_GOAL]  = {.label = "METABOLIC GOAL", .shape = OPS_SHAPE_WIDE},
-    [OPS_WIDE_ACTIVE_GOAL]   = {.label = "EXERTION GOAL",  .shape = OPS_SHAPE_WIDE},
+    [OPS_WIDE_STEP_GOAL]     = {.label = "TRAVERSAL GOAL", .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_STEP_GOAL},
+    [OPS_WIDE_DISTANCE_GOAL] = {.label = "DISTANCE GOAL",  .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_DISTANCE_GOAL},
+    [OPS_WIDE_CALORIE_GOAL]  = {.label = "METABOLIC GOAL", .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_CALORIE_GOAL},
+    [OPS_WIDE_ACTIVE_GOAL]   = {.label = "EXERTION GOAL",  .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_ACTIVE_GOAL},
     [OPS_WIDE_SLEEP_GOAL]    = {.label = "REGEN GOAL",     .shape = OPS_SHAPE_WIDE},
 
     // the word moves with the countdown the way the single one's does, DAWN IN or DUSK IN
@@ -136,10 +137,10 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
 
     // the tall panels fill a column, and widgets/panels.c draws everything under the word. a goal's
     // word drops the GOAL the wide bars carry, since a column's holder box only takes nine characters
-    [OPS_TALL_STEP_GOAL]     = {.label = "TRAVERSAL", .shape = OPS_SHAPE_TALL},
-    [OPS_TALL_DISTANCE_GOAL] = {.label = "DISTANCE",  .shape = OPS_SHAPE_TALL},
-    [OPS_TALL_CALORIE_GOAL]  = {.label = "METABOLIC", .shape = OPS_SHAPE_TALL},
-    [OPS_TALL_ACTIVE_GOAL]   = {.label = "EXERTION",  .shape = OPS_SHAPE_TALL},
+    [OPS_TALL_STEP_GOAL]     = {.label = "TRAVERSAL", .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_STEP_GOAL},
+    [OPS_TALL_DISTANCE_GOAL] = {.label = "DISTANCE",  .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_DISTANCE_GOAL},
+    [OPS_TALL_CALORIE_GOAL]  = {.label = "METABOLIC", .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_CALORIE_GOAL},
+    [OPS_TALL_ACTIVE_GOAL]   = {.label = "EXERTION",  .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_ACTIVE_GOAL},
     [OPS_TALL_SLEEP_GOAL]    = {.label = "REGEN",     .shape = OPS_SHAPE_TALL},
     [OPS_TALL_HEART]         = {.label = "VITALS",    .shape = OPS_SHAPE_TALL},
     [OPS_TALL_STEPS_HOURS]   = {.label = "TRAVERSAL", .shape = OPS_SHAPE_TALL},
@@ -150,12 +151,12 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_TALL_SUN_NEXT]      = {.label_for = ops_sun_next_label, .shape = OPS_SHAPE_TALL},
     [OPS_TALL_DAYLIGHT]      = {.label = "DAYLIGHT",  .shape = OPS_SHAPE_TALL},
     [OPS_TALL_MOON]          = {.label = "LUNAR",     .shape = OPS_SHAPE_TALL},
-    [OPS_TALL_UV]            = {.label = "UV INDEX",  .shape = OPS_SHAPE_TALL},
+    [OPS_TALL_UV]            = {.label = "UV INDEX",  .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_WEATHER},
     [OPS_TALL_HOUR_PROGRESS] = {.label = "HOUR",      .shape = OPS_SHAPE_TALL},
     [OPS_TALL_DAY_PROGRESS]  = {.label = "DAY",       .shape = OPS_SHAPE_TALL},
     [OPS_TALL_WEEK_PROGRESS] = {.label = "WEEK",      .shape = OPS_SHAPE_TALL},
     [OPS_TALL_YEAR_PROGRESS] = {.label = "YEAR",      .shape = OPS_SHAPE_TALL},
-    [OPS_TALL_EVENT]         = {.label = "SCHEDULE",  .shape = OPS_SHAPE_TALL},
+    [OPS_TALL_EVENT]         = {.label = "SCHEDULE",  .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_CALENDAR},
 
     // the clock and the date fill a 2x2 block each. layout draws their text in its own zones, so the
     // rows carry no formatter. the clock sits bare on the black, and the date keeps its STARDATE bar
@@ -166,14 +167,14 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
 
     // a single's word is its first quote's ticker and its glyph the trend triangle, drawn in code.
     // widgets/panels.c draws the bigger ones under their word, from the same code for both stores
-    [OPS_STOCK]       = {.label_for = ops_stock_label,  .glyph = ops_stock_glyph,  .text = ops_text_stock},
-    [OPS_TALL_STOCK]  = {.label = "STOCK",     .shape = OPS_SHAPE_TALL},
-    [OPS_WIDE_STOCK]  = {.label = "STOCKS",    .shape = OPS_SHAPE_WIDE},
-    [OPS_FULL_STOCK]  = {.label = "WATCHLIST", .shape = OPS_SHAPE_FULL},
-    [OPS_CRYPTO]      = {.label_for = ops_crypto_label, .glyph = ops_crypto_glyph, .text = ops_text_crypto},
-    [OPS_TALL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_TALL},
-    [OPS_WIDE_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_WIDE},
-    [OPS_FULL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_FULL},
+    [OPS_STOCK]       = {.label_for = ops_stock_label,  .glyph = ops_stock_glyph,  .text = ops_text_stock, .source = ANIM_SOURCE_STOCKS},
+    [OPS_TALL_STOCK]  = {.label = "STOCK",     .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_STOCKS},
+    [OPS_WIDE_STOCK]  = {.label = "STOCKS",    .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_STOCKS},
+    [OPS_FULL_STOCK]  = {.label = "WATCHLIST", .shape = OPS_SHAPE_FULL, .source = ANIM_SOURCE_STOCKS},
+    [OPS_CRYPTO]      = {.label_for = ops_crypto_label, .glyph = ops_crypto_glyph, .text = ops_text_crypto, .source = ANIM_SOURCE_CRYPTO},
+    [OPS_TALL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_CRYPTO},
+    [OPS_WIDE_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_CRYPTO},
+    [OPS_FULL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_FULL, .source = ANIM_SOURCE_CRYPTO},
 };
 
 uint8_t ops_on_this_watch(uint8_t id)

@@ -137,6 +137,14 @@ typedef enum
 bool lcars_rail_right(void);
 
 /**
+ * @brief Whether the mesh behind a Klingon clock, or the grid behind a Romulan one, shows. Night and Quiet
+ * Time setups follow the same switch.
+ *
+ * @return True to draw it.
+ */
+bool lcars_clock_mesh(void);
+
+/**
  * @brief The Animations switchboard as one set of picks. The Animations switch is already folded in,
  * so with it off every animation reads as off.
  *
@@ -237,36 +245,12 @@ uint8_t lcars_gauge_right(void);
 uint8_t lcars_engineering_core(void);
 
 /**
- * @brief What the upper left slot is set to show.
+ * @brief What one cell of the Stardate layout is set to show. Its four cells each have their own setting.
  *
- * The face's own settings rather than the library's, so they carry ids past SETTING_COUNT and are
- * read back here instead of through settings_u8.
- *
- * @return An OpsId.
+ * @param cell The cell, 0 to 3. The two cells of each column run top to bottom, the left column first.
+ * @return An OpsId. One under a panel that fills its whole column is never drawn.
  */
-uint8_t lcars_slot_lt(void);
-
-/**
- * @brief What the lower left slot is set to show. Ignored while the upper left holds the tall
- * weather block, which fills the whole column.
- *
- * @return An OpsId.
- */
-uint8_t lcars_slot_lb(void);
-
-/**
- * @brief What the upper right slot is set to show.
- *
- * @return An OpsId.
- */
-uint8_t lcars_slot_rt(void);
-
-/**
- * @brief What the lower right slot is set to show.
- *
- * @return An OpsId.
- */
-uint8_t lcars_slot_rb(void);
+uint8_t lcars_slot_stardate(int cell);
 
 /**
  * @brief Whether the first alternate time zone is picked at all.

@@ -118,7 +118,7 @@ void layout_starfleet_place_grids(void)
  */
 static void draw_link_and_quiet(GContext *ctx, GRect link, GRect quiet, int drop, int radius)
 {
-    GFont font = fonts_get(FONT_ANTONIO_12);
+    FontId font = FONT_ANTONIO_12;
 
     widgets_draw_rail_word(ctx, layout_on_rail(link), "LINK", font, drop, radius, system_store_bluetooth());
     widgets_draw_rail_word(ctx, layout_on_rail(quiet), "QUIET", font, drop, radius, quiet_time_is_active());
@@ -166,7 +166,7 @@ static void draw_strip_date(GContext *ctx, GRect area, bool right)
     char word[40];
     readout_date(date, sizeof(date));
     snprintf(word, sizeof(word), "STARDATE %s", date);
-    widgets_draw_word(ctx, area, word, fonts_get(FONT_ANTONIO_12), right);
+    widgets_draw_word(ctx, area, word, FONT_ANTONIO_12, right);
 }
 
 /**
@@ -200,7 +200,7 @@ static void draw_transporter_gauge(GContext *ctx, uint8_t id, bool right)
     PanelGauge gauge;
     panels_gauge(id, true, &gauge);
 
-    GFont font = fonts_get(FONT_ANTONIO_10);
+    FontId font = FONT_ANTONIO_10;
     GRect word = TRANSPORTER_WORD;
     GRect cell = TRANSPORTER_CELL;
     GRect reading = TRANSPORTER_READING;
@@ -242,14 +242,11 @@ static void transporter_chrome(GContext *ctx)
     draw_transporter_gauge(ctx, lcars_gauge_left(), false);
     draw_transporter_gauge(ctx, lcars_gauge_right(), true);
 
-    GFont font = fonts_get(FONT_ANTONIO_10);
+    FontId font = FONT_ANTONIO_10;
     widgets_draw_rail_word(ctx, TRANSPORTER_STATE, "LINK", font, TRANSPORTER_BLOCK_DROP, 0, system_store_bluetooth());
     widgets_draw_rail_word(ctx, transporter_right(TRANSPORTER_STATE), "QUIET", font, TRANSPORTER_BLOCK_DROP, 0,
                            quiet_time_is_active());
 }
-
-// the full date's fonts, the big banner Antonio stepping down to fit a long format
-static const FontId s_date_fonts[4] = {FONT_ANTONIO_36, FONT_ANTONIO_32, FONT_ANTONIO_28, FONT_ANTONIO_24};
 
 /**
  * @brief The Stardate layout's places: the big clock and the date under the STARDATE bar, and the
@@ -260,10 +257,8 @@ static const FontId s_date_fonts[4] = {FONT_ANTONIO_36, FONT_ANTONIO_32, FONT_AN
  */
 static void place_stardate(int clock_cell, int date_cell)
 {
-    const GRect dates[4] = {inside(SLOT_BANNER), inside(SLOT_BANNER_SM), inside(SLOT_BANNER_XS), inside(SLOT_BANNER_XXS)};
-
     layout_set_clock(inside(SLOT_TIME), FONT_ANTONIO_62, inside(SLOT_MERIDIEM));
-    layout_set_date(s_date_fonts, dates);
+    layout_place_full_date(s_stardate_grid.col_x[0], STARDATE_BAR_Y);
     layout_zones[ZONE_LAT].rect = layout_on_rail(SLOT_LAT);
     layout_zones[ZONE_LON].rect = layout_on_rail(SLOT_LON);
 }
@@ -275,44 +270,9 @@ static void place_stardate(int clock_cell, int date_cell)
  * @param clock_cell The cell the clock fills, or -1.
  * @param date_cell The cell the date fills, or -1.
  */
-void layout_place_tactical(int clock_cell, int date_cell)
+static void place_tactical(int clock_cell, int date_cell)
 {
-    if (clock_cell >= 0)
-    {
-        int y = layout_cell_bar_y(clock_cell);
-
-        if (layout_pick(clock_cell) == OPS_CLOCK_COMPACT)
-        {
-            layout_set_clock(inside(TACTICAL_TIME_COMPACT(y)), FONT_ANTONIO_32, inside(TACTICAL_MERIDIEM_COMPACT(y)));
-        }
-        else
-        {
-            layout_set_clock(inside(TACTICAL_TIME(y)), FONT_ANTONIO_62, inside(TACTICAL_MERIDIEM(y)));
-        }
-    }
-
-    if (date_cell >= 0)
-    {
-        int y = layout_cell_bar_y(date_cell);
-
-        if (layout_pick(date_cell) == OPS_STARDATE_COMPACT)
-        {
-            // the same three steps down a reading takes. the fourth's place is zero-sized, which skips it
-            static const FontId compact_fonts[4] = {FONT_ANTONIO_16, FONT_ANTONIO_14, FONT_ANTONIO_12, FONT_ANTONIO_12};
-            const GRect dates[4] = {inside(TACTICAL_DATE_COMPACT(y, 0)), inside(TACTICAL_DATE_COMPACT(y, OPS_DY_FB)),
-                                    inside(TACTICAL_DATE_COMPACT(y, OPS_DY_FB2)), GRectZero};
-
-            layout_set_date(compact_fonts, dates);
-        }
-        else
-        {
-            const GRect dates[4] = {inside(TACTICAL_DATE(y)), inside(TACTICAL_DATE_SM(y)), inside(TACTICAL_DATE_XS(y)),
-                                    inside(TACTICAL_DATE_XXS(y))};
-
-            layout_set_date(s_date_fonts, dates);
-        }
-    }
-
+    layout_place_clock_and_date(clock_cell, date_cell);
     layout_zones[ZONE_LAT].rect = layout_on_rail(TACTICAL_LAT);
     layout_zones[ZONE_LON].rect = layout_on_rail(TACTICAL_LON);
 }
@@ -326,20 +286,12 @@ void layout_place_tactical(int clock_cell, int date_cell)
  */
 static void place_engineering(int clock_cell, int date_cell)
 {
-    layout_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_12;
-    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    static const StackedClock boxes = {
+        .hours = ENGINEERING_HOURS, .meridiem = ENGINEERING_MERIDIEM, .minutes = ENGINEERING_MINUTES,
+        .beats = ENGINEERING_BEATS, .beats_word = ENGINEERING_BEATS_WORD,
+    };
 
-    if (layout_clock_is_beats())
-    {
-        layout_set_clock(layout_on_rail(ENGINEERING_BEATS), FONT_ANTONIO_62, layout_on_rail(ENGINEERING_BEATS_WORD));
-    }
-    else
-    {
-        layout_set_clock(layout_on_rail(ENGINEERING_HOURS), FONT_ANTONIO_100, layout_on_rail(ENGINEERING_MERIDIEM));
-    }
-
-    layout_zones[ZONE_MINUTES].rect = layout_on_rail(ENGINEERING_MINUTES);
-    layout_zones[ZONE_MINUTES].color = label_color_for_theme(stardate_active_theme());
+    layout_place_stacked_clock(&boxes);
     // the core's word and reading are centred across the rail, the way Transporter's rails set theirs
     layout_zones[ZONE_POWER].rect = layout_on_rail(ENGINEERING_POWER);
     layout_zones[ZONE_POWER].align = GTextAlignmentCenter;
@@ -357,7 +309,7 @@ static void place_engineering(int clock_cell, int date_cell)
 static void place_transporter(int clock_cell, int date_cell)
 {
     // the AM/PM sits on the nub on the frame's side, so it is coloured and centred like the rails' words
-    layout_zones[ZONE_MERIDIEM].color = stardate_ink_over(TRANSPORTER_MERIDIEM);
+    layout_zones[ZONE_MERIDIEM].color = GColorBlack;
     layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
     layout_set_clock(TRANSPORTER_TIME, FONT_ANTONIO_62, TRANSPORTER_MERIDIEM);
 }
@@ -446,13 +398,13 @@ static uint8_t build_engineering(EngineSlot *out, uint8_t i, bool clock, bool da
 }
 
 const LayoutSpec layout_starfleet_stardate = {
-    .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick,
+    .grids = &s_stardate_grid, .areas = 1, .pick = lcars_slot_stardate,
     .chrome = stardate_chrome, .place = place_stardate, .build = build_framed,
 };
 
 const LayoutSpec layout_starfleet_tactical = {
     .grids = layout_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
-    .chrome = tactical_chrome, .place = layout_place_tactical, .build = build_framed,
+    .chrome = tactical_chrome, .place = place_tactical, .build = build_framed,
 };
 
 const LayoutSpec layout_starfleet_engineering = {

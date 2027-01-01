@@ -52,6 +52,12 @@
 #define ORBIT_ROW_H 30
 #define ORBIT_MERIDIEM GRect(110, 57, 40, 12)
 #define ORBIT_DATE(y, h) GRect(83, (y), 94, (h))
+#define ORBIT_DATE_H 32
+
+// Romulan's brackets either side of the date. past this half width of the date, their outer ends would run
+// into the hour block
+#define ORBIT_BRACKET_Y 76
+#define ORBIT_BRACKET_ROOM 45
 #define ORBIT_LINK GRect(96, 168, 32, 14)
 #define ORBIT_QUIET GRect(132, 168, 32, 14)
 #define ORBIT_STATE_DROP 1

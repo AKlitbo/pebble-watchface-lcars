@@ -12,6 +12,7 @@
 #ifdef PBL_ROUND
 
 #include "draw/fonts.h"
+#include "draw/text.h"
 #include "settings_schema.h"
 #include "ui/readouts.h"
 #include "theme/theme.h"
@@ -39,18 +40,6 @@ static const RoundCulture s_romulan = {
 // --- The Tiles beside the Panels ---
 
 /**
- * @brief Where a row of a tile starts, which is the column next to the border. The border's side is straight
- * down to row 153, and then moves 5 pixels right for every 12 rows down.
- *
- * @param row The row of the screen.
- * @return The tile's left edge with the rail on the left.
- */
-static int tile_left(int row)
-{
-    return row <= 153 ? 7 : 7 + (row - 153) * 5 / 12;
-}
-
-/**
  * @brief Draws LINK or QUIET on its tile. The frame has the tile lit, so one that is off is painted over as
  * an outline that follows the border, with black inside and a dim word.
  *
@@ -65,7 +54,7 @@ static void draw_tile(GContext *ctx, int y, const char *word, bool on)
 
     for (int row = 0; !on && row < ROUND_ROMULAN_TILE_H; row++)
     {
-        int left = tile_left(y + row);
+        int left = layout_round_culture_side(y + row);
         GRect run = GRect(left, y + row, ROUND_ROMULAN_TILE_W - left, 1);
 
         graphics_context_set_fill_color(ctx, colours.off);
@@ -82,9 +71,8 @@ static void draw_tile(GContext *ctx, int y, const char *word, bool on)
 
     GRect box = layout_on_rail(GRect(0, y + 3, ROUND_ROMULAN_TILE_W - ROUND_ROMULAN_TILE_WORD_GAP, 16));
 
-    graphics_context_set_text_color(ctx, on ? stardate_ink_over(box) : colours.off_word);
-    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_12), box,
-                       GTextOverflowModeFill, lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight, NULL);
+    text_put(ctx, word, FONT_ANTONIO_12, box, lcars_rail_right() ? GTextAlignmentLeft : GTextAlignmentRight,
+             on ? GColorBlack : colours.off_word);
 }
 
 /**
@@ -205,13 +193,13 @@ static void transporter_chrome(GContext *ctx)
 }
 
 const LayoutSpec layout_round_romulan_stardate = {
-    .grids = &s_stardate_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_ROMULAN,
+    .grids = &s_stardate_grid, .areas = 1, .pick = lcars_slot_stardate, .culture = CULTURE_ROMULAN,
     .chrome = stardate_chrome, .place = place_stardate, .build = layout_culture_build_stardate,
 };
 
 const LayoutSpec layout_round_romulan_tactical = {
     .grids = layout_round_tactical_grids, .areas = AREAS_MAX, .pick = lcars_slot_tactical, .places_clock = true,
-    .culture = CULTURE_ROMULAN, .chrome = tactical_chrome, .place = layout_round_culture_place_tactical,
+    .culture = CULTURE_ROMULAN, .chrome = tactical_chrome, .place = layout_culture_place_tactical,
     .build = layout_culture_build_tactical,
 };
 

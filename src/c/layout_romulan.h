@@ -17,7 +17,7 @@
 
 // --- Romulan ---
 // the Romulan displays' shapes, after the Nemesis Valdore panel and the warbird location console: a thin
-// border with stepped shoulders, a stepped crown holding five tabs, the clock in a doubled funnel over a
+// border with stepped shoulders, a stepped crown holding five slanted tiles, the clock in a doubled funnel over a
 // square grid, slanted tiles, and brackets for the gauges to rest against. each layout keeps its Klingon
 // skeleton, so the clock, the panels, and the latitude sit in the culture places of layout_culture.h, and
 // every place here matches the shapes frame/romulan.js draws for its frames
@@ -33,13 +33,14 @@
 #define ROMULAN_QUIET GRect(152, 205, 39, 13)
 #define ROMULAN_STATE_DROP 1
 
-// a panel's header is its word, a thin rule, and a small slanted tile at the column's end in place of
-// Klingon's triangle
+// a panel's header is a small slanted tile, its word, and a thin rule out to the column's end, where it
+// turns down this many rows. a second line half as long sits inside the turn, where there is room for one
 #define ROMULAN_MARK_W 8
-#define ROMULAN_RULE_H 1
+#define ROMULAN_RULE_TURN 4
+#define ROMULAN_SHORT_RULE_MIN 3
 
 // the date on Transporter and Engineering is printed in black on the slanted teal tile left of the
-// crown, which runs rows 3 to 14 from x=17 to x=97, so its capitals on rows 5 to 12 sit 2 rows inside
+// crown, which runs rows 3 to 15 from x=17 to x=97, so its digits on rows 5 to 13 sit 2 rows inside
 // it. mirrored, Engineering's tile and date flip across the face
 #define ROMULAN_DATE GRect(21, 4, 73, 11)
 

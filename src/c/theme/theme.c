@@ -6,136 +6,61 @@
 
 #include "settings_schema.h"
 
+/** @brief One theme's colours, each one the Pebble-64 colour its frame artwork carries. */
+typedef struct
+{
+    GColor label;  ///< the words in the bars' holder boxes
+    GColor accent; ///< the top left cap, which the battery gauge and the lit marks match
+    GColor cap;    ///< a header bar's rounded ends
+    GColor body;   ///< a header bar's long middle
+    GColor block;  ///< a Klingon layout's lit LINK or QUIET block, the colour its frames give their blocks
+    GColor frame;  ///< the hexagon in a Klingon layout's frames, so what the watch draws on it can match
+} ThemeColours;
+
+// every theme's row, in theme setting order. a bar drawn from here sits on the same pixels as the chrome
+// round it
+static const ThemeColours s_themes[LCARS_THEME_COUNT] = {
+    {GColorChromeYellow, GColorBabyBlueEyes, GColorLavenderIndigo, GColorBabyBlueEyes, GColorOrange, GColorPictonBlue}, // Classic
+    {GColorChromeYellow, GColorRajah, GColorRajah, GColorOrange, GColorOrange, GColorChromeYellow}, // Lower Decks
+    {GColorChromeYellow, GColorLiberty, GColorCadetBlue, GColorLiberty, GColorPictonBlue, GColorPictonBlue}, // PADD
+    {GColorChromeYellow, GColorRajah, GColorBlue, GColorBlueMoon, GColorOrange, GColorPictonBlue}, // Nemesis Blue
+    {GColorLightGray, GColorWhite, GColorDarkGray, GColorWhite, GColorLightGray, GColorLightGray}, // Classic Mono
+    {GColorLightGray, GColorWhite, GColorWhite, GColorDarkGray, GColorLightGray, GColorLightGray}, // Lower Decks Mono
+    {GColorLightGray, GColorWhite, GColorDarkGray, GColorDarkGray, GColorLightGray, GColorLightGray}, // PADD Mono
+    {GColorChromeYellow, GColorChromeYellow, GColorBlueMoon, GColorLiberty, GColorChromeYellow, GColorLiberty}, // Voyager
+    {GColorLightGray, GColorWhite, GColorDarkGray, GColorLightGray, GColorWhite, GColorLightGray}, // Voyager Mono
+    {GColorChromeYellow, GColorRajah, GColorRoseVale, GColorPurpureus, GColorRoseVale, GColorChromeYellow}, // Deep Space Nine
+    {GColorChromeYellow, GColorRajah, GColorRoseVale, GColorRajah, GColorMelon, GColorPurpureus}, // Defiant
+    {GColorMayGreen, GColorMintGreen, GColorMayGreen, GColorIslamicGreen, GColorIslamicGreen, GColorMintGreen}, // Borg Replica
+    {GColorChromeYellow, GColorRed, GColorOrange, GColorDarkCandyAppleRed, GColorRed, GColorRed}, // Klingon Replica
+    {GColorCyan, GColorCyan, GColorRoseVale, GColorVividCerulean, GColorMediumSpringGreen, GColorMelon}, // Cardassian Replica
+    {GColorMediumSpringGreen, GColorMediumSpringGreen, GColorRoseVale, GColorMayGreen, GColorMediumSpringGreen, GColorVividCerulean}, // Romulan Replica
+};
+
+/** @brief A theme's row, with Classic's for a number past the end. */
+static const ThemeColours *colours_of(uint8_t theme)
+{
+    return &s_themes[theme < LCARS_THEME_COUNT ? theme : 0];
+}
+
 GColor label_color_for_theme(uint8_t theme)
 {
-    switch (theme)
-    {
-        case 4:  // Classic Mono
-        case 5:  // Lower Decks Mono
-        case 6:  // PADD Mono
-        case 8:  // Voyager Mono
-            return GColorLightGray;
-        case 11: // Borg Replica, the terminal's green
-            return GColorMayGreen;
-        case 13: // Cardassian Replica, the screens' cyan
-            return GColorCyan;
-        case 14: // Romulan Replica, the glyphs' green
-            return GColorMediumSpringGreen;
-        default:
-            return GColorChromeYellow;
-    }
+    return colours_of(theme)->label;
 }
 
 GColor panel_accent_for_theme(uint8_t theme)
 {
-    switch (theme)
-    {
-        case 1:  // harvestgold (#FFAA55)
-            return GColorRajah;
-        case 2:  // night-rain (#5555AA)
-            return GColorLiberty;
-        case 3:  // tangerine (#FFAA55)
-            return GColorRajah;
-        case 4:  // Classic Mono (white)
-            return GColorWhite;
-        case 5:  // Lower Decks Mono (white)
-            return GColorWhite;
-        case 6:  // PADD Mono (white)
-            return GColorWhite;
-        case 7:  // Voyager (command gold #FFAA00)
-            return GColorChromeYellow;
-        case 8:  // Voyager Mono (white)
-            return GColorWhite;
-        case 9:  // Deep Space Nine (peach)
-        case 10: // Defiant (peach)
-            return GColorRajah;
-        case 11: // Borg Replica (mint)
-            return GColorMintGreen;
-        case 12: // Klingon Replica (red)
-            return GColorRed;
-        case 13: // Cardassian Replica (cyan)
-            return GColorCyan;
-        case 14: // Romulan Replica (green)
-            return GColorMediumSpringGreen;
-        default: // african-violet (#AAAAFF)
-            return GColorBabyBlueEyes;
-    }
+    return colours_of(theme)->accent;
 }
 
-// the two bar colours per theme. they match the frame artwork so a drawn bar sits
-// on the same pixels as the chrome around it
-// every value is a real Pebble-64 colour because that is all the frame
-// stylesheets carry
 GColor bar_cap_for_theme(uint8_t theme)
 {
-    switch (theme)
-    {
-        case 1:  // Lower Decks
-            return GColorRajah;
-        case 2:  // PADD
-            return GColorCadetBlue;
-        case 3:  // Nemesis Blue
-            return GColorBlue;
-        case 4:  // Classic Mono
-            return GColorDarkGray;
-        case 5:  // Lower Decks Mono
-            return GColorWhite;
-        case 6:  // PADD Mono
-            return GColorDarkGray;
-        case 7:  // Voyager
-            return GColorBlueMoon;
-        case 8:  // Voyager Mono
-            return GColorDarkGray;
-        case 9:  // Deep Space Nine
-        case 10: // Defiant
-            return GColorRoseVale;
-        case 11: // Borg Replica
-            return GColorMayGreen;
-        case 12: // Klingon Replica
-            return GColorOrange;
-        case 13: // Cardassian Replica
-        case 14: // Romulan Replica
-            return GColorRoseVale;
-        default: // Classic
-            return GColorLavenderIndigo;
-    }
+    return colours_of(theme)->cap;
 }
 
 GColor bar_body_for_theme(uint8_t theme)
 {
-    switch (theme)
-    {
-        case 1:  // Lower Decks
-            return GColorOrange;
-        case 2:  // PADD
-            return GColorLiberty;
-        case 3:  // Nemesis Blue
-            return GColorBlueMoon;
-        case 4:  // Classic Mono
-            return GColorWhite;
-        case 5:  // Lower Decks Mono
-            return GColorDarkGray;
-        case 6:  // PADD Mono
-            return GColorDarkGray;
-        case 7:  // Voyager
-            return GColorLiberty;
-        case 8:  // Voyager Mono
-            return GColorLightGray;
-        case 9:  // Deep Space Nine
-            return GColorPurpureus;
-        case 10: // Defiant
-            return GColorRajah;
-        case 11: // Borg Replica
-            return GColorIslamicGreen;
-        case 12: // Klingon Replica
-            return GColorDarkCandyAppleRed;
-        case 13: // Cardassian Replica
-            return GColorVividCerulean;
-        case 14: // Romulan Replica
-            return GColorMayGreen;
-        default: // Classic
-            return GColorBabyBlueEyes;
-    }
+    return colours_of(theme)->body;
 }
 
 GColor battery_fill_for_theme(uint8_t theme, int level)
@@ -168,104 +93,6 @@ GColor battery_fill_for_theme(uint8_t theme, int level)
     return healthy;
 }
 
-GColor ink_on(GColor block)
-{
-    // how bright each of a channel's four levels is to the eye, out of 100
-    static const uint8_t bright[4] = {0, 9, 40, 100};
-
-    // green counts the most and blue the least. under 15 of 100 black has less than 4 to 1 contrast
-    int light = 21 * bright[block.r] + 72 * bright[block.g] + 7 * bright[block.b];
-
-    return light < 1500 ? GColorWhite : GColorBlack;
-}
-
-/**
- * @brief The colour a Klingon layout's lit LINK or QUIET block takes in a theme, the colour its frames give their blocks.
- *
- * @param theme The theme setting value.
- * @return The block's colour.
- */
-static GColor klingon_block_for_theme(uint8_t theme)
-{
-    switch (theme)
-    {
-        case 0:
-            return GColorOrange;
-        case 1:
-            return GColorOrange;
-        case 2:
-            return GColorPictonBlue;
-        case 3:
-            return GColorOrange;
-        case 4:
-            return GColorLightGray;
-        case 5:
-            return GColorLightGray;
-        case 6:
-            return GColorLightGray;
-        case 7:
-            return GColorChromeYellow;
-        case 8:
-            return GColorWhite;
-        case 9:
-            return GColorRoseVale;
-        case 10:
-            return GColorMelon;
-        case 11:
-            return GColorIslamicGreen;
-        case 13:
-            return GColorMediumSpringGreen;
-        case 14:
-            return GColorMediumSpringGreen;
-        default: // Klingon
-            return GColorRed;
-    }
-}
-
-/**
- * @brief The colour Klingon's hexagon takes in a theme's frames, so what the watch draws on the frame
- * can match it.
- *
- * @param theme The theme setting value.
- * @return The hexagon's colour.
- */
-static GColor klingon_frame_for_theme(uint8_t theme)
-{
-    switch (theme)
-    {
-        case 0:
-            return GColorPictonBlue;
-        case 1:
-            return GColorChromeYellow;
-        case 2:
-            return GColorPictonBlue;
-        case 3:
-            return GColorPictonBlue;
-        case 4:
-            return GColorLightGray;
-        case 5:
-            return GColorLightGray;
-        case 6:
-            return GColorLightGray;
-        case 7:
-            return GColorLiberty;
-        case 8:
-            return GColorLightGray;
-        case 9:
-            return GColorChromeYellow;
-        case 10:
-            return GColorPurpureus;
-        case 11:
-            return GColorMintGreen;
-        case 13:
-            return GColorMelon;
-        case 14:
-            return GColorVividCerulean;
-        default: // Klingon
-            return GColorRed;
-    }
-}
-
 /**
  * @brief The colours the Klingon layouts draw in for a theme. The Klingon theme has its own reds and
  * amber, and every other theme brings the colours it uses on the other layouts.
@@ -285,17 +112,16 @@ static CultureColours klingon_colours_for_theme(uint8_t theme)
     }
 
     // every other theme brings the colours it uses on the other layouts, with the clock in white as there
-    GColor body = bar_body_for_theme(theme);
-    GColor accent = panel_accent_for_theme(theme);
+    const ThemeColours *colours = colours_of(theme);
+    GColor body = colours->body;
     // Lower Decks Mono and PADD Mono have a dark grey bar, the same as a dark slat, so theirs light in light
     // grey, which still leaves the white top slat standing out
     GColor lit = gcolor_equal(body, GColorDarkGray) ? GColorLightGray : body;
 
     return (CultureColours){
-        .word = label_color_for_theme(theme), .rule = body, .mark = accent, .clock = GColorWhite,
-        .reading = label_color_for_theme(theme), .lit = lit, .top = accent, .unlit = GColorDarkGray,
-        .block = klingon_block_for_theme(theme), .off = GColorDarkGray, .off_word = GColorDarkGray,
-        .frame = klingon_frame_for_theme(theme),
+        .word = colours->label, .rule = body, .mark = colours->accent, .clock = GColorWhite,
+        .reading = colours->label, .lit = lit, .top = colours->accent, .unlit = GColorDarkGray,
+        .block = colours->block, .off = GColorDarkGray, .off_word = GColorDarkGray, .frame = colours->frame,
     };
 }
 

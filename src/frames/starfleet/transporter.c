@@ -112,14 +112,14 @@ static const uint8_t s_transporter_standard_mono[] = {
 
 static const uint8_t s_transporter_standard_lower_decks_mono[] = {
     GColorBlackARGB8,
-    GColorDarkGrayARGB8, // left rail
-    GColorLightGrayARGB8, // top strip accent
-    GColorLightGrayARGB8, // foot strip accent
+    GColorLightGrayARGB8, // left rail
+    GColorWhiteARGB8, // top strip accent
+    GColorDarkGrayARGB8, // foot strip accent
     GColorLightGrayARGB8, // clock frame top bar
     GColorWhiteARGB8, // clock frame cap
     GColorLightGrayARGB8, // clock frame nub
     GColorDarkGrayARGB8, // clock frame side, low
-    GColorLightGrayARGB8, // reading block
+    GColorWhiteARGB8, // reading block
 };
 
 static const uint8_t s_transporter_standard_lower_decks_padd_mono[] = {

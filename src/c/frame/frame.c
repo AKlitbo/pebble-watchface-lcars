@@ -29,83 +29,72 @@ static int32_t now_ms(void)
 }
 #endif
 
+/// how wide a mesh has to be to be the one behind the clock, in a shape's units. a corner's is under 40 pixels
+#define CLOCK_MESH_W FRAME_SUBPX(64)
+
+/// the most a star measures, a single pixel with a little over for a round frame's
+#define STAR_W FRAME_SUBPX(1.5)
+
+/// where each family's frames start, counted in frames rather than in looks
+#define KLINGON_FRAMES (FRAME_LOOKS_KLINGON / FRAME_THEMES)
+#define ROMULAN_FRAMES (FRAME_LOOKS_ROMULAN / FRAME_THEMES)
+#define ORBIT_FRAMES (FRAME_LOOKS_ORBIT / FRAME_THEMES)
+
+// each layout's frame, by its place among the packed frames. a Klingon or Romulan layout's mirrored frame
+// is the one after its plain one
+static const uint8_t s_frames[LCARS_LAYOUT_COUNT] = {
+    [LCARS_LAYOUT_STARDATE] = STARFLEET_STARDATE,
+    [LCARS_LAYOUT_TACTICAL] = STARFLEET_TACTICAL,
+    [LCARS_LAYOUT_ENGINEERING] = STARFLEET_ENGINEERING,
+    [LCARS_LAYOUT_TRANSPORTER] = STARFLEET_TRANSPORTER,
+    [LCARS_LAYOUT_KLINGON_TRANSPORTER] = KLINGON_FRAMES + KLINGON_TRANSPORTER,
+    [LCARS_LAYOUT_KLINGON_ENGINEERING] = KLINGON_FRAMES + KLINGON_ENGINEERING,
+    [LCARS_LAYOUT_KLINGON_STARDATE] = KLINGON_FRAMES + KLINGON_STARDATE,
+    [LCARS_LAYOUT_KLINGON_TACTICAL] = KLINGON_FRAMES + KLINGON_TACTICAL,
+    [LCARS_LAYOUT_ROMULAN_TRANSPORTER] = ROMULAN_FRAMES + ROMULAN_TRANSPORTER,
+    [LCARS_LAYOUT_ROMULAN_ENGINEERING] = ROMULAN_FRAMES + ROMULAN_ENGINEERING,
+    [LCARS_LAYOUT_ROMULAN_STARDATE] = ROMULAN_FRAMES + ROMULAN_STARDATE,
+    [LCARS_LAYOUT_ROMULAN_TACTICAL] = ROMULAN_FRAMES + ROMULAN_TACTICAL,
+#ifdef PBL_ROUND
+    [LCARS_LAYOUT_ORBIT] = ORBIT_FRAMES + ORBIT_STARFLEET,
+    [LCARS_LAYOUT_KLINGON_ORBIT] = ORBIT_FRAMES + ORBIT_KLINGON,
+    [LCARS_LAYOUT_ROMULAN_ORBIT] = ORBIT_FRAMES + ORBIT_ROMULAN,
+#endif
+};
+
+_Static_assert(KLINGON_ENGINEERING_MIRRORED == KLINGON_ENGINEERING + 1 &&
+                   KLINGON_STARDATE_MIRRORED == KLINGON_STARDATE + 1 &&
+                   KLINGON_TACTICAL_MIRRORED == KLINGON_TACTICAL + 1,
+               "a mirrored Klingon frame has to follow its plain one");
+_Static_assert(ROMULAN_ENGINEERING_MIRRORED == ROMULAN_ENGINEERING + 1 &&
+                   ROMULAN_STARDATE_MIRRORED == ROMULAN_STARDATE + 1 &&
+                   ROMULAN_TACTICAL_MIRRORED == ROMULAN_TACTICAL + 1,
+               "a mirrored Romulan frame has to follow its plain one");
+
 /**
  * @brief Where a layout and theme's look sits in the packed tables, and whether to flip it.
  *
- * @param theme The theme setting value. One past the themes reads as Classic on the Starfleet layouts,
- * as Klingon on the Klingon ones, and as Romulan on the Romulan ones, as everywhere else.
- * @param layout The LcarsLayout.
+ * @param theme The theme setting value, which the settings keep below FRAME_THEMES.
+ * @param layout The LcarsLayout. One past the last reads as Stardate, as everywhere else.
  * @param rail_right Whether the rail runs down the right. A Starfleet frame flips for it, and a Klingon
- * or Romulan one has a mirrored frame of its own, which on a round watch is the plain one flipped. Transporter has a rail down each side, so it never
- * flips.
+ * or Romulan one has a mirrored frame of its own, which on a round watch is the plain one flipped. The
+ * Transporters and Orbit have no mirrored frame, so lcars_rail_right never says so for them.
  * @param mirror_out Where whether to flip it goes.
  * @return The look's number in the packed tables.
  */
 static int look_for(uint8_t theme, uint8_t layout, bool rail_right, bool *mirror_out)
 {
-    int starfleet_theme = theme < FRAME_THEMES ? theme : 0;
-    int klingon_theme = theme < FRAME_THEMES ? theme : KLINGON_THEME;
-    int romulan_theme = theme < FRAME_THEMES ? theme : ROMULAN_THEME;
-    int frame;
+    int frame = s_frames[layout < LCARS_LAYOUT_COUNT ? layout : LCARS_LAYOUT_STARDATE];
+    bool starfleet = frame < STARFLEET_LAYOUT_COUNT;
 
-#ifdef PBL_ROUND
-    bool transporter = layout == LCARS_LAYOUT_KLINGON_TRANSPORTER || layout == LCARS_LAYOUT_ROMULAN_TRANSPORTER;
+    *mirror_out = rail_right && (starfleet || PBL_IF_ROUND_ELSE(true, false));
 
-    *mirror_out = rail_right && !transporter;
-#else
-    *mirror_out = false;
-#endif
-
-    switch (layout)
+    if (rail_right && !starfleet)
     {
-#ifdef PBL_ROUND
-        case LCARS_LAYOUT_ORBIT:
-            return FRAME_LOOKS_ORBIT + ORBIT_STARFLEET * FRAME_THEMES + starfleet_theme;
-        case LCARS_LAYOUT_KLINGON_ORBIT:
-            return FRAME_LOOKS_ORBIT + ORBIT_KLINGON * FRAME_THEMES + klingon_theme;
-        case LCARS_LAYOUT_ROMULAN_ORBIT:
-            return FRAME_LOOKS_ORBIT + ORBIT_ROMULAN * FRAME_THEMES + romulan_theme;
-#endif
-        case LCARS_LAYOUT_KLINGON_TRANSPORTER:
-            return FRAME_LOOKS_KLINGON + KLINGON_TRANSPORTER * FRAME_THEMES + klingon_theme;
-        case LCARS_LAYOUT_KLINGON_ENGINEERING:
-            frame = rail_right ? KLINGON_ENGINEERING_MIRRORED : KLINGON_ENGINEERING;
-            return FRAME_LOOKS_KLINGON + frame * FRAME_THEMES + klingon_theme;
-        case LCARS_LAYOUT_KLINGON_STARDATE:
-            frame = rail_right ? KLINGON_STARDATE_MIRRORED : KLINGON_STARDATE;
-            return FRAME_LOOKS_KLINGON + frame * FRAME_THEMES + klingon_theme;
-        case LCARS_LAYOUT_ROMULAN_TRANSPORTER:
-            return FRAME_LOOKS_ROMULAN + ROMULAN_TRANSPORTER * FRAME_THEMES + romulan_theme;
-        case LCARS_LAYOUT_ROMULAN_ENGINEERING:
-            frame = rail_right ? ROMULAN_ENGINEERING_MIRRORED : ROMULAN_ENGINEERING;
-            return FRAME_LOOKS_ROMULAN + frame * FRAME_THEMES + romulan_theme;
-        case LCARS_LAYOUT_ROMULAN_STARDATE:
-            frame = rail_right ? ROMULAN_STARDATE_MIRRORED : ROMULAN_STARDATE;
-            return FRAME_LOOKS_ROMULAN + frame * FRAME_THEMES + romulan_theme;
-        case LCARS_LAYOUT_KLINGON_TACTICAL:
-            frame = rail_right ? KLINGON_TACTICAL_MIRRORED : KLINGON_TACTICAL;
-            return FRAME_LOOKS_KLINGON + frame * FRAME_THEMES + klingon_theme;
-        case LCARS_LAYOUT_ROMULAN_TACTICAL:
-            frame = rail_right ? ROMULAN_TACTICAL_MIRRORED : ROMULAN_TACTICAL;
-            return FRAME_LOOKS_ROMULAN + frame * FRAME_THEMES + romulan_theme;
-        case LCARS_LAYOUT_TACTICAL:
-            frame = STARFLEET_TACTICAL;
-            break;
-        case LCARS_LAYOUT_ENGINEERING:
-            frame = STARFLEET_ENGINEERING;
-            break;
-        case LCARS_LAYOUT_TRANSPORTER:
-            frame = STARFLEET_TRANSPORTER;
-            rail_right = false;
-            break;
-        default:
-            // Stardate, and a layout number past the ones here, which the face reads as Stardate too
-            frame = STARFLEET_STARDATE;
-            break;
+        frame++;
     }
 
-    *mirror_out = rail_right;
-    return FRAME_LOOKS_STARFLEET + frame * FRAME_THEMES + starfleet_theme;
+    return frame * FRAME_THEMES + theme;
 }
 
 /** @brief Reads part of the packed tables, and whether all of it arrived. */
@@ -184,7 +173,44 @@ static uint8_t *load_look(int look, FrameArt *art_out, const uint8_t **colours_o
     return block;
 }
 
-FrameRuns *frame_create(uint8_t theme, uint8_t layout, bool rail_right)
+/**
+ * @brief Takes the mesh or grid behind the clock out of a frame, along with the stars on it. The smaller
+ * meshes in the corners stay, since nothing else fills those.
+ *
+ * @param shapes The frame's shapes, which close up over the ones taken out.
+ * @param count How many there are.
+ * @return How many are left.
+ */
+static uint8_t drop_clock_mesh(FrameShape *shapes, uint8_t count)
+{
+    FrameShape mesh = {0};
+    uint8_t kept = 0;
+
+    for (uint8_t index = 0; index < count; index++)
+    {
+        FrameShape shape = shapes[index];
+        bool behind_clock = (shape.kind == FRAME_SHAPE_MESH || shape.kind == FRAME_SHAPE_GRID) && shape.w >= CLOCK_MESH_W;
+
+        if (behind_clock)
+        {
+            mesh = shape;
+            continue;
+        }
+
+        // a star is a single pixel, and every frame lists them after the mesh they sit on
+        bool star = shape.w <= STAR_W && shape.h <= STAR_W && shape.x >= mesh.x && shape.x < mesh.x + mesh.w &&
+                    shape.y >= mesh.y && shape.y < mesh.y + mesh.h;
+
+        if (!star)
+        {
+            shapes[kept++] = shape;
+        }
+    }
+
+    return kept;
+}
+
+FrameRuns *frame_create(uint8_t theme, uint8_t layout, bool rail_right, bool clock_mesh)
 {
     bool mirror;
     int look = look_for(theme, layout, rail_right, &mirror);
@@ -198,6 +224,12 @@ FrameRuns *frame_create(uint8_t theme, uint8_t layout, bool rail_right)
         frame_runs_destroy(runs);
         FRAME_LOG("frames: look %d not loaded, heap %d", look, (int)heap_bytes_free());
         return NULL;
+    }
+
+    if (!clock_mesh)
+    {
+        // the block is ours until it is freed below, so its shapes can move
+        art.count = drop_clock_mesh((FrameShape *)block, art.count);
     }
 
     FrameTarget target = {

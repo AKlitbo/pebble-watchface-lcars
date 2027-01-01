@@ -22,6 +22,9 @@
 /// a rounded corner's radius is in quarters of a pixel
 #define FRAME_RADIUS_SUB 4
 
+/// how many colours a drawn frame can come out in, its edge shades among them
+#define FRAME_COLOURS 16
+
 /** @brief What kind of shape an entry is. */
 typedef enum
 {
@@ -85,23 +88,24 @@ typedef struct
 /** @brief Where a frame is drawn to, and the colour table it ends up with. */
 typedef struct
 {
-    /// takes each row as it is drawn, from the top, as a palette index for each pixel. a frame with too
-    /// many colours starts again from row 0, so row 0 throws away whatever came before it
+    /// takes each row as it is drawn, from the top, as a palette index for each pixel
     void (*row)(void *out, int row, const uint8_t *indexes);
-    void *out;             ///< handed to row
-    int16_t width;         ///< in pixels
-    int16_t height;        ///< in pixels
-    uint8_t palette[16];   ///< filled in with the colours used, as GColor8 argb values
-    uint8_t palette_count; ///< how many of them are in use, or 0 when the heap was too short to draw
+    void *out;                      ///< handed to row
+    int16_t width;                  ///< in pixels
+    int16_t height;                 ///< in pixels
+    uint8_t palette[FRAME_COLOURS]; ///< filled in with the colours used, as GColor8 argb values
+    uint8_t palette_count;          ///< how many of them are in use, or 0 when the frame didn't draw
 } FrameTarget;
 
 /**
  * @brief Draws a frame in 16 colours, a row at a time.
  *
  * It hands over each row as it goes, giving a colour the next free slot in the colour table when it
- * first turns up. A frame that comes out with more than 16 colours goes over the screen a second
- * time, with its rarest colours folded into their nearest neighbour, which only ever touches a few
- * edge pixels.
+ * first turns up.
+ *
+ * It stops with no colour table when the heap is too short, when a colour past the sixteenth turns up,
+ * or when one row crosses more than 96 polygon edges. tools/frame-render/pack.c draws every frame this
+ * way and refuses one that stops, so only the heap can stop a packed frame.
  *
  * @param art The shapes, in the order they paint.
  * @param colours The colour for each index a shape names, as GColor8 argb values. Index 0 is black.

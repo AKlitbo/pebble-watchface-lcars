@@ -56,6 +56,7 @@
 // so the left block starts at x=14. Antonio 10's capitals sit a row into their box, so the word drops two
 // rows, which puts the capitals on rows 207 to 215 and the tail of a Q on 216, a row clear of the edge
 #define KLINGON_LINK GRect(14, 204, 34, 15)
+#define KLINGON_QUIET GRect(152, 204, 34, 15)
 #define KLINGON_STATE_DROP 2
 
 // --- Klingon Engineering ---
@@ -130,19 +131,16 @@
 // starts 1.5 pixels clear of it, at x=22 on the strut's foot at row 69.5
 #define KLINGON_TACTICAL_LADDER_TOP 34
 
-// the two lamps on Chang's lamp block, LINK's pointing up over QUIET's pointing down. each is a triangle
-// with a two pixel tip at x=15 and 16, x=12 to 19 at its base, in a black cut a pixel bigger all round.
-// its word is centred in black on the block beside it, lined up with the cut's long edge. Antonio 10
-// draws a row below the top of its box, so LINK's word sits on row 112 with the bottom of its cut and
-// QUIET's starts on row 126 with the top of its cut
-#define KLINGON_TACTICAL_LAMP_LEFT 12
-#define KLINGON_TACTICAL_LAMP_MIDDLE 15
-#define KLINGON_TACTICAL_LINK_TOP 103
-#define KLINGON_TACTICAL_LINK_BOTTOM 111
-#define KLINGON_TACTICAL_QUIET_TOP 127
-#define KLINGON_TACTICAL_QUIET_BOTTOM 135
-#define KLINGON_TACTICAL_LINK_WORD GRect(23, 103, 26, 12)
+// the two lamps on Chang's lamp block, LINK's pointing up over QUIET's pointing down, centred on this column
+// with their words beside them. the letters start a row into their box, and a lamp takes the same nine rows
+#define KLINGON_TACTICAL_LAMP_X 17
+#define KLINGON_TACTICAL_LINK_WORD GRect(23, 102, 26, 12)
 #define KLINGON_TACTICAL_QUIET_WORD GRect(23, 125, 26, 12)
+
+// the two blocks under the lamps, which dim while their lamp is off. they start past the rail at x=9,
+// which stays lit as part of the frame
+#define KLINGON_TACTICAL_LINK_BLOCK GRect(9, 96, 45, 23)
+#define KLINGON_TACTICAL_QUIET_BLOCK GRect(9, 120, 45, 22)
 
 // the latitude over the longitude, right aligned 2.5 pixels clear of the readout band, which leans
 // right as it falls, so the longitude's line runs further out than the latitude's

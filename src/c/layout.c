@@ -211,15 +211,6 @@ static uint8_t stored_pick(int cell)
     return ops_on_this_watch(layout()->pick(cell));
 }
 
-uint8_t layout_stardate_pick(int cell)
-{
-    static uint8_t (*const slots[])(void) = {
-        lcars_slot_lt, lcars_slot_lb, lcars_slot_rt, lcars_slot_rb,
-    };
-
-    return slots[cell]();
-}
-
 /**
  * @brief Work out which cell of its own grid fills each cell, from the picks.
  *
@@ -378,7 +369,7 @@ static int once_cell_in(const uint8_t ids[CELLS_MAX], int group)
     return full >= 0 ? full : cell_in(ids, group == ONCE_CLOCK ? OPS_CLOCK_COMPACT : OPS_STARDATE_COMPACT);
 }
 
-// main.c asks the three below whenever it sets up the clock, which can be before a build, so each
+// main.c asks the ones below whenever it sets up the clock, which can be before a build, so each
 // works the picks out fresh rather than reading the ones the last build kept
 
 bool stardate_ops_shows(uint8_t id)
@@ -428,6 +419,28 @@ bool stardate_gauge_shows(uint8_t id)
 bool stardate_ops_placed(uint8_t id)
 {
     return look_any(stardate_ops_shows, id);
+}
+
+/** @brief Whether any slot of the look on show holds a panel that reads from a source. */
+static bool shows_source(uint8_t source)
+{
+    uint8_t ids[CELLS_MAX];
+    int8_t owner[CELLS_MAX];
+    bool found = false;
+
+    resolve(ids, owner);
+
+    for (int cell = 0; cell < cell_count(); cell++)
+    {
+        found |= ops_entry(ids[cell])->source == source;
+    }
+
+    return found;
+}
+
+bool stardate_source_placed(uint8_t source)
+{
+    return look_any(shows_source, source);
 }
 
 bool stardate_gauge_placed(uint8_t id)
@@ -542,11 +555,11 @@ static FrameRuns *s_frame;
 /// no frame loaded yet, which forces the first load
 #define FRAME_NONE 0xFFFF
 
-/// the frame on show, its layout, side, and theme packed into one value, so any of them changing reloads
+/// the frame on show, its layout, side, clock mesh, and theme packed into one value, so any of them changing reloads
 static uint16_t s_loaded_frame = FRAME_NONE;
 
 /**
- * @brief (Re)load the frame for the layout, side, and theme the settings want.
+ * @brief (Re)load the frame for the layout, side, clock mesh, and theme the settings want.
  *
  * The old frame is let go before the new one is drawn, so the two are never both held. A frame that
  * can't be drawn, such as when the heap is short, leaves black under the panels and is tried again on
@@ -559,7 +572,8 @@ static bool load_frame(void)
     uint8_t theme = stardate_active_theme();
     uint8_t layout = lcars_layout();
     bool rail_right = lcars_rail_right();
-    uint16_t frame = (uint16_t)((layout << 9) | (rail_right << 8) | theme);
+    bool clock_mesh = lcars_clock_mesh();
+    uint16_t frame = (uint16_t)((layout << 9) | (rail_right << 8) | (clock_mesh << 7) | theme);
 
     if (frame == s_loaded_frame && s_frame)
     {
@@ -575,7 +589,7 @@ static bool load_frame(void)
     int heap_before = (int)heap_bytes_free();
 #endif
 
-    s_frame = frame_create(theme, layout, rail_right);
+    s_frame = frame_create(theme, layout, rail_right, clock_mesh);
 
     if (s_frame_layer)
     {
@@ -688,8 +702,6 @@ void stardate_setup(Window *window)
     layer_set_update_proc(s_frame_layer, draw_frame);
     layer_add_child(root, s_frame_layer);
     load_frame();
-
-    widgets_load();
 }
 
 void layout_set_clock(GRect time, FontId font, GRect meridiem)
@@ -711,6 +723,90 @@ void layout_set_date(const FontId fonts[4], const GRect rects[4])
     date->rect_fallback2 = rects[2];
     date->font_id_fallback3 = fonts[3];
     date->rect_fallback3 = rects[3];
+}
+
+void layout_place_full_date(int left, int y)
+{
+    static const FontId fonts[4] = {FONT_ANTONIO_36, FONT_ANTONIO_32, FONT_ANTONIO_28, FONT_ANTONIO_24};
+    const GRect dates[4] = {
+        GRect(left + 1, y + FULL_DATE_Y, 142, 44),
+        GRect(left + 1, y + FULL_DATE_Y + 3, 142, 43),
+        GRect(left + 1, y + FULL_DATE_Y + 5, 142, 42),
+        GRect(left + 1, y + FULL_DATE_Y + 7, 142, 40),
+    };
+
+    layout_set_date(fonts, dates);
+}
+
+void layout_place_clock_and_date(int clock_cell, int date_cell)
+{
+    // the clock's digits sit 8 rows into their box, so a full one lands on rows 2 to 57 of its grid. in the
+    // top grid that leaves room under them for Voyager's frost line. a compact one has no bar, so Antonio 32
+    // has its whole row
+    if (clock_cell >= 0)
+    {
+        int left = cell_grid(clock_cell)->col_x[0];
+        int y = layout_cell_bar_y(clock_cell);
+
+        if (layout_pick(clock_cell) == OPS_CLOCK_COMPACT)
+        {
+            layout_set_clock(GRect(left + 1, y - 3, 142, 36), FONT_ANTONIO_32, GRect(left + 98, y - 1, 45, 14));
+        }
+        else
+        {
+            layout_set_clock(GRect(left + 1, y - 6, 142, 74), FONT_ANTONIO_62,
+                             GRect(left + FULL_MERIDIEM_X, y + FULL_MERIDIEM_Y, 45, 14));
+        }
+    }
+
+    if (date_cell >= 0)
+    {
+        int left = cell_grid(date_cell)->col_x[0];
+        int y = layout_cell_bar_y(date_cell);
+
+        if (layout_pick(date_cell) == OPS_STARDATE_COMPACT)
+        {
+            // the same three steps down a reading takes. the fourth's place is zero-sized, which skips it
+            static const FontId fonts[4] = {FONT_ANTONIO_16, FONT_ANTONIO_14, FONT_ANTONIO_12, FONT_ANTONIO_12};
+            const GRect dates[4] = {GRect(left + 3, y + 11, 140, 18), GRect(left + 3, y + 11 + OPS_DY_FB, 140, 18),
+                                    GRect(left + 3, y + 11 + OPS_DY_FB2, 140, 18), GRectZero};
+
+            layout_set_date(fonts, dates);
+        }
+        else
+        {
+            layout_place_full_date(left, y);
+        }
+    }
+}
+
+void layout_place_stacked_clock(const StackedClock *boxes)
+{
+    if (layout_culture() == CULTURE_STARFLEET)
+    {
+        layout_zones[ZONE_MERIDIEM].font_id = FONT_ANTONIO_12;
+        layout_zones[ZONE_MINUTES].color = label_color_for_theme(stardate_active_theme());
+    }
+    else
+    {
+        CultureColours colours = layout_colours();
+
+        layout_zones[ZONE_TIME].color = colours.clock;
+        layout_zones[ZONE_MERIDIEM].color = colours.clock;
+        layout_zones[ZONE_MINUTES].color = colours.word;
+    }
+
+    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
+    layout_zones[ZONE_MINUTES].rect = layout_on_rail(boxes->minutes);
+
+    if (layout_clock_is_beats())
+    {
+        layout_set_clock(layout_on_rail(boxes->beats), FONT_ANTONIO_62, layout_on_rail(boxes->beats_word));
+    }
+    else
+    {
+        layout_set_clock(layout_on_rail(boxes->hours), FONT_ANTONIO_100, layout_on_rail(boxes->meridiem));
+    }
 }
 
 /**
@@ -741,14 +837,12 @@ static void place_zones(int clock_cell, int date_cell)
 
     layout()->place(clock_cell, date_cell);
 
-    // the words on the rail's blocks are black like LCARS numerals, or white where a theme's block is dark
+    // the words on the rail's blocks are black like LCARS numerals in every theme
     static const uint8_t on_blocks[] = {ZONE_LAT, ZONE_LON, ZONE_POWER, ZONE_CORE_WORD};
 
     for (size_t index = 0; index < ARRAY_LENGTH(on_blocks); index++)
     {
-        Zone *zone = &layout_zones[on_blocks[index]];
-
-        zone->color = stardate_ink_over(zone->rect);
+        layout_zones[on_blocks[index]].color = GColorBlack;
     }
 }
 
@@ -949,13 +1043,6 @@ uint8_t stardate_frame_colour(int x, int y)
     return s_frame ? frame_runs_colour(s_frame, x, y) : 0;
 }
 
-GColor stardate_ink_over(GRect box)
-{
-    GPoint middle = grect_center_point(&box);
-
-    return ink_on((GColor){.argb = stardate_frame_colour(middle.x, middle.y)});
-}
-
 uint8_t stardate_clock_boxes(AnimClockBox boxes[ANIM_CLOCK_BOXES])
 {
     uint8_t count = 0;
@@ -1070,7 +1157,6 @@ bool stardate_apply_theme(void)
 
 void stardate_teardown(void)
 {
-    widgets_unload();
     icons_cleanup();
     layer_destroy(s_frame_layer);
     s_frame_layer = NULL;

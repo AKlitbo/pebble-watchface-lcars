@@ -56,10 +56,10 @@
 #define ROUND_CULTURE_ENGINEERING_BEATS GRect(44, 90, 94, 76)
 #define ROUND_CULTURE_ENGINEERING_BEATS_WORD GRect(44, 158, 94, 16)
 
-// six panels down one column. the middle two step out toward the border, where there is room
+// six panels down one column. Klingon's middle two step out toward the border, where there is room
 #define ROUND_CULTURE_ENGINEERING_COL 144
 #define ROUND_CULTURE_ENGINEERING_ROW_0 41
-#define ROUND_CULTURE_ENGINEERING_STEP 10
+#define ROUND_KLINGON_ENGINEERING_STEP 10
 
 // the gauge: 23 slats, with its word's and its reading's blocks centred at these columns and this wide
 #define ROUND_CULTURE_ENGINEERING_SLATS 23
@@ -92,8 +92,8 @@ typedef struct
     bool plate_filled;      ///< whether the plate is a solid colour, so the date on it is black
     int16_t slat_radius;    ///< how far from the middle of the screen the gauges' slats reach
     bool foot_slants;       ///< whether LINK's and QUIET's outer ends slant as well as their inner ones
-    GRect engineering_lat;  ///< Engineering's latitude, against its left edge
-    GRect engineering_lon;  ///< its longitude, against its right edge
+    GRect engineering_lat;  ///< Engineering's latitude, against its left edge. Mirrored, the longitude takes it
+    GRect engineering_lon;  ///< its longitude, against its right edge. Mirrored, the latitude takes it
     GRect engineering_link;  ///< its LINK block at the foot
     GRect engineering_quiet; ///< its QUIET block
     GRect transporter_lat;   ///< Transporter's latitude, against its left edge
@@ -112,15 +112,14 @@ extern OpsGrid layout_round_culture_transporter_grid;
 void layout_round_culture_place_grids(void);
 
 /**
- * @brief Draws a word in Antonio 10.
+ * @brief Where a block down the side of Stardate or Tactical starts on a row, which is the column next to
+ * the border. The border's side is straight down to row 153, and then moves 5 pixels right for every 12
+ * rows down.
  *
- * @param ctx The graphics context.
- * @param text The word.
- * @param box Its place on the screen.
- * @param align How it sits in that place.
- * @param colour Its colour.
+ * @param row The row of the screen.
+ * @return The block's left edge with the rail on the left.
  */
-void layout_round_draw_small(GContext *ctx, const char *text, GRect box, GTextAlignment align, GColor colour);
+int layout_round_culture_side(int row);
 
 /**
  * @brief Draws one of the coordinates in black on its block, in Antonio 12, or in 10 when it is too long for
@@ -132,14 +131,6 @@ void layout_round_draw_small(GContext *ctx, const char *text, GRect box, GTextAl
  * @param align How it sits in that place.
  */
 void layout_round_draw_coordinate(GContext *ctx, bool latitude, GRect box, GTextAlignment align);
-
-/**
- * @brief Tactical's places: round Tactical's clock and date, in the culture's colours.
- *
- * @param clock_cell The cell the clock fills, or -1.
- * @param date_cell The cell the date fills, or -1.
- */
-void layout_round_culture_place_tactical(int clock_cell, int date_cell);
 
 /**
  * @brief Engineering's chrome: the date on its plate, the coordinates under it, the core's slats between its

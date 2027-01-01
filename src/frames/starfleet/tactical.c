@@ -76,8 +76,8 @@ static const uint8_t s_tactical_standard_mono[] = {
     GColorLightGrayARGB8, // top elbow curve
     GColorWhiteARGB8, // bottom elbow curve
     GColorWhiteARGB8, // top cap
-    GColorDarkGrayARGB8, // rail block
-    GColorDarkGrayARGB8, // foot block
+    GColorLightGrayARGB8, // rail block
+    GColorLightGrayARGB8, // foot block
     GColorDarkGrayARGB8, // bar-2
     GColorWhiteARGB8, // bar-3
     GColorWhiteARGB8, // bar-4
@@ -231,10 +231,10 @@ static const uint8_t s_tactical_lower_decks_lower_decks[] = {
 
 static const uint8_t s_tactical_lower_decks_lower_decks_mono[] = {
     GColorBlackARGB8,
-    GColorDarkGrayARGB8, // top elbow curve
+    GColorLightGrayARGB8, // top elbow curve
     GColorWhiteARGB8, // bar-4
-    GColorLightGrayARGB8, // rail block
-    GColorLightGrayARGB8, // bar-3
+    GColorWhiteARGB8, // rail block
+    GColorDarkGrayARGB8, // bar-3
 };
 
 // Tactical, as Lower Decks PADD, Lower Decks PADD Mono draw it
@@ -278,7 +278,7 @@ static const uint8_t s_tactical_lower_decks_padd_lower_decks_padd[] = {
 static const uint8_t s_tactical_lower_decks_padd_lower_decks_padd_mono[] = {
     GColorBlackARGB8,
     GColorLightGrayARGB8, // top elbow curve
-    GColorDarkGrayARGB8, // top cap
+    GColorLightGrayARGB8, // top cap
     GColorWhiteARGB8, // bar-2
     GColorDarkGrayARGB8, // bar-3
     GColorWhiteARGB8, // latitude pill

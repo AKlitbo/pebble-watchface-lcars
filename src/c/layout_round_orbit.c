@@ -16,6 +16,7 @@
 #include <stdlib.h>
 
 #include "draw/fonts.h"
+#include "draw/text.h"
 #include "draw/ring_words.h"
 #include "settings_schema.h"
 #include "ui/readouts.h"
@@ -280,6 +281,12 @@ static void draw_dial(GContext *ctx, int outer, int cover, GColor dim, GColor ho
     draw_minutes_left(ctx, time.minute_at, outer, cover, dim, faceted);
     draw_hours_left(ctx, time.hours_lit, dim, faceted);
 
+    // Romulan marks the quarters in its mark colour, lit or not, and a block passing over one covers it
+    for (int at = TURN / 4; layout_culture() == CULTURE_ROMULAN && at < TURN; at += TURN / 4)
+    {
+        fill_ring(ctx, ORBIT_MINUTE_INNER, cover, at - ORBIT_MARK, at + ORBIT_MARK, layout_colours().mark, faceted);
+    }
+
     if (time.hour[0])
     {
         draw_block(ctx, RING_WORD_HOUR, time.hour, ORBIT_HOUR_BLOCK_INNER, ORBIT_HOUR_BLOCK_OUTER,
@@ -303,9 +310,8 @@ static void draw_pill(GContext *ctx, GRect pill, const char *word, bool on)
         graphics_draw_round_rect(ctx, pill, pill.size.h / 2);
     }
 
-    graphics_context_set_text_color(ctx, on ? GColorBlack : GColorDarkGray);
-    graphics_draw_text(ctx, word, fonts_get(FONT_ANTONIO_10), GRect(pill.origin.x, pill.origin.y + ORBIT_STATE_DROP, pill.size.w, 12),
-                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+    text_put(ctx, word, FONT_ANTONIO_10, GRect(pill.origin.x, pill.origin.y + ORBIT_STATE_DROP, pill.size.w, 12),
+             GTextAlignmentCenter, on ? GColorBlack : GColorDarkGray);
 }
 
 /** @brief Orbit's chrome: the dial, the two pills, and the battery's dark cells over the frame's lit ones. */
@@ -376,11 +382,46 @@ static void klingon_chrome(GContext *ctx)
     culture_chrome(ctx, 124, 126, true);
 }
 
+/**
+ * @brief Draws a bracket either side of Romulan Orbit's date, one corner inside another. A date too wide
+ * to leave them room inside the hour block's ring goes without.
+ *
+ * @param ctx The graphics context.
+ */
+static void draw_date_brackets(GContext *ctx)
+{
+    char date[24];
+
+    readout_date(date, sizeof(date));
+
+    int half = text_width(date, FONT_ANTONIO_24, ORBIT_DATE_H) / 2;
+
+    if (half > ORBIT_BRACKET_ROOM)
+    {
+        return;
+    }
+
+    CultureColours colours = layout_colours();
+
+    for (int side = -1; side <= 1; side += 2)
+    {
+        int x = PBL_DISPLAY_WIDTH / 2 + side * (half + 5);
+
+        graphics_context_set_fill_color(ctx, colours.rule);
+        graphics_fill_rect(ctx, GRect(side < 0 ? x - 9 : x, ORBIT_BRACKET_Y, 10, 1), 0, GCornerNone);
+        graphics_fill_rect(ctx, GRect(x, ORBIT_BRACKET_Y, 1, 12), 0, GCornerNone);
+        graphics_context_set_fill_color(ctx, colours.word);
+        graphics_fill_rect(ctx, GRect(side < 0 ? x - 6 : x + 3, ORBIT_BRACKET_Y + 3, 4, 1), 0, GCornerNone);
+        graphics_fill_rect(ctx, GRect(x + side * 3, ORBIT_BRACKET_Y + 3, 1, 6), 0, GCornerNone);
+    }
+}
+
 /** @brief Romulan Orbit's chrome. */
 static void romulan_chrome(GContext *ctx)
 {
     // the border steps in to 123 at its notches
     culture_chrome(ctx, 122, 122, false);
+    draw_date_brackets(ctx);
 }
 
 // --- The Middle ---
@@ -394,7 +435,7 @@ static void romulan_chrome(GContext *ctx)
 static void place(int clock_cell, int date_cell)
 {
     static const FontId fonts[4] = {FONT_ANTONIO_24, FONT_ANTONIO_20, FONT_ANTONIO_16, FONT_ANTONIO_14};
-    const GRect dates[4] = {ORBIT_DATE(67, 32), ORBIT_DATE(70, 27), ORBIT_DATE(72, 22), ORBIT_DATE(73, 20)};
+    const GRect dates[4] = {ORBIT_DATE(67, ORBIT_DATE_H), ORBIT_DATE(70, 27), ORBIT_DATE(72, 22), ORBIT_DATE(73, 20)};
 
     layout_set_date(fonts, dates);
     layout_zones[ZONE_MERIDIEM].rect = ORBIT_MERIDIEM;
@@ -416,17 +457,17 @@ static uint8_t build(EngineSlot *out, uint8_t i, bool clock, bool date)
 }
 
 const LayoutSpec layout_round_orbit = {
-    .grids = &s_grid, .areas = 1, .pick = layout_stardate_pick,
+    .grids = &s_grid, .areas = 1, .pick = lcars_slot_stardate,
     .chrome = starfleet_chrome, .place = place, .build = build,
 };
 
 const LayoutSpec layout_round_klingon_orbit = {
-    .grids = &s_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_KLINGON,
+    .grids = &s_grid, .areas = 1, .pick = lcars_slot_stardate, .culture = CULTURE_KLINGON,
     .chrome = klingon_chrome, .place = place, .build = build,
 };
 
 const LayoutSpec layout_round_romulan_orbit = {
-    .grids = &s_grid, .areas = 1, .pick = layout_stardate_pick, .culture = CULTURE_ROMULAN,
+    .grids = &s_grid, .areas = 1, .pick = lcars_slot_stardate, .culture = CULTURE_ROMULAN,
     .chrome = romulan_chrome, .place = place, .build = build,
 };
 

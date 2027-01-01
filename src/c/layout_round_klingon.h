@@ -19,15 +19,17 @@
 
 // --- The Lamps and the Coordinate Blocks ---
 // Chang's lamp block on one side and the coordinates on the other, on Stardate and Tactical. each is two
-// blocks 20 rows high and 22 apart, measured here from the first one's top row. a lamp's black cut is part
-// of the frame, with its tip at x=20.5, and the watch lights a triangle inside it. the words are black on
-// the blocks in Antonio 10, whose capitals sit a row into their box, and the coordinates in 12, whose sit two
+// blocks 20 rows high and 22 apart, measured here from the first one's top row. a lamp is centred on x=20 and
+// takes the same rows as its word. the words are in Antonio 10, whose capitals sit a row into their box, and
+// the coordinates in 12, whose sit two
 #define ROUND_KLINGON_LAMP_X 20
-#define ROUND_KLINGON_LAMP_ROWS 7
-#define ROUND_KLINGON_LINK_LAMP_DROP 7
-#define ROUND_KLINGON_QUIET_LAMP_DROP 28
 #define ROUND_KLINGON_LINK_WORD(y) GRect(25, (y) + 5, 25, 12)
 #define ROUND_KLINGON_QUIET_WORD(y) GRect(25, (y) + 27, 25, 12)
+
+// the blocks themselves, which dim while their lamp is off. their left edge follows the border on Stardate
+// and sits on it on Tactical
+#define ROUND_KLINGON_LINK_BLOCK(y) GRect(0, (y), 53, 20)
+#define ROUND_KLINGON_QUIET_BLOCK(y) GRect(0, (y) + 22, 53, 20)
 #define ROUND_KLINGON_LAT(x, y) GRect((x), (y) + 3, 36, 16)
 #define ROUND_KLINGON_LON(x, y) GRect((x), (y) + 25, 36, 16)
 
@@ -47,6 +49,7 @@
 
 // --- Tactical ---
 #define ROUND_KLINGON_TACTICAL_LAMPS 109
+#define ROUND_KLINGON_TACTICAL_BLOCK_X 5
 #define ROUND_KLINGON_TACTICAL_COORDS_X 214
 #define ROUND_KLINGON_TACTICAL_LADDER_TOP 58
 

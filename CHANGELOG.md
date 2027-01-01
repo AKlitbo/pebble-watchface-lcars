@@ -8,10 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added a Clock Mesh switch, which hides the pattern of lines behind the clock on the Klingon and Romulan layouts.
 - Added 120 minutes to the Activity Goal choices.
+
+### Changed
+
+- Changed the Romulan layouts to stand further apart from the Klingon ones. Each panel's tile now sits ahead of its name, the crown has the same coloured tiles as the foot, and Romulan Orbit has brackets round its date and a mark at each quarter hour.
+- Changed the words on the frame's blocks back to black in every theme. The darkest blocks in the Mono themes are now lighter, so they stay readable.
+- Changed the Starfleet and Romulan Engineering layouts on the Pebble Round 2 to line all of their panels up in one column.
 
 ### Fixed
 
+- Fixed wide times such as 20:00 running into the frame on Romulan Transporter.
+- Fixed LINK and QUIET looking lit while off on Klingon Tactical, and on Klingon Stardate on the Pebble Round 2. The whole block now dims.
+- Fixed the longitude showing before the latitude on the mirrored Klingon and Romulan Engineering layouts on the Pebble Round 2.
 - Fixed the Steps by the Hour panels no longer updating once the watchface had been running a while.
 - Fixed the settings page pointing to a plugins switch the Pebble app no longer has. A Preferred Source with no plugin to serve it now reads Not Offered.
 - Fixed dashes, minus signs, superscripts, and ligatures showing as question marks in calendar events, Now Playing tracks, and the Alternate Time Zone city.

@@ -14,9 +14,10 @@
  * @param theme The theme setting value.
  * @param layout The LcarsLayout.
  * @param rail_right Whether the rail runs down the right.
+ * @param clock_mesh Whether to draw the mesh or grid behind a Klingon or Romulan clock.
  * @return The runs, which the caller frees with frame_runs_destroy, or NULL when the heap is too short.
  */
-FrameRuns *frame_create(uint8_t theme, uint8_t layout, bool rail_right);
+FrameRuns *frame_create(uint8_t theme, uint8_t layout, bool rail_right, bool clock_mesh);
 
 /**
  * @brief Paints a frame over the whole screen.

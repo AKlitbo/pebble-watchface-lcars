@@ -11,6 +11,7 @@
 #ifdef PBL_ROUND
 
 #include "draw/fonts.h"
+#include "draw/text.h"
 #include "settings_schema.h"
 #include "ui/readouts.h"
 #include "widgets/widgets.h"
@@ -41,60 +42,37 @@ void layout_round_culture_place_grids(void)
     layout_place_column(&layout_round_culture_engineering_grid, ROUND_CULTURE_ENGINEERING_COL,
                         ROUND_CULTURE_ENGINEERING_COL + 69);
 
-    int step = lcars_rail_right() ? -ROUND_CULTURE_ENGINEERING_STEP : ROUND_CULTURE_ENGINEERING_STEP;
+    // Klingon's middle two rows step out toward the border, following the slant of its hexagon
+    int step = layout_culture() != CULTURE_KLINGON ? 0
+               : lcars_rail_right()                ? -ROUND_KLINGON_ENGINEERING_STEP
+                                                   : ROUND_KLINGON_ENGINEERING_STEP;
 
     layout_round_culture_engineering_grid.row_step[2] = step;
     layout_round_culture_engineering_grid.row_step[3] = step;
 }
 
+int layout_round_culture_side(int row)
+{
+    return row <= 153 ? 7 : 7 + (row - 153) * 5 / 12;
+}
+
 // --- Words on the Blocks ---
-
-/** @brief How wide some text is on one line. */
-static int text_width(const char *text, GFont font)
-{
-    return graphics_text_layout_get_content_size(text, font, GRect(0, 0, 200, 20), GTextOverflowModeFill,
-                                                 GTextAlignmentLeft).w;
-}
-
-/** @brief Draws some text in its box on the screen. */
-static void draw_text(GContext *ctx, const char *text, GFont font, GRect box, GTextAlignment align, GColor colour)
-{
-    graphics_context_set_text_color(ctx, colour);
-    graphics_draw_text(ctx, text, font, box, GTextOverflowModeFill, align, NULL);
-}
-
-void layout_round_draw_small(GContext *ctx, const char *text, GRect box, GTextAlignment align, GColor colour)
-{
-    draw_text(ctx, text, fonts_get(FONT_ANTONIO_10), box, align, colour);
-}
 
 void layout_round_draw_coordinate(GContext *ctx, bool latitude, GRect box, GTextAlignment align)
 {
     char text[24];
-    GFont font = fonts_get(FONT_ANTONIO_12);
+    FontId font = FONT_ANTONIO_12;
 
     layout_culture_coordinate(text, sizeof(text), latitude);
 
-    if (text_width(text, font) > box.size.w)
+    if (text_width(text, font, 20) > box.size.w)
     {
         // its capitals are 2 rows shorter and sit a row nearer the top of their box
         box.origin.y += 2;
-        font = fonts_get(FONT_ANTONIO_10);
+        font = FONT_ANTONIO_10;
     }
 
-    draw_text(ctx, text, font, box, align, stardate_ink_over(box));
-}
-
-// --- Tactical ---
-
-void layout_round_culture_place_tactical(int clock_cell, int date_cell)
-{
-    CultureColours colours = layout_colours();
-
-    layout_round_place_clock_and_date(clock_cell, date_cell);
-    layout_zones[ZONE_TIME].color = colours.clock;
-    layout_zones[ZONE_MERIDIEM].color = colours.clock;
-    layout_zones[ZONE_DATE].color = colours.reading;
+    text_put(ctx, text, font, box, align, GColorBlack);
 }
 
 // --- The Plate and the Gauges ---
@@ -103,18 +81,17 @@ void layout_round_culture_place_tactical(int clock_cell, int date_cell)
 static void draw_plate_date(GContext *ctx, const RoundCulture *culture)
 {
     char date[24];
-    GFont font = fonts_get(FONT_ANTONIO_12);
-    GColor colour = culture->plate_filled ? stardate_ink_over(culture->plate) : layout_colours().reading;
+    GColor colour = culture->plate_filled ? GColorBlack : layout_colours().reading;
 
     readout_date(date, sizeof(date));
 
-    if (text_width(date, font) > culture->plate.size.w)
+    if (text_width(date, FONT_ANTONIO_12, 20) > culture->plate.size.w)
     {
         layout_culture_draw_date(ctx, culture->plate_small, GTextAlignmentCenter, colour);
         return;
     }
 
-    draw_text(ctx, date, font, culture->plate, GTextAlignmentCenter, colour);
+    text_put(ctx, date, FONT_ANTONIO_12, culture->plate, GTextAlignmentCenter, colour);
 }
 
 /**
@@ -190,14 +167,14 @@ static void draw_block_word(GContext *ctx, const char *text, int middle, int y, 
     static const int8_t drops[3] = {0, 1, 2};
     int size = 0;
 
-    while (size < 2 && text_width(text, fonts_get(fonts[size])) > room)
+    while (size < 2 && text_width(text, fonts[size], 20) > room)
     {
         size++;
     }
 
     // a word wider than its room even in the smallest size, as MOON is on Engineering, moves toward the border,
     // where the block has a little more
-    if (text_width(text, fonts_get(fonts[size])) > room)
+    if (text_width(text, fonts[size], 20) > room)
     {
         middle--;
     }
@@ -209,7 +186,7 @@ static void draw_block_word(GContext *ctx, const char *text, int middle, int y, 
         box = layout_mirrored(box);
     }
 
-    draw_text(ctx, text, fonts_get(fonts[size]), box, GTextAlignmentCenter, stardate_ink_over(box));
+    text_put(ctx, text, fonts[size], box, GTextAlignmentCenter, GColorBlack);
 }
 
 /** @brief Draws LINK and QUIET at the foot, filled while their states are on. */
@@ -231,8 +208,9 @@ void layout_round_culture_engineering_chrome(GContext *ctx, const RoundCulture *
     PanelGauge gauge;
 
     draw_plate_date(ctx, culture);
-    layout_round_draw_coordinate(ctx, true, layout_on_rail(culture->engineering_lat), near);
-    layout_round_draw_coordinate(ctx, false, layout_on_rail(culture->engineering_lon), far);
+    // mirrored, the two blocks trade places, so the numbers trade too and the latitude still reads first
+    layout_round_draw_coordinate(ctx, !right, layout_on_rail(culture->engineering_lat), near);
+    layout_round_draw_coordinate(ctx, right, layout_on_rail(culture->engineering_lon), far);
 
     panels_gauge(lcars_engineering_core(), true, &gauge);
     draw_slats(ctx, culture, ROUND_CULTURE_ENGINEERING_SLATS, gauge.pct, right);
@@ -248,25 +226,13 @@ void layout_round_culture_engineering_chrome(GContext *ctx, const RoundCulture *
 
 void layout_round_culture_place_engineering(int clock_cell, int date_cell)
 {
-    CultureColours colours = layout_colours();
+    static const StackedClock boxes = {
+        .hours = ROUND_CULTURE_ENGINEERING_HOURS, .meridiem = ROUND_CULTURE_ENGINEERING_MERIDIEM,
+        .minutes = ROUND_CULTURE_ENGINEERING_MINUTES, .beats = ROUND_CULTURE_ENGINEERING_BEATS,
+        .beats_word = ROUND_CULTURE_ENGINEERING_BEATS_WORD,
+    };
 
-    layout_zones[ZONE_TIME].color = colours.clock;
-    layout_zones[ZONE_MERIDIEM].color = colours.clock;
-    layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
-
-    if (layout_clock_is_beats())
-    {
-        layout_set_clock(layout_on_rail(ROUND_CULTURE_ENGINEERING_BEATS), FONT_ANTONIO_62,
-                         layout_on_rail(ROUND_CULTURE_ENGINEERING_BEATS_WORD));
-    }
-    else
-    {
-        layout_set_clock(layout_on_rail(ROUND_CULTURE_ENGINEERING_HOURS), FONT_ANTONIO_100,
-                         layout_on_rail(ROUND_CULTURE_ENGINEERING_MERIDIEM));
-    }
-
-    layout_zones[ZONE_MINUTES].rect = layout_on_rail(ROUND_CULTURE_ENGINEERING_MINUTES);
-    layout_zones[ZONE_MINUTES].color = colours.word;
+    layout_place_stacked_clock(&boxes);
 }
 
 // --- Transporter ---
@@ -300,7 +266,7 @@ void layout_round_culture_transporter_chrome(GContext *ctx, const RoundCulture *
 
         graphics_context_set_fill_color(ctx, GColorBlack);
         graphics_fill_rect(ctx, box, 0, GCornerNone);
-        layout_round_draw_small(ctx, meridiem, box, GTextAlignmentCenter, layout_colours().clock);
+        text_put(ctx, meridiem, FONT_ANTONIO_10, box, GTextAlignmentCenter, layout_colours().clock);
     }
 
     draw_transporter_gauge(ctx, culture, lcars_gauge_left(), false);

@@ -43,6 +43,7 @@ Open LCARS Stardate's settings in the Pebble app.
 | :-- | :-- |
 | Layout | Choose your frame layout: **Stardate** (default, large clock over 4 panels), **Tactical** (rearrangeable frames for up to 12 panels), **Engineering** (stacked hours and minutes beside 6 panels), **Transporter** (clock over 8 panels between two gauges), or **Orbit** (*Pebble Round 2 only*, two time rings around 4 panels). Klingon and Romulan versions are available for every layout (6 panels on Klingon and Romulan Transporter) and work with all 15 themes. |
 | Bar Labels | Aligns each panel bar's label to the left or right end (default: Left). |
+| Clock Mesh | Shows the pattern of lines behind the clock. *Klingon and Romulan Stardate, Engineering, and Transporter only* (default: On). |
 | Frame Theme | Choose from 15 colour schemes shown in [Themes](#themes) (default: Classic). |
 
 ### Layout Settings

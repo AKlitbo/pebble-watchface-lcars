@@ -11,10 +11,10 @@
 #include "layout_culture.h"
 #include "layout_klingon.h"
 #include "layout_romulan.h"
+#include "draw/fonts.h"
+#include "draw/text.h"
 #include "theme/theme.h"
 #include "ui/icon_cache.h"
-
-static GFont s_font_label;  // Antonio 10 bar labels
 
 // --- LCARS skin primitives ---
 // stateless painters (ctx in and pixels out) for the chrome only LCARS faces draw:
@@ -36,7 +36,7 @@ static GFont s_font_label;  // Antonio 10 bar labels
  * @param pad Padding inside the box.
  * @param right True to sit the box at the area's right end.
  */
-static void lcars_label(GContext *ctx, GRect area, const char *text, GFont font, GColor text_color, int pad,
+static void lcars_label(GContext *ctx, GRect area, const char *text, FontId font, GColor text_color, int pad,
                         bool right)
 {
     // an ops slot set to show nothing hands over an empty word. painting it would leave a bare
@@ -46,7 +46,7 @@ static void lcars_label(GContext *ctx, GRect area, const char *text, GFont font,
         return;
     }
 
-    GSize sz = graphics_text_layout_get_content_size(text, font, area, GTextOverflowModeFill, GTextAlignmentLeft);
+    GSize sz = graphics_text_layout_get_content_size(text, fonts_get(font), area, GTextOverflowModeFill, GTextAlignmentLeft);
 
     int box_w = sz.w + pad * 2;
     if (box_w > area.size.w)
@@ -61,10 +61,8 @@ static void lcars_label(GContext *ctx, GRect area, const char *text, GFont font,
 
     // flush with the holder box. the drawn bar has a hard top edge so the label
     // needs no lift to sit on it
-    graphics_context_set_text_color(ctx, text_color);
-    graphics_draw_text(ctx, text, font,
-        GRect(box_x + pad, area.origin.y, box_w - pad, area.size.h + 4),
-        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    text_put(ctx, text, font, GRect(box_x + pad, area.origin.y, box_w - pad, area.size.h + 4), GTextAlignmentLeft,
+             text_color);
 }
 
 /**
@@ -226,16 +224,6 @@ void widgets_draw_glyph(GContext *ctx, uint32_t res, GRect box)
                               sz.w, sz.h));
 }
 
-void widgets_load(void)
-{
-    s_font_label = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_10));
-}
-
-void widgets_unload(void)
-{
-    fonts_unload_custom_font(s_font_label);
-}
-
 /** @brief Where a slot's bar starts on the screen, from its column and row in the grid. */
 static GPoint slot_origin(const OpsChrome *chrome, int slot)
 {
@@ -302,7 +290,19 @@ static GRect slot_label(const OpsChrome *chrome, int slot)
 }
 
 /**
- * @brief How wide the mark at the end of a Klingon or Romulan panel header is.
+ * @brief How far a Klingon or Romulan panel's word starts from the left of its bar. Romulan's tile sits
+ * ahead of it.
+ *
+ * @param culture The layout's look.
+ * @return The gap in pixels.
+ */
+static int word_inset(Culture culture)
+{
+    return culture == CULTURE_ROMULAN ? ROMULAN_MARK_W + 2 : 0;
+}
+
+/**
+ * @brief How wide the mark in a Klingon or Romulan panel header is.
  *
  * @param culture The layout's look.
  * @return The mark's width.
@@ -313,9 +313,10 @@ static int mark_width(Culture culture)
 }
 
 /**
- * @brief Draw one of the Klingon or Romulan layouts' panel headers: a thin rule from just past the word
- * out to a small mark at the bar's right end, in the layout's colours. Klingon's mark is a triangle and
- * Romulan's a small slanted tile. The word itself is drawn with the labels.
+ * @brief Draw one of the Klingon or Romulan layouts' panel headers in the layout's colours. Klingon's is
+ * a thin rule from just past the word out to a triangle at the bar's right end. Romulan's is a small
+ * slanted tile ahead of the word and a rule after it that turns down at the end, with a shorter one under it. The word itself is drawn
+ * with the labels.
  *
  * @param ctx The graphics context.
  * @param bar The slot's bar, stretched across both columns for a wide or full panel.
@@ -325,13 +326,11 @@ static int mark_width(Culture culture)
  */
 static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Culture culture, bool blink)
 {
-    bool romulan = culture == CULTURE_ROMULAN;
     int right = bar.origin.x + bar.size.w;
-    int mark_x = right - mark_width(culture);
-    int word_w = word[0] ? graphics_text_layout_get_content_size(word, s_font_label, GRect(0, 0, bar.size.w, 20),
+    int word_w = word[0] ? graphics_text_layout_get_content_size(word, fonts_get(FONT_ANTONIO_10), GRect(0, 0, bar.size.w, 20),
                                                                  GTextOverflowModeFill, GTextAlignmentLeft).w
                          : 0;
-    int rule_x = bar.origin.x + word_w + 3;
+    int rule_x = bar.origin.x + word_inset(culture) + word_w + 3;
 
     CultureColours colours = layout_colours();
 
@@ -341,15 +340,24 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
         colours.mark = colours.rule;
     }
 
-    if (rule_x < mark_x - 3)
-    {
-        graphics_context_set_fill_color(ctx, colours.rule);
-        graphics_fill_rect(ctx, GRect(rule_x, bar.origin.y + (romulan ? 5 : 4), mark_x - 2 - rule_x,
-                                      romulan ? ROMULAN_RULE_H : KLINGON_RULE_H), 0, GCornerNone);
-    }
+    graphics_context_set_fill_color(ctx, colours.rule);
 
-    if (romulan)
+    if (culture == CULTURE_ROMULAN)
     {
+        if (rule_x < right - ROMULAN_RULE_TURN)
+        {
+            int y = bar.origin.y + 3;
+            int half = (right - rule_x) / 2;
+
+            graphics_fill_rect(ctx, GRect(rule_x, y, right - rule_x, 1), 0, GCornerNone);
+            graphics_fill_rect(ctx, GRect(right - 1, y, 1, ROMULAN_RULE_TURN), 0, GCornerNone);
+
+            if (half >= ROMULAN_SHORT_RULE_MIN)
+            {
+                graphics_fill_rect(ctx, GRect(right - 2 - half, y + 2, half, 1), 0, GCornerNone);
+            }
+        }
+
         // the tile is six rows of six, each row's start shifted so its top leans right like the frame's tiles
         static const int8_t shift[6] = {2, 2, 1, 1, 0, 0};
 
@@ -357,10 +365,17 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
 
         for (int row = 0; row < 6; row++)
         {
-            graphics_fill_rect(ctx, GRect(mark_x + shift[row], bar.origin.y + 2 + row, 6, 1), 0, GCornerNone);
+            graphics_fill_rect(ctx, GRect(bar.origin.x + shift[row], bar.origin.y + 2 + row, 6, 1), 0, GCornerNone);
         }
 
         return;
+    }
+
+    int mark_x = right - KLINGON_MARK_W;
+
+    if (rule_x < mark_x - 3)
+    {
+        graphics_fill_rect(ctx, GRect(rule_x, bar.origin.y + 4, mark_x - 2 - rule_x, KLINGON_RULE_H), 0, GCornerNone);
     }
 
     // the triangle is a picture rather than a path, since its divots are a pixel or two across and a
@@ -380,7 +395,7 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
 {
     if (chrome->culture != CULTURE_STARFLEET)
     {
-        // in place of a bar, each panel gets a rule and a triangle beside its word
+        // in place of a bar, each panel gets a rule and a small mark beside its word
         for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
         {
             if (slot_draws(chrome, slot))
@@ -432,8 +447,8 @@ void widgets_draw_labels(GContext *ctx, const OpsChrome *chrome)
             if (slot_draws(chrome, slot))
             {
                 GRect bar = slot_bar(chrome, slot);
-                graphics_draw_text(ctx, chrome->label[slot], s_font_label,
-                                   GRect(bar.origin.x, bar.origin.y - 1, bar.size.w - mark_width(chrome->culture) - 4,
+                graphics_draw_text(ctx, chrome->label[slot], fonts_get(FONT_ANTONIO_10),
+                                   GRect(bar.origin.x + word_inset(chrome->culture), bar.origin.y - 1, bar.size.w - mark_width(chrome->culture) - 4,
                                          bar.size.h + 2),
                                    GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
             }
@@ -449,7 +464,7 @@ void widgets_draw_labels(GContext *ctx, const OpsChrome *chrome)
         if (slot_draws(chrome, slot))
         {
             GRect area = chrome->labels_right ? between_caps(slot_bar(chrome, slot)) : slot_label(chrome, slot);
-            lcars_label(ctx, area, chrome->label[slot], s_font_label, lbl_color, 3, chrome->labels_right);
+            lcars_label(ctx, area, chrome->label[slot], FONT_ANTONIO_10, lbl_color, 3, chrome->labels_right);
         }
     }
 }
@@ -459,15 +474,15 @@ void widgets_draw_stardate(GContext *ctx, GRect bar, bool label_right)
     uint8_t theme = stardate_active_theme();
 
     lcars_bar(ctx, bar, bar_cap_for_theme(theme), bar_body_for_theme(theme));
-    lcars_label(ctx, between_caps(bar), "STARDATE", s_font_label, label_color_for_theme(theme), 3, label_right);
+    lcars_label(ctx, between_caps(bar), "STARDATE", FONT_ANTONIO_10, label_color_for_theme(theme), 3, label_right);
 }
 
-void widgets_draw_word(GContext *ctx, GRect area, const char *text, GFont font, bool right)
+void widgets_draw_word(GContext *ctx, GRect area, const char *text, FontId font, bool right)
 {
     lcars_label(ctx, area, text, font, label_color_for_theme(stardate_active_theme()), 3, right);
 }
 
-void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, GFont font, int drop, int radius,
+void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, FontId font, int drop, int radius,
                             bool lit)
 {
     if (!lit)
@@ -478,9 +493,8 @@ void widgets_draw_rail_word(GContext *ctx, GRect box, const char *text, GFont fo
         graphics_draw_round_rect(ctx, box, radius);
     }
 
-    graphics_context_set_text_color(ctx, lit ? stardate_ink_over(box) : GColorDarkGray);
-    graphics_draw_text(ctx, text, font, GRect(box.origin.x, box.origin.y + drop, box.size.w, box.size.h),
-                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+    text_put(ctx, text, font, GRect(box.origin.x, box.origin.y + drop, box.size.w, box.size.h), GTextAlignmentCenter,
+             lit ? GColorBlack : GColorDarkGray);
 }
 
 void widgets_draw_core(GContext *ctx, GRect first, int pitch, int cells, int lit)
@@ -573,7 +587,7 @@ void widgets_draw_status(GContext *ctx, GRect bt_box, GRect qt_box, bool bt_show
     if (bt_show)
     {
         GBitmap *bt = icon_get(bt_connected ? RESOURCE_ID_ICON_BLUETOOTH : RESOURCE_ID_ICON_BLUETOOTH_SLASH);
-        icon_tint(bt, stardate_ink_over(bt_box));  // the same colour as a word on that block
+        icon_tint(bt, GColorBlack);  // the same colour as a word on that block
         draw_icon(ctx, bt, bt_box);
     }
 
@@ -581,7 +595,7 @@ void widgets_draw_status(GContext *ctx, GRect bt_box, GRect qt_box, bool bt_show
     {
         // a muted speaker while Quiet Time holds, and nothing when sound is on
         GBitmap *qt = icon_get(RESOURCE_ID_ICON_VOLUME_MUTED);
-        icon_tint(qt, stardate_ink_over(qt_box));
+        icon_tint(qt, GColorBlack);
         draw_icon(ctx, qt, qt_box);
     }
 }

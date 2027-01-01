@@ -9,6 +9,8 @@
  *
  * Built with FRAME_ROUND, it packs the round tables in src/frames/round instead. They name the same
  * looks and then Orbit's, so the two resources are read the same way.
+ *
+ * It draws every look before it writes anything, and stops with an error on one the watch can't draw.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,12 +18,22 @@
 
 #include "../../src/c/frame/frame_looks.h"
 #include "../../src/c/frame/frame_pack.h"
+#include "../../src/c/frame/frame_raster.h"
 
 /// how many looks go in
 #define PACK_LOOK_COUNT FRAME_LOOK_COUNT
 
 /// as many bytes as the resource can need, well over what the tables come to
 #define OUT_MAX (256 * 1024)
+
+/// the size of the screen the looks draw on, in pixels
+#ifdef FRAME_ROUND
+#define SCREEN_WIDTH 260
+#define SCREEN_HEIGHT 260
+#else
+#define SCREEN_WIDTH 200
+#define SCREEN_HEIGHT 228
+#endif
 
 static uint8_t s_out[OUT_MAX];
 static size_t s_length;
@@ -94,6 +106,32 @@ static int points_needed(const FrameArt *art)
     return last;
 }
 
+/** @brief Takes a drawn row and leaves it, since only whether a look draws matters here. */
+static void drop_row(void *out, int row, const uint8_t *indexes)
+{
+    (void)out;
+    (void)row;
+    (void)indexes;
+}
+
+/**
+ * @brief Draws a look and stops the tool when it comes out with no colours, which is how the watch
+ * would find it too. A flipped look has the same pixels, so drawing it one way covers both.
+ */
+static void check_draws(int number, const FrameLook *look)
+{
+    FrameTarget target = {.row = drop_row, .width = SCREEN_WIDTH, .height = SCREEN_HEIGHT};
+
+    frame_raster_draw(look->art, look->colours, false, &target);
+
+    if (target.palette_count == 0)
+    {
+        fprintf(stderr, "look %d, layout %d in theme %d, needs more than %d colours or more polygon edges in a row than the watch lists\n",
+                number, number / FRAME_THEMES, number % FRAME_THEMES, FRAME_COLOURS);
+        exit(1);
+    }
+}
+
 int main(void)
 {
     static const FrameLook *looks[PACK_LOOK_COUNT];
@@ -135,6 +173,11 @@ int main(void)
         }
     }
 #endif
+
+    for (int look = 0; look < PACK_LOOK_COUNT; look++)
+    {
+        check_draws(look, looks[look]);
+    }
 
     // each set of shapes once, however many themes share it
     for (int look = 0; look < PACK_LOOK_COUNT; look++)

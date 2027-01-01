@@ -77,10 +77,9 @@
 #define ROUND_ENGINEERING_BEATS GRect(44, 92, 98, 76)
 #define ROUND_ENGINEERING_BEATS_WORD GRect(48, 160, 95, 16)
 
-// six panels down one column. the middle two step out toward the rim, where there is room
+// six panels down one column
 #define ROUND_ENGINEERING_COL 136
 #define ROUND_ENGINEERING_ROW_0 41
-#define ROUND_ENGINEERING_STEP 10
 
 // --- Transporter ---
 // a gauge down each side of the ring, the clock in a frame of its own, and two grids under it. it has no

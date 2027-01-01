@@ -86,7 +86,7 @@ const uint8_t round_starfleet_colours[FRAME_THEMES][ROUND_COLOUR_COUNT] = {
         GColorWhiteARGB8, // the crown and the link block
         GColorLightGrayARGB8, // the quiet block
         GColorWhiteARGB8, // the far rail
-        GColorDarkGrayARGB8, // an upper strip piece
+        GColorLightGrayARGB8, // an upper strip piece
         GColorWhiteARGB8, // an upper strip piece
         GColorWhiteARGB8, // an upper strip piece
         GColorWhiteARGB8, // the far band beside the upper strip
@@ -98,18 +98,18 @@ const uint8_t round_starfleet_colours[FRAME_THEMES][ROUND_COLOUR_COUNT] = {
     // Lower Decks Mono
     {
         GColorBlackARGB8,
-        GColorDarkGrayARGB8, // the upper rail
-        GColorDarkGrayARGB8, // the lower rail
+        GColorLightGrayARGB8, // the upper rail
+        GColorLightGrayARGB8, // the lower rail
         GColorWhiteARGB8, // the crown and the link block
         GColorWhiteARGB8, // the quiet block
-        GColorLightGrayARGB8, // the far rail
+        GColorWhiteARGB8, // the far rail
         GColorLightGrayARGB8, // an upper strip piece
         GColorWhiteARGB8, // an upper strip piece
-        GColorDarkGrayARGB8, // an upper strip piece
+        GColorLightGrayARGB8, // an upper strip piece
         GColorWhiteARGB8, // the far band beside the upper strip
         GColorWhiteARGB8, // a lower strip piece
-        GColorLightGrayARGB8, // a lower strip piece
-        GColorDarkGrayARGB8, // a lower strip piece, and the longitude block
+        GColorDarkGrayARGB8, // a lower strip piece
+        GColorLightGrayARGB8, // a lower strip piece, and the longitude block
         GColorWhiteARGB8, // Tactical's latitude block
     },
     // Lower Decks Padd Mono

@@ -84,8 +84,8 @@ static const uint8_t s_engineering_standard_mono[] = {
     GColorWhiteARGB8, // bar-3
     GColorWhiteARGB8, // bar-4
     GColorWhiteARGB8, // bar-5
-    GColorDarkGrayARGB8, // panel block
-    GColorDarkGrayARGB8, // link block
+    GColorWhiteARGB8, // panel block
+    GColorWhiteARGB8, // link block
 };
 
 static const uint8_t s_engineering_standard_deep_space_nine[] = {
@@ -222,10 +222,10 @@ static const uint8_t s_engineering_lower_decks_lower_decks[] = {
 
 static const uint8_t s_engineering_lower_decks_lower_decks_mono[] = {
     GColorBlackARGB8,
-    GColorDarkGrayARGB8, // bottom elbow curve
+    GColorLightGrayARGB8, // bottom elbow curve
     GColorWhiteARGB8, // bar-4
-    GColorLightGrayARGB8, // bar-8
-    GColorLightGrayARGB8, // reading block
+    GColorDarkGrayARGB8, // bar-8
+    GColorWhiteARGB8, // reading block
 };
 
 // Engineering, as Lower Decks PADD, Lower Decks PADD Mono draw it

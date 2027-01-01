@@ -11,11 +11,11 @@
 #include <string.h>
 
 #include "draw/fonts.h"
+#include "draw/text.h"
 #include "io/stores/crypto_store.h"
 #include "io/stores/stock_store.h"
 #include "text/number_format.h"
 #include "text/text_case.h"
-#include "ui/fonts.h"
 
 /**
  * @addtogroup watchface-lcars
@@ -62,13 +62,14 @@ void ops_quote_symbol(const StockSlot *slot, char *out, size_t n)
 }
 
 /**
- * @brief How many digits a number has, so 0 has one.
+ * @brief How many digits a quote's price is kept in, leaving its sign and its point aside, so 0 has one.
  *
- * @param magnitude The number.
+ * @param slot The quote.
  * @return Its digits.
  */
-static int digits_of(unsigned magnitude)
+static int digits_of(const StockSlot *slot)
 {
+    unsigned magnitude = slot->price_cents < 0 ? 0u - (unsigned)slot->price_cents : (unsigned)slot->price_cents;
     int digits = 1;
 
     while (magnitude >= 10)
@@ -88,16 +89,14 @@ static int digits_of(unsigned magnitude)
  */
 static int whole_digits(const StockSlot *slot)
 {
-    unsigned magnitude = slot->price_cents < 0 ? 0u - (unsigned)slot->price_cents : (unsigned)slot->price_cents;
-    int digits = digits_of(magnitude);
+    int digits = digits_of(slot);
 
     return digits > slot->places ? digits - slot->places : 1;
 }
 
 void ops_quote_price(const StockSlot *slot, char *out, size_t n, size_t width)
 {
-    unsigned magnitude = slot->price_cents < 0 ? 0u - (unsigned)slot->price_cents : (unsigned)slot->price_cents;
-    int digits = digits_of(magnitude);
+    int digits = digits_of(slot);
     int whole = whole_digits(slot);
     int keep = slot->places;
 
@@ -127,8 +126,7 @@ void ops_quote_price_short(const StockSlot *slot, char *out, size_t n)
         return;
     }
 
-    unsigned magnitude = slot->price_cents < 0 ? 0u - (unsigned)slot->price_cents : (unsigned)slot->price_cents;
-    int zeros = slot->places - digits_of(magnitude);
+    int zeros = slot->places - digits_of(slot);
     size_t width = QUOTE_SHORT_W;
 
     if (zeros > 0)
@@ -209,11 +207,9 @@ bool ops_quotes_turned(OpsQuotes quotes)
  */
 static void fit_word(char *text)
 {
-    GFont font = fonts_get(FONT_ANTONIO_12);
     size_t len = strlen(text);
 
-    while (len > 1 && graphics_text_layout_get_content_size(text, font, GRect(0, 0, 200, 40), GTextOverflowModeFill,
-                                                            GTextAlignmentLeft).w > QUOTE_WORD_W)
+    while (len > 1 && text_width(text, FONT_ANTONIO_12, 40) > QUOTE_WORD_W)
     {
         text[--len] = '\0';
     }

@@ -26,11 +26,11 @@
 /// a colour as 2 bits each of red, green, and blue, which is a GColor8 without its alpha
 #define KEY_COUNT 64
 
-/// how many polygon edges a row can list. A row with more falls back to every edge of its polygons
+/// how many polygon edges a row can list. a frame with more of them in one row doesn't draw
 #define ACTIVE_MAX 96
 
-/// marks a shape whose edges didn't fit in the row's list, so its every edge gets looked at
-#define ACTIVE_ALL 0xFF
+/// marks a colour that hasn't turned up yet, so it has no place in the colour table
+#define NO_SLOT 0xFF
 
 /// 1 / sqrt(3) in 1/32768ths, so a y on the screen times it still fits 32 bits
 #define INV_ROOT3_Q15 18919
@@ -59,14 +59,14 @@ typedef enum
 #define NO_CROSS INT16_MIN
 
 /**
- * @brief The polygon edges a pixel test looks at: those listed for the row, or all of them.
+ * @brief The polygon edges a pixel test looks at, those listed for the row.
  *
- * A listed edge also carries the pixel columns it touches in the row, and where it crosses the row's
+ * Each also carries the pixel columns it touches in the row, and where it crosses the row's
  * middle, both worked out once for the row rather than at every pixel along it.
  */
 typedef struct
 {
-    const uint8_t *list;  ///< each edge by the index of its first point, or NULL for every edge
+    const uint8_t *list;  ///< each edge by the index of its first point
     const int16_t *left;  ///< the first column each edge touches in the row
     const int16_t *right; ///< the last column each edge touches in the row
     const int16_t *cross; ///< where each crosses the row's middle in 1/16ths of a pixel, or NO_CROSS
@@ -80,7 +80,7 @@ typedef struct
     const uint8_t *colours;
     uint8_t *row;          ///< the shapes that reach the row being drawn, in paint order
     uint8_t *edge_from;    ///< for each of those, where its edges start in active
-    uint8_t *edge_count;   ///< for each of those, how many edges it has in active, or ACTIVE_ALL
+    uint8_t *edge_count;   ///< for each of those, how many edges it has in active
     uint8_t *edges;        ///< scratch for the places in row that only part cover a pixel, top first
     uint8_t *active;       ///< the polygon edges that cross the row, by first point, ACTIVE_MAX long
     int16_t *active_left;  ///< the first column each of those touches in the row
@@ -142,13 +142,18 @@ static Box corner_box(Box box, int32_t radius, int corner)
     }
 }
 
-/** @brief Whether a point sits outside a circle, measured from its centre. */
+/**
+ * @brief Whether a point sits outside a circle, measured from its centre.
+ *
+ * The squares fit 32 bits for a point within 128 pixels of the centre each way. A rounded corner is
+ * under 64 pixels, and a fillet has to stay under 128.
+ */
 static bool outside_circle(int32_t x, int32_t y, int32_t centre_x, int32_t centre_y, int32_t radius)
 {
-    int64_t dx = x - centre_x;
-    int64_t dy = y - centre_y;
+    int32_t dx = x - centre_x;
+    int32_t dy = y - centre_y;
 
-    return dx * dx + dy * dy > (int64_t)radius * radius;
+    return dx * dx + dy * dy > radius * radius;
 }
 
 /** @brief Whether a point sits inside a box. */
@@ -230,13 +235,12 @@ static inline void edge_ends(const FramePoint *points, int count, int first, int
 static bool poly_holds(const FramePoint *points, int count, Edges edges, int32_t x, int32_t y)
 {
     bool inside = false;
-    int total = edges.list ? edges.count : count;
 
-    for (int at = 0; at < total; at++)
+    for (int at = 0; at < edges.count; at++)
     {
         int32_t end[4];
 
-        edge_ends(points, count, edges.list ? edges.list[at] : at, end);
+        edge_ends(points, count, edges.list[at], end);
 
         if ((end[1] > y) != (end[3] > y))
         {
@@ -255,83 +259,34 @@ static bool poly_holds(const FramePoint *points, int count, Edges edges, int32_t
     return inside;
 }
 
-/** @brief Which side of an edge's line a point falls, as the sign of their cross product. */
-static int side_of(const int32_t *end, int32_t x, int32_t y)
-{
-    int64_t cross = (int64_t)(end[2] - end[0]) * (y - end[1]) - (int64_t)(end[3] - end[1]) * (x - end[0]);
-
-    return (cross > 0) - (cross < 0);
-}
-
-/** @brief Whether an edge passes through a pixel, rather than only near it. */
-static bool edge_crosses(const int32_t *end, Box pixel)
-{
-    Box edge = {end[0] < end[2] ? end[0] : end[2], end[1] < end[3] ? end[1] : end[3],
-                end[0] > end[2] ? end[0] : end[2], end[1] > end[3] ? end[1] : end[3]};
-
-    // a level or upright edge has an empty box, so widen it by one so the overlap test still sees it
-    edge.x1++;
-    edge.y1++;
-
-    if (!overlaps(edge, pixel))
-    {
-        return false;
-    }
-
-    int sides = side_of(end, pixel.x0, pixel.y0) + side_of(end, pixel.x1, pixel.y0) + side_of(end, pixel.x1, pixel.y1) +
-                side_of(end, pixel.x0, pixel.y1);
-
-    // all four corners on one side means the line misses the pixel
-    return sides > -4 && sides < 4;
-}
-
 /**
- * @brief How a polygon sits over a pixel.
+ * @brief How a polygon sits over a pixel, from the edges listed for its row.
  *
- * Only a pixel an edge passes through needs sampling. Any other pixel is all in or all out, so one
- * test at its centre settles it, which keeps the empty middle of a ring or a long outline cheap.
+ * Only a pixel an edge passes through needs sampling. Any other pixel is all in or all out, which the
+ * crossings to one side of it settle, so the empty middle of a ring or a long outline stays cheap.
  */
-static Cover poly_cover(const FramePoint *points, int count, Edges edges, Box pixel)
+static Cover poly_cover(Edges edges, Box pixel)
 {
-    if (edges.list)
+    int column = pixel.x0 >> FRAME_Q;
+    int32_t middle = (pixel.x0 + FRAME_ONE / 2) >> (FRAME_Q - 4);
+    bool inside = false;
+
+    // an edge that touches the pixel's column in this row passes through the pixel, and the
+    // crossings to the right of the middle say whether the rest of it is in or out
+    for (int at = 0; at < edges.count; at++)
     {
-        int column = pixel.x0 >> FRAME_Q;
-        int32_t middle = (pixel.x0 + FRAME_ONE / 2) >> (FRAME_Q - 4);
-        bool inside = false;
-
-        // an edge that touches the pixel's column in this row passes through the pixel, and the
-        // crossings to the right of the middle say whether the rest of it is in or out
-        for (int at = 0; at < edges.count; at++)
-        {
-            if (column >= edges.left[at] && column <= edges.right[at])
-            {
-                return COVER_EDGE;
-            }
-
-            if (edges.cross[at] != NO_CROSS && middle < edges.cross[at])
-            {
-                inside = !inside;
-            }
-        }
-
-        return inside ? COVER_FULL : COVER_NONE;
-    }
-
-    int total = count;
-
-    for (int at = 0; at < total; at++)
-    {
-        int32_t end[4];
-
-        edge_ends(points, count, at, end);
-
-        if (edge_crosses(end, pixel))
+        if (column >= edges.left[at] && column <= edges.right[at])
         {
             return COVER_EDGE;
         }
+
+        if (edges.cross[at] != NO_CROSS && middle < edges.cross[at])
+        {
+            inside = !inside;
+        }
     }
 
-    return poly_holds(points, count, edges, pixel.x0 + FRAME_ONE / 2, pixel.y0 + FRAME_ONE / 2) ? COVER_FULL : COVER_NONE;
+    return inside ? COVER_FULL : COVER_NONE;
 }
 
 /**
@@ -395,7 +350,7 @@ static bool on_lines(const FrameShape *shape, int32_t x, int32_t y, int32_t leve
  * within half its width plus half the pixel's own reach across the line, which is half a pixel for
  * a level or upright line and 0.683 of one for a slanted line.
  */
-static Cover mesh_cover(const Raster *raster, const FrameShape *shape, Edges edges, Box pixel)
+static Cover mesh_cover(const FrameShape *shape, Edges edges, Box pixel)
 {
     // a mesh finer than a pixel is a mistake in the table, and its spacing would divide by zero below
     if (from_quarter(shape->radius[2]) < FRAME_ONE)
@@ -403,7 +358,7 @@ static Cover mesh_cover(const Raster *raster, const FrameShape *shape, Edges edg
         return COVER_NONE;
     }
 
-    Cover clip = poly_cover(points_of(raster, shape), shape->corner, edges, pixel);
+    Cover clip = poly_cover(edges, pixel);
 
     if (clip != COVER_FULL)
     {
@@ -423,7 +378,7 @@ static Cover mesh_cover(const Raster *raster, const FrameShape *shape, Edges edg
  * It only promises full cover where that is cheap to be sure of. A pixel near a curve comes back as
  * an edge and gets sampled, which is slower but never wrong.
  */
-static Cover cover_of(const Raster *raster, const FrameShape *shape, Edges edges, Box pixel)
+static Cover cover_of(const FrameShape *shape, Edges edges, Box pixel)
 {
     Box box = box_of(shape);
 
@@ -435,10 +390,10 @@ static Cover cover_of(const Raster *raster, const FrameShape *shape, Edges edges
     switch (shape->kind)
     {
         case FRAME_SHAPE_POLY:
-            return poly_cover(points_of(raster, shape), shape->corner, edges, pixel);
+            return poly_cover(edges, pixel);
         case FRAME_SHAPE_MESH:
         case FRAME_SHAPE_GRID:
-            return mesh_cover(raster, shape, edges, pixel);
+            return mesh_cover(shape, edges, pixel);
         case FRAME_SHAPE_FILLET:
             return COVER_EDGE;
         default:
@@ -498,11 +453,6 @@ static bool is_curved(const FrameShape *shape)
 /** @brief The edges listed for the shape at a place in the row. */
 static Edges edges_at(const Raster *raster, int place)
 {
-    if (raster->edge_count[place] == ACTIVE_ALL)
-    {
-        return (Edges){NULL, NULL, NULL, NULL, 0};
-    }
-
     int from = raster->edge_from[place];
 
     return (Edges){&raster->active[from], &raster->active_left[from], &raster->active_right[from],
@@ -584,7 +534,7 @@ static uint8_t pixel_key(Raster *raster, int column, int row)
     for (int place = raster->row_count - 1; place >= 0; place--)
     {
         const FrameShape *shape = &shapes[raster->row[place]];
-        Cover cover = cover_of(raster, shape, edges_at(raster, place), pixel);
+        Cover cover = cover_of(shape, edges_at(raster, place), pixel);
 
         if (cover == COVER_NONE)
         {
@@ -608,7 +558,7 @@ static uint8_t pixel_key(Raster *raster, int column, int row)
 
     // a straight edge's blend is right at a quarter pixel, and a curve wants the finer steps
     int samples = curved ? CURVE_SAMPLES : LINE_SAMPLES;
-    uint64_t seen = 0;
+    bool seen[KEY_COUNT] = {false};
     int sums[3] = {0, 0, 0};
 
     for (int sample_y = 0; sample_y < samples; sample_y++)
@@ -632,7 +582,7 @@ static uint8_t pixel_key(Raster *raster, int column, int row)
                 }
             }
 
-            seen |= (uint64_t)1 << key;
+            seen[key] = true;
 
             for (int which = 0; which < 3; which++)
             {
@@ -647,7 +597,7 @@ static uint8_t pixel_key(Raster *raster, int column, int row)
 
     for (int key = 0; key < KEY_COUNT; key++)
     {
-        if (!(seen & ((uint64_t)1 << key)))
+        if (!seen[key])
         {
             continue;
         }
@@ -677,7 +627,13 @@ static uint8_t pixel_key(Raster *raster, int column, int row)
     return best;
 }
 
-/** @brief Where an edge's line sits at a given y, in working coordinates. */
+/**
+ * @brief Where an edge's line sits at a given y, in working coordinates.
+ *
+ * An edge's ends are whole 1/16ths of a pixel, so both its lengths divide down to those with nothing
+ * lost. The multiply then fits 32 bits for an edge up to 700 pixels each way, and a 32 bit divide is one
+ * the watch does itself, where a 64 bit one would add 900 bytes of libgcc to the app.
+ */
 static int32_t x_at(const int32_t *end, int32_t y)
 {
     if (end[3] == end[1])
@@ -685,7 +641,10 @@ static int32_t x_at(const int32_t *end, int32_t y)
         return end[0];
     }
 
-    return end[0] + (int32_t)((int64_t)(end[2] - end[0]) * (y - end[1]) / (end[3] - end[1]));
+    int32_t across = (end[2] - end[0]) / (FRAME_ONE / FRAME_SUB);
+    int32_t down = (end[3] - end[1]) / (FRAME_ONE / FRAME_SUB);
+
+    return end[0] + across * (y - end[1]) / down;
 }
 
 /**
@@ -719,10 +678,13 @@ static void note_edge(Raster *raster, int at, const int32_t *end, int32_t top, i
  * polygon's edges that cross the row.
  *
  * An edge that doesn't reach the row's band of y can't change any pixel in it, so a test anywhere
- * in the row only needs the edges listed here. When a row has more than ACTIVE_MAX of them, the
- * shapes past the limit fall back to looking at every edge, which is slower but still right.
+ * in the row only needs the edges listed here.
+ *
+ * @param raster What the draw keeps, which receives the row's lists.
+ * @param row The row.
+ * @return False when the row has more than ACTIVE_MAX edges.
  */
-static void gather_row(Raster *raster, int row)
+static bool gather_row(Raster *raster, int row)
 {
     const FrameArt *art = raster->art;
     int32_t top = row << FRAME_Q;
@@ -777,93 +739,18 @@ static void gather_row(Raster *raster, int row)
 
             if (used == ACTIVE_MAX)
             {
-                used = from;
-                from = -1;
-                break;
+                return false;
             }
 
             raster->active[used] = (uint8_t)first;
             note_edge(raster, used++, end, top, bottom);
         }
 
-        raster->edge_from[place] = (uint8_t)(from < 0 ? 0 : from);
-        raster->edge_count[place] = from < 0 ? ACTIVE_ALL : (uint8_t)(used - from);
-    }
-}
-
-/** @brief How far apart two colours are, as the sum of the squared steps in each channel. */
-static int key_distance(uint8_t a, uint8_t b)
-{
-    int distance = 0;
-
-    for (int which = 0; which < 3; which++)
-    {
-        int gap = channel(a, which) - channel(b, which);
-
-        distance += gap * gap;
+        raster->edge_from[place] = (uint8_t)from;
+        raster->edge_count[place] = (uint8_t)(used - from);
     }
 
-    return distance;
-}
-
-/**
- * @brief Folds the rarest colours into their nearest neighbour until 16 are left.
- *
- * Ties go to the lower colour, so the same frame always folds the same way.
- *
- * @param counts How many pixels landed on each colour. Folded colours end up at 0.
- * @param remap Filled in with the colour each colour ends up as.
- */
-static void fold_colours(uint16_t *counts, uint8_t *remap)
-{
-    int used = 0;
-
-    for (int key = 0; key < KEY_COUNT; key++)
-    {
-        remap[key] = (uint8_t)key;
-        used += counts[key] > 0;
-    }
-
-    while (used > 16)
-    {
-        int rarest = -1;
-
-        for (int key = 0; key < KEY_COUNT; key++)
-        {
-            if (counts[key] > 0 && (rarest < 0 || counts[key] < counts[rarest]))
-            {
-                rarest = key;
-            }
-        }
-
-        int nearest = -1;
-
-        for (int key = 0; key < KEY_COUNT; key++)
-        {
-            if (key == rarest || counts[key] == 0)
-            {
-                continue;
-            }
-
-            if (nearest < 0 || key_distance((uint8_t)key, (uint8_t)rarest) < key_distance((uint8_t)nearest, (uint8_t)rarest))
-            {
-                nearest = key;
-            }
-        }
-
-        counts[nearest] = (uint16_t)(counts[nearest] + counts[rarest]);
-        counts[rarest] = 0;
-
-        for (int key = 0; key < KEY_COUNT; key++)
-        {
-            if (remap[key] == rarest)
-            {
-                remap[key] = (uint8_t)nearest;
-            }
-        }
-
-        used--;
-    }
+    return true;
 }
 
 void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror, FrameTarget *target)
@@ -904,16 +791,18 @@ void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror,
         raster.shades[key][1] = shade_of((uint8_t)key, 2);
     }
 
-    // the first pass writes each pixel as it goes, giving a colour the next free slot when it first
-    // turns up. that settles nearly every frame in one pass
-    // a screen has fewer than 65536 pixels, so a colour's count fits 16 bits
-    uint16_t counts[KEY_COUNT] = {0};
     uint8_t slot[KEY_COUNT];
     int used = 0;
 
+    memset(slot, NO_SLOT, sizeof(slot));
+
     for (int row = 0; row < target->height; row++)
     {
-        gather_row(&raster, row);
+        if (!gather_row(&raster, row))
+        {
+            free(block);
+            return;
+        }
 
         for (int column = 0; column < target->width; column++)
         {
@@ -921,63 +810,24 @@ void frame_raster_draw(const FrameArt *art, const uint8_t *colours, bool mirror,
             int from = mirror ? target->width - 1 - column : column;
             uint8_t key = pixel_key(&raster, from, row);
 
-            if (counts[key]++ == 0)
+            if (slot[key] == NO_SLOT)
             {
+                if (used == FRAME_COLOURS)
+                {
+                    free(block);
+                    return;
+                }
+
+                target->palette[used] = (uint8_t)(0xC0 | key);
                 slot[key] = (uint8_t)used++;
             }
 
             line[column] = slot[key];
         }
 
-        // past 16 colours the rows so far are no use, so the rest of this pass only counts
-        if (used <= 16)
-        {
-            target->row(target->out, row, line);
-        }
-    }
-
-    if (used <= 16)
-    {
-        for (int key = 0; key < KEY_COUNT; key++)
-        {
-            if (counts[key] > 0)
-            {
-                target->palette[slot[key]] = (uint8_t)(0xC0 | key);
-            }
-        }
-
-        target->palette_count = (uint8_t)used;
-        free(block);
-        return;
-    }
-
-    // more than 16 colours turned up, so fold the rarest away and write every pixel again
-    uint8_t remap[KEY_COUNT];
-
-    fold_colours(counts, remap);
-
-    for (int key = 0; key < KEY_COUNT; key++)
-    {
-        if (counts[key] > 0)
-        {
-            slot[key] = target->palette_count;
-            target->palette[target->palette_count++] = (uint8_t)(0xC0 | key);
-        }
-    }
-
-    for (int row = 0; row < target->height; row++)
-    {
-        gather_row(&raster, row);
-
-        for (int column = 0; column < target->width; column++)
-        {
-            int from = mirror ? target->width - 1 - column : column;
-
-            line[column] = slot[remap[pixel_key(&raster, from, row)]];
-        }
-
         target->row(target->out, row, line);
     }
 
+    target->palette_count = (uint8_t)used;
     free(block);
 }

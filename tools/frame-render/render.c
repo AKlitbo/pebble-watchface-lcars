@@ -61,6 +61,13 @@ static int write_frame(const char *path, const FrameLook *look, bool mirror)
 
     frame_raster_draw(look->art, look->colours, mirror, &target);
 
+    if (target.palette_count == 0 || runs->failed)
+    {
+        fprintf(stderr, "%s: the watch can't draw this one\n", path);
+        frame_runs_destroy(runs);
+        return 1;
+    }
+
     memcpy(runs->palette, target.palette, sizeof(runs->palette));
 
     double took_ms = 1000.0 * (double)(clock() - started) / CLOCKS_PER_SEC;

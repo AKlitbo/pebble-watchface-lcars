@@ -39,8 +39,8 @@ static const FramePoint s_tactical_points[] = {
     PT(126.5, 94), PT(133.5, 94), PT(130, 97), PT(9, 162.5), PT(122, 162.5), PT(130, 166),
     PT(138, 162.5), PT(251, 162.5), PT(251, 166.5), PT(139, 166.5), PT(130, 168.8), PT(121, 166.5),
     PT(9, 166.5), PT(5, 109), PT(45, 109), PT(51, 116), PT(51, 129), PT(5, 129),
-    PT(20.5, 113), PT(27, 125), PT(14, 125), PT(5, 131), PT(51, 131), PT(51, 144),
-    PT(45, 151), PT(5, 151), PT(14, 135), PT(27, 135), PT(20.5, 147), PT(255, 109),
+    PT(5, 131), PT(51, 131), PT(51, 144),
+    PT(45, 151), PT(5, 151), PT(255, 109),
     PT(215, 109), PT(209, 116), PT(209, 129), PT(255, 129), PT(255, 131), PT(209, 131),
     PT(209, 144), PT(215, 151), PT(255, 151), PT(114, 234), PT(121, 244), PT(114, 242.5),
     PT(107, 244), PT(115, 234), PT(122, 235.5), PT(129, 234), PT(122, 244), PT(130, 234),
@@ -77,17 +77,15 @@ static const FrameShape s_tactical_shapes[] = {
     POLY(136, 8, 117.792, 91.18, 142.208, 101.03, 6), // arms and struts
     POLY(144, 3, 126.43, 93.93, 133.57, 97.07, 2), // arms and struts
     POLY(147, 10, 8.93, 162.43, 251.07, 168.87, 6), // arms and struts
-    POLY(157, 5, 4.93, 108.93, 51.07, 129.07, 7), // lamp block and its cut
-    POLY(162, 3, 13.93, 112.93, 27.07, 125.07, 0), // lamp block and its cut
-    POLY(165, 5, 4.93, 130.93, 51.07, 151.07, 7), // lamp block and its cut
-    POLY(170, 3, 13.93, 134.93, 27.07, 147.07, 0), // lamp block and its cut
-    POLY(173, 5, 208.93, 108.93, 255.07, 129.07, 8), // coordinate blocks
-    POLY(178, 5, 208.93, 130.93, 255.07, 151.07, 8), // coordinate blocks
-    POLY(183, 4, 106.93, 233.93, 121.07, 244.07, 2), // foot's triangles
-    POLY(187, 4, 114.93, 233.93, 129.07, 244.07, 3), // foot's triangles
-    POLY(191, 4, 122.93, 233.93, 137.07, 244.07, 4), // foot's triangles
-    POLY(195, 4, 130.93, 233.93, 145.07, 244.07, 1), // foot's triangles
-    POLY(199, 4, 138.93, 233.93, 153.07, 244.07, 4), // foot's triangles
+    POLY(157, 5, 4.93, 108.93, 51.07, 129.07, 7), // lamp block
+    POLY(162, 5, 4.93, 130.93, 51.07, 151.07, 7), // lamp block
+    POLY(167, 5, 208.93, 108.93, 255.07, 129.07, 8), // coordinate blocks
+    POLY(172, 5, 208.93, 130.93, 255.07, 151.07, 8), // coordinate blocks
+    POLY(177, 4, 106.93, 233.93, 121.07, 244.07, 2), // foot's triangles
+    POLY(181, 4, 114.93, 233.93, 129.07, 244.07, 3), // foot's triangles
+    POLY(185, 4, 122.93, 233.93, 137.07, 244.07, 4), // foot's triangles
+    POLY(189, 4, 130.93, 233.93, 145.07, 244.07, 1), // foot's triangles
+    POLY(193, 4, 138.93, 233.93, 153.07, 244.07, 4), // foot's triangles
 };
 
 static const FrameArt s_tactical = {s_tactical_shapes, s_tactical_points, ARRAY_LENGTH(s_tactical_shapes)};

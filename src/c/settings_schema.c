@@ -23,7 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define LCARS_SETTINGS_VERSION 12
+#define LCARS_SETTINGS_VERSION 13
 // smallest versioned blob accepted. fields are append-only so this never changes
 #define LCARS_SETTINGS_V1_SIZE 21
 
@@ -93,9 +93,11 @@ typedef struct LcarsSettings
     uint8_t anim_minute;              // an AnimMinute, what the digits that just changed do
     // --- added in v12 ---
     uint8_t anim_raise_delay;         // how long Raise to Look waits, an index into anim.c's holds
+    // --- added in v13 ---
+    bool    clock_mesh;               // the mesh or grid shows behind a Klingon or Romulan clock
 } LcarsSettings;
 
-_Static_assert(sizeof(LcarsSettings) == 215, "lcars blob size is frozen at 215 bytes (v12)");
+_Static_assert(sizeof(LcarsSettings) == 216, "lcars blob size is frozen at 216 bytes (v13)");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_klingon_transporter) >= 6 * 3 + 5 + 1,
                "slots_klingon_transporter has to hold six three-digit picks");
 _Static_assert(sizeof(((LcarsSettings *)0)->slots_transporter) >= 8 * 3 + 7 + 1,
@@ -113,31 +115,32 @@ _Static_assert(offsetof(LcarsSettings, bluetooth_icon) == LCARS_SETTINGS_V1_SIZE
 
 static LcarsSettings s_settings;
 
-// the four ops slots are this face's own and are numbered past the shared ones
-// the library still defaults and cleans and saves them. it will not index them for
-// a typed read though so the accessors below reach into the struct
-// the cast is there because the field table's id is a SettingId and mixing enums
-// is an error
-#define SETTING_SLOT_LT ((SettingId)(SETTING_COUNT))
-#define SETTING_SLOT_LB ((SettingId)(SETTING_COUNT + 1))
-#define SETTING_SLOT_RT ((SettingId)(SETTING_COUNT + 2))
-#define SETTING_SLOT_RB ((SettingId)(SETTING_COUNT + 3))
+// this face's own settings all carry SETTING_COUNT for an id. the library defaults, cleans, and saves
+// them like any other and leaves them out of its typed reads, so the accessors below reach into the
+// struct for them
 
-// which layout the face is drawn as, also this face's own
-#define SETTING_LAYOUT         ((SettingId)(SETTING_COUNT + 9))
+/**
+ * @brief A choice of this face's own.
+ *
+ * @param key Its message key, without the MESSAGE_KEY_.
+ * @param blob The struct it is saved in.
+ * @param member The struct's member.
+ * @param count How many values it may hold.
+ * @param initial What it starts on.
+ */
+#define FACE_ENUM(key, blob, member, count, initial)                               \
+    {.id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_ENUM_U8, \
+     .offset = offsetof(blob, member), .enum_count = (count), .default_num = (initial)}
 
-// the bar words' end, also this face's own
-#define SETTING_BAR_LABELS     ((SettingId)(SETTING_COUNT + 10))
+/** @brief A switch of this face's own, the same way. */
+#define FACE_BOOL(key, blob, member, initial)                                   \
+    {.id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_BOOL, \
+     .offset = offsetof(blob, member), .default_num = (initial)}
 
-// the rail gauges, Transporter's two and Engineering's core, also this face's own
-#define SETTING_GAUGE_LEFT       ((SettingId)(SETTING_COUNT + 11))
-#define SETTING_GAUGE_RIGHT      ((SettingId)(SETTING_COUNT + 12))
-#define SETTING_ENGINEERING_CORE ((SettingId)(SETTING_COUNT + 13))
-
-// each layout's Mirrored switch, also this face's own
-#define SETTING_MIRROR_STARDATE    ((SettingId)(SETTING_COUNT + 14))
-#define SETTING_MIRROR_TACTICAL    ((SettingId)(SETTING_COUNT + 15))
-#define SETTING_MIRROR_ENGINEERING ((SettingId)(SETTING_COUNT + 16))
+/** @brief Some text of this face's own, the same way, which its member's size cuts it to. */
+#define FACE_TEXT(key, blob, member, initial)                                      \
+    {.id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_CSTRING, \
+     .offset = offsetof(blob, member), .size = sizeof(((blob *)0)->member), .default_str = (initial)}
 
 // Tactical's picks on a fresh install: the clock across the top, the Sensors Block beside the heart
 // rate and steps in the middle, as the Stardate layout starts, and the date across the bottom
@@ -173,106 +176,54 @@ static const SettingField s_fields[] = {
     // an untouched face shows the weather block filling the left column with the
     // heart rate over the step count on the right. picking these defaults means
     // someone upgrading keeps the watch they are already looking at
-    { .id = SETTING_SLOT_LT, .message_key = &MESSAGE_KEY_APPEARANCE_SLOT_LEFT_TOP,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, slot_lt),
-      .enum_count = OPS_COUNT, .default_num = OPS_SENSORS },
-    { .id = SETTING_SLOT_LB, .message_key = &MESSAGE_KEY_APPEARANCE_SLOT_LEFT_BOTTOM,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, slot_lb),
-      .enum_count = OPS_COUNT, .default_num = OPS_EMPTY },
-    { .id = SETTING_SLOT_RT, .message_key = &MESSAGE_KEY_APPEARANCE_SLOT_RIGHT_TOP,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, slot_rt),
-      .enum_count = OPS_COUNT, .default_num = OPS_HEART },
-    { .id = SETTING_SLOT_RB, .message_key = &MESSAGE_KEY_APPEARANCE_SLOT_RIGHT_BOTTOM,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, slot_rb),
-      .enum_count = OPS_COUNT, .default_num = OPS_STEPS },
+    FACE_ENUM(APPEARANCE_SLOT_LEFT_TOP, LcarsSettings, slot_lt, OPS_COUNT, OPS_SENSORS),
+    FACE_ENUM(APPEARANCE_SLOT_LEFT_BOTTOM, LcarsSettings, slot_lb, OPS_COUNT, OPS_EMPTY),
+    FACE_ENUM(APPEARANCE_SLOT_RIGHT_TOP, LcarsSettings, slot_rt, OPS_COUNT, OPS_HEART),
+    FACE_ENUM(APPEARANCE_SLOT_RIGHT_BOTTOM, LcarsSettings, slot_rb, OPS_COUNT, OPS_STEPS),
 
     // the Stardate layout keeps the four slot keys above, and Tactical keeps its twelve picks in one
-    // text key, so its grids need no hidden store per cell on the settings page. the id is SETTING_COUNT
-    // for the same reason as the zone below
-    { .id = SETTING_LAYOUT, .message_key = &MESSAGE_KEY_APPEARANCE_LAYOUT,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, layout),
-      .enum_count = LCARS_LAYOUT_PICKS, .default_num = LCARS_LAYOUT_STARDATE },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_SLOTS_TACTICAL, .type = SETTING_CSTRING,
-      .offset = offsetof(LcarsSettings, slots_tactical),
-      .size = sizeof(s_settings.slots_tactical),
-      .default_str = TACTICAL_SLOTS_DEFAULT },
+    // text key, so its grids need no hidden store per cell on the settings page
+    FACE_ENUM(APPEARANCE_LAYOUT, LcarsSettings, layout, LCARS_LAYOUT_PICKS, LCARS_LAYOUT_STARDATE),
+    FACE_TEXT(APPEARANCE_SLOTS_TACTICAL, LcarsSettings, slots_tactical, TACTICAL_SLOTS_DEFAULT),
     // the words start on the left, which is the face as it has always been drawn
-    { .id = SETTING_BAR_LABELS, .message_key = &MESSAGE_KEY_APPEARANCE_BAR_LABELS,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, bar_labels),
-      .enum_count = LCARS_SIDE_COUNT, .default_num = LCARS_SIDE_LEFT },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_SLOTS_ENGINEERING, .type = SETTING_CSTRING,
-      .offset = offsetof(LcarsSettings, slots_engineering),
-      .size = sizeof(s_settings.slots_engineering),
-      .default_str = ENGINEERING_SLOTS_DEFAULT },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_SLOTS_TRANSPORTER, .type = SETTING_CSTRING,
-      .offset = offsetof(LcarsSettings, slots_transporter),
-      .size = sizeof(s_settings.slots_transporter),
-      .default_str = TRANSPORTER_SLOTS_DEFAULT },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_SLOTS_KLINGON_TRANSPORTER, .type = SETTING_CSTRING,
-      .offset = offsetof(LcarsSettings, slots_klingon_transporter),
-      .size = sizeof(s_settings.slots_klingon_transporter),
-      .default_str = KLINGON_TRANSPORTER_SLOTS_DEFAULT },
+    FACE_ENUM(APPEARANCE_BAR_LABELS, LcarsSettings, bar_labels, LCARS_SIDE_COUNT, LCARS_SIDE_LEFT),
+    FACE_TEXT(APPEARANCE_SLOTS_ENGINEERING, LcarsSettings, slots_engineering, ENGINEERING_SLOTS_DEFAULT),
+    FACE_TEXT(APPEARANCE_SLOTS_TRANSPORTER, LcarsSettings, slots_transporter, TRANSPORTER_SLOTS_DEFAULT),
+    FACE_TEXT(APPEARANCE_SLOTS_KLINGON_TRANSPORTER, LcarsSettings, slots_klingon_transporter, KLINGON_TRANSPORTER_SLOTS_DEFAULT),
 
     // the gauges take an OpsId of the tall panel each stands for. Transporter starts on the battery
     // and the step goal, and Engineering's core starts on the battery
-    { .id = SETTING_GAUGE_LEFT, .message_key = &MESSAGE_KEY_APPEARANCE_GAUGE_LEFT,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, gauge_left),
-      .enum_count = OPS_COUNT, .default_num = OPS_TALL_BATTERY },
-    { .id = SETTING_GAUGE_RIGHT, .message_key = &MESSAGE_KEY_APPEARANCE_GAUGE_RIGHT,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, gauge_right),
-      .enum_count = OPS_COUNT, .default_num = OPS_TALL_STEP_GOAL },
-    { .id = SETTING_ENGINEERING_CORE, .message_key = &MESSAGE_KEY_APPEARANCE_ENGINEERING_CORE,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, engineering_core),
-      .enum_count = OPS_COUNT, .default_num = OPS_TALL_BATTERY },
+    FACE_ENUM(APPEARANCE_GAUGE_LEFT, LcarsSettings, gauge_left, OPS_COUNT, OPS_TALL_BATTERY),
+    FACE_ENUM(APPEARANCE_GAUGE_RIGHT, LcarsSettings, gauge_right, OPS_COUNT, OPS_TALL_STEP_GOAL),
+    FACE_ENUM(APPEARANCE_ENGINEERING_CORE, LcarsSettings, engineering_core, OPS_COUNT, OPS_TALL_BATTERY),
 
     // each layout keeps its own Mirrored switch, off to start
-    { .id = SETTING_MIRROR_STARDATE, .message_key = &MESSAGE_KEY_APPEARANCE_MIRROR_STARDATE,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, mirror_stardate), .default_num = 0 },
-    { .id = SETTING_MIRROR_TACTICAL, .message_key = &MESSAGE_KEY_APPEARANCE_MIRROR_TACTICAL,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, mirror_tactical), .default_num = 0 },
-    { .id = SETTING_MIRROR_ENGINEERING, .message_key = &MESSAGE_KEY_APPEARANCE_MIRROR_ENGINEERING,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, mirror_engineering), .default_num = 0 },
+    FACE_BOOL(APPEARANCE_MIRROR_STARDATE, LcarsSettings, mirror_stardate, 0),
+    FACE_BOOL(APPEARANCE_MIRROR_TACTICAL, LcarsSettings, mirror_tactical, 0),
+    FACE_BOOL(APPEARANCE_MIRROR_ENGINEERING, LcarsSettings, mirror_engineering, 0),
 
     // the wind's unit, km/h to start. while the plugin is the source the phone sends the plugin's own
     KNOWN_WIND_UNIT(offsetof(LcarsSettings, wind_unit)),
 
     // the Animations switchboard. everything starts on, with the bars and charts playing as the face
-    // opens, which needs no accelerometer. nothing reads these through the library's typed accessors
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_ON,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_on), .default_num = 1 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_RED_ALERT,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_red_alert), .default_num = 1 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_PANEL_BLINK,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_panel_blink), .default_num = 1 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_TRIGGER,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_trigger),
-      .enum_count = ANIM_TRIGGER_COUNT, .default_num = ANIM_ON_OPEN },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_OFTEN,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_often),
-      .enum_count = ANIM_OFTEN_COUNT, .default_num = ANIM_OFTEN_ALWAYS },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_BARS,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_bars), .default_num = 1 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_CHARTS,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_charts), .default_num = 1 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_LOW_BATTERY,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_low_battery), .default_num = 1 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_BEAM,
-      .type = SETTING_BOOL, .offset = offsetof(LcarsSettings, anim_beam), .default_num = 1 },
+    // opens, which needs no accelerometer
+    FACE_BOOL(ANIMATION_ON, LcarsSettings, anim_on, 1),
+    FACE_BOOL(ANIMATION_RED_ALERT, LcarsSettings, anim_red_alert, 1),
+    FACE_BOOL(ANIMATION_PANEL_BLINK, LcarsSettings, anim_panel_blink, 1),
+    FACE_ENUM(ANIMATION_TRIGGER, LcarsSettings, anim_trigger, ANIM_TRIGGER_COUNT, ANIM_ON_OPEN),
+    FACE_ENUM(ANIMATION_OFTEN, LcarsSettings, anim_often, ANIM_OFTEN_COUNT, ANIM_OFTEN_ALWAYS),
+    FACE_BOOL(ANIMATION_BARS, LcarsSettings, anim_bars, 1),
+    FACE_BOOL(ANIMATION_CHARTS, LcarsSettings, anim_charts, 1),
+    FACE_BOOL(ANIMATION_LOW_BATTERY, LcarsSettings, anim_low_battery, 1),
+    FACE_BOOL(ANIMATION_BEAM, LcarsSettings, anim_beam, 1),
     // the minute change starts off, since it plays every minute rather than when the wearer looks
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_MINUTE,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_minute),
-      .enum_count = ANIM_MINUTE_COUNT, .default_num = ANIM_MINUTE_OFF },
+    FACE_ENUM(ANIMATION_MINUTE, LcarsSettings, anim_minute, ANIM_MINUTE_COUNT, ANIM_MINUTE_OFF),
     // Medium to start, three readings in a row
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_ANIMATION_RAISE_DELAY,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsSettings, anim_raise_delay),
-      .enum_count = ANIM_RAISE_DELAY_COUNT, .default_num = ANIM_RAISE_DELAY_MEDIUM },
+    FACE_ENUM(ANIMATION_RAISE_DELAY, LcarsSettings, anim_raise_delay, ANIM_RAISE_DELAY_COUNT, ANIM_RAISE_DELAY_MEDIUM),
+    FACE_BOOL(APPEARANCE_CLOCK_MESH, LcarsSettings, clock_mesh, 1),
 
-    // the ZONE 1 readout's zone. the id is SETTING_COUNT because nothing reads this through the
-    // library's typed accessors, only the two helpers at the bottom of this file
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_CLOCK_TIMEZONE_1, .type = SETTING_CSTRING,
-      .offset = offsetof(LcarsSettings, time_zone_offset_1),
-      .size = sizeof(s_settings.time_zone_offset_1),
-      .default_str = "" },
+    // the ZONE 1 readout's zone
+    FACE_TEXT(CLOCK_TIMEZONE_1, LcarsSettings, time_zone_offset_1, ""),
 };
 
 /**
@@ -352,19 +303,11 @@ static LcarsRoleSettings s_roles;
 // weather brings the sun's times. the codes start on "0" rather than empty, since the loader ignores an empty string sent for a
 // field whose default is not empty
 static const SettingField s_role_fields[] = {
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_MODE,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsRoleSettings, night_mode),
-      .enum_count = NIGHT_SCHED_COUNT, .default_num = NIGHT_SCHED_SOLAR },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_START,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsRoleSettings, night_start),
-      .enum_count = HALF_HOURS, .default_num = 36 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_END,
-      .type = SETTING_ENUM_U8, .offset = offsetof(LcarsRoleSettings, night_end),
-      .enum_count = HALF_HOURS, .default_num = 12 },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_NIGHT_SETUP, .type = SETTING_CSTRING,
-      .offset = offsetof(LcarsRoleSettings, night_setup), .size = LCARS_SETUP_LEN, .default_str = "0" },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_QUIET_SETUP, .type = SETTING_CSTRING,
-      .offset = offsetof(LcarsRoleSettings, quiet_setup), .size = LCARS_SETUP_LEN, .default_str = "0" },
+    FACE_ENUM(APPEARANCE_NIGHT_MODE, LcarsRoleSettings, night_mode, NIGHT_SCHED_COUNT, NIGHT_SCHED_SOLAR),
+    FACE_ENUM(APPEARANCE_NIGHT_START, LcarsRoleSettings, night_start, HALF_HOURS, 36),
+    FACE_ENUM(APPEARANCE_NIGHT_END, LcarsRoleSettings, night_end, HALF_HOURS, 12),
+    FACE_TEXT(APPEARANCE_NIGHT_SETUP, LcarsRoleSettings, night_setup, "0"),
+    FACE_TEXT(APPEARANCE_QUIET_SETUP, LcarsRoleSettings, quiet_setup, "0"),
 };
 
 static const SettingsSchema s_roles_schema = {
@@ -464,24 +407,11 @@ static uint8_t look_panel(int cell)
     return cell >= 0 && cell < s_look->panel_count ? s_look->panels[cell] : OPS_EMPTY;
 }
 
-uint8_t lcars_slot_lt(void)
+uint8_t lcars_slot_stardate(int cell)
 {
-    return s_look ? look_panel(0) : s_settings.slot_lt;
-}
+    const uint8_t picks[] = {s_settings.slot_lt, s_settings.slot_lb, s_settings.slot_rt, s_settings.slot_rb};
 
-uint8_t lcars_slot_lb(void)
-{
-    return s_look ? look_panel(1) : s_settings.slot_lb;
-}
-
-uint8_t lcars_slot_rt(void)
-{
-    return s_look ? look_panel(2) : s_settings.slot_rt;
-}
-
-uint8_t lcars_slot_rb(void)
-{
-    return s_look ? look_panel(3) : s_settings.slot_rb;
+    return s_look ? look_panel(cell) : picks[cell];
 }
 
 uint8_t lcars_theme(void)
@@ -535,6 +465,11 @@ uint8_t lcars_layout(void)
 #endif
 
     return layout;
+}
+
+bool lcars_clock_mesh(void)
+{
+    return s_settings.clock_mesh;
 }
 
 bool lcars_rail_right(void)
