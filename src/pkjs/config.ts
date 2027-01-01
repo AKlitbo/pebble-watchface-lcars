@@ -427,7 +427,8 @@ function glyphTogglesToRail(items: ClayConfigItem[]): void {
 }
 
 /**
- * Puts the HRV rows in the Health section, ahead of the Goal Alerts subheading that opens the goal buzz.
+ * Puts the HRV rows in the Health section, ahead of the Goal Alerts subheading that opens the goal buzz. They
+ * stay off the Pebble Round 2, which has no heart rate sensor to take a reading.
  *
  * @param items The page's rows, changed in place.
  */
@@ -435,7 +436,7 @@ function hrvRowsToHealth(items: ClayConfigItem[]): void {
   const found = findRow(items, (item) => item.messageKey === 'HEALTH_GOAL_VIBE');
 
   if (found) {
-    found.list.splice(found.list.indexOf(found.row) - 1, 0, ...hrvRows({ tuning: 'the HRV Tuning panel' }));
+    found.list.splice(found.list.indexOf(found.row) - 1, 0, ...hrvRows({ capabilities: ['NOT_PLATFORM_GABBRO'], tuning: 'the HRV Tuning panel' }));
   }
 }
 

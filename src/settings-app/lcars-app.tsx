@@ -31,7 +31,6 @@ import type { LcarsAction, LcarsState } from './face';
 import { LookPage } from './look/look.tsx';
 import { SETUP_RULES } from './model/apply';
 import type { LcarsChange, LcarsFace } from './model/doc';
-import { withHrvRule } from './rules';
 import { pluginNotes, settingsSections } from './sections';
 import { LcarsPlugins, lcarsPorts } from './plugins/plugin-ports.tsx';
 import { TABS } from './plugins/tabs';
@@ -116,15 +115,13 @@ export function App() {
 }
 
 /**
- * The Settings page: each section the face's own pages do not draw, with the row rules laid over them, then
- * the Backup card.
+ * The Settings page: each section the face's own pages do not draw, then the Backup card.
  *
  * @return The page.
  */
 function LcarsSettings() {
-  const { page, platform, doc } = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
+  const { page } = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
   const sections = useMemo(() => settingsSections(page.sections), [page]);
-  const shown = useMemo(() => withHrvRule(sections, doc.face, platform), [sections, doc.face, platform]);
 
-  return <SettingsPage sections={shown} backup={{ app: BACKUP_APP, backup: MODEL.backup }} />;
+  return <SettingsPage sections={sections} backup={{ app: BACKUP_APP, backup: MODEL.backup }} />;
 }

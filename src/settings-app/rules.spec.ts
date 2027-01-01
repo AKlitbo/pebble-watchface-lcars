@@ -1,23 +1,20 @@
 /**
- * Specs for the Settings page's row rules.
+ * Specs for the Settings page's row rules, and the HRV rows' place on it.
  *
- * Each reads more than its own row, so a page that draws the rows as they come gets it wrong without a word.
- * Worth pinning are the HRV rows following the looks the watch wears rather than the setup open in the
- * builder, staying off a watch with no sensor, the Distance Unit opening on the Steps Readout's unit in a
- * browser as it does on the phone, and the Weather section reading as Gridlock's.
+ * Worth pinning are the HRV rows showing on a watch with a heart rate sensor and staying off one without, the
+ * Distance Unit opening on the Steps Readout's unit in a browser as it does on the phone, and the Weather
+ * section reading as Gridlock's.
  */
 
 import { describe, expect, test } from 'vitest';
 import config from '../pkjs/config';
 import { readPage } from '../../paf/plugins/settings/app/rows/page';
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
-import { applyChange } from './model/apply';
-import { convert } from './model/convert';
-import type { LcarsFace } from './model/doc';
-import { ID_HRV } from './model/geometry';
-import { loadExport } from './testing/fixtures';
 import { KEPT_TYPES, settingsSections } from './sections';
-import { HRV_KEYS, withDistanceUnit, withHrvRule } from './rules';
+import { withDistanceUnit } from './rules';
+
+/** The four HRV rows' keys. */
+const HRV_KEYS = ['HEALTH_HRV_COUNT', 'HEALTH_HRV_STILL', 'HEALTH_HRV_WALK', 'HEALTH_HRV_SETTLE'];
 
 /** The Settings page's sections on a watch, as the phone folds the face's page. */
 function sections(platform = 'emery'): Section[] {
@@ -31,62 +28,19 @@ function health(shown: Section[]): string[] {
   return section ? section.rows.map((row) => row.key || String(row.value)) : [];
 }
 
-/** A fresh install's part, whose Day setup is Stardate with no HRV panel. */
-function fresh(): LcarsFace {
-  return convert(loadExport('synthetic-fresh-install')).face;
-}
-
-/** A fresh part with an HRV panel placed on one setup, and that setup given a job or none. */
-function withHrvOn(setup: number, role: 'night' | 'quiet' | null): LcarsFace {
-  let face = fresh();
-
-  if (setup !== face.day) {
-    face = applyChange(face, { type: 'copySetup', setup, from: face.day }).face;
-  }
-
-  face = applyChange(face, { type: 'place', setup, id: ID_HRV, cell: 2 }).face;
-
-  return role ? applyChange(face, { type: 'role', role, setup }).face : face;
-}
-
-describe('withHrvRule', () => {
-  /** An HRV panel on the Night setup is sampled at night, so its settings have to be in reach by day too. */
-  test('shows the HRV rows while the Night setup holds an HRV panel', () => {
-    const face = withHrvOn(1, 'night');
-
-    const result = health(withHrvRule(sections(), face, 'emery'));
+describe('the HRV rows', () => {
+  /** The HRV Tuning panel reads these settings, so they have to be in reach on any watch with a heart rate sensor. */
+  test('shows the HRV rows on a watch with a heart rate sensor', () => {
+    const result = health(sections('emery'));
 
     expect(result).toEqual(expect.arrayContaining(['Heart Rate Variability', ...HRV_KEYS]));
   });
 
-  /**
-   * A setup with no job never reaches the watch, so an HRV panel there takes no readings. Showing the rows
-   * for it, as for the setup open in the builder, offers settings that change nothing on the wrist.
-   */
-  test('hides the HRV rows and their subheading while only a setup with no job holds an HRV panel', () => {
-    const face = withHrvOn(1, null);
-
-    const result = health(withHrvRule(sections(), face, 'emery'));
+  /** The Pebble Round 2 has no heart rate sensor, so the rows would change nothing on the wrist. */
+  test('leaves the HRV rows and their subheading off a round watch', () => {
+    const result = health(sections('gabbro'));
 
     expect(result.filter((entry) => entry === 'Heart Rate Variability' || HRV_KEYS.includes(entry))).toEqual([]);
-  });
-
-  /** The Pebble Round 2 has no heart rate sensor, so it never takes a reading whatever the setups hold. */
-  test('hides the HRV rows on a round watch with an HRV panel on the Day setup', () => {
-    const face = withHrvOn(fresh().day, null);
-
-    const result = health(withHrvRule(sections('gabbro'), face, 'gabbro'));
-
-    expect(result.filter((entry) => HRV_KEYS.includes(entry))).toEqual([]);
-  });
-
-  /** The Goal Alerts subheading sits under the HRV rows, so taking the wrong heading would leave Goal Alerts headless. */
-  test('keeps the Goal Alerts subheading while the HRV rows are hidden', () => {
-    const face = fresh();
-
-    const result = health(withHrvRule(sections(), face, 'emery'));
-
-    expect(result).toContain('Goal Alerts');
   });
 });
 

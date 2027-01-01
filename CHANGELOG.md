@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added a Clock Mesh switch, which hides the pattern of lines behind the clock on the Klingon and Romulan layouts.
 - Added 120 minutes to the Activity Goal choices.
 - Added eleven heart rate variability (HRV) panels for the Pebble Time 2, including HRV Trend, Night HRV, HRV by the Hour, HRV Today, and HRV Tuning. HRV tends to rise when you are rested.
-- Added HRV Readings, Still Up To, Walking From, and Skip at Start settings, which decide which readings count toward your HRV. They show while an HRV panel is in use, including in your Night or Quiet Time setup.
+- Added HRV Readings, Still Up To, Walking From, and Skip at Start settings, which decide which readings count toward your HRV. *Pebble Time 2 only.*
 
 ### Changed
 

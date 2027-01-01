@@ -119,7 +119,7 @@ A setup saves a full look: layout, mirror state, panels, gauges, power core, Bar
 | Walking From | Steps during a reading that count as walking (5 to 30, default: 10). *Pebble Time 2 only.* |
 | Skip at Start | Gaps between heartbeats skipped at the start of a reading while the sensor settles (3 to 20, default: 10). *Pebble Time 2 only.* |
 
-The four HRV settings appear while an HRV panel is on your layout or in your Night or Quiet Time setup. Set them from your own numbers on the **HRV Tuning** panel, which lists the movement, steps, and share of heartbeats kept for each reading. The watch takes a reading every 5 minutes while an HRV panel is in use, which uses more battery.
+Set the four HRV settings from your own numbers on the **HRV Tuning** panel, which lists the movement, steps, and share of heartbeats kept for each reading. The watch takes a reading every 5 minutes while an HRV panel is in use, which uses more battery.
 
 ### Weather
 
