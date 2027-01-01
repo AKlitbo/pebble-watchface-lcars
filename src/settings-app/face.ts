@@ -14,7 +14,7 @@ import type { PluginToast } from '../../paf/plugins/settings/app/plugins/page-st
 import { setupsPage } from '../../paf/plugins/settings/app/plugins/setups-page';
 import type { SetupsPageAction, SetupsPageState } from '../../paf/plugins/settings/app/plugins/setups-page';
 import type { ShellAction } from '../../paf/plugins/settings/app/store/shell';
-import type { FaceModel } from '../../paf/plugins/settings/app/types';
+import type { FaceModel } from '../../paf/plugins/settings/app/app.models';
 import { LCARS_BACKUP } from './services/backup';
 import { SETUP_COUNT } from './services/codec';
 import type { LcarsChange, LcarsFace } from './models/doc';

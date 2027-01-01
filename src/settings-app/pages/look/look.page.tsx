@@ -12,9 +12,9 @@
 import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { useFace, useShell } from '../../../../paf/plugins/settings/app/context';
-import { PictureCard } from '../../../../paf/plugins/settings/app/components/picture-card/picture-card.tsx';
-import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
-import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
+import { PictureCard } from '../../../../paf/plugins/settings/app/components/picture-card/picture-card.component.tsx';
+import { Section } from '../../../../paf/plugins/settings/app/components/section/section.component.tsx';
+import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.component.tsx';
 import type { LcarsChange, LcarsFace } from '../../models/doc';
 import { setupName } from '../../../../paf/plugins/settings/app/library/setups';
 import { SETUP_RULES } from '../../services/apply';

@@ -7,10 +7,10 @@
  * that has one.
  */
 
-import { Sheet } from '../../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
+import { Sheet } from '../../../../paf/plugins/settings/app/components/sheet/sheet.component.tsx';
 import { useShell } from '../../../../paf/plugins/settings/app/context.tsx';
 import type { PluginPageAction } from '../../../../paf/plugins/settings/app/plugins/page-state';
-import { FollowsCard, editWords } from '../../../../paf/plugins/settings/app/plugins/follows-card/follows-card.tsx';
+import { FollowsCard, editWords } from '../../../../paf/plugins/settings/app/plugins/follows-card/follows-card.component.tsx';
 import type { PickAt } from '../../face';
 import { shapeOf } from '../../models/geometry';
 import { LCARS_CONTROLS, PANELS } from '../../services/plugins';

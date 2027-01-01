@@ -1,7 +1,7 @@
 /** LCARS's bar along the foot, with the Plugins tab as Gridlock's. */
 
 import { PLUGINS_PAGE } from '../../paf/plugins/settings/app/plugins/ports';
-import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
+import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.models.ts';
 import { OPENS_ON } from './face';
 
 /**

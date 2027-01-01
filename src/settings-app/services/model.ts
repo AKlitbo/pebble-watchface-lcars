@@ -7,7 +7,7 @@ import { applyChange } from './apply';
 import { convert } from './convert';
 import { PIN_KEY } from '../models/doc';
 import type { LcarsChange, LcarsFace } from '../models/doc';
-import type { FaceModel } from '../../../paf/plugins/settings/app/types';
+import type { FaceModel } from '../../../paf/plugins/settings/app/app.models';
 import { SETUP_TAKES_AWAY } from '../../../paf/plugins/settings/app/library/setups';
 import { PANEL_KEYS, readHandout } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import { PANELS } from './plugins';

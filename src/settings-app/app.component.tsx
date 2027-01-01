@@ -6,20 +6,20 @@
  */
 
 import { useMemo, useRef } from 'preact/hooks';
-import { AppFrame } from '../../paf/plugins/settings/app/app.tsx';
-import type { PageDef } from '../../paf/plugins/settings/app/app.tsx';
+import { AppFrame } from '../../paf/plugins/settings/app/app.component.tsx';
+import type { PageDef } from '../../paf/plugins/settings/app/app.component.tsx';
 import type { LeaveCheck } from '../../paf/plugins/settings/app/components/page/page.ts';
 import { pluginCanStep } from '../../paf/plugins/settings/app/plugins/page-state';
-import { PickSheet } from '../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.tsx';
-import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.tsx';
-import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
+import { PickSheet } from '../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.component.tsx';
+import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.component.tsx';
+import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins.page.tsx';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
 // imported up here so the Settings page's stylesheets land ahead of the backup sheet's and the pages' own
 import { LcarsSettings } from './pages/settings/settings.page.tsx';
 import { usePinnable } from '../../paf/plugins/settings/app/wide';
-import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
+import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.component.tsx';
 import { SETUPS_SHEET, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
-import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
+import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.component.tsx';
 import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
 import { BuildProvider } from './pages/build/build.context.tsx';
 import { BuildHome } from './pages/build/build.page.tsx';

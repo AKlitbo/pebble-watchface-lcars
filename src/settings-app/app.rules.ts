@@ -7,7 +7,7 @@
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import { allItems } from '../../paf/ts/clay/rows';
-import type { Opened } from '../../paf/plugins/settings/app/host/host';
+import type { Opened } from '../../paf/plugins/settings/app/host/host.models';
 import { openOn, unsavedDistanceUnit } from '../pkjs/distance-unit';
 
 /**

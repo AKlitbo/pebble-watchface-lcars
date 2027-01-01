@@ -13,7 +13,7 @@ import { COMPLICATIONS_SECTION, IN_SPOT, PLUGINS_SECTION, panelPickRows } from '
 import { onThisLook } from '../../../../paf/plugins/settings/app/plugins/ports';
 import type { PanelTile } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PickList, PickRow as ShownRow } from '../../../../paf/plugins/settings/app/plugins/ports';
-import type { Written } from '../../../../paf/plugins/settings/app/types';
+import type { Written } from '../../../../paf/plugins/settings/app/app.models';
 import type { PanelCatalogue, PanelSize } from '../../../../paf/ts/readings/plugin-panels';
 import { ALL, COMPLICATIONS, GROUPS, PLUGINS, offeredAt } from '../build/palette';
 import { PanelPicture } from '../build/watch.component.tsx';

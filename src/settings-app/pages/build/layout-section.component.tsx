@@ -4,8 +4,8 @@
  * parts, so the skin draws them as it draws the Look page's cards, and the rows are the plugin's own.
  */
 
-import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
-import { SelectRow, ToggleRow } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
+import { Section } from '../../../../paf/plugins/settings/app/components/section/section.component.tsx';
+import { SelectRow, ToggleRow } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.component.tsx';
 import { useBuild } from './build.context.tsx';
 import { GAUGES, cardsFor, orbitLine, ownRows, rowChange } from './layouts';
 import { Layer } from './layer.component.tsx';

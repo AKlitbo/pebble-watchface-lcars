@@ -8,10 +8,10 @@
  */
 
 import { useEffect } from 'preact/hooks';
-import { ClearAll } from '../../../../paf/plugins/settings/app/components/section/clear-all.tsx';
-import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
-import { TilePalette } from '../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
-import type { PaletteTileView } from '../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
+import { ClearAll } from '../../../../paf/plugins/settings/app/components/section/clear-all.component.tsx';
+import { Section } from '../../../../paf/plugins/settings/app/components/section/section.component.tsx';
+import { TilePalette } from '../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.component.tsx';
+import type { PaletteTileView } from '../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.component.tsx';
 import { spanOf } from '../../models/geometry';
 import type { Shape } from '../../models/geometry';
 import { firstOpenCell } from '../../services/apply';
