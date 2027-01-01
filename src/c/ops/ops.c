@@ -9,6 +9,7 @@
 #include "ops/ops.h"
 
 #include "anim/anim.h"
+#include "ops/ops_hrv.h"
 #include "ops/ops_quotes.h"
 #include "ops/ops_text.h"
 #include "pebble/io/stores/health_store.h"
@@ -175,6 +176,18 @@ static const OpsReadout s_catalog[OPS_COUNT] = {
     [OPS_TALL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_TALL, .source = ANIM_SOURCE_CRYPTO},
     [OPS_WIDE_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_WIDE, .source = ANIM_SOURCE_CRYPTO},
     [OPS_FULL_CRYPTO] = {.label = "CRYPTO",    .shape = OPS_SHAPE_FULL, .source = ANIM_SOURCE_CRYPTO},
+
+    [OPS_HRV]             = {.label = "HRV",         .glyph = ops_hrv_glyph,         .text = ops_text_hrv},
+    [OPS_HRV_TREND]       = {.label = "HRV TREND",   .glyph = ops_hrv_trend_glyph,   .text = ops_text_hrv},
+    [OPS_HRV_NIGHT]       = {.label = "REGEN HRV",   .icon = RESOURCE_ID_ICON_SLEEP, .text = ops_text_hrv_night},
+    [OPS_TALL_HRV]        = {.label = "HRV",         .shape = OPS_SHAPE_TALL},
+    [OPS_TALL_HRV_HOURS]  = {.label = "HRV",         .shape = OPS_SHAPE_TALL},
+    [OPS_TALL_HEART_HRV]  = {.label = "VITALS",      .shape = OPS_SHAPE_TALL},
+    [OPS_TALL_HRV_STATES] = {.label = "HRV STATE",   .shape = OPS_SHAPE_TALL},
+    [OPS_WIDE_HRV]        = {.label = "HRV",         .shape = OPS_SHAPE_WIDE},
+    [OPS_WIDE_HRV_RECENT] = {.label = "HRV 2 HOURS", .shape = OPS_SHAPE_WIDE},
+    [OPS_FULL_HRV]        = {.label = "HRV TODAY",   .shape = OPS_SHAPE_FULL},
+    [OPS_FULL_HRV_TUNING] = {.label = "HRV TUNING",  .shape = OPS_SHAPE_FULL},
 };
 
 uint8_t ops_on_this_watch(uint8_t id)
@@ -189,6 +202,17 @@ uint8_t ops_on_this_watch(uint8_t id)
         case OPS_WIDE_HEART: return OPS_WIDE_STEPS;
         case OPS_TALL_HEART: return OPS_TALL_STEP_GOAL;
         case OPS_TALL_HEART_HOURS: return OPS_TALL_STEPS_HOURS;
+        case OPS_HRV: return OPS_ACTIVE;
+        case OPS_HRV_TREND: return OPS_CALORIES;
+        case OPS_HRV_NIGHT: return OPS_SLEEP;
+        case OPS_TALL_HRV: return OPS_TALL_ACTIVE_GOAL;
+        case OPS_TALL_HRV_HOURS: return OPS_TALL_STEPS_HOURS;
+        case OPS_TALL_HEART_HRV: return OPS_TALL_STEP_GOAL;
+        case OPS_TALL_HRV_STATES: return OPS_TALL_SLEEP_GOAL;
+        case OPS_WIDE_HRV: return OPS_WIDE_STEPS;
+        case OPS_WIDE_HRV_RECENT: return OPS_WIDE_ACTIVE_GOAL;
+        case OPS_FULL_HRV: return OPS_FULL_STEPS;
+        case OPS_FULL_HRV_TUNING: return OPS_FULL_STEPS;
         default: return id;
     }
 #endif

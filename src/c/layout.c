@@ -546,6 +546,14 @@ static void load_fonts(void)
     fonts_register(FONT_ANTONIO_14, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_14)));
     fonts_register(FONT_ANTONIO_12, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_12)));
     fonts_register(FONT_ANTONIO_10, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ANTONIO_10)));
+
+    // the stacked clock fonts stay loaded for the whole run, a few dozen bytes of heap each, since PebbleOS
+    // caches a font's glyph offsets by its address, so freeing one font and loading another that lands at
+    // the same address draws the wrong glyphs. every round layout's stacked clock is Antonio 80
+#ifndef PBL_ROUND
+    fonts_load(FONT_ANTONIO_100, RESOURCE_ID_FONT_ANTONIO_100);
+#endif
+    fonts_load(FONT_ANTONIO_80, RESOURCE_ID_FONT_ANTONIO_80);
 }
 
 // --- LCARS frame ---
@@ -589,6 +597,9 @@ static bool load_frame(void)
     int heap_before = (int)heap_bytes_free();
 #endif
 
+    // a frame drawn without its mesh for a short heap still counts as loaded, so the mesh comes back at
+    // the next load rather than on the next tick. trying again each minute would cost a half second draw
+    // every tick for as long as the heap stays short
     s_frame = frame_create(theme, layout, rail_right, clock_mesh);
 
     if (s_frame_layer)
@@ -796,8 +807,12 @@ void layout_place_stacked_clock(const StackedClock *boxes)
         layout_zones[ZONE_MINUTES].color = colours.word;
     }
 
+    // the layout names its stacked clock font by resource, and each has its own slot
+    FontId big = layout()->big_font == RESOURCE_ID_FONT_ANTONIO_80 ? FONT_ANTONIO_80 : FONT_ANTONIO_100;
+
     layout_zones[ZONE_MERIDIEM].align = GTextAlignmentCenter;
     layout_zones[ZONE_MINUTES].rect = layout_on_rail(boxes->minutes);
+    layout_zones[ZONE_MINUTES].font_id = big;
 
     if (layout_clock_is_beats())
     {
@@ -805,7 +820,7 @@ void layout_place_stacked_clock(const StackedClock *boxes)
     }
     else
     {
-        layout_set_clock(layout_on_rail(boxes->hours), FONT_ANTONIO_100, layout_on_rail(boxes->meridiem));
+        layout_set_clock(layout_on_rail(boxes->hours), big, layout_on_rail(boxes->meridiem));
     }
 }
 
@@ -1125,11 +1140,6 @@ uint8_t stardate_build(EngineSlot *out, uint8_t max, GRect bounds)
         s_was_spec = spec;
     }
 #endif
-
-    // the stacked clock's font is several KB of heap, so it is only loaded for a layout that draws with
-    // it. the registry has no way to empty one slot, so any other layout parks the small Antonio 10 there
-    // instead, which frees the big one. the engine has already pulled down the old layers
-    fonts_swap(FONT_ANTONIO_100, spec->big_font ? spec->big_font : RESOURCE_ID_FONT_ANTONIO_10);
 
     // the grids go first, since the cells' zones and the clock's place are read off them. then the
     // picks, which the cells' zones, the clock's place, and every paint read

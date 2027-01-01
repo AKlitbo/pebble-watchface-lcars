@@ -6,9 +6,9 @@
  */
 #include "anim/anim.h"
 
-#include "io/stores/system_store.h"
 #include "ops/ops.h"
 #include "persist_keys.h"
+#include "system/wake/wake.h"
 
 /**
  * @addtogroup watchface-lcars
@@ -42,32 +42,10 @@ static uint8_t s_blink_phase;    ///< the blink step, lit on the even ones
 static AppTimer *s_blink_timer;  ///< steps the blink
 
 #if !DEV_MODE
-static bool s_watching;        ///< watching for the face coming into view and for s_watched
-static AnimTrigger s_watched;  ///< the trigger being watched for while s_watching
+static bool s_watching;        ///< watching for the face coming into view and for the picked wake
 static bool s_focused = true;  ///< the face is the one on screen, rather than covered by a notification
 static int64_t s_opened_ms;    ///< when the launch played the opening burst, or 0 for none
-static bool s_listening;       ///< sampling the accelerometer
-static bool s_looking;         ///< counted as looking, until the watch tilts past the wider window
-static uint8_t s_held;         ///< readings in a row towards going in, or towards coming out once looking
-static AppTimer *s_resume;     ///< looks again after Quiet Time or a low battery paused the sampling
 #endif
-
-/**
- * @brief Whether the watch wants the face left still right now.
- *
- * @return True during Quiet Time, and on a low battery that is not charging while the Low Battery
- * switch is on.
- */
-static bool keep_still(void)
-{
-    // the SDK asks faces to hold back from anything disturbing while Quiet Time is on
-    if (quiet_time_is_active())
-    {
-        return true;
-    }
-
-    return s_config.skip_low_battery && system_store_battery() <= ANIM_LOW_BATTERY && !system_store_charging();
-}
 
 /** @brief Repaint the panels, once anim_init has said how. */
 static void repaint(void)
@@ -202,8 +180,8 @@ static bool take_turn(void)
  */
 static void start_burst(bool preview)
 {
-    if (s_timer || !(s_config.bars || s_config.charts || s_config.beam) || keep_still() ||
-        (!preview && !take_turn()))
+    if (s_timer || !(s_config.bars || s_config.charts || s_config.beam) ||
+        wake_resting(s_config.skip_low_battery) || (!preview && !take_turn()))
     {
         return;
     }
@@ -287,213 +265,10 @@ static int64_t now_ms(void)
     return (int64_t)seconds * 1000 + ms;
 }
 
-static void listen(bool on);
-
-/**
- * @brief Whether one reading has the watch tilted between two angles.
- *
- * The screen has to face up, and the tilt along the 12 to 6 line has to sit between the two
- * angles, given as their sines squared in thousandths, such as ANIM_LOOK_MIN_SIN2 and
- * ANIM_LOOK_MAX_SIN2. The tilt is measured against the whole pull of gravity rather than a fixed
- * 1000, so a reading taken mid-swing reads about the same as one held still. Squaring the sines saves
- * a square root, which the watch has no cheap way to do.
- *
- * @param x The reading across the screen, in thousandths of a g.
- * @param y The reading along the 12 to 6 line. It goes negative as 12 rises.
- * @param z The reading out of the screen. It goes negative as the screen faces up.
- * @param min_sin2 The flattest tilt, as its sine squared in thousandths.
- * @param max_sin2 The steepest tilt, the same way.
- * @return True inside the window.
- */
-static bool tilted_between(int32_t x, int32_t y, int32_t z, int32_t min_sin2, int32_t max_sin2)
+/** @brief A flick or a raise while the face is in view: play a burst, subject to How Often. */
+static void on_woke(void)
 {
-    if (z >= 0 || y >= 0)
-    {
-        return false;
-    }
-
-    int64_t all = (int64_t)x * x + (int64_t)y * y + (int64_t)z * z;
-    int64_t along = (int64_t)y * y * 1000;
-
-    return along >= all * min_sin2 && along <= all * max_sin2;
-}
-
-/**
- * @brief Quiet Time or a low battery paused the sampling. Look again a minute later.
- *
- * @param data Unused.
- */
-static void on_resume(void *data)
-{
-    s_resume = NULL;
-
-    if (!s_watching || s_watched != ANIM_ON_RAISE || !s_focused)
-    {
-        return;
-    }
-
-    if (keep_still())
-    {
-        s_resume = app_timer_register(ANIM_LOOK_PAUSE_MS, on_resume, NULL);
-        return;
-    }
-
-    listen(true);
-}
-
-/**
- * @brief How many readings in a row inside the window a raise needs, from the Raise Delay.
- *
- * @return 2, 3, or 5 readings at 10 a second for Short, Medium, and Long. A batch only arrives every
- * half second, so the burst can land up to that much later.
- */
-static uint8_t raise_hold(void)
-{
-    static const uint8_t holds[ANIM_RAISE_DELAY_COUNT] = {2, 3, 5};
-
-    return holds[s_config.raise_delay < ANIM_RAISE_DELAY_COUNT ? s_config.raise_delay : ANIM_RAISE_DELAY_MEDIUM];
-}
-
-/**
- * @brief Count one reading towards starting a burst or towards leaving the window.
- *
- * Each step needs a few readings in a row rather than one, so a single jolt counts for nothing.
- * Going in takes as many readings inside the window as the Raise Delay asks for. Coming out takes ANIM_LOOK_LEAVE readings
- * past the wider one.
- *
- * @param x The reading across the screen.
- * @param y The reading along the 12 to 6 line.
- * @param z The reading out of the screen.
- */
-static void take(int32_t x, int32_t y, int32_t z)
-{
-    if (s_looking)
-    {
-        bool still_in = tilted_between(x, y, z, ANIM_LOOK_LEAVE_MIN_SIN2, ANIM_LOOK_LEAVE_MAX_SIN2);
-
-        s_held = still_in ? 0 : s_held + 1;
-
-        if (s_held >= ANIM_LOOK_LEAVE)
-        {
-            s_looking = false;
-            s_held = 0;
-        }
-
-        return;
-    }
-
-    if (!tilted_between(x, y, z, ANIM_LOOK_MIN_SIN2, ANIM_LOOK_MAX_SIN2))
-    {
-        s_held = 0;
-        return;
-    }
-
-    s_held++;
-
-    if (s_held >= raise_hold())
-    {
-        s_looking = true;
-        s_held = 0;
-
-        if (s_focused)
-        {
-            start_burst(false);
-        }
-    }
-}
-
-/**
- * @brief Accelerometer batch: a raise of the wrist into the viewing window starts a burst.
- *
- * Each reading counts on its own rather than as a batch average, so a raise that settles partway
- * through a batch counts from where it settled. A reading taken while the watch was buzzing breaks
- * the run, so a notification's buzz cannot shake the watch into the window. The watch has to stay in
- * the window for the Raise Delay's readings before a burst starts, so an arm swinging through it while
- * walking starts nothing. Once it has, the watch has to tilt past a wider window before another can
- * start, so holding it up near either edge plays one burst rather than one per wobble.
- *
- * Quiet Time and a low battery keep the face still anyway, so they also stop the sampling and its
- * two wakes a second. on_resume looks again once a minute, which costs far less.
- *
- * @param data The batch.
- * @param count How many samples are in it.
- */
-static void on_accel(AccelData *data, uint32_t count)
-{
-    // a batch already on its way when the sampling stopped is dropped
-    if (!s_listening)
-    {
-        return;
-    }
-
-    if (keep_still())
-    {
-        listen(false);
-
-        if (!s_resume)
-        {
-            s_resume = app_timer_register(ANIM_LOOK_PAUSE_MS, on_resume, NULL);
-        }
-
-        return;
-    }
-
-    for (uint32_t i = 0; i < count; i++)
-    {
-        if (data[i].did_vibrate)
-        {
-            s_held = 0;
-        }
-        else
-        {
-            take(data[i].x, data[i].y, data[i].z);
-        }
-    }
-}
-
-/**
- * @brief Start or stop sampling the accelerometer for the wrist raise.
- *
- * The first batch after it starts never plays a burst, since it counts as already looking. The
- * opening burst covers the moment the face comes into view, so a watch already held up does not get
- * a second one straight after.
- *
- * @param on True to sample.
- */
-static void listen(bool on)
-{
-    if (on == s_listening)
-    {
-        return;
-    }
-
-    s_listening = on;
-
-    if (on)
-    {
-        s_looking = true;
-        s_held = 0;
-        accel_data_service_subscribe(ANIM_LOOK_SAMPLES, on_accel);
-        accel_service_set_sampling_rate(ACCEL_SAMPLING_10HZ);
-    }
-    else
-    {
-        accel_data_service_unsubscribe();
-    }
-}
-
-/**
- * @brief Accelerometer tap: a flick of the wrist starts a burst while the face is on screen.
- *
- * @param axis Unused.
- * @param direction Unused.
- */
-static void on_flick(AccelAxisType axis, int32_t direction)
-{
-    if (s_focused)
-    {
-        start_burst(false);
-    }
+    start_burst(false);
 }
 
 /**
@@ -513,10 +288,7 @@ static void on_will_focus(bool in_focus)
     end_burst();
 
     // nothing a raise does while the face is covered can start a burst, so the sampling rests too
-    if (s_watching && s_watched == ANIM_ON_RAISE)
-    {
-        listen(false);
-    }
+    wake_focus(false);
 }
 
 /**
@@ -533,16 +305,7 @@ static void on_did_focus(bool in_focus)
     }
 
     s_focused = true;
-
-    if (s_watching && s_watched == ANIM_ON_RAISE && !s_resume)
-    {
-        listen(!keep_still());
-
-        if (!s_listening)
-        {
-            s_resume = app_timer_register(ANIM_LOOK_PAUSE_MS, on_resume, NULL);
-        }
-    }
+    wake_focus(true);
 
     // the face coming into view at launch fires this too, just after anim_enable played the opening
     // burst. the SDK cannot say whether a launch came up under a notification, so a short window
@@ -563,60 +326,29 @@ static void on_did_focus(bool in_focus)
 }
 
 /**
- * @brief Start or stop watching for a trigger. The face coming into view is watched from anim_init on,
+ * @brief Start or stop watching for a wake. The face coming into view is watched from anim_init on,
  * so s_focused stays right whatever the picks do.
  *
+ * The trigger values are the ones the shared wake takes, so Opening the Face watches for nothing more.
+ * A save with the same trigger only updates the Raise Delay and the Low Battery switch, so a raise in
+ * progress carries on.
+ *
  * @param on True to watch.
- * @param trigger What to watch for besides the face coming into view. Only read when on.
  */
-static void watch(bool on, AnimTrigger trigger)
+static void watch(bool on)
 {
-    if (on == s_watching && (!on || trigger == s_watched))
-    {
-        return;
-    }
-
-    if (s_watching)
-    {
-        if (s_watched == ANIM_ON_FLICK)
-        {
-            accel_tap_service_unsubscribe();
-        }
-
-        listen(false);
-
-        if (s_resume)
-        {
-            app_timer_cancel(s_resume);
-            s_resume = NULL;
-        }
-
-        s_watching = false;
-    }
+    s_watching = on;
 
     if (!on)
     {
+        wake_stop();
         return;
     }
 
-    s_watching = true;
-    s_watched = trigger;
-
-    if (trigger == ANIM_ON_FLICK)
-    {
-        accel_tap_service_subscribe(on_flick);
-    }
-    else if (trigger == ANIM_ON_RAISE)
-    {
-        // a save that lands while a notification covers the face leaves the sampling for the face
-        // coming back into view
-        listen(s_focused && !keep_still());
-
-        if (!s_listening && s_focused)
-        {
-            s_resume = app_timer_register(ANIM_LOOK_PAUSE_MS, on_resume, NULL);
-        }
-    }
+    wake_start(&(WakeConfig){.trigger = (WakeTrigger)s_config.trigger,
+                             .raise_delay = s_config.raise_delay,
+                             .rest_on_low_battery = s_config.skip_low_battery,
+                             .woke = on_woke});
 }
 #endif
 
@@ -958,7 +690,7 @@ void anim_red_alert(void)
     return;
 #endif
 
-    if (!s_config.red_alert || !s_fx_layer || keep_still())
+    if (!s_config.red_alert || !s_fx_layer || wake_resting(s_config.skip_low_battery))
     {
         return;
     }
@@ -1020,7 +752,7 @@ void anim_blink(uint8_t sources)
     return;
 #endif
 
-    if (!s_config.panel_blink || sources == ANIM_SOURCE_NONE || keep_still())
+    if (!s_config.panel_blink || sources == ANIM_SOURCE_NONE || wake_resting(s_config.skip_low_battery))
     {
         return;
     }
@@ -1086,7 +818,8 @@ void anim_minute(const AnimClockBox *boxes, uint8_t count)
     return;
 #endif
 
-    if (s_config.minute == ANIM_MINUTE_OFF || count == 0 || !s_fx_layer || keep_still())
+    if (s_config.minute == ANIM_MINUTE_OFF || count == 0 || !s_fx_layer ||
+        wake_resting(s_config.skip_low_battery))
     {
         return;
     }
@@ -1190,7 +923,7 @@ void anim_enable(AnimConfig config, bool launch)
     (void)waking;
     (void)launch;
 #else
-    watch(waking, config.trigger);
+    watch(waking);
 
     if (!waking)
     {
@@ -1215,7 +948,7 @@ void anim_enable(AnimConfig config, bool launch)
 void anim_deinit(void)
 {
 #if !DEV_MODE
-    watch(false, ANIM_ON_OPEN);
+    watch(false);
     app_focus_service_unsubscribe();
 #endif
 

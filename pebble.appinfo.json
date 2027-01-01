@@ -3,12 +3,14 @@
   "displayName": "LCARS Stardate",
   "version": "2.1.1",
   "watchface": true,
+  "linkTimeOptimization": true,
   "uuid": "68b0e2fe-b970-4cb2-8b4c-45ea9c13d968",
   "targetPlatforms": [
     "emery",
     "gabbro"
   ],
   "defines": {
+    "HEALTH_HRV": 1,
     "PLUGIN_WEATHER": 1,
     "PLUGIN_CALENDAR": 1,
     "PLUGIN_MUSIC": 1,
@@ -98,7 +100,11 @@
     "HEALTH_DISTANCE_UNIT",
     "HEALTH_GOAL_VIBE",
     "HEALTH_GOAL_VIBE_CUSTOM",
-    "APPEARANCE_CLOCK_MESH"
+    "APPEARANCE_CLOCK_MESH",
+    "HEALTH_HRV_COUNT",
+    "HEALTH_HRV_STILL",
+    "HEALTH_HRV_WALK",
+    "HEALTH_HRV_SETTLE"
   ],
   "resources": {
     "media": [

@@ -15,7 +15,9 @@
 #include "clock/nightsched.h"
 #include "clock/zone_setting.h"
 #include "health/goals.h"
+#include "health/hrv_log.h"
 #include "layout/layout_string.h"
+#include "motion/raise_look.h"
 #include "units/wind.h"
 #include "persist_keys.h"
 
@@ -219,7 +221,7 @@ static const SettingField s_fields[] = {
     // the minute change starts off, since it plays every minute rather than when the wearer looks
     FACE_ENUM(ANIMATION_MINUTE, LcarsSettings, anim_minute, ANIM_MINUTE_COUNT, ANIM_MINUTE_OFF),
     // Medium to start, three readings in a row
-    FACE_ENUM(ANIMATION_RAISE_DELAY, LcarsSettings, anim_raise_delay, ANIM_RAISE_DELAY_COUNT, ANIM_RAISE_DELAY_MEDIUM),
+    FACE_ENUM(ANIMATION_RAISE_DELAY, LcarsSettings, anim_raise_delay, RAISE_LOOK_DELAY_COUNT, RAISE_LOOK_DELAY_MEDIUM),
     FACE_BOOL(APPEARANCE_CLOCK_MESH, LcarsSettings, clock_mesh, 1),
 
     // the ZONE 1 readout's zone
@@ -318,10 +320,10 @@ static const SettingsSchema s_roles_schema = {
     .field_count = ARRAY_LENGTH(s_role_fields),
 };
 
-#define LCARS_GOALS_VERSION 1
+#define LCARS_GOALS_VERSION 2
 
 /**
- * @brief The daily goals and the goal buzz, saved on their own key beside the main blob.
+ * @brief The daily goals, the goal buzz, and the HRV settings, saved on their own key beside the main blob.
  *
  * Keeping them apart leaves the main blob at its frozen layout, so a saved watch reads back every
  * setting it holds. Like the main one, members may be renamed but only ever appended.
@@ -337,14 +339,30 @@ typedef struct LcarsGoalSettings
     uint8_t distance_unit;         ///< a DistanceUnit, for the Distance Goal Bar
     char    goal_vibe[64];         ///< the Goal Met Vibration pick
     char    goal_vibe_custom[122]; ///< the Custom Vibration Pattern
+    // --- added in v2 ---
+    uint8_t hrv_count;             ///< which HRV bursts count, an HrvCount
+    uint8_t hrv_still;             ///< an index into s_hrv_still_mg
+    uint8_t hrv_walk;              ///< an index into s_hrv_walk_steps
+    uint8_t hrv_settle;            ///< an index into s_hrv_settle_gaps
 } LcarsGoalSettings;
 
 // the goals blob's first size. fields are append-only so this never changes
 #define LCARS_GOALS_V1_SIZE 193
 
-_Static_assert(sizeof(LcarsGoalSettings) == LCARS_GOALS_V1_SIZE, "lcars goals blob size is frozen at 193 bytes (v1)");
+_Static_assert(sizeof(LcarsGoalSettings) == 197, "lcars goals blob size is frozen at 197 bytes (v2)");
+_Static_assert(offsetof(LcarsGoalSettings, hrv_count) == LCARS_GOALS_V1_SIZE,
+               "lcars goals v1 floor is frozen; the v2 fields must stay appended after it");
 
 static LcarsGoalSettings s_goals;
+
+// the page sends each HRV pick as its place in a list, so these have to match the lists in hrv-rows.ts,
+// which hrv-rows.spec.ts checks
+/// the most the wrist may move for a burst to be still, in milli-g a sample
+static const uint8_t s_hrv_still_mg[] = {30, 40, 50, 60, 80, 100, 150, 200};
+/// the steps through a burst that make it a walk
+static const uint8_t s_hrv_walk_steps[] = {5, 10, 15, 20, 30};
+/// the beat gaps a burst leaves out while the sensor settles
+static const uint8_t s_hrv_settle_gaps[] = {3, 5, 8, 10, 12, 15, 20};
 
 // the heart rate limit is left out, since no panel here draws a heart rate bar against it
 static const SettingField s_goal_fields[] = {
@@ -356,6 +374,11 @@ static const SettingField s_goal_fields[] = {
     KNOWN_DISTANCE_UNIT(offsetof(LcarsGoalSettings, distance_unit)),
     KNOWN_GOAL_VIBE(LcarsGoalSettings, goal_vibe),
     KNOWN_GOAL_VIBE_CUSTOM(LcarsGoalSettings, goal_vibe_custom),
+    // these start on the store's own defaults, 60 milli-g, 10 steps, and 10 gaps
+    FACE_ENUM(HEALTH_HRV_COUNT, LcarsGoalSettings, hrv_count, HRV_COUNT_ANY + 1, HRV_COUNT_NOT_WALKING),
+    FACE_ENUM(HEALTH_HRV_STILL, LcarsGoalSettings, hrv_still, ARRAY_LENGTH(s_hrv_still_mg), 3),
+    FACE_ENUM(HEALTH_HRV_WALK, LcarsGoalSettings, hrv_walk, ARRAY_LENGTH(s_hrv_walk_steps), 1),
+    FACE_ENUM(HEALTH_HRV_SETTLE, LcarsGoalSettings, hrv_settle, ARRAY_LENGTH(s_hrv_settle_gaps), 3),
 };
 
 static const SettingsSchema s_goals_schema = {
@@ -571,6 +594,26 @@ uint8_t lcars_slot_klingon_transporter(int cell)
 int lcars_wind(int kmh)
 {
     return wind_from_kmh(kmh, (WindUnit) s_settings.wind_unit);
+}
+
+uint8_t lcars_hrv_count(void)
+{
+    return s_goals.hrv_count;
+}
+
+int lcars_hrv_still_mg(void)
+{
+    return s_hrv_still_mg[s_goals.hrv_still];
+}
+
+int lcars_hrv_walk_steps(void)
+{
+    return s_hrv_walk_steps[s_goals.hrv_walk];
+}
+
+int lcars_hrv_settle_gaps(void)
+{
+    return s_hrv_settle_gaps[s_goals.hrv_settle];
 }
 
 AnimConfig lcars_anim(void)

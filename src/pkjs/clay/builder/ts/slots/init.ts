@@ -61,6 +61,9 @@ export function init(this: ClayContext): void {
   // refills it in place rather than handing out a new one
   const slotEls: HTMLElement[] = [];
 
+  // what the page wants told after each draw, once it has asked
+  let onDraw: ((ids: number[]) => void) | null = null;
+
   // whether the watch has a heart rate sensor, taken to be there until the page says which watch it is
   let heartSensor = true;
 
@@ -176,6 +179,10 @@ export function init(this: ClayContext): void {
       return readout ? warningName(readout.label) : '';
     }));
     publish();
+
+    if (onDraw) {
+      onDraw(current());
+    }
   }
 
   /**
@@ -311,6 +318,7 @@ export function init(this: ClayContext): void {
     _sbLayout?: (value: string) => void;
     _sbPlatform?: (platform: string) => void;
     _sbReload?: () => void;
+    _sbOnDraw?: (handler: (ids: number[]) => void) => void;
   }
   const hooked = root as Hooked;
 
@@ -387,6 +395,13 @@ export function init(this: ClayContext): void {
       picks[Number(key)] = all[Number(key)];
     });
     render();
+  };
+
+  // the face's page code hands over a function here to hear the picks of the layout on show, now and after
+  // every draw, so it can hide the settings that only matter to a panel that is not placed
+  hooked._sbOnDraw = function (handler: (ids: number[]) => void): void {
+    onDraw = handler;
+    handler(current());
   };
 
   showLayout(LAYOUT_STARDATE);

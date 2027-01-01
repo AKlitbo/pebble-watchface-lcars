@@ -28,7 +28,8 @@ enum
     FONT_ANTONIO_14,  // ops value fallback for the longer readings
     FONT_ANTONIO_12,  // lat / lon, and the ops fallback for the longest readings
     FONT_ANTONIO_10,  // AM/PM superscript
-    FONT_ANTONIO_100, // the stacked clock, digits only: Antonio 100 on Engineering, Antonio 80 on Klingon Engineering
+    FONT_ANTONIO_100, // the stacked clock on Starfleet Engineering, digits only
+    FONT_ANTONIO_80,  // the stacked clock on the round and Klingon and Romulan Engineering layouts, digits only
     FONT_COUNT
 };
 

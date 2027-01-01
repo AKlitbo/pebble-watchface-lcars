@@ -223,6 +223,18 @@ uint8_t lcars_slot_klingon_transporter(int cell);
  */
 int lcars_wind(int kmh);
 
+/** @brief Which HRV bursts count for the main reading, an HrvCount. */
+uint8_t lcars_hrv_count(void);
+
+/** @brief The most the wrist may move for an HRV burst to be still, in milli-g a sample. */
+int lcars_hrv_still_mg(void);
+
+/** @brief The steps through an HRV burst that make it a walk. */
+int lcars_hrv_walk_steps(void);
+
+/** @brief The beat gaps an HRV burst leaves out at its start while the sensor settles. */
+int lcars_hrv_settle_gaps(void);
+
 /**
  * @brief What Transporter's left rail gauge is set to show.
  *

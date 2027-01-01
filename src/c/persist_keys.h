@@ -16,15 +16,16 @@
 
 // --- settings blobs (low band, owned by settings_schema.c) ---
 #define LCARS_SETTINGS_KEY 5
-#define LCARS_GOALS_KEY    6 // the daily goals and the goal buzz, chained on after key 5
+#define LCARS_GOALS_KEY    6 // the daily goals, the goal buzz, and the HRV settings, chained on after key 5
 #define LCARS_ROLES_KEY    8 // the Night and Quiet Time setups and when night comes, chained on after key 6
 
 // --- the face's own small values ---
 #define LCARS_ANIM_LAST_KEY 7 // when the last wake burst played, for How Often
 
 // --- store snapshots (high band, handed to each store's init) ---
-// 249 holds the framework's own copy of the weather source choice, and 250 is free
+// 249 holds the framework's own copy of the weather source choice
 #define CRYPTO_STORE_KEY   248
+#define HRV_STORE_KEY      250
 #define CALENDAR_STORE_KEY 251
 #define HEALTH_STORE_KEY   252
 #define LOCATION_STORE_KEY 253

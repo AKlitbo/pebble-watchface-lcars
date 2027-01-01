@@ -142,6 +142,19 @@ typedef enum
     OPS_TALL_CRYPTO,
     OPS_WIDE_CRYPTO,
     OPS_FULL_CRYPTO,
+    // heart rate variability. the reading, its side of today's average, and last night's average are
+    // singles. the blocks, bars, and full panels follow
+    OPS_HRV,
+    OPS_HRV_TREND,
+    OPS_HRV_NIGHT,
+    OPS_TALL_HRV,
+    OPS_TALL_HRV_HOURS,
+    OPS_TALL_HEART_HRV,
+    OPS_TALL_HRV_STATES,
+    OPS_WIDE_HRV,
+    OPS_WIDE_HRV_RECENT,
+    OPS_FULL_HRV,
+    OPS_FULL_HRV_TUNING,
     OPS_COUNT
 } OpsId;
 

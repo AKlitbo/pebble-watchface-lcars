@@ -32,9 +32,6 @@
 /// How many frames a wake burst runs, 0.9 seconds
 #define ANIM_TICKS 12
 
-/// At or under this charge, and off the charger, the Low Battery switch keeps the face still
-#define ANIM_LOW_BATTERY 20
-
 /// How long a Red Alert pulse stays red, and then how long the frame shows its own colours
 #define ANIM_RED_MS 260
 
@@ -85,38 +82,10 @@ typedef struct
     GColor colour;  ///< the digits' colour
 } AnimClockBox;
 
-// TODO: this wake trigger is copied from Sketchbook Horizon's anim.c. lift both into the framework
-// once a third face wants it. it would then have to share the one accelerometer subscription an app
-// gets with the HRV store
-/// Samples in each accelerometer batch at 10 a second, so the watch wakes twice a second to check
-#define ANIM_LOOK_SAMPLES 5
-
-/// How many Raise Delay choices there are, Short, Medium, and Long
-#define ANIM_RAISE_DELAY_COUNT 3
-
-/// The Raise Delay a new watch starts on
-#define ANIM_RAISE_DELAY_MEDIUM 1
-
-/// sin² of the flattest tilt that counts as looking, 20°, in thousandths
-#define ANIM_LOOK_MIN_SIN2 117
-
-/// sin² of the steepest, 60°, in thousandths
-#define ANIM_LOOK_MAX_SIN2 750
-
-/// sin² of the flattest tilt that still counts once looking, 15°, in thousandths. The gap below
-/// 20° keeps a watch held near the edge from wobbling in and out
-#define ANIM_LOOK_LEAVE_MIN_SIN2 67
-
-/// sin² of the steepest that still counts once looking, 70°, in thousandths
-#define ANIM_LOOK_LEAVE_MAX_SIN2 883
-
-/// Readings in a row past the wider window before another burst can start, half a second
-#define ANIM_LOOK_LEAVE 5
-
-/// How long the sampling waits before looking again once Quiet Time or a low battery pauses it
-#define ANIM_LOOK_PAUSE_MS 60000
-
-/** @brief What plays the wake burst. The values are what the settings page saves. */
+/**
+ * @brief What plays the wake burst. The values are what the settings page saves, and the shared
+ * wake's WakeTrigger takes them as they are.
+ */
 typedef enum
 {
     ANIM_ON_OPEN = 0,   ///< only the face coming into view
@@ -155,7 +124,7 @@ typedef struct
     AnimTrigger trigger;    ///< what plays the wake burst
     AnimOften often;        ///< the shortest gap between two
     uint8_t raise_delay;    ///< how long Raise to Look waits, from 0 for Short to 2 for Long
-    bool skip_low_battery;  ///< everything sits out at ANIM_LOW_BATTERY or under, off the charger
+    bool skip_low_battery;  ///< everything sits out at WAKE_LOW_BATTERY or under, off the charger
 } AnimConfig;
 
 /** @brief What a reading that blinks its panel's bar belongs to. */

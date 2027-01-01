@@ -76,7 +76,7 @@ describe('the Tactical list', () => {
 
   /** The watch reads a number past its catalogue as empty, so the builder must not keep it where it blocks a drop. */
   test('empties a pick the catalogue has no readout for', () => {
-    const result = parseList('84,20,20,20,99,20,0,1,85,20,20,20', TACTICAL_GRID);
+    const result = parseList('84,20,20,20,199,20,0,1,85,20,20,20', TACTICAL_GRID);
 
     expect(result).toEqual([ID_CLOCK, E, E, E, E, E, ID_HEART, ID_STEPS, ID_STARDATE, E, E, E]);
   });

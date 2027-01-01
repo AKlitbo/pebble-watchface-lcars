@@ -66,18 +66,6 @@ static void lcars_label(GContext *ctx, GRect area, const char *text, FontId font
 }
 
 /**
- * @brief What a panel's header turns while it blinks: white, or dark grey for Classic Mono, whose headers
- * are white already.
- *
- * @param usual The colour of the header's longest piece.
- * @return The colour to blink it in.
- */
-static GColor blink_colour(GColor usual)
-{
-    return gcolor_equal(usual, GColorWhite) ? GColorDarkGray : GColorWhite;
-}
-
-/**
  * @brief Draw one LCARS header bar: a rounded cap at each end with a square body between.
  *
  * The two notches that separate the caps from the body are not drawn. They are the black field
@@ -336,8 +324,8 @@ static void draw_angular_head(GContext *ctx, GRect bar, const char *word, Cultur
 
     if (blink)
     {
-        colours.rule = blink_colour(colours.rule);
-        colours.mark = colours.rule;
+        colours.rule = colours.flash;
+        colours.mark = colours.flash;
     }
 
     graphics_context_set_fill_color(ctx, colours.rule);
@@ -411,7 +399,7 @@ void widgets_draw_bars(GContext *ctx, const OpsChrome *chrome)
     uint8_t theme = stardate_active_theme();
     GColor cap = bar_cap_for_theme(theme);
     GColor body = bar_body_for_theme(theme);
-    GColor flash = blink_colour(body);
+    GColor flash = bar_flash_for_theme(theme);
 
     for (int slot = 0; slot < ops_cell_count(chrome->grid); slot++)
     {

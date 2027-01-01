@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "draw_log.h"
+#include "frame_draw.h"
 #include "frame_looks.h"
 #include "frame_pack.h"
 #include "frame_raster.h"
@@ -28,12 +29,6 @@ static int32_t now_ms(void)
     return (int32_t)(seconds % 100000) * 1000 + millis;
 }
 #endif
-
-/// how wide a mesh has to be to be the one behind the clock, in a shape's units. a corner's is under 40 pixels
-#define CLOCK_MESH_W FRAME_SUBPX(64)
-
-/// the most a star measures, a single pixel with a little over for a round frame's
-#define STAR_W FRAME_SUBPX(1.5)
 
 /// where each family's frames start, counted in frames rather than in looks
 #define KLINGON_FRAMES (FRAME_LOOKS_KLINGON / FRAME_THEMES)
@@ -173,89 +168,32 @@ static uint8_t *load_look(int look, FrameArt *art_out, const uint8_t **colours_o
     return block;
 }
 
-/**
- * @brief Takes the mesh or grid behind the clock out of a frame, along with the stars on it. The smaller
- * meshes in the corners stay, since nothing else fills those.
- *
- * @param shapes The frame's shapes, which close up over the ones taken out.
- * @param count How many there are.
- * @return How many are left.
- */
-static uint8_t drop_clock_mesh(FrameShape *shapes, uint8_t count)
-{
-    FrameShape mesh = {0};
-    uint8_t kept = 0;
-
-    for (uint8_t index = 0; index < count; index++)
-    {
-        FrameShape shape = shapes[index];
-        bool behind_clock = (shape.kind == FRAME_SHAPE_MESH || shape.kind == FRAME_SHAPE_GRID) && shape.w >= CLOCK_MESH_W;
-
-        if (behind_clock)
-        {
-            mesh = shape;
-            continue;
-        }
-
-        // a star is a single pixel, and every frame lists them after the mesh they sit on
-        bool star = shape.w <= STAR_W && shape.h <= STAR_W && shape.x >= mesh.x && shape.x < mesh.x + mesh.w &&
-                    shape.y >= mesh.y && shape.y < mesh.y + mesh.h;
-
-        if (!star)
-        {
-            shapes[kept++] = shape;
-        }
-    }
-
-    return kept;
-}
-
 FrameRuns *frame_create(uint8_t theme, uint8_t layout, bool rail_right, bool clock_mesh)
 {
     bool mirror;
     int look = look_for(theme, layout, rail_right, &mirror);
     FrameArt art;
     const uint8_t *colours;
-    FrameRuns *runs = frame_runs_create(PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT);
-    uint8_t *block = runs ? load_look(look, &art, &colours) : NULL;
+    uint8_t *block = load_look(look, &art, &colours);
 
     if (!block)
     {
-        frame_runs_destroy(runs);
         FRAME_LOG("frames: look %d not loaded, heap %d", look, (int)heap_bytes_free());
         return NULL;
     }
 
-    if (!clock_mesh)
-    {
-        // the block is ours until it is freed below, so its shapes can move
-        art.count = drop_clock_mesh((FrameShape *)block, art.count);
-    }
-
-    FrameTarget target = {
-        .row = frame_runs_add_row,
-        .out = runs,
-        .width = PBL_DISPLAY_WIDTH,
-        .height = PBL_DISPLAY_HEIGHT,
-    };
-
 #if FRAME_LOG_ON
     int32_t started = now_ms();
+    int shapes = art.count;
 #endif
 
-    frame_raster_draw(&art, colours, mirror, &target);
+    // the block is ours until it is freed below, so frame_draw can take the mesh out of its shapes
+    FrameRuns *runs = frame_draw(&art, colours, mirror, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT, clock_mesh);
     free(block);
 
-    FRAME_LOG("frames: drew look %d in %d ms, %d colours, %d blocks", look, (int)(now_ms() - started),
-              (int)target.palette_count, (int)runs->block_count);
+    FRAME_LOG("frames: look %d in %d ms, %d of %d shapes, %d blocks, heap %d", look, (int)(now_ms() - started),
+              (int)art.count, shapes, runs ? (int)runs->block_count : -1, (int)heap_bytes_free());
 
-    if (target.palette_count == 0 || runs->failed)
-    {
-        frame_runs_destroy(runs);
-        return NULL;
-    }
-
-    memcpy(runs->palette, target.palette, sizeof(runs->palette));
     return runs;
 }
 

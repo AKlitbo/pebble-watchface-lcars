@@ -50,6 +50,48 @@ GColor bar_cap_for_theme(uint8_t theme);
 GColor bar_body_for_theme(uint8_t theme);
 
 /**
+ * @brief The colour a lit progress segment takes on the LCARS layouts, the bar's own body colour.
+ *
+ * Lower Decks Mono and PADD Mono paint the bar's body the same dark grey as an unlit segment, so on those
+ * a lit one takes the panel accent rather than vanishing into the unlit ones.
+ *
+ * @param theme The theme setting value.
+ * @return The lit colour.
+ */
+GColor segment_lit_for_theme(uint8_t theme);
+
+/**
+ * @brief The colour a lit daylight segment takes after dark on the LCARS layouts, the bar's end colour.
+ *
+ * Most Mono themes paint the bar's end the same dark grey as an unlit segment, so on those a lit one
+ * takes light grey.
+ *
+ * @param theme The theme setting value.
+ * @return The lit colour.
+ */
+GColor night_lit_for_theme(uint8_t theme);
+
+/**
+ * @brief The colour a chart's past hours take on the LCARS layouts, the bar's own body colour.
+ *
+ * The hour now is white and an hour with no reading is dark grey, so a theme whose bar is either of
+ * those takes light grey for its past hours.
+ *
+ * @param theme The theme setting value.
+ * @return The past hours' colour.
+ */
+GColor past_hours_for_theme(uint8_t theme);
+
+/**
+ * @brief What a panel's header bar turns while it blinks on the LCARS layouts: white, or dark grey for
+ * Classic Mono, whose bars are white already.
+ *
+ * @param theme The theme setting value.
+ * @return The colour to blink it in.
+ */
+GColor bar_flash_for_theme(uint8_t theme);
+
+/**
  * @brief The lit-segment colour for the battery gauge at a given charge level.
  *
  * Colour themes warn with red (critical) and amber (low). Mono themes stay greyscale,
@@ -92,6 +134,10 @@ typedef struct
     GColor off;      ///< a dark block's outline
     GColor off_word; ///< a dark block's word
     GColor frame;    ///< the shape round the clock, as the frame draws it
+    GColor segment;  ///< a lit progress segment
+    GColor night;    ///< a lit daylight segment after dark
+    GColor past;     ///< a chart's past hours
+    GColor flash;    ///< the rule and the mark while a panel blinks
 } CultureColours;
 
 /**

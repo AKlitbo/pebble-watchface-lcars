@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Added a Clock Mesh switch, which hides the pattern of lines behind the clock on the Klingon and Romulan layouts.
 - Added 120 minutes to the Activity Goal choices.
+- Added eleven heart rate variability (HRV) panels for the Pebble Time 2, including HRV Trend, Night HRV, HRV by the Hour, HRV Today, and HRV Tuning. HRV tends to rise when you are rested.
+- Added HRV Readings, Still Up To, Walking From, and Skip at Start settings, which decide which readings count toward your HRV. They show while an HRV panel is in use, including in your Night or Quiet Time setup.
 
 ### Changed
 
@@ -24,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed the longitude showing before the latitude on the mirrored Klingon and Romulan Engineering layouts on the Pebble Round 2.
 - Fixed the Steps by the Hour panels no longer updating once the watchface had been running a while.
 - Fixed the settings page pointing to a plugins switch the Pebble app no longer has. A Preferred Source with no plugin to serve it now reads Not Offered.
+- Fixed the Now Playing panel reading PLUGINS OFF, after a switch the Pebble app no longer has. It now reads NO SOURCE while no music plugin serves it or the Music permission is not allowed.
 - Fixed dashes, minus signs, superscripts, and ligatures showing as question marks in calendar events, Now Playing tracks, and the Alternate Time Zone city.
 
 ## [2.1.1] - 2026-12-16

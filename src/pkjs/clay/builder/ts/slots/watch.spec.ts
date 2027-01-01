@@ -1,5 +1,5 @@
 /**
- * Specs for the heart rate panels on a watch with no heart rate sensor.
+ * Specs for the heart rate and HRV panels on a watch with no heart rate sensor.
  *
  * The watch and the settings page each swap these panels on their own, so the two lists have to agree
  * or the builder shows one face and the wrist another. A stand-in of another shape would also knock
@@ -29,13 +29,13 @@ describe('standInFor', () => {
 
     const result = swaps.map((pair) => standInFor(pair[0]));
 
-    expect(swaps).toHaveLength(5);
+    expect(swaps).toHaveLength(16);
     expect(result).toEqual(swaps.map((pair) => pair[1]));
   });
 
   /** A stand-in wider or taller than the panel it replaces would cover the wearer's other panels. */
   test('keeps every panel its shape', () => {
-    const heart = [0, 30, 32, 69, 71];
+    const heart = [0, 30, 32, 69, 71, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107];
 
     const result = heart.map(standInFor).map(shapeOf);
 

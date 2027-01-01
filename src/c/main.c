@@ -43,8 +43,12 @@
 // change by itself, so this is only a long fallback
 #define QUOTES_POLL_MIN 60
 
+// how often the watch takes a burst of beat gaps while an HRV panel is placed, in seconds. a burst holds the
+// heart rate sensor on for up to 90 seconds, so a shorter one costs battery
+#define HRV_PERIOD_S 300
+
 // the inbox the phone's messages land in. a save sends every key on the settings page, at 7 bytes a key
-// plus its value: 76 keys come to about 530 bytes, and the longest values are the saved setups library
+// plus its value: 80 keys come to about 560 bytes, and the longest values are the saved setups library
 // at about 600, the goal buzz patterns at 186, and the panel lists and the two setup codes at about 280.
 // that comes to about 2 KB, so 4096 leaves room to spare
 #define INBOX_SIZE 4096
@@ -138,6 +142,21 @@ static void apply_phone_feeds(bool first)
     }
 }
 
+/** @brief Whether any heart rate variability panel is placed. */
+static bool hrv_placed(void)
+{
+    // the HRV panels sit together in the catalogue. one added later goes at its end, outside this run
+    for (uint8_t id = OPS_HRV; id <= OPS_FULL_HRV_TUNING; id++)
+    {
+        if (stardate_ops_placed(id))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 /**
  * @brief The health store's rules from what the ops panels show.
  *
@@ -145,6 +164,10 @@ static void apply_phone_feeds(bool first)
  * but sleep, so those four are always on. Each costs a read the watch does not cache. The two hourly
  * parts only run while a chart panel draws them. The heart rate one reads the watch's minute log at
  * launch, which is real work for a panel nobody placed.
+ *
+ * HRV is sampled only while one of its panels is placed. A walking burst is dropped early to rest the
+ * sensor, unless a panel that lists walking readings is placed. While HRV Tuning is on screen the face also
+ * redraws once a second through a burst, to show it live.
  */
 static HealthConfig health_cfg(void)
 {
@@ -153,9 +176,18 @@ static HealthConfig health_cfg(void)
     // the tall heart panel shows no chart, but its range and average come from the same day of hours
     bool heart_chart = stardate_ops_placed(OPS_WIDE_HEART) || stardate_ops_placed(OPS_FULL_HEART) ||
                        stardate_ops_placed(OPS_TALL_HEART_HOURS) || stardate_ops_placed(OPS_TALL_HEART);
+    bool tuning = stardate_ops_placed(OPS_FULL_HRV_TUNING);
 
     return (HealthConfig){
         .live = true,
+        .hrv_period_sec = hrv_placed() ? HRV_PERIOD_S : 0,
+        .hrv_still_mg = (uint16_t)lcars_hrv_still_mg(),
+        .hrv_walk_steps = (uint16_t)lcars_hrv_walk_steps(),
+        .hrv_settle_gaps = (uint16_t)lcars_hrv_settle_gaps(),
+        .hrv_count = (HrvCount)lcars_hrv_count(),
+        .hrv_keep_all = tuning || stardate_ops_placed(OPS_WIDE_HRV_RECENT) || stardate_ops_placed(OPS_TALL_HRV_STATES),
+        .hrv_live_redraw = stardate_ops_shows(OPS_FULL_HRV_TUNING),
+        .hrv_persist_key = HRV_STORE_KEY,
         .sleep = true,
         .active = true,
         .calories = true,
@@ -164,6 +196,23 @@ static HealthConfig health_cfg(void)
         .hr_day = heart_chart ? HEALTH_HR_DAY : NULL,
         .persist_key = HEALTH_STORE_KEY,
     };
+}
+
+/**
+ * @brief Hands the store the HRV rules for the settings and the look on show. It leaves the store running,
+ * since a restart would drop the burst being held.
+ */
+static void apply_hrv_rules(void)
+{
+    if (!s_health_live)
+    {
+        return;
+    }
+
+    HealthConfig health = health_cfg();
+
+    health_store_set_hrv_rules(health.hrv_still_mg, health.hrv_walk_steps, health.hrv_settle_gaps,
+                               health.hrv_count, health.hrv_keep_all, health.hrv_live_redraw);
 }
 
 /**
@@ -219,6 +268,11 @@ static void on_settings_changed(bool time_or_date_changed)
         s_health = health;
         health_store_init(s_health, NULL);
     }
+    else if (s_health_live)
+    {
+        apply_hrv_rules();
+        health_store_set_hrv_period(health.hrv_period_sec);
+    }
 
     // a calendar, Now Playing, phone, stock, or crypto panel placed or taken away starts or stops the
     // phone's feed for it
@@ -261,6 +315,7 @@ static void on_time_tick(void)
     {
         engine_rebuild();
         app_timer_register(0, reconfigure_time, NULL);
+        apply_hrv_rules();
     }
 
     // a frame that could not be drawn, such as on a heap too short at a swap, is tried again every
@@ -612,6 +667,7 @@ static void init(void)
     if (look_switch_sync())
     {
         time_store_reconfigure(time_cfg());
+        apply_hrv_rules();
     }
 
     s_window = window_create();
@@ -657,6 +713,8 @@ static void deinit(void)
     dev_stop();
     lcars_dev_stop();
     system_store_deinit();
+    // the watch keeps sampling beat gaps for an hour after the face closes unless it is told to stop
+    health_store_deinit();
     music_store_deinit();
     engine_deinit();
     stardate_teardown();

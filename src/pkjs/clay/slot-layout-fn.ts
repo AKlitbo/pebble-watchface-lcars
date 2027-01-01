@@ -20,12 +20,16 @@
  * replica has a frame of its own there, so it never shows by that name. On a Romulan layout Klingon
  * Replica's frame is drawn in the Klingon colours, so it is called Klingon in its own place.
  *
+ * The heart rate variability settings only show while an HRV panel is on the layout picked or in the Night
+ * or Quiet Time setup, which are the looks the watch samples for. They stay hidden on a watch with no
+ * heart rate sensor.
+ *
  * Clay serializes this and runs it again inside the config webview, so it reaches nothing outside
  * itself: no imports and no module-scope constants. The message keys are written out here.
  */
 
 /** The builder's element, with the hook it takes the layout through. */
-type HookedElement = HTMLElement & { _sbLayout?: (layout: string) => void; _sbPlatform?: (platform: string) => void; _suPage?: (page: ClayPage) => void };
+type HookedElement = HTMLElement & { _sbLayout?: (layout: string) => void; _sbPlatform?: (platform: string) => void; _sbOnDraw?: (handler: (ids: number[]) => void) => void; _suPage?: (page: ClayPage) => void };
 
 /** The bits of a Clay row this reaches. */
 interface ClayRow {
@@ -41,6 +45,7 @@ interface ClayPage {
   meta?: { activeWatchInfo?: { platform?: string } | null };
   on(event: string, handler: () => void): void;
   getItemByMessageKey(messageKey: string): ClayRow | undefined;
+  getItemById?(id: string): ClayRow | undefined;
 }
 
 /**
@@ -223,6 +228,45 @@ export default function slotLayout(this: ClayPage): void {
     if (typeof host._sbPlatform === 'function') {
       host._sbPlatform(platform);
     }
+
+    // the HRV settings show while one of the HRV panels, readouts 97 to 107, is on a look the watch wears.
+    // a setup's code lists its panels after the bar
+    const isHrv = (id: number): boolean => id >= 97 && id <= 107;
+    const roles = ['APPEARANCE_NIGHT_SETUP', 'APPEARANCE_QUIET_SETUP'].map((key) => this.getItemByMessageKey(key));
+    const hrvRows = ['HEALTH_HRV_COUNT', 'HEALTH_HRV_STILL', 'HEALTH_HRV_WALK', 'HEALTH_HRV_SETTLE']
+      .map((key) => this.getItemByMessageKey(key))
+      .concat(this.getItemById ? this.getItemById('hrv-heading') : undefined);
+    let dayHrv = false;
+
+    const showHrv = (): void => {
+      const roleHrv = roles.some((role) => {
+        const panels = role ? String(role.get()).split('|')[1] || '' : '';
+
+        return panels.split(',').some((id) => isHrv(parseInt(id, 10)));
+      });
+      const shown = platform !== 'gabbro' && (dayHrv || roleHrv);
+
+      hrvRows.forEach((item) => {
+        const itemEl = item && item.$element ? item.$element[0] : undefined;
+
+        if (itemEl) {
+          itemEl.classList.toggle('hide', !shown);
+        }
+      });
+    };
+
+    if (typeof host._sbOnDraw === 'function') {
+      host._sbOnDraw((ids) => {
+        dayHrv = ids.some(isHrv);
+        showHrv();
+      });
+    }
+
+    roles.forEach((role) => {
+      if (role) {
+        role.on('change', showHrv);
+      }
+    });
 
     const push = (): void => {
       const layout = Math.floor((parseInt(String(picker.get()), 10) || 0) / 2);

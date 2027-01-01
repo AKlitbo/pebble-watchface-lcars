@@ -10,6 +10,7 @@ import type { ConsoleFamily } from './clay/console-picker-component';
 import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
 import tacticalPresets from '../data/tactical-presets.json';
 import { nightScheduleItems } from './night-schedule';
+import { hrvRows } from './hrv-rows';
 import engineeringPresets from '../data/engineering-presets.json';
 import transporterPresets from '../data/transporter-presets.json';
 import klingonTransporterPresets from '../data/klingon-transporter-presets.json';
@@ -29,6 +30,9 @@ const OPS_OPTIONS = [
   { label: 'Calories (METABOLIC)', value: 3 },
   { label: 'Sleep (REGEN)', value: 4 },
   { label: 'Active Minutes (EXERTION)', value: 5 },
+  { label: 'HRV', value: 97 },
+  { label: 'HRV Trend', value: 98 },
+  { label: 'Night HRV (REGEN HRV)', value: 99 },
   { label: 'Moon Phase % (LUNAR)', value: 6 },
   { label: 'Moon Phase Name (LUNAR)', value: 7 },
   { label: 'Next Full / New Moon', value: 8 },
@@ -78,6 +82,10 @@ const BIG_PANELS = [
   { label: 'Heart Rate Block (VITALS)', value: 69 },
   { label: 'Steps by the Hour Block (TRAVERSAL)', value: 70 },
   { label: 'Heart Rate by the Hour Block (VITALS)', value: 71 },
+  { label: 'HRV Block', value: 100 },
+  { label: 'HRV by the Hour Block (HRV)', value: 101 },
+  { label: 'Heart Rate and HRV Block (VITALS)', value: 102 },
+  { label: 'HRV States Block (HRV STATE)', value: 103 },
   { label: 'Battery Block (POWER)', value: 72 },
   { label: 'Next Alarm Block (ALARM)', value: 73 },
   { label: 'Swatch Beats Block', value: 74 },
@@ -95,6 +103,8 @@ const BIG_PANELS = [
   { label: 'Daylight Bar (DAYLIGHT)', value: 28 },
   { label: 'Steps by the Hour (TRAVERSAL)', value: 29 },
   { label: 'Heart Rate by the Hour (VITALS)', value: 32 },
+  { label: 'HRV by the Hour (HRV)', value: 104 },
+  { label: 'HRV 2 Hours', value: 105 },
   { label: 'Now Playing (AUDIO)', value: 33 },
   { label: 'Next Event (SCHEDULE)', value: 36 },
   { label: 'Hour Progress Bar', value: 41 },
@@ -118,6 +128,8 @@ const BIG_PANELS = [
   { label: 'Hourly Forecast Board', value: 52 },
   { label: '4-Day Forecast Board', value: 53 },
   { label: 'Heart Rate Today (VITALS TODAY)', value: 30 },
+  { label: 'HRV Today', value: 106 },
+  { label: 'HRV Tuning', value: 107 },
   { label: 'Steps Today (TRAVERSAL TODAY)', value: 31 },
   { label: 'Watchlist', value: 92 },
   { label: 'Crypto Watchlist (CRYPTO)', value: 96 },
@@ -209,7 +221,7 @@ function animationSection(): ClayConfigItem {
       'type': 'select',
       'messageKey': 'ANIMATION_TRIGGER',
       'label': 'Play On',
-      'description': 'What starts the animations below. Opening the face also counts when a notification closes. Raise to Look watches your wrist, which uses a little more battery.',
+      'description': 'What starts the animations below. Opening the face also counts when a notification closes. Raise to Look watches your wrist, which uses a little more battery, and it rests while an HRV reading is being taken.',
       'defaultValue': 0,
       'options': [
         { 'label': 'Opening the Face (Default)', 'value': 0 },
@@ -679,7 +691,21 @@ function weatherLeadToPlugin(items: ClayConfigItem[]): void {
   });
 }
 
+/**
+ * Puts the HRV rows in the Health section, ahead of the Goal Alerts subheading that opens the goal buzz.
+ *
+ * @param items The page's rows, changed in place.
+ */
+function hrvRowsToHealth(items: ClayConfigItem[]): void {
+  const found = findRow(items, (item) => item.messageKey === 'HEALTH_GOAL_VIBE');
+
+  if (found) {
+    found.list.splice(found.list.indexOf(found.row) - 1, 0, ...hrvRows());
+  }
+}
+
 hideOffStardate(config);
+hrvRowsToHealth(config);
 glyphTogglesToStardate(config);
 weatherLeadToPlugin(config);
 

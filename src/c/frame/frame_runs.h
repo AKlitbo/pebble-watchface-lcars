@@ -16,8 +16,11 @@
 /// the bytes in a block of runs. a row never crosses from one into the next
 #define FRAME_RUNS_BLOCK 512
 
-/// how many blocks a frame can take. the busiest emery frame needs 20
+#ifndef FRAME_RUNS_BLOCKS
+/// how many blocks a frame can take. the busiest emery frame needs 12, and a host tool builds with fewer to
+/// check the packer turns a frame away
 #define FRAME_RUNS_BLOCKS 64
+#endif
 
 /** @brief A frame's runs, row by row. */
 typedef struct
@@ -36,10 +39,15 @@ typedef struct
 /** @brief Steps along a row, a run at a time. */
 typedef struct
 {
-    const uint8_t *next; ///< the entry after this run's
-    int left;            ///< the first column of the run
-    int end;             ///< one past its last
-    uint8_t argb;        ///< its colour as a GColor8 argb value
+    const uint8_t *next;   ///< the entry after this run's
+    const uint8_t *start;  ///< where the row's entries start, the furthest back a repeat can reach
+    const uint8_t *limit;  ///< the end of the row's block, which no read goes past
+    const uint8_t *replay; ///< the first of the entries a repeat plays again
+    const uint8_t *repeat; ///< the repeat being played, or NULL
+    uint8_t replays;       ///< how many more times it plays them
+    uint8_t argb;          ///< the run's colour as a GColor8 argb value
+    int left;              ///< the first column of the run
+    int end;               ///< one past its last
     const FrameRuns *runs;
 } FrameRun;
 
@@ -62,7 +70,8 @@ void frame_runs_destroy(FrameRuns *runs);
 /**
  * @brief Packs one row. Rows go in once each, from the top.
  *
- * A row the same as the one above it shares its runs. It has the shape of the rasterizer's row callback.
+ * A row the same as the one above it shares its runs, and a stretch that comes round again, like the
+ * cells of a mesh, is kept once with a count. It has the shape of the rasterizer's row callback.
  *
  * @param runs The FrameRuns.
  * @param row The row.

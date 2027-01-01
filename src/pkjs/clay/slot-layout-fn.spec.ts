@@ -367,3 +367,67 @@ describe('slotLayout', () => {
     expect(fake.theme.value).toBe(0);
   });
 });
+
+describe('the HRV settings', () => {
+  const NIGHT_HRV = '4,0,0,72,64,72|23,20,97,1,9,10';
+
+  /** A page whose HRV rows record whether they are hidden, with a builder that can report new picks. */
+  function hrvPage(platform: string, night: string, quiet: string, picks: number[]) {
+    const fake = fakePage('0', true);
+    const hidden: Record<string, boolean> = {};
+    const roles: Record<string, ReturnType<typeof fakeRow>> = { APPEARANCE_NIGHT_SETUP: fakeRow(night), APPEARANCE_QUIET_SETUP: fakeRow(quiet) };
+    const find = fake.page.getItemByMessageKey;
+    const hrvRow = (key: string) => ({ $element: [{ classList: { toggle: (_name: string, on: boolean) => { hidden[key] = on; } } }] });
+    let draw: (ids: number[]) => void = () => {};
+    const host = (find('APPEARANCE_SLOT_LEFT_TOP') as { $element: Array<Record<string, unknown>> }).$element[0];
+
+    host._sbOnDraw = (handler: (ids: number[]) => void) => {
+      draw = handler;
+      handler(picks);
+    };
+
+    const page = Object.assign(fake.page, {
+      meta: { activeWatchInfo: { platform: platform } },
+      getItemByMessageKey: (key: string) => (key.indexOf('HEALTH_HRV_') === 0 ? hrvRow(key) : roles[key] || find(key)),
+      getItemById: (id: string) => (id === 'hrv-heading' ? hrvRow(id) : undefined),
+    });
+
+    slotLayout.call(page as never);
+    fake.build();
+
+    return { hidden: hidden, roles: roles, draw: (ids: number[]) => draw(ids) };
+  }
+
+  /**
+   * The watch samples for the Night and Quiet Time setups as well as the day look, so a wearer whose only
+   * HRV panel is in one of those still has to reach the settings. On a Round 2 they do nothing.
+   */
+  test.each([
+    ['no HRV panel anywhere', 'emery', '0', '0', [23, 20, 0, 1], true],
+    ['one on the layout', 'emery', '0', '0', [97, 20, 0, 1], false],
+    ['one in the Night setup', 'emery', NIGHT_HRV, '0', [23, 20, 0, 1], false],
+    ['one in the Quiet Time setup', 'emery', '0', NIGHT_HRV, [23, 20, 0, 1], false],
+    ['one on the layout of a Round 2', 'gabbro', '0', '0', [97, 20, 0, 1], true],
+  ])('with %s', (_name, platform, night, quiet, picks, hidden) => {
+    const result = hrvPage(platform, night, quiet, picks).hidden;
+
+    expect(result).toEqual({
+      'HEALTH_HRV_COUNT': hidden, 'HEALTH_HRV_STILL': hidden, 'HEALTH_HRV_WALK': hidden, 'HEALTH_HRV_SETTLE': hidden, 'hrv-heading': hidden,
+    });
+  });
+
+  /** The rows have to follow the page as it is edited, or a wearer who just placed HRV Tuning has to reopen it to find the limits. */
+  test('follow a panel being placed and a setup being picked', () => {
+    const page = hrvPage('emery', '0', '0', [23, 20, 0, 1]);
+    const result: boolean[] = [];
+
+    page.draw([107, 20, 20, 20]);
+    result.push(page.hidden.HEALTH_HRV_COUNT);
+    page.draw([23, 20, 0, 1]);
+    result.push(page.hidden.HEALTH_HRV_COUNT);
+    page.roles.APPEARANCE_QUIET_SETUP.set(NIGHT_HRV);
+    result.push(page.hidden.HEALTH_HRV_COUNT);
+
+    expect(result).toEqual([false, true, false]);
+  });
+});

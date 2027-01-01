@@ -190,6 +190,9 @@ export const SLOT_COUNT = 4;
 export const ID_HEART = 0;
 export const ID_STEPS = 1;
 export const ID_BATTERY = 2;
+export const ID_CALORIES = 3;
+export const ID_SLEEP = 4;
+export const ID_ACTIVE = 5;
 export const ID_MOON_PCT = 6;
 export const ID_SUNRISE = 9;
 export const ID_SUNSET = 10;
@@ -251,9 +254,20 @@ export const ID_FULL_STOCK = 92;
 export const ID_TALL_CRYPTO = 94;
 export const ID_WIDE_CRYPTO = 95;
 export const ID_FULL_CRYPTO = 96;
+export const ID_HRV = 97;
+export const ID_HRV_TREND = 98;
+export const ID_HRV_NIGHT = 99;
+export const ID_TALL_HRV = 100;
+export const ID_TALL_HRV_HOURS = 101;
+export const ID_TALL_HEART_HRV = 102;
+export const ID_TALL_HRV_STATES = 103;
+export const ID_WIDE_HRV = 104;
+export const ID_WIDE_HRV_RECENT = 105;
+export const ID_FULL_HRV = 106;
+export const ID_FULL_HRV_TUNING = 107;
 
 /** How many readouts the catalogue has, the watch's OPS_COUNT. A pick at or past it reads as empty. */
-export const ID_COUNT = 97;
+export const ID_COUNT = 108;
 
 /**
  * The clock and the date, each in its two sizes. A group goes on the face once at most, so a compact
@@ -352,6 +366,14 @@ const SHAPES: Record<number, Shape> = {
   [ID_TALL_CRYPTO]: SHAPE_TALL,
   [ID_WIDE_CRYPTO]: SHAPE_WIDE,
   [ID_FULL_CRYPTO]: SHAPE_FULL,
+  [ID_TALL_HRV]: SHAPE_TALL,
+  [ID_TALL_HRV_HOURS]: SHAPE_TALL,
+  [ID_TALL_HEART_HRV]: SHAPE_TALL,
+  [ID_TALL_HRV_STATES]: SHAPE_TALL,
+  [ID_WIDE_HRV]: SHAPE_WIDE,
+  [ID_WIDE_HRV_RECENT]: SHAPE_WIDE,
+  [ID_FULL_HRV]: SHAPE_FULL,
+  [ID_FULL_HRV_TUNING]: SHAPE_FULL,
 };
 
 /** A slot's message key, in slot order. The first is the component's own. */

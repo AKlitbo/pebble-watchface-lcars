@@ -32,10 +32,10 @@ export const FRAME_PACKS: FramePack[] = [
 ];
 
 /**
- * The C the packer is built from: the packer, the watch's own frame drawing it checks each look with, then
+ * The C a frame tool is built from: the tool, the watch's own frame drawing it checks each look with, then
  * every table in src/frames and the folder each culture keeps there, so a new table file needs no edit here.
  */
-function sources(round: boolean): string[] {
+function sources(tool: string, round: boolean): string[] {
   const tables = fs
     .readdirSync(path.join(ROOT, 'src/frames'), { recursive: true, encoding: 'utf8' })
     .map((name) => name.split(path.sep).join('/'))
@@ -43,7 +43,24 @@ function sources(round: boolean): string[] {
     .map((name) => `src/frames/${name}`)
     .sort();
 
-  return ['tools/frame-render/pack.c', 'src/c/frame/frame_raster.c', ...tables];
+  return [tool, 'src/c/frame/frame_raster.c', 'src/c/frame/frame_runs.c', 'src/c/frame/frame_draw.c', ...tables];
+}
+
+/**
+ * Builds a frame tool with the computer's own C compiler, along with the watch's frame drawing and every
+ * table.
+ *
+ * @param tool The tool's C file, from the face's root.
+ * @param round Whether to build it with the round tables.
+ * @param out Where the program goes.
+ * @param extra More arguments for the compiler, such as a define.
+ */
+export function buildFrameTool(tool: string, round: boolean, out: string, extra: string[] = []): void {
+  execFileSync(
+    'cc',
+    ['-std=c11', '-Wall', '-Wextra', '-Werror', '-O2', '-Isrc/c/frame', '-Isrc/frames', ...(round ? ['-DFRAME_ROUND'] : []), ...sources(tool, round), ...extra, '-o', out],
+    { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] }
+  );
 }
 
 /**
@@ -58,11 +75,7 @@ export function packFrames(round: boolean): Buffer {
   try {
     const packer = path.join(dir, 'pack');
 
-    execFileSync(
-      'cc',
-      ['-std=c11', '-Wall', '-Wextra', '-Werror', '-O2', '-Isrc/c/frame', '-Isrc/frames', ...(round ? ['-DFRAME_ROUND'] : []), ...sources(round), '-o', packer],
-      { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] }
-    );
+    buildFrameTool('tools/frame-render/pack.c', round, packer);
 
     return execFileSync(packer, { cwd: ROOT, stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 20 });
   } finally {

@@ -128,7 +128,7 @@ void ops_text_battery(char *out, size_t n)
 
 void ops_text_phone_battery(char *out, size_t n)
 {
-    // PLUGINS OFF has no room in one slot, so the word says OFF
+    // NO PLUGIN has no room in the narrowest slot, so the word says OFF
     if (phone_store_no_plugin())
     {
         snprintf(out, n, "OFF");

@@ -16,6 +16,7 @@
 #include "draw/fonts.h"
 #include "draw/text.h"
 #include "ops/ops.h"
+#include "ops/ops_hrv.h"
 #include "ops/ops_quotes.h"
 #include "ops/ops_text.h"
 #include "theme/theme.h"
@@ -60,6 +61,8 @@
 #define PROGRESS_SPAN 96  ///< Room the progress bar's segments and the gaps between them share, which 24 and 12 both divide evenly
 #define PROGRESS_BAR_H 9  ///< The progress bar's height, the same as the daylight bar's
 #define PROGRESS_RADIUS 3 ///< The bar's rounded ends, for an end segment wide enough to take them
+
+#define HRV_GLYPH UINT32_MAX ///< Stands for the heartbeat line, which is drawn rather than read from a resource
 
 #define TILE_W 5     ///< A Romulan bar's tile, across one row
 #define TILE_PITCH 7 ///< From one tile to the next
@@ -287,81 +290,39 @@ static void draw_tiles_in(GContext *ctx, int x0, int y, int span, int segments, 
 }
 
 /**
- * @brief Whether the layout draws in colours made for a culture's own theme, rather than ones the theme
- * brings from the LCARS layouts. The Klingon theme has them on the Romulan layouts too.
- */
-static bool own_colours(uint8_t theme)
-{
-    Culture culture = layout_culture();
-
-    return culture != CULTURE_STARFLEET &&
-           (theme == KLINGON_THEME || (theme == ROMULAN_THEME && culture == CULTURE_ROMULAN));
-}
-
-/**
- * @brief The colour a lit segment takes, the bar's own body colour.
- *
- * The Klingon and Romulan themes on their own layouts take the colour the battery and gauges light in.
- * Lower Decks Mono and PADD Mono paint the bar's body the same dark grey as an unlit segment, so on those
- * a lit one takes the panel accent rather than vanishing into the unlit ones.
+ * @brief The colour a lit segment takes. The LCARS layouts take the theme's, and the Klingon and Romulan
+ * layouts their culture's, which is the gauges' colour on a culture's own theme.
  *
  * @param theme The active theme.
  * @return The lit colour.
  */
 static GColor segment_lit(uint8_t theme)
 {
-    if (own_colours(theme))
-    {
-        return layout_colours().lit;
-    }
-
-    GColor body = bar_body_for_theme(theme);
-
-    return gcolor_equal(body, GColorDarkGray) ? panel_accent_for_theme(theme) : body;
+    return layout_culture() == CULTURE_STARFLEET ? segment_lit_for_theme(theme) : layout_colours().segment;
 }
 
 /**
- * @brief The colour a lit daylight segment takes after dark, the bar's end colour.
- *
- * Most Mono themes paint the bar's end the same dark grey as an unlit segment, so on those a lit one
- * takes light grey. The Klingon and Romulan themes on their own layouts take the colour of the panels'
- * rules, which tells the night bar from the day one.
+ * @brief The colour a lit daylight segment takes after dark. The LCARS layouts take the theme's, and the
+ * Klingon and Romulan layouts their culture's, which is the rules' colour on a culture's own theme.
  *
  * @param theme The active theme.
  * @return The lit colour.
  */
 static GColor night_lit(uint8_t theme)
 {
-    if (own_colours(theme))
-    {
-        return layout_colours().rule;
-    }
-
-    GColor cap = bar_cap_for_theme(theme);
-
-    return gcolor_equal(cap, GColorDarkGray) ? GColorLightGray : cap;
+    return layout_culture() == CULTURE_STARFLEET ? night_lit_for_theme(theme) : layout_colours().night;
 }
 
 /**
- * @brief The colour a chart's past hours take, the bar's own body colour, or the gauges' colour for the
- * Klingon and Romulan themes on their own layouts.
- *
- * The hour now is white and an hour with no reading is dark grey, so a theme whose bar is either of
- * those takes light grey for its past hours.
+ * @brief The colour a chart's past hours take. The LCARS layouts take the theme's, and the Klingon and
+ * Romulan layouts their culture's, which is the gauges' colour on a culture's own theme.
  *
  * @param theme The active theme.
  * @return The past hours' colour.
  */
 static GColor past_hours(uint8_t theme)
 {
-    if (own_colours(theme))
-    {
-        return layout_colours().lit;
-    }
-
-    GColor body = bar_body_for_theme(theme);
-
-    return gcolor_equal(body, GColorDarkGray) || gcolor_equal(body, GColorWhite) ? GColorLightGray : body;
+    return layout_culture() == CULTURE_STARFLEET ? past_hours_for_theme(theme) : layout_colours().past;
 }
 
 /** @brief How wide a line of text draws in a font. */
@@ -1383,13 +1344,14 @@ static void draw_play_mark(GContext *ctx, GPoint at, int h, GColor color, bool p
 /**
  * @brief The word a music panel shows in place of a track, or NULL when there is a track.
  *
- * Plugins turned off is said apart from nothing playing, so the wearer knows which one to fix.
+ * Nothing on the phone feeding the panel is said apart from nothing playing, so the wearer knows
+ * which one to fix. That is no music plugin serving this face, or the Music permission not allowed.
  */
 static const char *music_gap(void)
 {
     if (music_store_no_plugin())
     {
-        return "PLUGINS OFF";
+        return "NO SOURCE";
     }
 
     return music_store_has_track() ? NULL : "NO AUDIO";
@@ -1943,7 +1905,17 @@ static void tall_big(GContext *ctx, GRect body, uint32_t glyph, const char *text
     if (glyph)
     {
         // the glyph sits level with the middle of a capital the size of Antonio 20's
-        widgets_draw_glyph(ctx, glyph, GRect(left, foot - 8 - TALL_GLYPH / 2, TALL_GLYPH, TALL_GLYPH));
+        GRect box = GRect(left, foot - 8 - TALL_GLYPH / 2, TALL_GLYPH, TALL_GLYPH);
+
+        if (glyph == HRV_GLYPH)
+        {
+            ops_hrv_glyph(ctx, box, color);
+        }
+        else
+        {
+            widgets_draw_glyph(ctx, glyph, box);
+        }
+
         left += glyph_room;
     }
 
@@ -2832,6 +2804,384 @@ void panels_gauge(uint8_t id, bool narrow, PanelGauge *out)
     out->pct = out->pct * anim_bars_fill() / 1000;
 }
 
+// --- heart rate variability ---
+
+// left out on a watch with no sensor, which shows another panel for each of these
+#if HEALTH_HRV_BUILT
+
+#define HRV_RECENT_MIN 120 ///< The two hour chart's minutes, five to a column
+#define TUNING_PITCH 12    ///< One line of the tuning table
+#define TUNING_BURSTS 2    ///< The finished bursts it lists under the live one
+
+static const char *const s_hrv_states[HRV_STATE_COUNT] = {"STILL", "BUSY", "WALK"};
+
+/**
+ * @brief How tall a reading's bar is. The charts stand on half the day's low, since a person's readings sit
+ * within a narrow band of their own and bars from nothing would all look the same height.
+ */
+static int hrv_height(int ms, int tall, int low, int high)
+{
+    int floor = low / 2;
+    int h = high > floor ? (ms - floor) * tall / (high - floor) : tall;
+
+    return h < 1 ? 1 : (h > tall ? tall : h);
+}
+
+/** @brief Each hour's average resting reading as bar heights, with the day's low, average, and high. */
+static void hrv_heights(int heights[CHART_HOURS], int tall, int *low, int *avg, int *high)
+{
+    const HrvLog *log = health_store_hrv_log();
+
+    *low = -1;
+    *avg = -1;
+    *high = -1;
+    hrv_log_today(log, low, avg, high);
+
+    for (int hour = 0; hour < CHART_HOURS; hour++)
+    {
+        int ms = hrv_log_hour_avg(log, hour);
+
+        heights[hour] = ms < 0 ? -1 : hrv_height(ms, tall, *low, *high);
+    }
+}
+
+/** @brief Draws the reading now beside its glyph on a wide panel, and gives back where its chart starts. */
+static int hrv_wide_reading(GContext *ctx, GRect body)
+{
+    ops_hrv_glyph(ctx, GRect(body.origin.x + 3, body.origin.y + 1, 14, 14), reading_colour());
+
+    char text[16];
+    ops_text_hrv(text, sizeof(text));
+
+    int chart_w = CHART_HOURS * CHART_PITCH;
+    int text_w = body.size.w - chart_w - 20 - WIDE_CHART_RIGHT;
+    text_put(ctx, text, fit_font(text, text_w), GRect(body.origin.x + 20, body.origin.y - TEXT_LIFT + 1, text_w, 18),
+             GTextAlignmentLeft, reading_colour());
+
+    return body.origin.x + body.size.w - WIDE_CHART_RIGHT - chart_w;
+}
+
+/** @brief The reading beside a bar for each of today's hours. */
+static void draw_hrv_wide(GContext *ctx, GRect body, uint8_t theme)
+{
+    int left = hrv_wide_reading(ctx, body);
+    int tall = body.size.h - 4;
+    int heights[CHART_HOURS];
+    int low;
+    int avg;
+    int high;
+    hrv_heights(heights, tall, &low, &avg, &high);
+
+    draw_hours(ctx, left, body.origin.y + 1 + tall, tall, heights, hour_now(), past_hours(theme));
+}
+
+/** @brief Which column of the two hour chart a reading falls in, or -1 for one from before it. */
+static int hrv_recent_column(uint32_t at_min)
+{
+    uint32_t now_min = (uint32_t)time(NULL) / 60;
+    int ago = now_min > at_min ? (int)(now_min - at_min) : 0;
+
+    return ago < HRV_RECENT_MIN ? CHART_HOURS - 1 - ago * CHART_HOURS / HRV_RECENT_MIN : -1;
+}
+
+/**
+ * @brief The low and high of the resting readings on the two hour chart, or of the walking ones when it has
+ * no others. Today's own low and high would not do, since just after midnight the chart is all yesterday's.
+ */
+static void hrv_recent_range(const HrvLog *log, int *low, int *high)
+{
+    int ms = 0;
+    uint32_t at = 0;
+    uint8_t flags = 0;
+    bool resting = false;
+
+    *low = -1;
+    *high = -1;
+
+    for (int back = 0; hrv_log_get(log, back, &ms, &at, &flags); back++)
+    {
+        bool walking = (flags & HRV_LOG_STATE_MASK) == HRV_STATE_WALKING;
+
+        if (hrv_recent_column(at) < 0 || (walking && resting))
+        {
+            continue;
+        }
+
+        // the first resting reading starts the range over, dropping any walking ones before it
+        bool first = *low < 0 || (!walking && !resting);
+
+        *low = first || ms < *low ? ms : *low;
+        *high = first || ms > *high ? ms : *high;
+        resting |= !walking;
+    }
+}
+
+/** @brief The last two hours, a column every five minutes, resting readings lit and walking ones grey. */
+static void draw_hrv_recent(GContext *ctx, GRect body, uint8_t theme)
+{
+    int left = hrv_wide_reading(ctx, body);
+    int tall = body.size.h - 4;
+    int base = body.origin.y + 1 + tall;
+    const HrvLog *log = health_store_hrv_log();
+    int ms = 0;
+    uint32_t at = 0;
+    uint8_t flags = 0;
+    int low;
+    int high;
+
+    hrv_recent_range(log, &low, &high);
+    graphics_context_set_fill_color(ctx, GColorDarkGray);
+    for (int column = 0; column < CHART_HOURS; column++)
+    {
+        graphics_fill_rect(ctx, GRect(left + column * CHART_PITCH, base - 1, CHART_BAR_W, 1), 0, GCornerNone);
+    }
+
+    // oldest first, so the newest of two that share a column is the one on top
+    for (int back = hrv_log_count(log) - 1; back >= 0; back--)
+    {
+        hrv_log_get(log, back, &ms, &at, &flags);
+
+        int column = hrv_recent_column(at);
+
+        if (column < 0)
+        {
+            continue;
+        }
+
+        int h = hrv_height(ms, tall, low, high) * anim_chart_grow(column, CHART_HOURS) / 1000;
+        GColor resting = back == 0 ? reading_colour() : past_hours(theme);
+        bool walking = (flags & HRV_LOG_STATE_MASK) == HRV_STATE_WALKING;
+
+        // a reading too small to see still gets a pixel, so it is not mistaken for a gap
+        h = h < 1 ? 1 : h;
+        graphics_context_set_fill_color(ctx, walking ? GColorDarkGray : resting);
+        graphics_fill_rect(ctx, GRect(left + column * CHART_PITCH, base - h, CHART_BAR_W, h), 0, GCornerNone);
+    }
+}
+
+/** @brief Today's hours with the high, the average, the low, and the reading now. */
+static void draw_hrv_full(GContext *ctx, GRect body, uint8_t theme)
+{
+    int base = body.origin.y + body.size.h - 3;
+    int tall = base - body.origin.y - 2;
+    int heights[CHART_HOURS];
+    int low;
+    int avg;
+    int high;
+    hrv_heights(heights, tall, &low, &avg, &high);
+
+    draw_hours(ctx, body.origin.x + CHART_LEFT, base, tall, heights, hour_now(), past_hours(theme));
+
+    GColor label = label_colour(theme);
+    char text[8];
+    char after[8];
+
+    write_number(text, sizeof(text), high);
+    stat_row(ctx, body, 0, "HIGH", text, label);
+
+    write_number(text, sizeof(text), avg);
+    stat_row(ctx, body, 1, "AVG", text, label);
+
+    write_number(text, sizeof(text), low);
+    stat_row(ctx, body, 2, "LOW", text, label);
+
+    write_number(text, sizeof(text), ops_hrv_shown(after, sizeof(after)));
+    stat_row(ctx, body, 3, strcmp(after, "MS") == 0 ? "NOW" : after, text, label);
+}
+
+/** @brief One line of the tuning table, a word a column. The headings take the smaller font. */
+static void tuning_row(GContext *ctx, GRect body, int row, const char *const cells[6], GColor color)
+{
+    static const uint8_t lefts[6] = {3, 20, 53, 82, 101, 119};
+    static const uint8_t widths[6] = {26, 33, 26, 24, 16, 21};
+    uint8_t font = row == 0 ? FONT_ANTONIO_10 : FONT_ANTONIO_12;
+    int y = body.origin.y + (row == 0 ? 1 : row * TUNING_PITCH);
+
+    for (int cell = 0; cell < 6; cell++)
+    {
+        bool left = cell == 0 || cell == 3;
+
+        text_put(ctx, cells[cell], font, GRect(body.origin.x + lefts[cell], y, widths[cell], 16),
+                 left ? GTextAlignmentLeft : GTextAlignmentRight, color);
+    }
+}
+
+/** @brief One burst as a line of the tuning table. */
+static void tuning_burst(GContext *ctx, GRect body, int row, const char *when, const HrvBurst *burst, GColor color)
+{
+    char score[8];
+    char steps[8];
+    char ms[8];
+    char kept[8];
+
+    write_number(score, sizeof(score), burst->score);
+    write_number(steps, sizeof(steps), burst->steps);
+    write_number(ms, sizeof(ms), burst->ms);
+    // the share of the burst's beats that went into its reading, out of 100
+    write_number(kept, sizeof(kept), burst->gaps > 0 ? (burst->kept * 100 + burst->gaps / 2) / burst->gaps : -1);
+
+    const char *cells[6] = {when, score, steps, s_hrv_states[burst->state % HRV_STATE_COUNT], ms, kept};
+    tuning_row(ctx, body, row, cells, color);
+}
+
+/**
+ * @brief The numbers a wearer tunes the HRV settings from: the burst being measured, then the latest ones,
+ * with each limit in the heading of the column it is checked against. A burst that counted is bright.
+ */
+static void draw_hrv_tuning(GContext *ctx, GRect body, uint8_t theme)
+{
+    int still = health_store_hrv_still_mg();
+    int walk = health_store_hrv_walk_steps();
+    GColor label = label_colour(theme);
+    char move[12];
+    char step[12];
+    char when[8];
+
+    snprintf(move, sizeof(move), "MOV %d", still);
+    snprintf(step, sizeof(step), "STP %d", walk);
+
+    const char *heads[6] = {"TIME", move, step, "KIND", "HRV", "KEPT"};
+    tuning_row(ctx, body, 0, heads, label);
+
+    int score = -1;
+    int steps = -1;
+    int held = 0;
+
+    if (health_store_hrv_live(&score, &steps, &held))
+    {
+        HrvBurst live = {.ms = -1, .score = (int16_t)score, .steps = (int16_t)steps};
+
+        live.state = hrv_log_state_of(score, steps, still, walk);
+        snprintf(when, sizeof(when), "%dS", held);
+        tuning_burst(ctx, body, 1, when, &live, label);
+    }
+    else
+    {
+        static const char *const waiting[6] = {"WAIT", "--", "--", "--", "--", "--"};
+        tuning_row(ctx, body, 1, waiting, GColorDarkGray);
+    }
+
+    HrvBurst burst;
+
+    for (int back = 0; back < TUNING_BURSTS && health_store_hrv_recent(back, &burst); back++)
+    {
+        time_t at = (time_t)burst.at_sec;
+        struct tm *local = localtime(&at);
+
+        snprintf(when, sizeof(when), "%02d:%02d", local->tm_hour, local->tm_min);
+        tuning_burst(ctx, body, 2 + back, when, &burst, burst.counted ? reading_colour() : GColorLightGray);
+    }
+}
+
+/** @brief The reading over today's low and high, with a bar for where it sits between them. */
+static void draw_tall_hrv(GContext *ctx, GRect body, uint8_t theme)
+{
+    char after[8];
+    char text[24];
+    int heights[CHART_HOURS];
+    int low;
+    int avg;
+    int high;
+    int ms = ops_hrv_shown(after, sizeof(after));
+
+    write_number(text, sizeof(text), ms);
+    tall_big(ctx, body, HRV_GLYPH, text, body.origin.y + TALL_BIG_FOOT, FONT_ANTONIO_24, reading_colour());
+    hrv_heights(heights, 1, &low, &avg, &high);
+
+    if (low < 0)
+    {
+        snprintf(text, sizeof(text), "-- MS");
+    }
+    else
+    {
+        snprintf(text, sizeof(text), "%d-%d MS", low, high);
+    }
+
+    tall_note(ctx, body, theme, text, body.origin.y + TALL_SUB_FOOT);
+
+    int lit = 0;
+    if (low >= 0 && high > low && ms > 0)
+    {
+        int clamped = ms < low ? low : (ms > high ? high : ms);
+        lit = (clamped - low) * TALL_SEGMENTS * 100 / (high - low);
+    }
+
+    tall_bar(ctx, body, TALL_SEGMENTS, lit, segment_lit(theme));
+}
+
+/** @brief The reading over a bar for each of today's hours. */
+static void draw_tall_hrv_hours(GContext *ctx, GRect body, uint8_t theme)
+{
+    char text[16];
+    int heights[CHART_HOURS];
+    int low;
+    int avg;
+    int high;
+
+    ops_text_hrv(text, sizeof(text));
+    hrv_heights(heights, TALL_CHART_H, &low, &avg, &high);
+    draw_tall_hours(ctx, body, HRV_GLYPH, text, heights, hour_now(), past_hours(theme));
+}
+
+/** @brief The heart rate over HRV, each word beside its reading. An older HRV shows its age as its word. */
+static void draw_tall_heart_hrv(GContext *ctx, GRect body, uint8_t theme)
+{
+    GRect span = tall_span(body);
+    char bpm[8];
+    char hrv[8];
+    char after[8];
+
+    readout_hr(bpm, sizeof(bpm));
+    write_number(hrv, sizeof(hrv), ops_hrv_shown(after, sizeof(after)));
+
+    const char *values[2] = {bpm, hrv};
+
+    for (int row = 0; row < 2; row++)
+    {
+        int foot = body.origin.y + (row == 0 ? 20 : 43);
+        GRect box = GRect(span.origin.x + 2, foot - 9 - TALL_GLYPH / 2, TALL_GLYPH, TALL_GLYPH);
+
+        if (row == 0)
+        {
+            widgets_draw_glyph(ctx, RESOURCE_ID_ICON_HEART, box);
+        }
+        else
+        {
+            ops_hrv_glyph(ctx, box, reading_colour());
+        }
+
+        put_on_line(ctx, values[row], FONT_ANTONIO_20, GRect(span.origin.x, 0, 41, 0), foot, GTextAlignmentRight, reading_colour());
+        put_on_line(ctx, row == 0 ? "BPM" : after, FONT_ANTONIO_10, GRect(span.origin.x + 45, 0, 20, 0), foot, GTextAlignmentLeft, label_colour(theme));
+    }
+}
+
+/** @brief The latest reading of each kind with its age. */
+static void draw_tall_hrv_states(GContext *ctx, GRect body, uint8_t theme)
+{
+    GRect span = tall_span(body);
+
+    for (int state = 0; state < HRV_STATE_COUNT; state++)
+    {
+        int foot = body.origin.y + 14 + state * 15;
+        int ms = -1;
+        uint32_t at = 0;
+        char age[8] = "";
+        char text[8];
+
+        if (hrv_log_last(health_store_hrv_log(), (HrvState)state, &ms, &at))
+        {
+            ops_hrv_age(age, sizeof(age), at);
+        }
+
+        write_number(text, sizeof(text), ms);
+        put_on_line(ctx, s_hrv_states[state], FONT_ANTONIO_10, span, foot, GTextAlignmentLeft, label_colour(theme));
+        put_on_line(ctx, text, FONT_ANTONIO_14, GRect(span.origin.x, 0, 42, 0), foot, GTextAlignmentRight, reading_colour());
+        put_on_line(ctx, age, FONT_ANTONIO_10, span, foot, GTextAlignmentRight, label_colour(theme));
+    }
+}
+
+#endif
+
 bool panels_paints(uint8_t id)
 {
     OpsShape shape = ops_shape(id);
@@ -2985,6 +3335,32 @@ void panels_draw(GContext *ctx, const OpsGrid *grid, uint8_t id, int slot)
         case OPS_FULL_CRYPTO:
             draw_quote_full(ctx, body, theme, OPS_QUOTES_CRYPTO);
             break;
+#if HEALTH_HRV_BUILT
+        case OPS_WIDE_HRV:
+            draw_hrv_wide(ctx, body, theme);
+            break;
+        case OPS_WIDE_HRV_RECENT:
+            draw_hrv_recent(ctx, body, theme);
+            break;
+        case OPS_FULL_HRV:
+            draw_hrv_full(ctx, body, theme);
+            break;
+        case OPS_FULL_HRV_TUNING:
+            draw_hrv_tuning(ctx, body, theme);
+            break;
+        case OPS_TALL_HRV:
+            draw_tall_hrv(ctx, body, theme);
+            break;
+        case OPS_TALL_HRV_HOURS:
+            draw_tall_hrv_hours(ctx, body, theme);
+            break;
+        case OPS_TALL_HEART_HRV:
+            draw_tall_heart_hrv(ctx, body, theme);
+            break;
+        case OPS_TALL_HRV_STATES:
+            draw_tall_hrv_states(ctx, body, theme);
+            break;
+#endif
         default:
             break;
     }

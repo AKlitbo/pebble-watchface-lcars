@@ -150,17 +150,6 @@ static const LadderSpec s_klingon_tactical_ladder = {
 };
 
 /**
- * @brief A column of the strip, flipped across the face when the rail is on the right.
- *
- * @param x The column with the rail on the left.
- * @return The column on the screen.
- */
-static int on_rail_x(int x)
-{
-    return lcars_rail_right() ? PBL_DISPLAY_WIDTH - 1 - x : x;
-}
-
-/**
  * @brief Klingon Tactical's chrome: the battery ladder by the corner strut, the LINK and QUIET lamps in
  * Chang's lamp block, and the coordinates in the readout against the band. The frame image carries the
  * rest, and the panels, the clock, and the date are Tactical's.
