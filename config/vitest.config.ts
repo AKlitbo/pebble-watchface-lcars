@@ -21,7 +21,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       reportsDirectory: 'coverage',
-      include: ['src/pkjs/**', 'src/settings/**'],
+      include: ['src/pkjs/**', 'src/settings-app/**'],
       exclude: ['**/*.spec.ts', '**/*.d.ts', '**/*.g.js'],
     },
   },

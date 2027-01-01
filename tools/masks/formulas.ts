@@ -19,8 +19,8 @@
  */
 import { blend } from '../../paf/plugins/thumbnails/masks/colours.ts';
 import type { MaskFormulas } from '../../paf/plugins/thumbnails/masks/scheme.ts';
-import { CULTURE_ROLES, THEME_COLOURS, THEME_ROLES } from '../../src/settings/data/theme-colours.g.ts';
-import type { CultureRole, ThemeRole } from '../../src/settings/data/theme-colours.g.ts';
+import { CULTURE_ROLES, THEME_COLOURS, THEME_ROLES } from '../../src/settings-app/data/theme-colours.g.ts';
+import type { CultureRole, ThemeRole } from '../../src/settings-app/data/theme-colours.g.ts';
 import type { Style } from './layouts.ts';
 
 /** A formula that is a single part, rather than one part drawn over another. */

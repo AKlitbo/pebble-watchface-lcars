@@ -3,7 +3,7 @@
  *
  * Thin wrapper over the shared bootstrap (see paf/ts/pkjs/app.ts). This face
  * opts into weather with coordinates, formatted in LCARS dash style into separate
- * latitude/longitude keys. The settings page is the face's own app in src/settings, which the build makes
+ * latitude/longitude keys. The settings page is the face's own app in src/settings-app, which the build makes
  * from settingsPage in the appinfo, so no Clay components register here. config.ts stays the list of
  * settings, their keys, and their defaults, which the phone reads for the save and the restore.
  */

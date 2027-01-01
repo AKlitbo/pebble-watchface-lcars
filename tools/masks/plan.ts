@@ -29,11 +29,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { HEART_STAND_INS, ID_CLOCK, ID_CLOCK_COMPACT, ID_EMPTY, LAYOUT_STARDATE, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, onceGroup, shapeOf } from '../../src/settings/model/geometry.ts';
-import type { Shape } from '../../src/settings/model/geometry.ts';
-import type { Watch } from '../../src/settings/data/types.ts';
-import moduleMeta from '../../src/settings/build/module-meta.ts';
-import { BIG_PANELS, GAUGE_OPTIONS, OPS_OPTIONS } from '../../src/settings/build/readouts.ts';
+import { HEART_STAND_INS, ID_CLOCK, ID_CLOCK_COMPACT, ID_EMPTY, LAYOUT_STARDATE, SHAPE_FULL, SHAPE_SINGLE, SHAPE_TALL, SHAPE_WIDE, onceGroup, shapeOf } from '../../src/settings-app/model/geometry.ts';
+import type { Shape } from '../../src/settings-app/model/geometry.ts';
+import type { Watch } from '../../src/settings-app/data/types.ts';
+import moduleMeta from '../../src/settings-app/build/module-meta.ts';
+import { BIG_PANELS, GAUGE_OPTIONS, OPS_OPTIONS } from '../../src/settings-app/build/readouts.ts';
 import { LABELS_RIGHT, MASK_LAYOUTS, layoutName, type Style } from './layouts.ts';
 
 export type { Style };

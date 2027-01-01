@@ -22,9 +22,7 @@
     "gen:ring-letters": "node tools/ring-letters/pack-ring-letters.ts",
     "gen:settings-data": "node tools/settings-data/generate-settings-data.ts",
     "settings:site": "paf tool lcars-stardate settings-site",
-    "gen:masks": "node tools/masks/generate-masks.ts",
-    "masks:prune": "node tools/masks/prune-classic.ts",
-    "gen:antonio-widths": "node tools/antonio-widths/generate-widths.ts"
+    "gen:masks": "node tools/masks/generate-masks.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

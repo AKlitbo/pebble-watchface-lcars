@@ -5,7 +5,7 @@
  * settings_schema.c, so the lists here and the tables there have to match.
  *
  * The rows only matter while an HRV panel is on the face, and that changes as the wearer drags panels, so
- * the settings app shows and hides them, with the rule in src/settings/rules.ts.
+ * the settings app shows and hides them, with the rule in src/settings-app/rules.ts.
  */
 
 // TODO: these rows and the watch's tables are copied from the mosaic family's core/pkjs/health-section.ts.

@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { readPicture } from '../../paf/plugins/thumbnails/masks/shots.ts';
-import type { Watch } from '../../src/settings/data/types.ts';
+import type { Watch } from '../../src/settings-app/data/types.ts';
 import { framePixels } from './frame-layers.ts';
 import { picturesOf, walks, type Walk } from './plan.ts';
 

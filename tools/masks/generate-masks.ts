@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
-import type { Watch } from '../../src/settings/data/types.ts';
+import type { Watch } from '../../src/settings-app/data/types.ts';
 import { drawFrames, joinLayers, writeFrameLayers } from './frame-layers.ts';
 import { walks, type Walk } from './plan.ts';
 import { PROBES_H, PROBES_JSON, readPalettes, renderHeader } from './probes.ts';

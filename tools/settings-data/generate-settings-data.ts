@@ -1,18 +1,17 @@
 /**
  * Writes the data the settings app draws its pictures and colours from.
  *
- *   src/settings/data/theme-colours.g.ts  every colour theme.c gives each theme, for each role and culture,
+ *   src/settings-app/data/theme-colours.g.ts  every colour theme.c gives each theme, for each role and culture,
  *                                         built from the C itself as theme-colours.ts explains
- *   src/settings/data/settings-data.g.ts  where each layout's theme previews and card picture are on each
- *                                         watch, and the folders the phone serves them from
- *   resources/settings/cards/<watch>/     a card picture for each layout, cut from its full size theme preview
+ *   src/settings-app/data/settings-data.g.ts  where each layout's theme previews are on each watch, and the
+ *                                         folders the phone serves them from
  *
  * The asset list also serves the masks the Build page paints its watch and panels from, one asset for each
  * folder under resources/masks/<watch>/, so a folder the masks tool writes or empties is served or dropped
  * with it.
  *
  * The theme previews and their names come from resources/theme-previews.json, the same list the Clay page's
- * theme picker reads. Each layout's card shows it in its culture's own theme, Classic for Starfleet.
+ * theme picker reads.
  *
  * Run it through npm run gen:settings-data after changing theme.c, theme.h, the theme previews, or the masks. A spec
  * makes everything again and checks the committed files match.
@@ -20,9 +19,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
-import { LAYOUT_COUNT, cultureOf } from '../../src/settings/model/geometry.ts';
-import type { LayoutPictures, SettingsData, Watch } from '../../src/settings/data/types.ts';
-import { cutCard, pixelsOf } from './cards.ts';
+import { LAYOUT_COUNT } from '../../src/settings-app/model/geometry.ts';
+import type { LayoutPictures, SettingsData, Watch } from '../../src/settings-app/data/types.ts';
 import { LEVELS, buildThemeTable } from './theme-colours.ts';
 import type { ThemeTable } from './theme-colours.ts';
 
@@ -30,11 +28,8 @@ import type { ThemeTable } from './theme-colours.ts';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 
 /** The generated colour table and settings data. */
-export const COLOURS_FILE = path.join(ROOT, 'src/settings/data/theme-colours.g.ts');
-export const DATA_FILE = path.join(ROOT, 'src/settings/data/settings-data.g.ts');
-
-/** The card pictures, one folder for each watch. */
-export const CARDS_DIR = 'resources/settings/cards';
+export const COLOURS_FILE = path.join(ROOT, 'src/settings-app/data/theme-colours.g.ts');
+export const DATA_FILE = path.join(ROOT, 'src/settings-app/data/settings-data.g.ts');
 
 /** The theme picker's list of previews. */
 const PREVIEWS_JSON = 'resources/theme-previews.json';
@@ -42,25 +37,15 @@ const PREVIEWS_JSON = 'resources/theme-previews.json';
 /** The watches the face is built for. */
 export const WATCHES: Watch[] = ['emery', 'gabbro'];
 
-/**
- * The full size shots each watch's cards are cut from, one folder for each layout as in the previews. The
- * round watch's theme previews are shrunk to 104 pixels, smaller than a wide screen shows a card, so its
- * cards come from these.
- */
-const CARD_SOURCES: Record<Watch, string> = {
-  emery: '.github/images/lcars-stardate/previews',
-  gabbro: '.github/images/lcars-stardate/previews-gabbro',
-};
-
 /** Where the masks tool writes each watch's masks, frame layers, and Classic shots. */
 export const MASKS_DIR = 'resources/masks';
 
 /** The folders of masks each watch can hold, as the page names their assets after masks-<watch>-. */
-const MASK_FOLDERS = ['frames', 'watch', 'panel', 'classic/watch', 'classic/panel'];
+const MASK_FOLDERS = ['frames', 'watch', 'panel'];
 
 /**
- * Each mask folder a watch holds, by the asset name it is served under, such as `masks-emery-classic-panel`.
- * A folder with no pictures in it is left out, since a plain picture is the only reason a Classic one is kept.
+ * Each mask folder a watch holds, by the asset name it is served under, such as `masks-emery-panel`. A folder
+ * with no pictures in it is left out.
  *
  * @param watch The watch.
  * @return The assets.
@@ -79,27 +64,16 @@ export function maskAssets(watch: Watch): Record<string, string> {
   return assets;
 }
 
-/** The theme each culture's layouts show on their cards, by the name theme.h gives it, or Classic for none. */
-const CARD_THEMES: Record<string, string> = { klingon: 'KLINGON_THEME', romulan: 'ROMULAN_THEME' };
-
 /** One preview map in theme-previews.json: a folder name for each layout pick, and a file for each theme on each watch. */
 interface PreviewMap {
   keys: Record<string, string>;
   previews: Record<string, Record<Watch, string>>;
 }
 
-/** One card picture to write. */
-export interface Card {
-  /** Where it goes, from the face's root. */
-  file: string;
-  png: Buffer;
-}
-
 /** Everything one run makes. */
 export interface Generated {
   colours: string;
   data: string;
-  cards: Card[];
 }
 
 /** The banner at the head of each generated file. */
@@ -235,24 +209,8 @@ export function readPreviews(maps: PreviewMap[], count: number): { themeFiles: s
   return { themeFiles, folders };
 }
 
-/** The theme a layout's card shows. */
-function cardTheme(layout: number, table: ThemeTable): number {
-  const culture = cultureOf(layout);
-  const name = culture === null ? undefined : CARD_THEMES[culture];
-
-  if (name === undefined) {
-    return 0;
-  }
-
-  if (table.header.namedThemes[name] === undefined) {
-    throw new Error(`theme.h has no ${name} for the ${culture} cards to show`);
-  }
-
-  return table.header.namedThemes[name];
-}
-
 /**
- * Makes the colour table, the settings data, and every card picture, writing nothing.
+ * Makes the colour table and the settings data, writing nothing.
  *
  * @return What to write.
  */
@@ -261,13 +219,9 @@ export async function generate(): Promise<Generated> {
   const json = JSON.parse(fs.readFileSync(path.join(ROOT, PREVIEWS_JSON), 'utf8'));
   const { themeFiles, folders } = readPreviews(Object.values(json.mapsByKey), table.count);
   const assets: Record<string, string> = {};
-  const cards: Card[] = [];
   const watches = {} as Record<Watch, (LayoutPictures | null)[]>;
 
   for (const watch of WATCHES) {
-    const cardsAsset = `cards-${watch}`;
-
-    assets[cardsAsset] = `${CARDS_DIR}/${watch}`;
     Object.assign(assets, maskAssets(watch));
     watches[watch] = [];
 
@@ -281,64 +235,25 @@ export async function generate(): Promise<Generated> {
 
       const key = path.posix.basename(folder);
       const previews = `previews-${watch}-${key}`;
-      const source = path.join(ROOT, CARD_SOURCES[watch], key, themeFiles[cardTheme(layout, table)]);
 
       assets[previews] = folder;
-      watches[watch].push({ previews, card: `${cardsAsset}/${key}.png` });
-      cards.push({ file: `${CARDS_DIR}/${watch}/${key}.png`, png: await cutCard(fs.readFileSync(source)) });
+      watches[watch].push({ previews });
     }
   }
 
   const data: SettingsData = { themeFiles, watches, assets: Object.fromEntries(Object.entries(assets).sort()) };
   const dataText = await format([...BANNER, "import type { SettingsData } from './types';", '', `const data: SettingsData = ${JSON.stringify(data)};`, '', 'export default data;', ''].join('\n'));
 
-  return { colours: await coloursText(table), data: dataText, cards };
+  return { colours: await coloursText(table), data: dataText };
 }
 
-/**
- * Whether a card on disk already holds the same pixels, so a run on another machine, whose encoder can
- * write the same picture in different bytes, leaves the committed file alone.
- */
-async function sameCard(card: Card): Promise<boolean> {
-  const file = path.join(ROOT, card.file);
-
-  if (!fs.existsSync(file)) {
-    return false;
-  }
-
-  const [now, next] = await Promise.all([pixelsOf(fs.readFileSync(file)), pixelsOf(card.png)]);
-
-  return now.width === next.width && now.height === next.height && now.data.equals(next.data);
-}
-
-/** Writes everything a run makes, leaving a card alone when its pixels have not changed. */
+/** Writes everything a run makes. */
 async function write(): Promise<void> {
-  const { colours, data, cards } = await generate();
-  const kept = new Set(cards.map((card) => card.file));
+  const { colours, data } = await generate();
 
   fs.writeFileSync(COLOURS_FILE, colours);
   fs.writeFileSync(DATA_FILE, data);
-
-  for (const watch of WATCHES) {
-    const dir = path.join(ROOT, CARDS_DIR, watch);
-
-    fs.mkdirSync(dir, { recursive: true });
-
-    // a card for a layout that has gone would be served for nothing
-    for (const name of fs.readdirSync(dir)) {
-      if (!kept.has(`${CARDS_DIR}/${watch}/${name}`)) {
-        fs.rmSync(path.join(dir, name));
-      }
-    }
-  }
-
-  for (const card of cards) {
-    if (!(await sameCard(card))) {
-      fs.writeFileSync(path.join(ROOT, card.file), card.png);
-    }
-  }
-
-  console.log(`Wrote the theme colours, the settings data, and ${cards.length} card pictures`);
+  console.log('Wrote the theme colours and the settings data');
 }
 
 // every Node the face's engines allow has import.meta.main

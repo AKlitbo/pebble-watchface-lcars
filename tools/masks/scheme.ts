@@ -12,9 +12,8 @@
  * Each is decoded from its shots under the three probes, Classic, Nemesis Blue, Classic Mono, Klingon, and
  * Voyager. It is kept only when it paints back every real look it was shot in pixel for pixel: all fifteen
  * themes for a watch picture, and Classic, Nemesis Blue, Classic Mono, Lower Decks, Klingon, Romulan, PADD, and
- * Voyager for a panel. A picture that fails either way is listed as plain in masks.json, and the page shows its
- * Classic shot,
- * which goes in classic/<set>/ beside the masks.
+ * Voyager for a panel. A picture that fails either way is listed as plain in masks.json, and a spec beside the
+ * masks fails until it is shot again, since the page has nothing to show in its place.
  *
  * The frame under a picture never comes from the shots. F paints the frame layer of the picture's layout in
  * the look's theme, as the watch's own frame drawing makes it on the computer, so a mask only names what the
@@ -35,7 +34,7 @@
  * src/data/mask-probes.json. Run `npm run gen:masks` after it, and shoot every mask again.
  */
 import type { FaceMasks, MaskRun, MaskScheme, MaskSet, ProbePalettes } from '../../paf/plugins/thumbnails/masks/scheme.ts';
-import type { Watch } from '../../src/settings/data/types.ts';
+import type { Watch } from '../../src/settings-app/data/types.ts';
 import { framePixels, masksDir } from './frame-layers.ts';
 import { formatFormula, themeLook, type Formula, type Look, type PlainFormula } from './formulas.ts';
 import { EXTRA_NAMES, EXTRA_THEMES, PANEL_EXTRA_NAMES, findPicture, LOOK_NAMES, SHOT_THEMES, type Box, type Picture } from './plan.ts';
@@ -144,7 +143,8 @@ export function lcarsScheme(watch: Watch): MaskScheme<Formula, Look> {
     mixes: mixesOf,
     palettes: readPalettes,
     sets,
-    references: Object.fromEntries(Object.keys(sets).map((set) => [`${set}-classic`, `classic/${set}`])),
+    // the page shows only masks, so no shot is kept beside them
+    references: {},
     referenceLooks(file) {
       const picture = pictureOf(watch, file);
 

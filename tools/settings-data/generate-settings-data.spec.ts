@@ -1,30 +1,23 @@
 /**
  * Specs for the settings data generator.
  *
- * The colour table, the settings data, and the card pictures are all committed, so the stale checks make
- * them again and compare, which stops a change to theme.c or the theme previews reaching the watch while the
- * page still paints the old colours. The card pictures are compared by their pixels, since the encoder can
- * write the same picture in different bytes on another machine. Past those, what is worth pinning is that a
- * colour lookup the table cannot call is refused rather than left out, and that a colour byte reads back as
- * the SDK's colour.
+ * The colour table and the settings data are both committed, so the stale checks make them again and
+ * compare, which stops a change to theme.c or the theme previews reaching the watch while the page still paints
+ * the old colours. Past those, what is worth pinning is that a colour lookup the table cannot call is refused
+ * rather than left out, and that a colour byte reads back as the SDK's colour.
  *
- * The colour table builds theme.c with the computer's C compiler and the cards read PNGs through sharp, so
- * these run on Linux and in CI, as the frame specs do.
+ * The colour table builds theme.c with the computer's C compiler, so these run on Linux and in CI, as the frame
+ * specs do.
  */
 import fs from 'node:fs';
-import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { THEME_COLOURS } from '../../src/settings/data/theme-colours.g.ts';
-import { pixelsOf } from './cards.ts';
-import { CARDS_DIR, COLOURS_FILE, DATA_FILE, WATCHES, generate, readPreviews } from './generate-settings-data.ts';
+import { THEME_COLOURS } from '../../src/settings-app/data/theme-colours.g.ts';
+import { COLOURS_FILE, DATA_FILE, generate, readPreviews } from './generate-settings-data.ts';
 import type { Generated } from './generate-settings-data.ts';
 import { readThemeHeader, rgbOf } from './theme-colours.ts';
 
-/** Long enough for a slow machine to compile theme.c and cut every card, which takes a few seconds. */
+/** Long enough for a slow machine to compile theme.c, which takes a few seconds. */
 const BUILD_TIMEOUT_MS = 60000;
-
-/** The face's root. */
-const ROOT = path.resolve(import.meta.dirname, '../..');
 
 describe('stale check', () => {
   let generated: Generated;
@@ -45,32 +38,6 @@ describe('stale check', () => {
     const result = generated.data;
 
     expect(result).toBe(fs.readFileSync(DATA_FILE, 'utf8'));
-  });
-
-  /** A retaken preview without the gen would leave its card showing the face from before. */
-  test('every card picture matches its preview', async () => {
-    const stale: string[] = [];
-
-    for (const card of generated.cards) {
-      const file = path.join(ROOT, card.file);
-      const now = fs.existsSync(file) ? await pixelsOf(fs.readFileSync(file)) : null;
-      const next = await pixelsOf(card.png);
-
-      if (!now || now.width !== next.width || now.height !== next.height || !now.data.equals(next.data)) {
-        stale.push(card.file);
-      }
-    }
-
-    expect(stale).toEqual([]);
-  });
-
-  /** A card left behind for a layout that has gone would be carried in the phone code for nothing. */
-  test('the card folders hold only the cards the gen makes', () => {
-    const made = new Set(generated.cards.map((card) => card.file));
-
-    const result = WATCHES.flatMap((watch) => fs.readdirSync(path.join(ROOT, CARDS_DIR, watch)).map((name) => `${CARDS_DIR}/${watch}/${name}`)).filter((file) => !made.has(file));
-
-    expect(result).toEqual([]);
   });
 });
 

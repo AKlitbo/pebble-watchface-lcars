@@ -1,7 +1,7 @@
 /**
  * The face's settings, their keys, and their defaults, as one list.
  *
- * Built from the shared template (see paf/ts/pkjs/config-builder.ts). The settings app in src/settings
+ * Built from the shared template (see paf/ts/pkjs/config-builder.ts). The settings app in src/settings-app
  * draws it: its Settings page draws the ordinary rows as the phone folds them, and its Build, Look, and
  * Setups pages draw the rows the face's model writes itself. Those rows stay here as the build's record of
  * each key, its picks, and its default, which the phone reads for the save and the restore.
@@ -12,10 +12,10 @@ import { allItems, findRow, listHolding } from '../../paf/ts/clay/rows';
 import { pluginPanelRows } from '../../paf/ts/readings/plugin-panels';
 import { nightScheduleItems } from './night-schedule';
 import { hrvRows } from './hrv-rows';
-import { LOOK_DEFAULTS } from '../settings/model/defaults';
-import type { LookKey } from '../settings/model/defaults';
-import { GAUGE_OPTIONS } from '../settings/build/readouts';
-import { WEATHER_HELP } from '../settings/rules';
+import { LOOK_DEFAULTS } from '../settings-app/model/defaults';
+import type { LookKey } from '../settings-app/model/defaults';
+import { GAUGE_OPTIONS } from '../settings-app/build/readouts';
+import { WEATHER_HELP } from '../settings-app/rules';
 
 /**
  * A section of settings that only one layout has, titled and shown while one of the Layout picks
@@ -241,7 +241,8 @@ const config = buildConfig({
       ],
     },
     {
-      // the Look page draws the themes as pictures of the open setup's layout
+      // the Look page draws the themes as pictures of the open setup's layout. the row stays a theme picker,
+      // since the build counts the watch's themes from its choices
       'type': 'themePreview',
       'messageKey': 'APPEARANCE_THEME',
       'label': 'Frame Theme',
@@ -324,8 +325,7 @@ const config = buildConfig({
         },
         // the Day setup's panels in every family's keys. the Stardate layout's four are plain enum settings
         // the watch reads one a key, and Tactical's twelve, Engineering's six, and each Transporter's ride one
-        // list apiece the watch reads a cell at a time. the slot builder row stands for the first key, the
-        // rest are stores
+        // list apiece the watch reads a cell at a time
         store('APPEARANCE_SLOT_LEFT_BOTTOM'),
         store('APPEARANCE_SLOT_RIGHT_TOP'),
         store('APPEARANCE_SLOT_RIGHT_BOTTOM'),
@@ -333,11 +333,7 @@ const config = buildConfig({
         store('APPEARANCE_SLOTS_TRANSPORTER'),
         store('APPEARANCE_SLOTS_KLINGON_TRANSPORTER'),
         store('APPEARANCE_SLOTS_TACTICAL'),
-        {
-          'type': 'slotBuilder',
-          'messageKey': 'APPEARANCE_SLOT_LEFT_TOP',
-          'defaultValue': LOOK_DEFAULTS.APPEARANCE_SLOT_LEFT_TOP,
-        },
+        store('APPEARANCE_SLOT_LEFT_TOP'),
         // the Plugin panel stores and the catalogue the plugin editor lists from, which the settings app writes
         ...pluginPanelRows(),
         // where the phone's plugins stand for the Plugin panels lands under this marked line, which the Plugins
@@ -357,11 +353,7 @@ const config = buildConfig({
         // library of five the phone keeps for itself. the Setups sheet draws the night schedule's rows
         store('APPEARANCE_NIGHT_SETUP'),
         store('APPEARANCE_QUIET_SETUP'),
-        {
-          'type': 'setupLibrary',
-          'messageKey': 'APPEARANCE_SETUPS',
-          'defaultValue': LOOK_DEFAULTS.APPEARANCE_SETUPS,
-        },
+        store('APPEARANCE_SETUPS'),
         ...nightScheduleItems(),
         // whether the Build watch stays in view while the page scrolls, "1" for pinned. it starts unpinned,
         // and the phone keeps it for the page alone

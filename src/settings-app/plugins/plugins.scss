@@ -1,0 +1,270 @@
+// a Plugin panel's picture fills the box it is drawn in, on the watch, a tile, a card, or a picker row. On the
+// watch it lies over the frame layer, and anywhere else it draws its own black
+
+.lp-panel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #000000;
+
+  &.is-placed {
+    background: transparent;
+  }
+}
+
+// one watch pixel, from the box's width in watch pixels, so the words scale with the watch the panel sits on
+.lp-panel-in {
+  --px: calc(100cqw / var(--lp-w));
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  font-family: Antonio, 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+// the frame style's header along the top, eleven watch pixels high with its word in Antonio 10
+.lp-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: calc(var(--px) * 11);
+  font-size: calc(var(--px) * 10);
+}
+
+.lp-head-word {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lp-word);
+}
+
+.lp-head-body,
+.lp-head-rule {
+  flex: 1 0 0;
+}
+
+// Starfleet: round ends in the cap colour, the body in the bar colour, and the word in a black holder
+.lp-head.is-starfleet {
+  .lp-head-cap {
+    flex: none;
+    align-self: stretch;
+    width: calc(var(--px) * 8);
+    background: var(--lp-cap);
+    border-radius: calc(var(--px) * 6) 0 0 calc(var(--px) * 6);
+
+    &:last-child {
+      border-radius: 0 calc(var(--px) * 6) calc(var(--px) * 6) 0;
+    }
+  }
+
+  .lp-head-body {
+    align-self: stretch;
+    margin: 0 var(--px);
+    background: var(--lp-bar);
+  }
+
+  .lp-head-word {
+    padding: 0 calc(var(--px) * 2);
+  }
+}
+
+// Klingon: the word on the black, a thin rule from it, and the crown's triangle at the far end
+.lp-head.is-klingon {
+  .lp-head-rule {
+    height: calc(var(--px) * 2);
+    margin: 0 calc(var(--px) * 3);
+    background: var(--lp-bar);
+  }
+
+  .lp-head-mark {
+    flex: none;
+    align-self: stretch;
+    width: calc(var(--px) * 12);
+    background: var(--lp-cap);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+}
+
+// Romulan: a leaning tile, the word, and a rule that turns down at the far end
+.lp-head.is-romulan {
+  .lp-head-tile {
+    flex: none;
+    width: calc(var(--px) * 6);
+    height: calc(var(--px) * 6);
+    margin: 0 calc(var(--px) * 2);
+    background: var(--lp-cap);
+    clip-path: polygon(33% 0, 100% 0, 67% 100%, 0 100%);
+  }
+
+  .lp-head-rule {
+    align-self: flex-start;
+    height: calc(var(--px) * 4);
+    margin: calc(var(--px) * 3) 0 0 calc(var(--px) * 3);
+    border-top: var(--px) solid var(--lp-bar);
+    border-right: var(--px) solid var(--lp-bar);
+  }
+
+  &.is-right {
+    .lp-head-tile {
+      transform: scaleX(-1);
+    }
+
+    .lp-head-rule {
+      margin: calc(var(--px) * 3) calc(var(--px) * 3) 0 0;
+      border-right: 0;
+      border-left: var(--px) solid var(--lp-bar);
+    }
+  }
+}
+
+// the readings under the header: the first one large, then the caption lines or the rows
+.lp-panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 calc(var(--px) * 3);
+}
+
+// a wide or full panel lists its captions at its right, beside the reading
+.lp-panel.is-wide .lp-panel-body,
+.lp-panel.is-full .lp-panel-body {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: calc(var(--px) * 4);
+}
+
+.lp-panel-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+  min-width: 0;
+}
+
+.lp-panel-value {
+  font-size: calc(var(--px) * 18);
+  color: var(--lp-value);
+}
+
+.lp-panel-row-value {
+  flex: none;
+  font-size: calc(var(--px) * 12);
+  color: var(--lp-value);
+}
+
+.lp-panel-unit {
+  margin-left: calc(var(--px) * 2);
+  font-size: 0.6em;
+  color: var(--lp-sub);
+}
+
+.lp-panel.is-missing .lp-panel-value {
+  color: var(--lp-sub);
+}
+
+.lp-panel-gauge {
+  display: block;
+  height: calc(var(--px) * 5);
+  background: var(--lp-unlit);
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--lp-accent);
+  }
+}
+
+.lp-panel-captions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lp-panel.is-wide .lp-panel-captions,
+.lp-panel.is-full .lp-panel-captions {
+  align-items: flex-end;
+}
+
+.lp-panel-sub,
+.lp-panel-label {
+  overflow: hidden;
+  font-size: calc(var(--px) * 12);
+  color: var(--lp-sub);
+}
+
+.lp-panel-label {
+  min-width: 0;
+  font-size: calc(var(--px) * 10);
+}
+
+// a caption line names its field only on a full panel, which has the room, and shows the reading alone elsewhere
+.lp-panel-sub-label {
+  display: none;
+  margin-right: calc(var(--px) * 3);
+  font-size: calc(var(--px) * 10);
+}
+
+.lp-panel.is-full .lp-panel-sub-label {
+  display: inline;
+}
+
+// a tall panel centres its reading and captions, as the watch does
+.lp-panel.is-tall .lp-panel-body {
+  align-items: center;
+  text-align: center;
+}
+
+.lp-panel.is-tall .lp-panel-main {
+  align-self: stretch;
+  align-items: center;
+}
+
+.lp-panel.is-tall .lp-panel-gauge {
+  align-self: stretch;
+}
+
+.lp-panel-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+  padding: calc(var(--px) * 2) calc(var(--px) * 3) 0;
+}
+
+.lp-panel-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--px) * 4);
+}
+
+// on the watch and in the panel's sheet the picture lies over the frame layer under it, both filling the
+// panel's box, with black in the frame's place until it paints
+.lb-cell > .lp-panel,
+.lb-look-panel > .lp-panel,
+.lb-sheet-picture > .lp-panel,
+.lp-ground {
+  position: absolute;
+  inset: 0;
+}
+
+.lp-ground {
+  background: #000000;
+}
+
+.lp-picture,
+.lp-pick-picture {
+  display: block;
+  flex: none;
+  background: #000000;
+}

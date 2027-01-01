@@ -6,11 +6,9 @@
   "linkTimeOptimization": true,
   "uuid": "68b0e2fe-b970-4cb2-8b4c-45ea9c13d968",
   "settingsPage": {
-    "entry": "src/settings/page.ts",
+    "entry": "src/settings-app/page.ts",
     "assets": {
       "antonio.woff2": "resources/settings/antonio.woff2",
-      "cards-emery": "resources/settings/cards/emery",
-      "cards-gabbro": "resources/settings/cards/gabbro",
       "masks-emery-frames": "resources/masks/emery/frames",
       "masks-emery-panel": "resources/masks/emery/panel",
       "masks-emery-watch": "resources/masks/emery/watch",

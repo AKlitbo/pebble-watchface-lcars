@@ -20,7 +20,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { paintMask } from '../../paf/plugins/thumbnails/masks/paint.ts';
 import type { Mask } from '../../paf/plugins/thumbnails/masks/scheme.ts';
-import type { Watch } from '../../src/settings/data/types.ts';
+import type { Watch } from '../../src/settings-app/data/types.ts';
 import { FRAME_THEMES, drawFrames, frameIndexText, framePixels, joinLayers, layerPng, masksDir, readIndexedPng, type DrawnFrame, type FrameLayers } from './frame-layers.ts';
 import { LCARS_FORMULAS, parseFormula, readsFrame, themeLook } from './formulas.ts';
 import { LABELS_RIGHT } from './layouts.ts';
@@ -59,6 +59,18 @@ describe.each(WATCHES)('%s', (watch) => {
     });
 
     expect(stale.map((layer) => layer.file)).toEqual([]);
+  });
+
+  /**
+   * The masks tool lists a picture it could not decode as plain and carries on, and the page has no stand in for
+   * one, so a shoot that leaves any shows a hole on the Build watch until it is shot again.
+   */
+  test('every picture the shoot took decodes', () => {
+    const index: MaskIndex = JSON.parse(fs.readFileSync(path.join(masksDir(watch), 'masks.json'), 'utf8'));
+
+    const result = index.plain;
+
+    expect(result).toEqual([]);
   });
 
   /**
