@@ -14,9 +14,9 @@ import { PickSheet } from '../../paf/plugins/settings/app/plugins/pick-sheet/pic
 import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.tsx';
 import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
-import { SettingsPage } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
+// imported up here so the Settings page's stylesheets land ahead of the backup sheet's and the pages' own
+import { LcarsSettings } from './pages/settings/settings.page.tsx';
 import { usePinnable } from '../../paf/plugins/settings/app/wide';
-import { backupApp } from '../../paf/plugins/settings/app/backup/backup';
 import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
 import { SETUPS_SHEET, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
 import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
@@ -26,12 +26,12 @@ import { BuildHome } from './pages/build/build.page.tsx';
 import { PanelSheet } from './pages/build/panel-sheet.component.tsx';
 import { pinnedNow } from './pages/build/pin';
 import { Ghost, WatchSection } from './pages/build/watch.component.tsx';
-import { MODEL, NAME, OPENS_ON, UUID } from './face';
+import { NAME, OPENS_ON } from './face';
 import type { LcarsAction, LcarsState } from './face';
 import { LookPage } from './pages/look/look.page.tsx';
 import { SETUP_RULES } from './services/apply';
 import type { LcarsChange, LcarsFace } from './models/doc';
-import { pluginNotes, settingsSections } from './app.sections';
+import { pluginNotes } from './app.sections';
 import { LcarsPlugins, lcarsPorts } from './pages/plugins/plugin-ports.tsx';
 import { TABS } from './app.tabs';
 import './components/plugin-picture/plugin-picture.component.scss';
@@ -48,9 +48,6 @@ const PanelShare = panelShare<LcarsChange>({ name: NAME, libraryChange: (library
  * plugin panels' import and export.
  */
 const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShareSheet, pick: PickSheet, import: PanelShare, export: PanelShare };
-
-/** The app a backup belongs to. */
-const BACKUP_APP = backupApp(NAME, UUID);
 
 /**
  * The whole app, drawn from the store.
@@ -101,16 +98,4 @@ export function App() {
       </BuildProvider>
     </LcarsPlugins>
   );
-}
-
-/**
- * The Settings page: each section the face's own pages do not draw, then the Backup card.
- *
- * @return The page.
- */
-function LcarsSettings() {
-  const { page } = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
-  const sections = useMemo(() => settingsSections(page.sections), [page]);
-
-  return <SettingsPage sections={sections} backup={{ app: BACKUP_APP, backup: MODEL.backup }} />;
 }
