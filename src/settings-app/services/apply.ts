@@ -7,7 +7,7 @@
 
 import { savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
-import { SETUP_NOUN, applySetupChange, fullSetupName, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
+import { SETUP_NOUN, applySetupChange, isSetupChange, setupName } from '../../../paf/plugins/settings/app/library/setups';
 import type { SetupChange, SetupRules } from '../../../paf/plugins/settings/app/library/setups';
 import { displayName } from '../../../pebble.appinfo.json';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
@@ -592,7 +592,7 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
       const save = (part: LcarsFace) => PANELS.applyLibrary(part, { type: 'savePanel', panel: change.panel }, sizeNote);
       const place = (saved: LcarsFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.cell);
 
-      return savePlace(face, save, place, placedLine(change.panel.name, fullSetupName(SETUP_RULES, face, change.setup)));
+      return savePlace(face, save, place, placedLine(change.panel.name, setupName(SETUP_RULES, face, change.setup)));
     }
 
     // a placed panel keeps its size, as the plugin pages say, and every list's cells stay on the panel they name

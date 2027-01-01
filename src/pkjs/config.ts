@@ -363,7 +363,7 @@ const config = buildConfig({
   // numeric stardate-style date
   date: { beats: true, default: '%Y.%m%d' },
   location: { gpsDefault: true },
-  clock: { timeZone: true },
+  clock: { timeZone: true, timeZonePanel: 'Alternate Time Zone' },
   weather: {},
   temperature: {},
   wind: {},
@@ -453,20 +453,6 @@ function stepsRowToActivity(items: ClayConfigItem[]): void {
 }
 
 /**
- * Sets the Alternate Time Zone's help line in the words the other faces use, naming the panel it fills. The
- * framework builds the row with its own line, so it is set here once the page is built.
- *
- * @param items The page's rows, changed in place.
- */
-function timeZoneHelp(items: ClayConfigItem[]): void {
-  const found = findRow(items, (item) => item.messageKey === 'CLOCK_TIMEZONE_1');
-
-  if (found) {
-    found.row.description = 'Shown on the Alternate Time Zone panel. Search a city or a zone such as Europe/London, or type UTC or an offset such as UTC+05:30.';
-  }
-}
-
-/**
  * Puts the HRV rows in the Health section, ahead of the Goal Alerts subheading that opens the goal buzz. They
  * stay off the Pebble Round 2, which has no heart rate sensor to take a reading.
  *
@@ -528,7 +514,6 @@ function pluginLinks(items: ClayConfigItem[]): void {
 hideOffStardate(config);
 hrvRowsToHealth(config);
 stepsRowToActivity(config);
-timeZoneHelp(config);
 glyphTogglesToRail(config);
 pluginLinks(config);
 

@@ -33,7 +33,7 @@ import { Layer } from './layer.component.tsx';
 import { SETUPS_SHEET } from '../../../../paf/plugins/settings/app/library/setups';
 import { pinnedNow, watchWidth, withPin } from './pin';
 import { tilePicturePanel } from './plugin-tiles';
-import { tapTargets } from './targets';
+import { edgeReach, tapTargets } from './targets';
 import { framePicture, panelPicture, underPicture } from './pictures';
 import type { PanelPlace } from './pictures';
 import './build.page.scss';
@@ -91,11 +91,24 @@ function useDrawnScale(watch: RefObject<HTMLDivElement>, screen: Screen, width: 
   return scale;
 }
 
-/** A slot's button and its drawing inside it, from where the button sits and the slot's drawn box, both on the page. */
-function slotStyles(hit: TargetBox, drawn: TargetBox) {
+/**
+ * A slot's button and its drawing inside it, from where the button sits and the slot's drawn box, both on the
+ * page. A square screen lets a button run past its edge, so the drawing is cut to the screen on its own, since a
+ * panel's picture reaches a pixel past its cell.
+ */
+function slotStyles(hit: TargetBox, drawn: TargetBox, width: number, height: number) {
+  const right = drawn.left + drawn.width - width;
+  const bottom = drawn.top + drawn.height - height;
+
   return {
     hit: { left: hit.left + 'px', top: hit.top + 'px', width: hit.width + 'px', height: hit.height + 'px' },
-    drawn: { left: drawn.left - hit.left + 'px', top: drawn.top - hit.top + 'px', width: drawn.width + 'px', height: drawn.height + 'px' },
+    drawn: {
+      left: drawn.left - hit.left + 'px',
+      top: drawn.top - hit.top + 'px',
+      width: drawn.width + 'px',
+      height: drawn.height + 'px',
+      clipPath: 'inset(' + -drawn.top + 'px ' + right + 'px ' + bottom + 'px ' + -drawn.left + 'px)',
+    },
   };
 }
 
@@ -311,10 +324,11 @@ export function BuildWatch() {
     return [{ cell, id, name, cover: name ? coverOf(look, boxes, id, cell) : box }];
   });
   const drawn = slots.map(({ cover }) => ({ left: cover.x * scale, top: cover.y * scale, width: cover.w * scale, height: cover.h * scale }));
-  const hits = tapTargets(drawn, screen.width * scale, screen.height * scale);
+  const round = screen.width === screen.height;
+  const hits = tapTargets(drawn, screen.width * scale, screen.height * scale, edgeReach(screen.width, screen.height));
 
   return (
-    <div class={'lb-watch' + (screen.width === screen.height ? ' is-round' : '')}>
+    <div class={'lb-watch' + (round ? ' is-round' : '')}>
       {/* over the watch, as on Gridlock, so the gap a tile crosses from the palette up to the watch stays
           short and empty. pinned, it goes, so the riding card stays small */}
       {!pinned && <p class="lb-watch-help">{finePointer() ? 'Click to edit. Drag to move or remove.' : 'Tap to edit. Hold, then drag to move or remove.'}</p>}
@@ -327,7 +341,7 @@ export function BuildWatch() {
         <FrameLayer look={look} mesh={mesh} />
         {slots.map(({ cell, id, name, cover }, at) => {
           const source: DragSource = { kind: 'cell', cell };
-          const style = slotStyles(hits[at], drawn[at]);
+          const style = slotStyles(hits[at], drawn[at], screen.width * scale, screen.height * scale);
           const kind =
             (name ? ' is-panel' : ' is-open') +
             (name && build.landed === cell ? ' is-landed' : '') +

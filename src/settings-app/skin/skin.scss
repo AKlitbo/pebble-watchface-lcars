@@ -767,6 +767,18 @@
     @include size-block-key;
   }
 
+  // On Watch takes its own line under the grid with no dot. a narrow block would otherwise break before the
+  // dot and start the second line with it. on its own line it can wrap at its space, so it never runs past
+  // the block on a small phone
+  [data-part='size-tabs-note'] {
+    display: block;
+    white-space: normal;
+
+    &::before {
+      content: none;
+    }
+  }
+
   // the Plugins & Complications page's two tabs are the same blocks, the one showing Chrome Yellow
   [data-part='area-tabs'] {
     @include size-strip;

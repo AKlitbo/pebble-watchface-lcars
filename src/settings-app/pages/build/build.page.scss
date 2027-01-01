@@ -22,11 +22,11 @@
   font-size: $text-small;
 }
 
-// the watch's width comes from pin.ts, and a narrow card brings it down further
+// the watch's width comes from pin.ts, and a narrow card brings it down further. a square screen leaves its
+// edge open, so a slot's button can run past it into the card, and the round one cuts all of it to its circle
 .lb-screen {
   position: relative;
   width: 100%;
-  overflow: hidden;
   background: #000;
   image-rendering: pixelated;
   touch-action: pan-y;
@@ -35,6 +35,7 @@
   -webkit-touch-callout: none;
 
   .is-round & {
+    overflow: hidden;
     border-radius: 50%;
   }
 }

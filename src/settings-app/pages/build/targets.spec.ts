@@ -3,8 +3,8 @@
  *
  * A round or pinned watch on a narrow phone draws a 1x1 slot about 34 px tall, under the 44 px a finger needs.
  * Each button grows to 44 px past the slot's drawn edge, so worth pinning is where it grows when a neighbour
- * or the screen's edge stops it, and that two buttons never cross, since a tap in a shared strip would open
- * the wrong slot.
+ * or the screen's edge stops it, how far a square screen lets it run past that edge, and that two buttons
+ * never cross, since a tap in a shared strip would open the wrong slot.
  */
 
 import { describe, expect, test } from 'vitest';
@@ -56,6 +56,27 @@ describe('tapTargets', () => {
     const result = tapTargets(boxes, 300, 300);
 
     expect(result[0]).toEqual(slot(50, 0, 76, 38));
+  });
+
+  /**
+   * The pinned square Stardate's bottom slot sits on the screen's edge under a neighbour. Kept on the screen it
+   * stops at 34 px, so it runs past the edge into the card for the rest.
+   */
+  test('grows a slot on the screen edge past it into the margin', () => {
+    const boxes = [slot(50, 232, 76, 34), slot(50, 266, 76, 34)];
+
+    const result = tapTargets(boxes, 300, 300, 10);
+
+    expect(result).toEqual([slot(50, 222, 76, 44), slot(50, 266, 76, 44)]);
+  });
+
+  /** The margin is all the card has round the screen, so a button past it would sit over the next control. */
+  test('stops a slot growing past the screen edge at the margin', () => {
+    const boxes = [slot(50, 210, 76, 30), slot(50, 240, 76, 30)];
+
+    const result = tapTargets(boxes, 300, 270, 10);
+
+    expect(result[1]).toEqual(slot(50, 240, 76, 40));
   });
 
   /** A slot a finger already fits keeps its own box, so a big panel's taps stay where it is drawn. */

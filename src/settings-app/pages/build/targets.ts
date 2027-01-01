@@ -2,11 +2,31 @@
  * The buttons over the Build watch's slots, grown to the size a finger needs. A watch drawn small, such as a
  * round one or a pinned one on a narrow phone, draws a 1x1 slot 32 to 39 px tall. Each slot's button grows to
  * 44 px about the slot while the drawing stays as it is. Where two slots sit close, the room between them is
- * split down the middle, so a tap always lands on the slot nearest it.
+ * split down the middle, so a tap always lands on the slot nearest it. A slot at the screen's edge has nothing
+ * past it, so its button can run a little way out into the card round the watch.
  */
 
 import { TARGET } from '../../../../paf/plugins/settings/app/target';
 import type { TargetBox } from '../../../../paf/plugins/settings/app/target';
+
+/**
+ * How far a slot's button may run past a square screen's edge into the card. The card leaves at least 12 px
+ * round the screen, the watch's own 8 px and the section's 4 px above and below, and the section's 12 px beside
+ * it. 10 px stays inside the card and clear of the controls past it.
+ */
+const EDGE_REACH = 10;
+
+/**
+ * How far the buttons over a screen may run past its edge. A round screen cuts everything to its circle, so its
+ * buttons stay on it.
+ *
+ * @param width The screen's width on the watch.
+ * @param height The screen's height on the watch.
+ * @return The reach in the page's pixels, or 0 on a round screen.
+ */
+export function edgeReach(width: number, height: number): number {
+  return width === height ? 0 : EDGE_REACH;
+}
 
 /** A run along one side of the page, from where it starts to where it ends. */
 interface Span {
@@ -37,15 +57,16 @@ function overlaps(one: Span, two: Span): boolean {
 }
 
 /**
- * The room one slot's button has along one side: from the screen's edge, or the middle of the gap to a slot
- * it could run into, to the same on the far side. A pair splits along the side they sit further apart on, and
- * both slots of a pair work that out the same, so their buttons meet on one line and never cross.
+ * The room one slot's button has along one side: from the margin past the screen's edge, or the middle of the
+ * gap to a slot it could run into, to the same on the far side. A pair splits along the side they sit further
+ * apart on, and both slots of a pair work that out the same, so their buttons meet on one line and never cross.
  */
-function roomOf(boxes: TargetBox[], index: number, axis: Axis, size: number): Span {
+function roomOf(boxes: TargetBox[], index: number, axis: Axis, size: number, margin: number): Span {
   const other: Axis = axis === 'x' ? 'y' : 'x';
   const own = spanOf(boxes[index], axis);
   const ownAcross = spanOf(boxes[index], other);
-  const room = { start: 0, end: size };
+  // 0 - margin, since -margin with no margin is -0, which a button's box then carries
+  const room = { start: 0 - margin, end: size + margin };
 
   boxes.forEach((box, at) => {
     if (at === index) {
@@ -91,12 +112,13 @@ function fitSpan(span: Span, room: Span): Span {
  * @param boxes Each slot's drawn box, in the page's pixels from the screen's top left corner.
  * @param width The screen's width on the page.
  * @param height The screen's height on the page.
+ * @param margin How far a button may run past the screen's edge, or 0 to keep it on the screen.
  * @return Each slot's button, in the same order and pixels.
  */
-export function tapTargets(boxes: TargetBox[], width: number, height: number): TargetBox[] {
+export function tapTargets(boxes: TargetBox[], width: number, height: number, margin = 0): TargetBox[] {
   return boxes.map((box, index) => {
-    const x = fitSpan(spanOf(box, 'x'), roomOf(boxes, index, 'x', width));
-    const y = fitSpan(spanOf(box, 'y'), roomOf(boxes, index, 'y', height));
+    const x = fitSpan(spanOf(box, 'x'), roomOf(boxes, index, 'x', width, margin));
+    const y = fitSpan(spanOf(box, 'y'), roomOf(boxes, index, 'y', height, margin));
 
     return { left: x.start, top: y.start, width: x.end - x.start, height: y.end - y.start };
   });

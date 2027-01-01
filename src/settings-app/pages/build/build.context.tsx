@@ -31,6 +31,7 @@ import { dropChange, landingAt, tapCell, tapTile } from './drop';
 import type { DragSource, Landing } from './drop';
 import { reasonFor } from './palette';
 import type { Tab } from './palette';
+import { edgeReach } from './targets';
 import { buildWarnings } from './warnings';
 
 /** What a drop the model would not take says, in Gridlock's words. */
@@ -188,9 +189,15 @@ export function BuildProvider({ open, children }: Props) {
       }
 
       const rect = node.getBoundingClientRect();
-      const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      // a slot's button runs past a square screen's edge, so a point there is still over the watch, at the
+      // nearest spot on the screen. counted off the watch, a press there that moved a little would remove it
+      const reach = edgeReach(screen.width, screen.height);
+      const inside = x >= rect.left - reach && x <= rect.right + reach && y >= rect.top - reach && y <= rect.bottom + reach;
       const scale = rect.width / screen.width;
-      const spot = { x: (x - rect.left) / scale, y: (y - rect.top) / scale };
+      const spot = {
+        x: Math.min(Math.max((x - rect.left) / scale, 0), screen.width),
+        y: Math.min(Math.max((y - rect.top) / scale, 0), screen.height),
+      };
 
       return {
         inside,

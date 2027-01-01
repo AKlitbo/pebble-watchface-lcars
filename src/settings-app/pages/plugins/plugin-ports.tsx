@@ -20,7 +20,7 @@ import type { LcarsChange, LcarsFace } from '../../models/doc';
 import { LAYOUT_STARDATE, shapeOf } from '../../models/geometry';
 import type { Look } from '../../services/setup-look';
 import { LCARS_CONTROLS, PANELS, SHAPE_SIZES, shapeId, shapeOfSize } from '../../services/plugins';
-import { SETUP_NOUN, fullSetupName } from '../../../../paf/plugins/settings/app/library/setups';
+import { SETUP_NOUN, setupName } from '../../../../paf/plugins/settings/app/library/setups';
 import { themeBox } from '../../components/plugin-picture/panel-colours';
 import { pickChange, pickList, pickPicture } from './pick-list';
 import { LCARS_CHARS, PluginPicture, SHAPE_BOX, captionRoomOf } from '../../components/plugin-picture/plugin-picture.component';
@@ -82,7 +82,7 @@ export function lcarsPorts(platform: string): LcarsPorts {
     controls: LCARS_CONTROLS,
     layouts: PANELS.layoutIds,
     noun: SETUP_NOUN,
-    layoutName: (face, index) => fullSetupName(SETUP_RULES, face, index),
+    layoutName: (face, index) => setupName(SETUP_RULES, face, index),
     firstSpot: (face, layout, size) => {
       const look = lookAt(face, layout);
       const cell = look ? firstOpenCell(look, shapeId(shapeOfSize(size))) : -1;
