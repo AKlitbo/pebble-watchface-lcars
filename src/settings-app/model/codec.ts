@@ -141,8 +141,8 @@ export function themeName(theme: number, layout: number): string {
 }
 
 /**
- * The name a setup goes by until the wearer gives it one: its layout, Mirrored when it is, and its
- * theme, by the names the settings page shows them under.
+ * A setup's longer name, for the Copy button while the wearer has not named it: its layout, Mirrored when
+ * it is, and its theme, by the names the settings page shows them under.
  *
  * @param setup The look.
  * @return Such as "Klingon Tactical Mirrored, Klingon".

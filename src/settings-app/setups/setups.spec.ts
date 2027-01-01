@@ -17,7 +17,7 @@ import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-librar
 import { lcarsModel } from '../model/model';
 import { codeOf } from '../model/look';
 import { NIGHT_MODE } from '../../../paf/ts/clay/night-schedule-rows';
-import { readSetupImport, setupName, setupRows, setupsView } from '../../../paf/plugins/settings/app/library/setups';
+import { fullSetupName, readSetupImport, setupName, setupRows, setupsView } from '../../../paf/plugins/settings/app/library/setups';
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { rowsShown } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows';
@@ -41,11 +41,26 @@ function viewOf(face: LcarsFace, open: number) {
 }
 
 describe('the names', () => {
-  /** An unnamed setup is called by its look, which is how the Clay page named it and how the watch shows it. */
-  test('calls an unnamed setup by its look', () => {
+  /**
+   * An unnamed setup is called by its layout. The pill has room for about one word on a 360 px phone, so a
+   * longer name shows as its first word and three dots.
+   */
+  test('calls an unnamed setup by its layout', () => {
     const face = daily();
 
     const result = setupName(SETUP_RULES, face, 1);
+
+    expect(result).toBe('Stardate');
+  });
+
+  /**
+   * A plugin page's list and the placed toast name an unnamed setup in full. Two unnamed setups on one layout
+   * share the pill's short name, so the list would read Stardate twice and the wearer could not tell them apart.
+   */
+  test('names an unnamed setup in full for lists and toasts', () => {
+    const face = daily();
+
+    const result = fullSetupName(SETUP_RULES, face, 1);
 
     expect(result).toBe('Stardate, Classic');
   });
@@ -59,13 +74,13 @@ describe('the names', () => {
     expect(result).toBe('Bridge');
   });
 
-  /** The Name box shows what an unnamed setup goes by, its look's name, rather than a number the wearer never sees. */
-  test('shows an unnamed setup by its look in the Name box', () => {
+  /** The Name box shows what an unnamed setup goes by, its layout's name, rather than a number the wearer never sees. */
+  test('shows an unnamed setup by its layout in the Name box', () => {
     const { view } = viewOf(daily(), 1);
 
     const result = view.placeholder;
 
-    expect(result).toBe('Stardate, Classic');
+    expect(result).toBe('Stardate');
   });
 });
 

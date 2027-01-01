@@ -8,7 +8,7 @@
  */
 
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
-import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.ts';
+import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-order.ts';
 import { withoutRail } from './look/rail';
 import { SETUPS_SECTION } from '../../paf/plugins/settings/app/library/setups';
 

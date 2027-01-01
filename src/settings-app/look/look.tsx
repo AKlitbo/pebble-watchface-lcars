@@ -90,7 +90,7 @@ export const LookPage = memo(function Look({ open, openSetups }: Props) {
         <p class="look-help">Every layout comes in all three styles, and every theme works with each.</p>
       </Section>
 
-      <LayoutSection />
+      <LayoutSection badge={badge} />
 
       <Section id="look-theme" title="Frame Theme" status={badge}>
         {themeGroups(look.layout).map((group) => (

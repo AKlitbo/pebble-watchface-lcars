@@ -7,7 +7,7 @@
 
 import { deletePanel, duplicatePanel, savePanel, savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
-import { SETUP_NOUN, applySetupChange, isSetupChange, setupName } from '../../../paf/plugins/settings/app/library/setups';
+import { SETUP_NOUN, applySetupChange, fullSetupName, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { SetupChange, SetupRules } from '../../../paf/plugins/settings/app/library/setups';
 import { displayName } from '../../../pebble.appinfo.json';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
@@ -52,6 +52,7 @@ import { moveUnique, sanitize } from './panels';
 import { tryPlace } from './place';
 import { idOfNumber, layoutIds, numbered, offEverywhere, offRemembered, panelOfId, placedIn, shapeOfSize, withoutPlugins } from './plugins';
 import { presetFor } from './presets';
+import { standInFor } from './watch';
 
 /** What one change did: the new part, and the toast's line, if any. */
 export interface Applied {
@@ -65,6 +66,20 @@ export const STYLE_LAYOUTS: Record<Style, number[]> = {
   klingon: [LAYOUT_KLINGON_STARDATE, LAYOUT_KLINGON_TACTICAL, LAYOUT_KLINGON_ENGINEERING, LAYOUT_KLINGON_TRANSPORTER, LAYOUT_KLINGON_ORBIT],
   romulan: [LAYOUT_ROMULAN_STARDATE, LAYOUT_ROMULAN_TACTICAL, LAYOUT_ROMULAN_ENGINEERING, LAYOUT_ROMULAN_TRANSPORTER, LAYOUT_ROMULAN_ORBIT],
 };
+
+/** The name each style's layouts share, in the order STYLE_LAYOUTS lists them. */
+const LAYOUT_NAMES = ['Stardate', 'Tactical', 'Engineering', 'Transporter', 'Orbit'];
+
+/**
+ * A layout's name, the one it shares with its frame style's other versions, such as Engineering for the
+ * Klingon one.
+ *
+ * @param layout One of the LAYOUT_ numbers.
+ * @return The name.
+ */
+export function layoutName(layout: number): string {
+  return LAYOUT_NAMES[STYLE_LAYOUTS[styleOf(layout)].indexOf(layout)] || LAYOUT_NAMES[0];
+}
 
 /** The starters Replace With offers besides a copy, one for each frame style's Stardate. */
 export const STARTERS: { id: Style; name: string }[] = [
@@ -275,6 +290,10 @@ export function exportCode(look: Look): string {
  * look for each frame style, named for the layout and frame it starts from, such as Klingon Stardate, so the
  * button says it replaces the whole setup rather than picking a frame style. The open layout's presets sit on
  * the palette's Presets tab, since a preset changes only the panels.
+ *
+ * A setup with no name of its own goes by its layout's name, as the Layout card shows it, since the pill has
+ * room for about one word on a narrow phone. The Copy button gives the layout, its mirror, and its theme, so
+ * two setups on the same layout still read apart there.
  */
 export const SETUP_RULES: SetupRules<Look> = {
   ...SETUP_CODES,
@@ -282,7 +301,8 @@ export const SETUP_RULES: SetupRules<Look> = {
   starters: STARTERS.map((starter) => ({ id: starter.id, name: starter.name + ' Stardate' })),
   starterLook: (id) => (STARTERS.some((starter) => starter.id === id) ? starterLook(id as Style) : null),
   copyLook,
-  nameOf: (look) => nameFor(setupOf(look)),
+  nameOf: (look) => layoutName(look.layout),
+  fullNameOf: (look) => nameFor(setupOf(look)),
   readPasted: pastedLook,
   exportCode,
   leavesPanels: true,
@@ -355,7 +375,7 @@ function noteFor(face: LcarsFace, change: LookChange): string | undefined {
       const start = setup ? owners(setup.look.panels, gridOf(setup.look))[change.cell] : -1;
       const id = setup && start >= 0 ? setup.look.panels[start] : undefined;
       const plugin = id === undefined ? undefined : panelOfId(face.library, id);
-      const readout = id === undefined || plugin ? null : readoutOf(id);
+      const readout = id === undefined || plugin ? null : readoutOf(change.noHeartSensor ? standInFor(id) : id);
       const name = plugin ? plugin.name : readout ? readout.name : null;
 
       return name ? SETUP_NOTES.removed(name) : undefined;
@@ -618,7 +638,7 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
       const save = (part: LcarsFace) => applyPanel(part, { type: 'savePanel', panel: change.panel });
       const place = (saved: LcarsFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.cell);
 
-      return savePlace(face, save, place, placedLine(change.panel.name, setupName(SETUP_RULES, face, change.setup)));
+      return savePlace(face, save, place, placedLine(change.panel.name, fullSetupName(SETUP_RULES, face, change.setup)));
     }
 
     // the panel goes off every list while the library still holds its number, so its cells can be found

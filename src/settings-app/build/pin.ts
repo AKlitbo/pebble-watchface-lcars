@@ -1,7 +1,8 @@
 /**
  * The watch pin: whether the Build watch rides under the top bar while the page scrolls, and the size the
  * watch draws at either way. It works as Gridlock's does. The wearer pins the watch with the button on the
- * Watch section, it starts unpinned, and a wide screen never pins, since the watch sits beside the page there.
+ * Watch section, it starts unpinned, and only an upright phone pins. A wide screen keeps the watch beside the
+ * page, and a phone on its side scrolls the watch with the page.
  */
 
 import type { LcarsFace } from '../model/doc';
@@ -19,11 +20,11 @@ const ROUND_PINNED = 1.05;
  * Whether the watch rides pinned.
  *
  * @param pin Whether the wearer pinned it.
- * @param wide Whether the page is laid out wide.
- * @return True on a phone with the pin on.
+ * @param pinnable Whether the window lets the watch pin, from `usePinnable`.
+ * @return True on an upright phone with the pin on.
  */
-export function pinnedNow(pin: boolean, wide: boolean): boolean {
-  return pin && !wide;
+export function pinnedNow(pin: boolean, pinnable: boolean): boolean {
+  return pin && pinnable;
 }
 
 /**

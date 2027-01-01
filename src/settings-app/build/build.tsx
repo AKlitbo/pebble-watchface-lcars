@@ -21,6 +21,7 @@ import type { LcarsChange, LcarsFace } from '../model/doc';
 import type { Shape } from '../model/geometry';
 import type { Look } from '../model/look';
 import { drawsMirrored } from '../model/look';
+import { hasHeartSensor } from '../model/watch';
 import { readoutOf } from './catalogue';
 import { cellAt, cellBoxes, screenOf } from './cells';
 import type { Box, Screen } from './cells';
@@ -145,11 +146,13 @@ export function BuildProvider({ open, children }: Props) {
       return false;
     }
 
+    // a heart rate cell on a watch with no sensor shows its stand-in, so the toast names the stand-in
+    const named = next.type === 'clear' && !hasHeartSensor(platform) ? { ...next, noHeartSensor: true } : next;
     // a plugin panel can be turned away for more than room, such as a copy already on the setup, and says so
-    const outcome = applyChange(face, next);
+    const outcome = applyChange(face, named);
 
     if (outcome.face !== face) {
-      change(next);
+      change(named);
       return true;
     }
 

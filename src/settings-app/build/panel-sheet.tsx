@@ -43,7 +43,7 @@ export function PanelSheet() {
 
   return (
     <Sheet
-      title={plugin ? plugin.name : (readout as NonNullable<typeof readout>).name}
+      title={plugin ? plugin.name : swapped ? swapped.name : (readout as NonNullable<typeof readout>).name}
       light
       onClose={build.closeSheet}
       foot={
@@ -69,6 +69,7 @@ export function PanelSheet() {
             type="button"
             class="lb-sheet-button is-danger"
             data-part="button"
+            data-tone="danger"
             aria-label="Remove from This Setup"
             onClick={() => {
               build.closeSheet();

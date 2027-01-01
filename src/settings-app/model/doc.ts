@@ -85,8 +85,11 @@ export type LcarsChange =
   | { type: 'place'; setup: number; id: number; cell: number }
   /** Drags the panel starting at one cell onto another. */
   | { type: 'swap'; setup: number; from: number; to: number }
-  /** Empties the panel starting at a cell. */
-  | { type: 'clear'; setup: number; cell: number }
+  /**
+   * Empties the panel starting at a cell. A watch with no heart rate sensor sets noHeartSensor, so the toast
+   * names the stand-in its cell shows rather than the heart rate panel the setup keeps.
+   */
+  | { type: 'clear'; setup: number; cell: number; noHeartSensor?: boolean }
   | { type: 'preset'; setup: number; preset: string }
   | { type: 'clearAll'; setup: number }
   /** Puts a plugin panel or a complication on a cell, making the complication's variation at the size when there is none. */

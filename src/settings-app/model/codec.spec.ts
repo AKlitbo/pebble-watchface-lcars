@@ -116,8 +116,8 @@ describe('panelCountFor', () => {
 
 describe('nameFor', () => {
   /**
-   * A setup with no name of its own shows its layout, its mirror, and its theme, by the name the theme
-   * picker gives that theme beside a Klingon layout, or the row and the picker would disagree.
+   * The Copy button names a setup with no name of its own by its layout, its mirror, and its theme, by the
+   * name the theme picker gives that theme beside a Klingon layout, or the button and the picker would disagree.
    */
   test('names a Klingon setup with the theme name the picker uses beside it', () => {
     const result = nameFor(decodeSetup(KLINGON_TACTICAL_MIRRORED)!);

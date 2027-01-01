@@ -74,11 +74,23 @@
     inset: 0;
   }
 
-  // an open slot covers whatever the frame's shot shows in the cell, with a plus where a panel can go
+  // a placed panel is drawn over the open slots, whose buttons can run a little under it
+  &.is-panel {
+    z-index: 1;
+  }
+
+  // an open slot's button is grown for a finger, so it is clear and its plus draws the slot itself
   &.is-open {
-    background: #000;
-    box-shadow: inset 0 0 0 1px $accent;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+
+      > .lb-plus {
+        outline: 2px solid $accent;
+        outline-offset: 1px;
+      }
+    }
   }
 
   &.is-lifted {
@@ -110,12 +122,16 @@
   }
 }
 
+// the open slot as the watch has it, covering whatever the frame's shot shows in the cell, with a plus
+// where a panel can go. it rises over the next slot's grown button, so a tap inside it opens this slot
 .lb-plus {
+  position: absolute;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
+  background: #000;
+  box-shadow: inset 0 0 0 1px $accent;
   color: $accent;
   font-size: $text-large;
   font-weight: 700;
@@ -123,6 +139,7 @@
 
 .lb-landing {
   position: absolute;
+  z-index: 2;
   box-shadow: inset 0 0 0 2px $accent;
   background: color-mix(in srgb, $accent 25%, transparent);
   pointer-events: none;
@@ -289,9 +306,11 @@
   }
 }
 
-// Clear All rides at the end of the Add Panels bar, drawn shorter than the bar's row so the header keeps
-// the bar's height. a clear strip over and under it keeps the target a full 44 px
-.lb-clear-all {
+// a button at the end of a heading bar, such as Clear All and the pin, drawn shorter than the bar's row so the
+// header keeps the bar's height. a clear strip a target tall, centred on it, keeps the target a full 44 px.
+// the strip is sized rather than inset, since an inset counts from inside the border and comes up short by
+// its width
+@mixin head-button {
   @include secondary-button;
   @include focus-ring;
 
@@ -306,24 +325,26 @@
   &::after {
     content: '';
     position: absolute;
-    inset: -6px 0;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: $target;
+    translate: 0 -50%;
   }
+}
+
+// Clear All rides at the end of the Add Panels bar
+.lb-clear-all {
+  @include head-button;
 }
 
 // the pin rides at the end of the Watch bar, drawn as Clear All is, and fills in Chrome Yellow while pinned
 .lb-pin {
-  @include secondary-button;
-  @include focus-ring;
+  @include head-button;
 
   display: flex;
   align-items: center;
   gap: $space-1;
-  min-height: 0;
-  height: $target;
-  // a full target tall, it takes only the heading bar's 18 px of the row, so the bar still meets the elbow's arm
-  margin: -13px 0 -13px 3px;
-  padding: 0 14px;
-  font-size: 15px;
 
   svg {
     width: 18px;

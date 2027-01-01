@@ -14,8 +14,7 @@ import { PickSheet } from '../../paf/plugins/settings/app/plugins/pick-sheet/pic
 import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
 import { SettingsPage } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
-import type { ShellAction } from '../../paf/plugins/settings/app/store/shell';
-import { useWide } from '../../paf/plugins/settings/app/wide';
+import { usePinnable } from '../../paf/plugins/settings/app/wide';
 import { backupApp } from '../../paf/plugins/settings/app/backup/backup';
 import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
 import { SETUPS_SHEET } from '../../paf/plugins/settings/app/library/setups';
@@ -48,14 +47,6 @@ const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShare
 /** What a save that left the setups out says, around its reason. */
 const REFUSED = { lead: 'Setups not saved.', tail: 'The watch keeps its last saved setups until then.' };
 
-/**
- * What a tap on a tab does, the plugin pages' tap, which closes the plugin editor first. It types the editor's
- * spot loosely, so its actions are read as LCARS's.
- */
-function tabActions(state: LcarsState, to: string | null): (ShellAction<unknown, unknown> | LcarsAction)[] {
-  return pluginTabActions(state, to) as (ShellAction<unknown, unknown> | LcarsAction)[];
-}
-
 /** The app a backup belongs to. */
 const BACKUP_APP = backupApp(NAME, UUID);
 
@@ -72,7 +63,7 @@ export function App() {
   const leave = useRef<LeaveCheck | null>(null);
   const notes = useMemo(() => pluginNotes(store.page.sections), [store.page]);
   const dispatch = useRef(store.dispatch);
-  const wide = useWide();
+  const pinnable = usePinnable();
   const ports = useMemo(() => lcarsPorts(store.platform), [store.platform]);
 
   dispatch.current = store.dispatch;
@@ -94,14 +85,14 @@ export function App() {
           refused={REFUSED}
           resting={state.editing !== null}
           undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
-          watch={{ view: <WatchSection />, pinned: pinnedNow(store.doc.face.pin, wide), card }}
+          watch={{ view: <WatchSection />, pinned: pinnedNow(store.doc.face.pin, pinnable), card }}
           home={<BuildHome />}
           opensOn={OPENS_ON}
           tabs={withPluginsBadge(TABS, waitingPicks(ports, store.doc.face, state.open, store.catalogue).length)}
           pages={pages}
           cover={pluginEditorCover(state, store.doc.face.library, leave)}
           leave={leave}
-          tabActions={tabActions}
+          tabActions={pluginTabActions}
           sheets={SHEETS}
           layer={<PanelSheet />}
           overlay={<Ghost />}

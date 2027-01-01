@@ -8,16 +8,13 @@
  * from a square watch keeps its pick, lights no card, and the line says what this watch draws for it.
  */
 
-import { STYLE_LAYOUTS, styleOf } from '../model/apply';
+import { STYLE_LAYOUTS, layoutName, styleOf } from '../model/apply';
 import type { LcarsChange } from '../model/doc';
 import { LAYOUT_KLINGON_ORBIT, LAYOUT_ORBIT, LAYOUT_ROMULAN_ORBIT } from '../model/geometry';
 import type { Look } from '../model/look';
 import { hasCore, hasGauges, mirrorFamilyOf } from '../model/look';
 import { isRound } from '../model/watch';
 import { GAUGE_OPTIONS } from './readouts';
-
-/** The name each style's layouts share, in the order STYLE_LAYOUTS lists them. */
-const LAYOUT_NAMES = ['Stardate', 'Tactical', 'Engineering', 'Transporter', 'Orbit'];
 
 /** One layout card. */
 export interface LayoutCard {
@@ -41,17 +38,6 @@ export const ORBIT_AWAY = 'Orbit is only on the Pebble Round 2. This watch shows
  */
 export function isOrbit(layout: number): boolean {
   return layout === LAYOUT_ORBIT || layout === LAYOUT_KLINGON_ORBIT || layout === LAYOUT_ROMULAN_ORBIT;
-}
-
-/**
- * A layout's name, the one it shares with its frame style's other versions, such as Engineering for the
- * Klingon one.
- *
- * @param layout One of the LAYOUT_ numbers.
- * @return The name.
- */
-export function layoutName(layout: number): string {
-  return LAYOUT_NAMES[STYLE_LAYOUTS[styleOf(layout)].indexOf(layout)] || LAYOUT_NAMES[0];
 }
 
 /**

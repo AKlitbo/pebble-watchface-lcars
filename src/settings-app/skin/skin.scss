@@ -315,11 +315,12 @@
 
   // the open setup's name over its jobs, with a Rajah caret. the pill keeps one height whatever the name, as
   // Gridlock's does. the name takes what room Undo, Redo, and the save state leave, and a long one is cut
-  // short on its one line
+  // short on its one line. the padding and gap are kept tight so a layout's name, which an unnamed setup goes
+  // by, fits whole on a 360 px phone, Engineering and Transporter included
   [data-part='library-pill'] {
-    gap: 8px;
+    gap: 6px;
     height: 52px;
-    padding: 4px 12px 4px 16px;
+    padding: 4px 12px;
     border: 2px solid #34344a;
     border-radius: 26px;
     background: var(--sa-panel);
@@ -786,7 +787,9 @@
     letter-spacing: 0.5px;
   }
 
-  // a group of Replace With starters is headed in Chrome Yellow capitals, with its help under it
+  // the titles over a sheet's parts, such as the Setups sheet's Name, Use For, and Replace With, and a group of
+  // Replace With starters are headed in Chrome Yellow capitals, as the sheet's rows are named in capitals
+  [data-part='set-in-title'],
   [data-part='starter-heading'] {
     color: var(--sa-accent);
     font-family: var(--sa-font-display);

@@ -116,6 +116,18 @@ describe('the panels', () => {
     expect(result.note).toBe('Removed Sensors Block');
   });
 
+  /**
+   * The round watch has no heart rate sensor and shows Humidity in the default Heart Rate cell, so a toast
+   * saying Removed Heart Rate names a panel the wearer never saw there.
+   */
+  test('names the stand-in a watch with no heart rate sensor shows', () => {
+    const face = fresh();
+
+    const result = applyChange(face, { type: 'clear', setup: 0, cell: SLOT_RT, noHeartSensor: true });
+
+    expect(result.note).toBe('Removed Humidity');
+  });
+
   /** A preset of another family's size would put panels in cells the layout does not have, so the family's own is used. */
   test('puts on the open layout\'s own preset', () => {
     const face = applyChange(fresh(), { type: 'layout', setup: 0, layout: LAYOUT_TRANSPORTER }).face;

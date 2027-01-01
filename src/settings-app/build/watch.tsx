@@ -4,12 +4,15 @@
  * since it draws a panel at the watch's own size.
  */
 
+import type { RefObject } from 'preact';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
 import { warningPieces } from '../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 import { useIndexed } from '../../../paf/plugins/settings/app/pictures/indexed';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
-import { useWide } from '../../../paf/plugins/settings/app/wide';
+import { usePinnable } from '../../../paf/plugins/settings/app/wide';
+import { spotTarget } from '../../../paf/plugins/settings/app/target';
 import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
 import { followLink, linkName } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
@@ -52,6 +55,52 @@ function placed(box: Box, screen: Screen) {
     top: (box.y / screen.height) * 100 + '%',
     width: (box.w / screen.width) * 100 + '%',
     height: (box.h / screen.height) * 100 + '%',
+  };
+}
+
+/**
+ * The scale the watch is drawn at, its width on the page over its own, read again whenever the card
+ * resizes. Until the screen is on the page it reads as drawn at its full width.
+ */
+function useDrawnScale(watch: RefObject<HTMLDivElement>, screen: Screen, width: number, drawn: boolean): number {
+  const [scale, setScale] = useState(width / screen.width);
+
+  useLayoutEffect(() => {
+    const node = watch.current;
+
+    if (!node) {
+      return undefined;
+    }
+
+    const measure = () => setScale(node.getBoundingClientRect().width / screen.width);
+
+    measure();
+
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(measure);
+
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, [watch, screen.width, drawn]);
+
+  return scale;
+}
+
+/**
+ * An open slot's button, grown to the 44 px a finger needs around the slot's drawn box. A round or pinned
+ * watch draws a 1x1 slot 34 to 39 px tall, so the button runs a little under its neighbours there, and the
+ * placed panels are drawn over it.
+ */
+function openTarget(box: Box, scale: number) {
+  const hit = spotTarget({ left: box.x, top: box.y, width: box.w, height: box.h }, scale);
+
+  return {
+    hit: { left: hit.left + 'px', top: hit.top + 'px', width: hit.width + 'px', height: hit.height + 'px' },
+    drawn: { left: box.x * scale - hit.left + 'px', top: box.y * scale - hit.top + 'px', width: box.w * scale + 'px', height: box.h * scale + 'px' },
   };
 }
 
@@ -177,12 +226,12 @@ export function LookPicture({ look }: { look: Look }) {
  * @return The section.
  */
 export function WatchSection() {
-  const wide = useWide();
+  const pinnable = usePinnable();
 
-  // wide, the watch is always in view beside the page, so the pin is not drawn. the saved pin is left as it is
-  // for the phone
+  // wide, the watch is always in view beside the page, and on a phone on its side it scrolls with the page
+  // so the pin is only drawn on an upright phone. the saved pin is left as it is for when it can pin again
   return (
-    <Section id="watch" title="Watch" action={wide ? undefined : <WatchPin />}>
+    <Section id="watch" title="Watch" action={pinnable ? <WatchPin /> : undefined}>
       <BuildWatch />
       <Warnings />
     </Section>
@@ -229,10 +278,10 @@ export function BuildWatch() {
   const { settings, doc, dispatch } = useShell<LcarsFace, LcarsChange, unknown, ShellAction<LcarsFace, LcarsChange>>();
   const mesh = meshShows(settings);
   const { look, screen, boxes, drag } = build;
-  const wide = useWide();
-  const pinned = pinnedNow(doc.face.pin, wide);
+  const pinned = pinnedNow(doc.face.pin, usePinnable());
   // the card's width brings the watch down further on a narrow phone
   const width = watchWidth(screen, pinned);
+  const scale = useDrawnScale(build.watch, screen, width, look !== null);
 
   if (!look) {
     return (
@@ -277,6 +326,7 @@ export function BuildWatch() {
           const name = plugin ? plugin.name : readout ? readout.name : null;
           const cover = name ? coverOf(look, boxes, id, cell) : box;
           const source: DragSource = { kind: 'cell', cell };
+          const open = name ? null : openTarget(box, scale);
           const kind =
             (name ? ' is-panel' : ' is-open') +
             (name && build.landed === cell ? ' is-landed' : '') +
@@ -288,7 +338,7 @@ export function BuildWatch() {
               type="button"
               class={'lb-cell' + kind}
               data-cell={cell}
-              style={placed(cover, screen)}
+              style={open ? open.hit : placed(cover, screen)}
               aria-label={cellName(name)}
               onPointerDown={(event) => name && build.start(source, event as unknown as PointerEvent)}
               onClick={(event) => build.activate(source, event as unknown as MouseEvent)}
@@ -296,7 +346,7 @@ export function BuildWatch() {
               {name ? (
                 <PanelPicture id={id} look={look} place={{ box: cover, mesh, cell }} />
               ) : (
-                <span class="lb-plus" aria-hidden="true">
+                <span class="lb-plus" style={open ? open.drawn : undefined} aria-hidden="true">
                   +
                 </span>
               )}

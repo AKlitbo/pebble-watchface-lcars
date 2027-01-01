@@ -12,12 +12,18 @@ import { Layer } from './layer.tsx';
 import { isRound } from '../model/watch';
 import { MASK_PICTURES } from './pictures';
 
+interface Props {
+  /** The badge naming the setup the section edits, the same one the Look page's other cards wear. */
+  badge: string;
+}
+
 /**
  * The Layout section, or nothing for an empty setup.
  *
+ * @param props The badge naming the open setup.
  * @return The section.
  */
-export function LayoutSection() {
+export function LayoutSection({ badge }: Props) {
   const build = useBuild();
   const { look, open, platform } = build;
 
@@ -32,7 +38,7 @@ export function LayoutSection() {
     build.change(rowChange(open, row, value));
 
   return (
-    <Section id="layout" title="Layout">
+    <Section id="layout" title="Layout" status={badge}>
       <div class={'lb-cards' + (round ? ' is-round' : '')} role="group" aria-label="Layout">
         {cardsFor(look, platform).map((card) => (
           <button

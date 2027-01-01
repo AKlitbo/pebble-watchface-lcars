@@ -20,7 +20,7 @@ import { presetFor } from '../model/presets';
 import { hasHeartSensor, needsHeartSensor } from '../model/watch';
 import { READOUTS } from './catalogue';
 import type { Readout } from './catalogue';
-import { layoutName } from './layouts';
+import { layoutName } from '../model/apply';
 
 /** A tab over the palette: one for each shape, then Presets. */
 export type Tab = Shape | 'presets';
