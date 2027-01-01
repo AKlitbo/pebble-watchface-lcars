@@ -22,7 +22,7 @@ import { SETUP_NOTES } from '../model/apply';
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import { ID_EMPTY, cellsFor, gridFor, owners, panelsOf } from '../model/geometry';
 import type { Look } from '../model/look';
-import { layoutIds, panelOfId, placedIn, shapeOfSize } from '../model/plugins';
+import { PANELS, shapeOfSize } from '../model/plugins';
 import { SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
 import { PluginPicture, SHAPE_BOX } from './plugin-picture';
 import { spotOver, spotOverId } from './spots';
@@ -88,13 +88,13 @@ export function pickList(input: PickInput, layout: number, at: PickAt): PickList
   // a swap frees what the old panel alone held, a reading or a watch number, so the budget is the one the setup
   // has with it gone
   const freed = swapping ? { ...face, setups: face.setups.map((each, index) => (index === layout && each ? { ...each, look } : each)) } : face;
-  const oldPanel = swapping ? panelOfId(face.library, old) : undefined;
-  const placed = placedIn(face.library, look.panels);
+  const oldPanel = swapping ? PANELS.panelOf(face.library, old) : undefined;
+  const placed = PANELS.placedIn(face.library, look.panels);
   const onLook = onThisLook({ noun: SETUP_NOUN });
   const rows = panelPickRows<{ cell: number }, ComponentChild>({
     library: face.library,
     catalogue,
-    budget: budgetOf(face.library, layoutIds(freed), swapping ? input.readingsOf(freed) : written.readings),
+    budget: budgetOf(face.library, PANELS.layoutIds(freed), swapping ? input.readingsOf(freed) : written.readings),
     sizes: ORDER,
     spotFor: (size) => {
       const cell = spotOver(look, size, at.cell);

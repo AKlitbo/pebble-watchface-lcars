@@ -5,13 +5,14 @@
  * watch number, and READINGS_PANELS holds one record for each number. The watch draws whatever record the
  * number picks, so every rule here is about the page and the watch agreeing on which panel a cell is: a
  * place, a swap, and a clear in apply, the code a save writes, a code that leaves or enters the phone, a
- * 2.1.1 save with no library, and a delete from the library.
+ * 2.1.1 save with no library, a library rebuilt from what the watch kept, and a delete from the library.
  */
 
 import { describe, expect, test } from 'vitest';
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { PANEL_FIELDS } from '../../../paf/ts/readings/plugin-panels';
 import { readReadingsPanels } from '../../../paf/ts/pkjs/wire';
+import { LIBRARY_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import { exportCode } from './apply';
 import { hubPanel, loadExport } from '../testing/fixtures';
 import { applyChange } from './apply';
@@ -20,7 +21,7 @@ import type { LcarsChange, LcarsFace } from './doc';
 import { ID_EMPTY, ID_HEART, ID_STEPS, LAYOUT_TACTICAL, SLOT_LB, SLOT_LT, SLOT_RT } from './geometry';
 import type { Shape } from './geometry';
 import { lcarsModel } from './model';
-import { SHAPE_ROOM, SHAPE_SIZES, layoutIds } from './plugins';
+import { PANELS, SHAPE_ROOM, SHAPE_SIZES } from './plugins';
 import { codeOf } from './look';
 
 const MODEL = lcarsModel();
@@ -180,7 +181,7 @@ describe('the save', () => {
 
     const result = MODEL.read(written(face), { sections: [], pluginKinds: {} } as never, 'emery', null).face;
 
-    expect({ cells: cellsOf(result, 0), ids: layoutIds(result)[0] }).toEqual({ cells: cellsOf(face, 0), ids: ['p2', 'p1'] });
+    expect({ cells: cellsOf(result, 0), ids: PANELS.layoutIds(result)[0] }).toEqual({ cells: cellsOf(face, 0), ids: ['p2', 'p1'] });
   });
 });
 
@@ -209,7 +210,7 @@ describe('reading the saved settings', () => {
   test('reads a 2.1.1 save with an empty library', () => {
     const result = MODEL.read(loadExport('synthetic-tactical-roles'), { sections: [], pluginKinds: {} } as never, 'emery', null).face;
 
-    expect({ library: result.library, ids: layoutIds(result).flat() }).toEqual({ library: [], ids: [] });
+    expect({ library: result.library, ids: PANELS.layoutIds(result).flat() }).toEqual({ library: [], ids: [] });
   });
 
   /** A number no library panel holds has no record on the watch, so the page shows the cell empty as the watch does. */
@@ -219,6 +220,19 @@ describe('reading the saved settings', () => {
     const result = cellsOf(MODEL.read(values, { sections: [], pluginKinds: {} } as never, 'emery', null).face, 0)[SLOT_RT];
 
     expect(result).toBe(ID_EMPTY);
+  });
+});
+
+describe('a library rebuilt from what the watch kept', () => {
+  /** A panel from before the controls went would keep a custom header and colours the watch never draws and the editor cannot reach. */
+  test('brings each panel back at the header, border, and colours a new one starts with', () => {
+    const own = { ...panel('p1'), header: 'own' as const, ownText: 'DEN', border: false, colours: { accent: '#00AA55', value: '#FF0000', icon: 'theme', sub: 'theme', background: '#000055' } };
+    const face = after(withLibrary(own), { type: 'placePanel', setup: 0, tile: { kind: 'plugin', panel: 'p1' }, cell: SLOT_RT });
+    const values = { ...written(face), [LIBRARY_KEY]: '' };
+
+    const result = MODEL.read(values, { sections: [], pluginKinds: {} } as never, 'emery', null).face.library.map((each) => ({ header: each.header, ownText: each.ownText, border: each.border, colours: each.colours }));
+
+    expect(result).toEqual([{ header: 'name', ownText: '', border: true, colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } }]);
   });
 });
 
@@ -240,7 +254,7 @@ describe('saving into the library', () => {
 
     const result = after(face, { type: 'savePanel', panel: { ...panel('p1'), name: 'Den' } });
 
-    expect({ name: result.library[0].name, cell: cellsOf(result, 0)[SLOT_RT], ids: layoutIds(result)[0] }).toEqual({ name: 'Den', cell: 108, ids: ['p1'] });
+    expect({ name: result.library[0].name, cell: cellsOf(result, 0)[SLOT_RT], ids: PANELS.layoutIds(result)[0] }).toEqual({ name: 'Den', cell: 108, ids: ['p1'] });
   });
 
   /** A setup that left a family takes its cells back on moving there, so a resized panel left there would come back at its old shape. */
@@ -259,7 +273,7 @@ describe('saving into the library', () => {
 
     const result = after(face, { type: 'library', library: [...face.library, { ...panel('p2'), number: 1 }], note: 'Took 1 panel.' });
 
-    expect({ cell: layoutIds(result)[0], number: result.library[1].number }).toEqual({ cell: ['p1'], number: undefined });
+    expect({ cell: PANELS.layoutIds(result)[0], number: result.library[1].number }).toEqual({ cell: ['p1'], number: undefined });
   });
 
   /** A panel a new library leaves out would leave its number on the cells, to be drawn as the next panel numbered so. */

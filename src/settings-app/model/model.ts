@@ -9,7 +9,8 @@ import { PIN_KEY } from './doc';
 import type { LcarsChange, LcarsFace } from './doc';
 import type { FaceModel } from '../../../paf/plugins/settings/app/types';
 import { SETUP_TAKES_AWAY } from '../../../paf/plugins/settings/app/library/setups';
-import { PANEL_KEYS, readHandout, readPanels, writePanels } from './panel-stores';
+import { PANEL_KEYS, readHandout } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
+import { PANELS } from './plugins';
 import { writeFace } from './write';
 
 /** Every key LCARS's model writes itself, so none is drawn as a row of the Settings page. */
@@ -60,12 +61,12 @@ export function lcarsModel(): FaceModel<LcarsFace, LcarsChange> {
   return {
     read(values, _page, _platform, catalogue) {
       const converted = convert(values);
-      const face = readPanels(converted.face, values, catalogue);
+      const face = PANELS.readPanels(converted.face, values, catalogue);
 
       return { face, toast: converted.replaced >= 0 ? { text: replacedLine(converted.replaced), undo: false } : null, handout: readHandout(face, values) };
     },
     write(face, _settings, handout) {
-      const panels = writePanels(face, handout);
+      const panels = PANELS.writePanels(face, handout);
       const values = panels.refused ? null : writeFace(panels.face);
 
       if (panels.refused) {

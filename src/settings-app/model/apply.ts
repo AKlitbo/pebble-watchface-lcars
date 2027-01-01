@@ -50,7 +50,7 @@ import type { Look } from './look';
 import { FAMILY_LAYOUT, SETUP_CODES, codeOf, copyLook, familyOf, hasCore, hasGauges, lookOf, mirrorFamilyOf, setupOf } from './look';
 import { moveUnique, sanitize } from './panels';
 import { tryPlace } from './place';
-import { idOfNumber, layoutIds, numbered, offEverywhere, offRemembered, panelOfId, placedIn, shapeOfSize, withoutPlugins } from './plugins';
+import { PANELS, idOfNumber, shapeOfSize } from './plugins';
 import { presetFor } from './presets';
 import { standInFor } from './watch';
 
@@ -266,7 +266,7 @@ function pastedLook(code: string): Look | null {
 
   const imported = lookOf(decoded);
 
-  imported.panels = sanitize(withoutPlugins(imported.panels), gridOf(imported));
+  imported.panels = sanitize(PANELS.withoutPlugins(imported.panels), gridOf(imported));
   imported.gaugeLeft = isPluginId(imported.gaugeLeft) ? DEFAULT_GAUGE_LEFT : imported.gaugeLeft;
   imported.gaugeRight = isPluginId(imported.gaugeRight) ? DEFAULT_GAUGE_RIGHT : imported.gaugeRight;
   imported.core = isPluginId(imported.core) ? DEFAULT_CORE : imported.core;
@@ -282,7 +282,7 @@ function pastedLook(code: string): Look | null {
  * @return The setup code.
  */
 export function exportCode(look: Look): string {
-  return codeOf({ ...copyLook(look), panels: withoutPlugins(look.panels) });
+  return codeOf({ ...copyLook(look), panels: PANELS.withoutPlugins(look.panels) });
 }
 
 /**
@@ -374,7 +374,7 @@ function noteFor(face: LcarsFace, change: LookChange): string | undefined {
       // a cell a bigger panel covers names the panel starting above or beside it
       const start = setup ? owners(setup.look.panels, gridOf(setup.look))[change.cell] : -1;
       const id = setup && start >= 0 ? setup.look.panels[start] : undefined;
-      const plugin = id === undefined ? undefined : panelOfId(face.library, id);
+      const plugin = id === undefined ? undefined : PANELS.panelOf(face.library, id);
       const readout = id === undefined || plugin ? null : readoutOf(change.noHeartSensor ? standInFor(id) : id);
       const name = plugin ? plugin.name : readout ? readout.name : null;
 
@@ -481,7 +481,7 @@ export function alreadyOn(face: LcarsFace, index: number, what: number | PanelTi
     return what !== ID_EMPTY && !isPluginId(what) && setup.look.panels.indexOf(what) >= 0;
   }
 
-  return secondCopy(face.library, placedIn(face.library, setup.look.panels), what) !== null;
+  return secondCopy(face.library, PANELS.placedIn(face.library, setup.look.panels), what) !== null;
 }
 
 /**
@@ -507,7 +507,7 @@ function placeTile(face: LcarsFace, index: number, tile: PanelTile, cell: number
     return { face, note: made.note };
   }
 
-  const held = numbered({ ...face, library: made.library }, made.panel);
+  const held = PANELS.numbered({ ...face, library: made.library }, made.panel);
 
   if (!held) {
     return { face, note: NUMBERS_FULL };
@@ -607,11 +607,11 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
       const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
       const panel = face.library.find((each) => each.id === change.panel);
 
-      if (!setup || !panel || !setup.look.panels.some((id) => panelOfId(face.library, id) === panel)) {
+      if (!setup || !panel || !setup.look.panels.some((id) => PANELS.panelOf(face.library, id) === panel)) {
         return { face };
       }
 
-      const panels = setup.look.panels.map((id) => (panelOfId(face.library, id) === panel ? ID_EMPTY : id));
+      const panels = setup.look.panels.map((id) => (PANELS.panelOf(face.library, id) === panel ? ID_EMPTY : id));
 
       return { face: withLook(face, change.setup, Object.assign(copyLook(setup.look), { panels })), note: SETUP_NOTES.removed(panel.name) };
     }
@@ -623,13 +623,13 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
     case 'savePanel': {
       const panel = withPageNumber(face.library, change.panel);
       const before = face.library.find((each) => each.id === panel.id);
-      const saved = savePanel(face.library, layoutIds(face), panel, sizeNote);
+      const saved = savePanel(face.library, PANELS.layoutIds(face), panel, sizeNote);
 
       if (!saved.library) {
         return { face, note: saved.note };
       }
 
-      const resized = before && before.size !== panel.size ? offRemembered(face, panel.id as string) : face;
+      const resized = before && before.size !== panel.size ? PANELS.offRemembered(face, panel.id as string) : face;
 
       return { face: { ...resized, library: saved.library } };
     }
@@ -649,7 +649,7 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
         return { face };
       }
 
-      return { face: { ...offEverywhere(face, change.id), library: deleted.library as LibraryPanel[] }, note: deleted.note };
+      return { face: { ...PANELS.offEverywhere(face, change.id), library: deleted.library as LibraryPanel[] }, note: deleted.note };
     }
 
     case 'duplicatePanel': {
@@ -661,7 +661,7 @@ function applyPanel(face: LcarsFace, change: PanelChange): Applied {
     // a panel the new library leaves out comes off every list first, while its number still finds its cells
     case 'library': {
       const gone = face.library.filter((panel) => panel.id && !change.library.some((each) => each.id === panel.id));
-      const off = gone.reduce((part, panel) => offEverywhere(part, panel.id as string), face);
+      const off = gone.reduce((part, panel) => PANELS.offEverywhere(part, panel.id as string), face);
 
       return { face: { ...off, library: keptNumbers(face.library, change.library) }, note: change.note };
     }

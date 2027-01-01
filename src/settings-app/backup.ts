@@ -16,14 +16,11 @@ import { PANELS_NOT_A_BACKUP, backupHas, libraryError } from '../../paf/plugins/
 import { PANELS_FORMAT } from '../../paf/ts/readings/plugin-panels';
 import { writeDoc } from '../../paf/plugins/settings/app/store/doc';
 import { readSettings } from '../../paf/plugins/settings/app/store/values';
-import { withoutStamps } from '../../paf/plugins/settings/app/plugins/plugin-view';
-import type { LibraryPanel } from '../../paf/plugins/settings/app/plugins/plugin-view';
-import type { SettingValue } from '../../paf/plugins/settings/app/store/values';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
 import type { LcarsChange, LcarsFace } from './model/doc';
 import { PIN_KEY } from './model/doc';
 import { MODEL_KEYS } from './model/model';
-import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from './model/panel-stores';
+import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from '../../paf/plugins/settings/app/plugins/numbered-panels';
 import { FACE_SECTIONS } from './sections';
 import { SETUPS_SECTION, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
 
@@ -38,17 +35,6 @@ export const SETUPS_GROUP = 'setups';
  * which the save works out again from the setups and the library, and the pin, which belongs to this phone.
  */
 export const LOCAL_KEYS = [PANELS_KEY, KEPT_KEY, PIN_KEY];
-
-/** The library's text with each complication's pick stamp taken off, since a pick belongs to the phone it was made on. */
-function libraryWithoutStamps(value: SettingValue): SettingValue {
-  try {
-    const parsed = JSON.parse(String(value));
-
-    return parsed && typeof parsed === 'object' && Array.isArray(parsed.panels) ? JSON.stringify({ ...parsed, panels: withoutStamps(parsed.panels as LibraryPanel[]) }) : value;
-  } catch (error) {
-    return value;
-  }
-}
 
 /** The Setups group's line: what it replaces, and how many setups and plugin panels the backup holds. */
 export function setupsLine(read: LcarsFace): string {
@@ -82,7 +68,6 @@ export function lcarsBackup(model: FaceModel<LcarsFace, LcarsChange>, name: stri
       },
     ],
     local: LOCAL_KEYS,
-    exportValue: (key, value) => (key === LIBRARY_KEY ? libraryWithoutStamps(value) : value),
     holds: 'every setup and setting',
     waits: 'Export waits until your setups can save.',
     otherFormat: { format: PANELS_FORMAT, words: PANELS_NOT_A_BACKUP },

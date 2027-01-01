@@ -12,7 +12,7 @@ import type { PluginPageAction } from '../../../paf/plugins/settings/app/plugins
 import { complicationIs } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PickAt } from '../face';
 import { shapeOf } from '../model/geometry';
-import { panelOfId } from '../model/plugins';
+import { PANELS } from '../model/plugins';
 import { hasHeartSensor, needsHeartSensor } from '../model/watch';
 import { useBuild } from './build.tsx';
 import { readoutOf } from './catalogue';
@@ -29,7 +29,7 @@ export function PanelSheet() {
   const { look, sheet, open } = build;
   const shell = useShell<unknown, unknown, unknown, PluginPageAction<number, PickAt>>();
   const id = look && sheet >= 0 ? look.panels[sheet] : undefined;
-  const plugin = id === undefined ? undefined : panelOfId(build.face.library, id);
+  const plugin = id === undefined ? undefined : PANELS.panelOf(build.face.library, id);
   const readout = id === undefined || plugin ? null : readoutOf(id);
 
   if (!look || id === undefined || (!readout && !plugin)) {

@@ -11,8 +11,7 @@
 import type { ComponentChildren } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
-import type { ShellStore } from '../../../paf/plugins/settings/app/context.tsx';
-import { PluginsProvider } from '../../../paf/plugins/settings/app/plugins/ports';
+import { PluginsProvider, pluginStoreOf } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { PluginPorts, PluginStore } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { PanelDef, PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import type { LcarsAction, LcarsState, PickAt } from '../face';
@@ -21,7 +20,7 @@ import { KEEPS_SIZE, SETUP_RULES, firstOpenCell, noRoomText } from '../model/app
 import type { LcarsChange, LcarsFace } from '../model/doc';
 import { LAYOUT_STARDATE, shapeOf } from '../model/geometry';
 import type { Family, Look } from '../model/look';
-import { LCARS_CONTROLS, SHAPE_SIZES, layoutIds, placedIn, shapeId, shapeOfSize, sparedFamilies } from '../model/plugins';
+import { LCARS_CONTROLS, PANELS, SHAPE_SIZES, shapeId, shapeOfSize, sparedFamilies } from '../model/plugins';
 import { SETUP_NOUN, fullSetupName } from '../../../paf/plugins/settings/app/library/setups';
 import { themeBox } from './panel-colours';
 import { pickChange, pickList, pickPicture } from './pick-list';
@@ -56,7 +55,7 @@ function themeLook(face: LcarsFace, layout: number): Look | null {
  * on that family's key, such as `the watch's Tactical panels`.
  *
  * @param face The part.
- * @param index The list, as layoutIds counts them.
+ * @param index The list, as the layouts port counts them.
  * @return The name.
  */
 export function listName(face: LcarsFace, index: number): string {
@@ -102,7 +101,7 @@ export function lcarsPorts(platform: string): LcarsPorts {
     panelPx: (size) => SHAPE_BOX[shapeOfSize(size)],
     controls: LCARS_CONTROLS,
     library: (face) => face.library,
-    layouts: layoutIds,
+    layouts: PANELS.layoutIds,
     noun: SETUP_NOUN,
     layoutName: listName,
     jobs: (face) => ({ day: face.day, night: face.night, quiet: face.quiet }),
@@ -131,7 +130,7 @@ export function lcarsPorts(platform: string): LcarsPorts {
     takeOff: (face, layout, panel) => {
       const look = lookAt(face, layout);
 
-      return look && placedIn(face.library, look.panels).includes(panel) ? { type: 'takeOff', setup: layout, panel } : null;
+      return look && PANELS.placedIn(face.library, look.panels).includes(panel) ? { type: 'takeOff', setup: layout, panel } : null;
     },
     deletePanel: (id) => ({ type: 'deletePanel', id }),
     duplicatePanel: (id) => ({ type: 'duplicatePanel', id }),
@@ -144,55 +143,24 @@ export function lcarsPorts(platform: string): LcarsPorts {
     },
     Preview: LcarsPreview,
     pickList: (face, layout, at, catalogue, written) => pickList({ face, platform, catalogue, written, readingsOf: (part) => MODEL.write(part, {}, null).readings }, layout, at),
-    isSwap: (at) => Boolean(at.swap),
-    // a swap opens on the swapped panel's own size when anything fits at it, and an open cell on the smallest
-    pickSize: (face, layout, at, sizes) => {
-      const look = lookAt(face, layout);
-      const own = at.swap && look ? SHAPE_SIZES[shapeOf(look.panels[at.cell])] : null;
-
-      return own && sizes.includes(own) ? own : sizes[0] || null;
-    },
-    pickChange: (at, layout, row) => pickChange(at, layout, row),
     // a swap never offers New Plugin Panel Here, as on Gridlock
     pickSpot: (face, layout, at, size) => {
       const look = lookAt(face, layout);
 
       return look && !at.swap && at.cell >= 0 && look.panels[at.cell] !== undefined ? spotOver(look, size, at.cell) : null;
     },
-    pickPicture,
-  };
-}
+    picker: {
+      isSwap: (at) => Boolean(at.swap),
+      // a swap opens on the swapped panel's own size when anything fits at it, and an open cell on the smallest
+      pickSize: (face, layout, at, sizes) => {
+        const look = lookAt(face, layout);
+        const own = at.swap && look ? SHAPE_SIZES[shapeOf(look.panels[at.cell])] : null;
 
-/**
- * What the plugin pages read, from the shell's store.
- *
- * @param store The shell's store as it stands.
- * @param ports LCARS's answers for the watch.
- * @return The plugin pages' store.
- */
-export function pluginStoreOf(store: ShellStore<LcarsFace, LcarsChange, LcarsState, LcarsAction>, ports: LcarsPorts): PluginStore<LcarsFace, LcarsChange, number, PickAt> {
-  const { state } = store;
-
-  return {
-    ports,
-    face: store.doc.face,
-    page: {
-      open: state.open,
-      editing: state.editing,
-      editAt: state.editAt,
-      pickAt: state.pickAt || NO_PICK,
-      areaTab: state.areaTab,
-      focusPanel: state.focusPanel,
-      headerBefore: state.headerBefore,
-      editorUndo: state.toast ? state.toast.editorUndo : undefined,
+        return own && sizes.includes(own) ? own : sizes[0] || null;
+      },
+      pickChange: (at, layout, row) => pickChange(at, layout, row),
+      pickPicture,
     },
-    host: store.host,
-    catalogue: store.catalogue,
-    assignment: store.assignment,
-    written: store.written,
-    readPlugin: store.readPlugin,
-    dispatch: store.dispatch,
-    change: store.change,
   };
 }
 
@@ -206,5 +174,5 @@ export function LcarsPlugins({ children }: { children: ComponentChildren }) {
   const store = useShell<LcarsFace, LcarsChange, LcarsState, LcarsAction>();
   const ports = useMemo(() => lcarsPorts(store.platform), [store.platform]);
 
-  return <PluginsProvider value={pluginStoreOf(store, ports) as unknown as PluginStore}>{children}</PluginsProvider>;
+  return <PluginsProvider value={pluginStoreOf(store, ports, NO_PICK) as unknown as PluginStore}>{children}</PluginsProvider>;
 }

@@ -35,7 +35,7 @@ import {
   SLOT_RT,
 } from './geometry';
 import { hubPanel, loadExport } from '../testing/fixtures';
-import { panelOfId } from './plugins';
+import { PANELS } from './plugins';
 
 // Tactical's panels as a wearer arranged them for the weather, as the Tactical key saves them
 const WEATHER_TACTICAL = '86,21,20,22,52,20,20,20,87,9,20,10';
@@ -302,7 +302,7 @@ describe('a panel replaced from its sheet', () => {
 
     const result = applyChange(face, { type: 'replace', setup: 0, from: SLOT_LB, cell: SLOT_LB, what: { kind: 'plugin', panel: 'p1' } });
 
-    expect(panelOfId(result.face.library, lookOf(result.face, 0).panels[SLOT_LB])?.id).toBe('p1');
+    expect(PANELS.panelOf(result.face.library, lookOf(result.face, 0).panels[SLOT_LB])?.id).toBe('p1');
   });
 });
 

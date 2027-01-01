@@ -14,7 +14,7 @@ import type { LcarsFace } from '../model/doc';
 import { gridFor, panelsOf, spanOf } from '../model/geometry';
 import type { Shape } from '../model/geometry';
 import type { Look } from '../model/look';
-import { SHAPE_SIZES, layoutIds, placedIn } from '../model/plugins';
+import { PANELS, SHAPE_SIZES } from '../model/plugins';
 import { ALL, COMPLICATIONS, NO_ROOM, PLUGINS } from './palette';
 
 /** One complication or plugin panel tile. */
@@ -62,8 +62,8 @@ export function panelTilesFor(input: PanelTilesInput, shape: Shape, chip: string
 
   const { face, look, catalogue } = input;
   const size = SHAPE_SIZES[shape];
-  const placed = placedIn(face.library, look.panels);
-  const budget = budgetOf(face.library, layoutIds(face), input.readings);
+  const placed = PANELS.placedIn(face.library, look.panels);
+  const budget = budgetOf(face.library, PANELS.layoutIds(face), input.readings);
   const grid = gridFor(panelsOf(look.layout));
   const span = spanOf(shape);
   // a shape bigger than the layout's grid, such as a wide panel on Engineering's one column, goes nowhere on it

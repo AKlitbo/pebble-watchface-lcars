@@ -17,7 +17,7 @@ import type { SettingValue } from '../../../paf/plugins/settings/app/store/value
 import { followLink, linkName } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LcarsChange, LcarsFace } from '../model/doc';
-import { panelOfId } from '../model/plugins';
+import { PANELS } from '../model/plugins';
 import { PluginPicture } from '../plugins/plugin-picture';
 import { ID_EMPTY, cellsFor, gridFor, panelsOf } from '../model/geometry';
 import type { Look } from '../model/look';
@@ -160,7 +160,7 @@ function FrameLayer({ look, mesh }: { look: Look; mesh: boolean }) {
  */
 export function PanelPicture({ id, look, place }: { id: number; look: Look; place?: PanelPlace }) {
   const build = useBuild();
-  const plugin = panelOfId(build.face.library, id);
+  const plugin = PANELS.panelOf(build.face.library, id);
 
   if (plugin) {
     const under = place ? MASK_PICTURES.under(look, build.platform, place) : null;
@@ -321,7 +321,7 @@ export function BuildWatch() {
           }
 
           const id = owner === cell ? look.panels[cell] : ID_EMPTY;
-          const plugin = panelOfId(build.face.library, id);
+          const plugin = PANELS.panelOf(build.face.library, id);
           const readout = plugin ? null : drawnReadout(id, build.platform);
           const name = plugin ? plugin.name : readout ? readout.name : null;
           const cover = name ? coverOf(look, boxes, id, cell) : box;
